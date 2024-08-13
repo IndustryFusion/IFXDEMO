@@ -52,7 +52,7 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
               <ul className="nav-list">
                 <li
                   className="flex align-items-center"
-                  onClick={() => router.push("/asset-overview?tab=Models")}
+                  // onClick={() => router.push("/asset-overview?tab=Models")}  no need since we dont have models , need to find different actions
                 >
                   {" "}
                   <img
@@ -73,22 +73,6 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
                     className="mr-2"
                   />
                   Assets
-                </li>
-                <li
-                  className="flex align-items-center "
-                  onClick={() =>
-                    router.push(
-                      "/digital-pass-creator/qr-code-generator/create"
-                    )
-                  }
-                >
-                  {" "}
-                  <img
-                    src="/qr-code-1.jpg"
-                    alt="qr-code-icon"
-                    className="mr-2"
-                  />
-                  Pass Creator
                 </li>
               </ul>
             </div>

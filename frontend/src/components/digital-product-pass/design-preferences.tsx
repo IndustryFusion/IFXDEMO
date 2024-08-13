@@ -91,6 +91,7 @@ const DesignPreferences: React.FC<DesignPreferencesProps> = ({
                 value={ifricId} 
                 placeholder="IFRIC ID"
                 style={{ flex: 1, marginRight: "50px" }}
+                readOnly={!ifricId}
               />
             </div>
           </div>
@@ -104,7 +105,7 @@ const DesignPreferences: React.FC<DesignPreferencesProps> = ({
               onChange={(e) => onLinkChange(e.target.value)}
               placeholder="Enter Link"
               style={{ flex: 1 }}
-              readOnly={!!ifricId}
+              readOnly={!ifricId}
             />
             
             <button

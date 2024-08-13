@@ -27,10 +27,7 @@ const Navbar:React.FC<NavbarProps> = ({ navHeader}) => {
           label = "Table View"
          }else if(url === "/user-management?tab=Groups"){
           label = "User Management"
-         }else if(url === "/asset-overview?tab=Models"){
-          url="/asset-overview"
-          label = "Asset Overview"
-         } 
+         }
          label =label.replace(/\b\w/g, char => char.toUpperCase())
          const className = index === pathParts.length - 1 ? 'current-page' : '';
         return { label, url, className };
@@ -77,14 +74,6 @@ const Navbar:React.FC<NavbarProps> = ({ navHeader}) => {
           </div>
         )}
         <div className="flex gap-4 nav-items">
-          <img
-            src="/qr-code-1.jpg"
-            alt="qr-icon"
-            className="qr_nav_icon"
-            onClick={() =>
-              router.push("/digital-pass-creator/qr-code-generator/create")
-            }
-          />
           <img src="/notification-icon.svg" alt="notification-icon" />
           <img src="/app-icon.svg" alt="app-icon" />
           <img
