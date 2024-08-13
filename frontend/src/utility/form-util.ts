@@ -73,7 +73,6 @@ export const handleUpload = async (
 export const handleSubmit = async (
   event: React.FormEvent,
   formData: any,
-  setValidateAsset: Function,
   toast: RefObject<Toast>,
   router: any,
   API_URL: string | undefined,
@@ -97,11 +96,6 @@ export const handleSubmit = async (
   const serialNumber = formData.asset_serial_number?.value || formData.asset_serial_number;
 
   if (!productName || !serialNumber) {
-    setValidateAsset({
-      product_name: !productName,
-      asset_manufacturer_name: false,
-      asset_serial_number: !serialNumber,
-    });
     showToast(toast, "error", "Validation Error", "Product Name and Serial Number are required.");
     return;
   }
@@ -111,10 +105,7 @@ export const handleSubmit = async (
     company_ifric_id:  getCompanyIfricId(),
     properties: { ...formData }
   };
-  delete submissionData.properties.type;
-  delete submissionData.properties.title;
-  delete submissionData.properties.description;
-
+  
   //  eclass fields
   Object.keys(submissionData.properties).forEach(key => {
     if (key.startsWith('eclass')) {

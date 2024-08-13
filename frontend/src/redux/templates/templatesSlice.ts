@@ -63,7 +63,7 @@ export const fetchTemplates = createAsyncThunk(
     try {
       // Fetch the list of templates
       const listResponse = await axios.get(
-        `${process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL}/mongodb-templates`,
+        `${process.env.NEXT_PUBLIC_TEMPLATE_SANDBOX_BACKEND_URL}/templates/mongo-templates`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -77,7 +77,7 @@ export const fetchTemplates = createAsyncThunk(
         templateList.map(async (template: any) => {
           try {
             const detailResponse = await axios.get(
-              `${process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL}/mongodb-templates/${encodeURIComponent(template.title)}`,
+              `${process.env.NEXT_PUBLIC_TEMPLATE_SANDBOX_BACKEND_URL}/templates/mongo-templates/${encodeURIComponent(template.title)}`,
               {
                 headers: {
                   "Content-Type": "application/json",

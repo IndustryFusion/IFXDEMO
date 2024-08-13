@@ -20,10 +20,9 @@ import { useRouter } from 'next/router';
 import { BlockUI } from 'primereact/blockui';
 import Footer from '@/components/footer';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import TemplateSidebar from '@/components/template-side-bar/template-model-object-tree';
+import TemplateSidebar from '@/components/template-side-bar/templates';
 import { RootState, AppDispatch } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import Sidebar from '@/components/sidebar';
@@ -40,7 +39,6 @@ const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || '';
 const CreateAssetForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const templates = useSelector((state: RootState) => state.templates.templates);
-  const modelObjects = useSelector((state: RootState) => state.modelObjects.modelObjects);
   const [schema, setSchema] = useState<Schema | null>(null);
   const [formData, setFormData] = useState<Record<string, any>>({});
   const router = useRouter();
@@ -54,17 +52,11 @@ const CreateAssetForm: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [isSidebarExpand, setSidebarExpand] = useState(true);
   const [currentTemplateID, setCurrentTemplateID] = useState<string | null>(null);
-  const [validateAsset, setValidateAsset] = useState({
-    product_name: false,
-    asset_manufacturer_name: false,
-    asset_serial_number: false,
-  });
   const { t } = useTranslation(['button', 'asset']);
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
 
   useEffect(() => {
     dispatch(fetchTemplates());
-    dispatch(fetchModelObjects());
   }, [dispatch]);
 
   useEffect(() => {
@@ -200,59 +192,16 @@ const CreateAssetForm: React.FC = () => {
     );
   };
 
-  const handleTreeSelect = (nodeType: 'template' | 'modelObject', data: any) => {
-    setSelectedNode({ type: nodeType, data });
-    let templateData;
-    let newFormData: Record<string, any> = {};
-
-    if (nodeType === 'template') {
-      delete data.properties;
-      templateData = data;
-      newFormData = {}; // Clear form data when selecting a new template
-    } else if (nodeType === 'modelObject') {
-      templateData = templates.find((t) => t.parsedData.$id === data.type);
-
-      if (!templateData) {
-        console.error('Template not found for model object');
-        return;
-      }
-      // Prefill the form with model object data
-      newFormData = {
-        ...data,
-        ...data.properties,
-        product_name: data.properties?.product_name || data.product_name || '',
-      };
-      // Handle eclass fields
-      Object.keys(newFormData).forEach((key) => {
-        if (key.startsWith('eclass:')) {
-          const eclassKey = key.replace('eclass:', '');
-          newFormData[eclassKey] = newFormData[key];
-          delete newFormData[key];
-        }
-      });
-    }
-
-    if (templateData) {
-      setCurrentTemplateID(templateData.$id);
-      setTemplateData(templateData);
-      const templateTitle = templateData.parsedData?.title || templateData.title;
-      setAssetCategory(templateTitle.replace('template', '').trim());
-      setSchema(templateData.parsedData || null);
-      updateFilterOptions(templateData.parsedData?.properties || {});
-      setFormData(newFormData);
-    }
-  if (nodeType === 'modelObject') {
-      const newFormData = {
-        ...data,
-      };
-      delete newFormData._id;
-      delete newFormData.company_id;
-      delete newFormData.__v;
-      delete newFormData.templateData;
-      delete newFormData.properties;
-      setFormData(newFormData);
-      setCurrentTemplateID(data.type);
-    }  };
+const handleTemplateSelect = (nodeType: 'template', data: any) => {
+  setSelectedNode({ type: nodeType, data });
+  setCurrentTemplateID(data.$id);
+  setTemplateData(data);
+  const templateTitle = data.title || '';
+  setAssetCategory(templateTitle.replace('template', '').trim());
+  setSchema(data.parsedData || null);
+  updateFilterOptions(data.parsedData?.properties || {});
+  setFormData({});
+};
 
   return (
     <BlockUI blocked={loading}>
@@ -265,12 +214,10 @@ const CreateAssetForm: React.FC = () => {
           <Navbar navHeader={t('asset:createAsset')} />
           <div className='container-fluid create-asset-form-container mt-2 d-flex'>
             <div className='template-sidebar col-3'>
-              <h3>Templates and Model Objects</h3>
+              <h3>Templates</h3>
               <TemplateSidebar
                 templates={templates.map((t) => ({ ...t, ...t.parsedData }))}
-                modelObjects={modelObjects}
-                onNodeSelect={handleTreeSelect}
-                templateName={''}
+                onTemplateSelect={(template) => handleTemplateSelect('template', template)}
               />
             </div>
             <div className='form-container col-9'>
@@ -289,7 +236,6 @@ const CreateAssetForm: React.FC = () => {
                         handleSubmit(
                           e,
                           formData,
-                          setValidateAsset,
                           toast,
                           router,
                           API_URL,

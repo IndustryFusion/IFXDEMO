@@ -23,7 +23,7 @@ import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
 import Cookies from "js-cookie";
-import {fetchAssets,prefixJsonKeys,postJsonData,importExcelFile,importCsvFile,createModelObject,getCompanyIfricId} from "@/utility/asset";
+import {fetchAssets} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import QRCodeDialog from "@/components/qrcode-dialog";
@@ -36,15 +36,13 @@ import { checkboxContainer, filterAssets } from "@/utility/assetTable";
 import AssetTable from "@/components/assetOverview/asset-table";
 import TableHeader from "@/components/assetOverview/table-header";
 import CloneDialog from "@/components/assetOverview/clone-dialog";
-import FileImportDialog from "@/components/import-asset/file-mode";
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
-import { AppDispatch, RootState, store } from '@/redux/store';
-import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '@/redux/store';
+import { useDispatch } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup  } from "@/utility/indexed-db";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
-const context = process.env.CONTEXT;
 type ExpandValue = {
   [key: string]: boolean;
 };
@@ -75,23 +73,19 @@ const AssetOverView: React.FC = () => {
   const [isSidebarExpand, setSidebarExpand] = useState(true);
   const [selectedFilters, setSelectedFilters] = useState({});
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
-  const [modelData, setModelData] = useState<any[]>([]);
   const [groupOptions, setGroupOptions] = useState([
     { label: "Product Type", value: "type" },
     { label: "Manufacturer", value: "asset_manufacturer_name" },
-  ]);
-  const [importOptions, setImportOptions] = useState([
-    { label: "ERP mode", value: "ERP" },
-    { label: "FILE mode", value: "FILE" },
-    { label: "Scanner mode", value: "SCANNER" },
   ]);
   const [cloneDialog, setCloneDialog] = useState(false);
   const toast = useRef<Toast>(null);
   const cm = useRef(null);
   const router = useRouter();
   let deleteWarning = t("overview:deleteWarning");
-  const [isFileImportDialogVisible, setIsFileImportDialogVisible] = useState(false);
   const [accessgroupIndexDb, setAccessgroupIndexedDb] =useState<any>(null);
+  const { query } = router;
+  const dispatch = useDispatch<AppDispatch>();
+
   useEffect(() => {
     getAccessGroup((data) => {
       setAccessgroupIndexedDb(data);
@@ -99,9 +93,6 @@ const AssetOverView: React.FC = () => {
     });
   }, []);
 
-
-  console.log("selectedProduct inmodel", selectedProduct);
-  
   const menuModel = [
     {
       label: "Edit",
@@ -171,12 +162,6 @@ const AssetOverView: React.FC = () => {
       },
     ]
 
-
-
-  const { query } = router;
-  const templates = useSelector((state: RootState) => state.templates.templates);
-  const dispatch = useDispatch<AppDispatch>();
-
   useEffect(() => {
     if (query.tab) {
       const tab = Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets");
@@ -191,20 +176,7 @@ const AssetOverView: React.FC = () => {
     overflow: "auto",
   };
 
-  const handleImportOptionSelect = (option: string) => {
-    switch (option) {
-      case "ERP":
-        router.push("/erp/settings");
-        break;
-      case "FILE":
-        setIsFileImportDialogVisible(true);
-        break;
-      case "SCANNER":
-        break;
-      default:
-        console.error("Unknown import option");
-    }
-  };
+
   const handleRowsPerPageChange = (event: any) => {
     setSelectedRowsPerPage(event.target.value);
   };
@@ -225,26 +197,9 @@ const AssetOverView: React.FC = () => {
       }
     }
   };
-  const fetchModelAssets = async () => {
-    try {
-      const response = await axios.get(BACKEND_API_URL + "/model-object", {
-        headers: {
-          "Content-Type": "application/ld+json",
-          Accept: "application/ld+json",
-        },
-      });
-      // console.log("response here", response);
-
-      setModelData(response?.data);
-      setModelAssetCount(response?.data?.length || 0);
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   useEffect(() => {
     dispatch(fetchTemplates());
-    fetchModelAssets();
   }, []);
 
   useEffect(() => {
@@ -455,12 +410,7 @@ const AssetOverView: React.FC = () => {
     if (a.product_name > b.product_name) return 1;
     return 0;
   });
-  const sortedModelAssetsData = [...modelData].sort((a: Model, b: Model) => {
-    if (a?.type < b.type) return -1;
-    if (a.type > b.type) return 1;
-    return 0;
-  });
-
+ 
   const onFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setGlobalFilter(value);
@@ -480,102 +430,15 @@ const AssetOverView: React.FC = () => {
     }
   };
 
-  const onModelAssetsFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setGlobalFilter(value);
-
-    if (value.length === 0) {
-      fetchModelAssets();
-    } else {
-      const filteredAssets =
-        value.length > 0
-          ? [...modelData].filter(
-              (ele) =>
-                ele &&
-                ele.properties &&
-                ele?.properties?.product_name
-                  .toLowerCase()
-                  .includes(globalFilterValue.toLowerCase())
-            )
-          : modelData;
-      setModelData(filteredAssets);
-    }
-  };
-
   const filterAssetsData = filterAssets(
     sortedAssetsData,
     selectedFilters,
     activeTab
   );
-  const filterModelAssets = filterAssets(
-    sortedModelAssetsData,
-    selectedFilters,
-    activeTab
-  );
-
-  const matchingTemplateType = (category: string, templates: any[]) => {
-    const res = templates.find((template) => template.parsedData.$id.includes(category));
-    return res;
-  };
-
-  const handleFileImport = async (file: File) => {
-    try {
-      const state = store.getState() as RootState;
-      const templates = state.templates.templates;
-      let jsonData;
-      if (file.name.endsWith('.csv')) {
-        jsonData = await importCsvFile(file);
-      } else {
-        jsonData = await importExcelFile(file);
-      }
-      const filteredData = jsonData.slice(4); // Filter out the first four rows
-      const prefixedData = prefixJsonKeys(filteredData);
-      const allPromises = [];
-      for (const item of prefixedData) {
-        try {
-          const assetCategory = item.asset_category;
-          const matchingTemplate = matchingTemplateType(assetCategory, templates);
-          let dataToPost;
-          if (matchingTemplate) {
-            dataToPost = {
-              type: matchingTemplate.parsedData.$id,
-              title: matchingTemplate.title,
-              company_ifric_id: getCompanyIfricId(),
-              properties: item
-            };
-          } else {
-            dataToPost = {
-              type: "https://industry-fusion.org/base/v0.1/common",
-              title: "Common template",
-              company_ifric_id: getCompanyIfricId(),
-              properties: item
-            };
-          }
-          allPromises.push(postJsonData(dataToPost, toast));
-          allPromises.push(createModelObject(dataToPost, toast));
-        } catch (innerError) {
-          console.error('Error processing item:', item, innerError);
-          showToast("error", "Error", `Error processing item with serial number ${item.asset_serial_number}`);
-        }
-      }
-      await Promise.all(allPromises);
-      showToast("success", "Success", "File import completed");
-      setIsFileImportDialogVisible(false); 
-    } catch (error) {
-      console.error('Error during file import:', error);
-      showToast("error", "Error", "File import failed");
-    }
-  };
-
 
   return (
     <div className="container">
       <Toast ref={toast} />
-      <FileImportDialog
-        visible={isFileImportDialogVisible}
-        onHide={() => setIsFileImportDialogVisible(false)}
-        onImport={handleFileImport}
-      />
       <div className="flex">
         <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
           <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
@@ -596,8 +459,6 @@ const AssetOverView: React.FC = () => {
             assetCount={activeTab === "Assets" ? assetCount : modelAssetCount}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
-            importOptions={importOptions}
-            onImportOptionSelect={handleImportOptionSelect}
             accessgroupIndexDb={accessgroupIndexDb}
           />
           <TableHeader
@@ -606,12 +467,12 @@ const AssetOverView: React.FC = () => {
             selectedGroupOption={selectedGroupOption}
             setSelectedGroupOption={setSelectedGroupOption}
             globalFilterValue={globalFilterValue}
-            onFilter={activeTab === "Assets" ? onFilter : onModelAssetsFilter}
+            onFilter={activeTab === "Assets" ? onFilter : ""} /// this line is related to model object needs to  modify
             selectedFilters={selectedFilters}
             setSelectedFilters={setSelectedFilters}
             groupOptions={groupOptions}
             tableData={
-              activeTab === "Assets" ? sortedAssetsData : sortedModelAssetsData
+              activeTab === "Assets" ? sortedAssetsData : "" /// this line is related to model object needs to  modify
             }
             activeTab={activeTab}
           />
@@ -633,9 +494,6 @@ const AssetOverView: React.FC = () => {
               {activeTab === "Assets" &&
               checkboxContainer(selectedAssets, showSelectedAsset, setSelectedAssets, filterAssetsData)
               } 
-              {activeTab === "Models" && selectedModelAssets.length > 0 &&
-                 checkboxContainer(selectedModelAssets, showSelectedAsset, setSelectedModelAssets, filterModelAssets)
-              }         
               {activeTab === "Assets" && (
                 <AssetTable
                   currentPage={currentPage}
@@ -676,7 +534,7 @@ const AssetOverView: React.FC = () => {
                   toggleColor={toggleColor}
                   isBlue={isBlue}
                   assetIdBodyTemplate={assetIdBodyTemplate}
-                  assetsData={filterModelAssets}
+                  // assetsData={filterModelAssets}  /// this line is related to model object needs to  modify
                   activeTab={activeTab}
                 />
               )}

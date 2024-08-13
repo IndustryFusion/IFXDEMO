@@ -17,14 +17,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./auth/authSlice";
 import templatesReducer from './templates/templatesSlice';
-import modelObjectsReducer from './model-objects/modelObjectsSlice';
 import assetsSliceReducer from "./asset/assetsSlice";
 
 export const store = configureStore({
     reducer: {
         auth: authReducer,
         templates: templatesReducer,
-        modelObjects: modelObjectsReducer,
         assetsSlice:assetsSliceReducer
     }
 });

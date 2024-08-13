@@ -18,29 +18,17 @@ import React, { useState, useEffect } from "react";
 import { Tree, TreeProps } from "primereact/tree";
 import { InputText } from "primereact/inputtext";
 import "../../styles/template-model-object-sidebar.css";
-import { filterAndHighlightTreeData } from "@/utility/tree-structure-template-modelObject";
 
 interface TreeNode {
-  key?: string;
-  label?: string;
-  data?: any;
-  icon?: string;
-  children?: TreeNode[];
-  style?: object;
-  className?: string;
+  key: string;
+  label: string;
+  data: any;
   selectable?: boolean;
-  leaf?: boolean;
 }
 
 interface TemplateSidebarProps {
   templates: any[];
-  templateName: string;
-  modelObjects: any[];
-  onNodeSelect: (
-    nodeType: "template" | "modelObject",
-    data: any,
-    templateData?: any
-  ) => void;
+  onTemplateSelect: (template: any) => void;
 }
 
 interface TreeNodeWithHighlight {
@@ -50,65 +38,38 @@ interface TreeNodeWithHighlight {
 
 const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   templates,
-  modelObjects,
-  onNodeSelect,
+  onTemplateSelect,
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [treeData, setTreeData] = useState<TreeNodeWithHighlight[]>();
-  const [expandedKeys, setExpandedKeys] = useState<{ [key: string]: boolean }>(
-    {}
-  );
-
-  const transformModelObjects = (
-    templateType: string,
-    nodes: any[],
-    templateData: any
-  ): TreeNode[] => {
-    return nodes
-      .filter((node) => node.type === templateType)
-      .map((node) => ({
-        key: node._id,
-        label: node.properties?.product_name || node?.product_name || "Unnamed Model Object",
-        data: { type: "modelObject", ...node, templateData },
-        icon: "pi pi-file",
-        selectable: true,
-      }));
-  };
 
   const createTreeData = (): TreeNode[] =>
     templates.map((template) => {
       const parsedData = template.parsedData || template;
-      const children = transformModelObjects(
-        parsedData.$id,
-        modelObjects,
-        parsedData
-      );
       return {
         key: template.id,
         label: (parsedData.title || template.title || "Unnamed Template").replace("template", "").trim(),
         data: { type: "template", ...template, parsedData },
-        type: "template",
-        children,
+        selectable: true,
       };
     });
 
   useEffect(() => {
     const initialTreeData = createTreeData();
     setTreeData(initialTreeData);
-  }, [templates, modelObjects]);
+  }, [templates]);
 
   useEffect(() => {
-    filterAndHighlightTreeData(searchTerm, treeData, createTreeData, setTreeData, setExpandedKeys);
-  }, [searchTerm]);
+    const filteredData = createTreeData().filter((node) =>
+      node.label.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setTreeData(filteredData);
+  }, [searchTerm, templates]);
 
   const handleSelect: TreeProps["onSelect"] = (event:any) => {
     const node = event.node;
     if (node) {
-      if (node.type === "template") {
-        onNodeSelect("template", node.data);
-      } else {
-        onNodeSelect("modelObject", node.data, node.data.templateData);
-      }
+       onTemplateSelect(node.data);
     }
   };
 
@@ -116,7 +77,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     <div className="template-sidebar w-full">
       <div className="p-input-icon-right mb-3 w-full">
         <InputText
-          placeholder="Search templates/model objects..."
+          placeholder="Search templates"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full template-search"
@@ -127,8 +88,6 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
         value={treeData}
         selectionMode="single"
         onSelect={handleSelect}
-        expandedKeys={expandedKeys}
-        onToggle={(e) => setExpandedKeys(e.value)}
         className="templates-tree-container"
       />
     </div>
