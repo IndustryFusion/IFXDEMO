@@ -1,0 +1,65 @@
+.reset-password-container {
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.reset-password-form {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.reset-image {
+    flex: 1;
+    background-image: url("../../public/auth/side-image.png");
+    background-size: cover;
+    background-position: center;
+}
+
+@media (max-width: 1024px) {
+    .reset-password-form {
+        flex: 2;
+    }
+    
+    .reset-image {
+        flex: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .reset-password-container {
+        flex-direction: column-reverse;
+    }
+
+    .reset-password-form,
+    .reset-image {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 0;
+    }
+
+    .reset-password-form {
+        flex: none;
+        padding: 40px 20px;
+    }
+
+    .reset-image {
+        flex: none;
+        height: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .reset-password-form {
+        padding: 20px 10px;
+    }
+
+    .reset-image {
+        height: 150px;
+    }
+}
