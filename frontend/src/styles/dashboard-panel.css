@@ -1,0 +1,182 @@
+.panel-header-img {
+  border-radius: 10px;
+  border: 2px solid var(--Dividers, #e6e6e6);
+  background: var(--Dividers, #e6e6e6);
+  width: 42px;
+  height: 42px;
+}
+
+.ifric-dashboard .panel-header {
+  color: var(--black-primary);
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  margin: 0;
+  font-family: "League Spartan";
+}
+  .p-accordion .p-accordion-tab {
+  margin-bottom: 16px;
+}
+.panel-container {
+  margin-top: 40px;
+  margin-bottom: 70px;
+}
+.ifric-dashboard .p-panel-toggleable {
+  background-color: #fff;
+  border-radius: 10px;
+  border: 3px solid var(--grey-box);
+  margin-bottom: 16px;
+  margin-left: 146px;
+  margin-right: 345px;
+}
+.p-panel-content {
+  border: none;
+}
+.panel-container  .p-panel-header {
+  border: none;
+  background-color: #fff;
+  border-radius: 10px;
+}
+.p-panel .p-panel-content {
+  padding-left: 36px;
+  padding-bottom: 40px;
+  border-top: 2px dotted #e6e6e6;
+  padding-top: 0;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* styles/VerticalStepper.module.css */
+.stepper-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+}
+
+.step {
+  display: flex;
+  margin-top: 33px;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-label {
+  font-size: 16px;
+  margin-left: 16px;
+  margin-top: 3px;
+}
+
+.step-connector {
+  width: 2px;
+  height: 18.6rem;
+  background-color: #e6e6e6;
+  position: absolute;
+  left: 10px;
+  top: 58px;
+}
+.stepper-heading {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  padding-top: 0px
+}
+.stepper-subtext {
+  color: var(--grey-secondary);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  width: 421px;
+  margin-bottom: 14px !important;
+  margin: 0;
+  margin-top: 16px !important;
+  margin-left: 16px;
+}
+.manage-bill-btn {
+  background-color: var(--black-primary);
+  color: var(--white);
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  border-radius: 8px;
+  padding: 7px 16px;
+  margin-left: 16px;
+  outline: none;
+  border: none;
+  
+}
+.stepper-checkbox {
+  z-index: 1000;
+  visibility: hidden;
+}
+.step-label{
+  display: inline-block;
+  cursor: pointer;
+  position: relative;
+}
+.step-label::before {
+  content: "";
+  display: inline-block;
+  width: 18px; 
+  height: 18px; 
+  background-image: url('/dashboard-images/checkbox-inactive.png'); /* Path to your unchecked image */
+  background-size: cover;
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+}
+
+/* Checked state image */
+.step-label.label-checked::before {
+  background-image: url('/dashboard-images/checkbox-active.jpg'); /* Path to your checked image */
+}
+.arrow-icon {
+  font-size: 14px;
+}
+.p-progressbar .p-progressbar-value {
+  border: 0 none;
+  margin: 0;
+  border-radius: 3px 0px 0px 3px;
+  background: #138ab6;
+}
+.p-progressbar {
+  border: 0 none;
+  height: 6px;
+  background: #d9d9d9;
+  border-radius: 4px;
+  width: 359px;
+}
+.p-progressbar-determinate .p-progressbar-label {
+  display: none;
+}
+.ifric-task-text {
+  color: var(--grey-secondary);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+.ifric-progress-container {
+  margin-top: 6px;
+}
+.label-checked {
+  color: var(--grey-secondary);
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-decoration: line-through;
+  text-decoration-color: var(--grey-secondary);
+}

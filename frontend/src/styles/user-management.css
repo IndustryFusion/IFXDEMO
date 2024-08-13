@@ -1,0 +1,232 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+
+.user-manage-header {
+  padding-bottom: 18px;
+  border-top: 1px solid #e6e6e6;
+  border-bottom: 1px solid #e6e6e6;
+}
+.user-table-header {
+  padding: 18px 0 18px 24px;
+}
+.add-user-btn {
+  background-color: var(--black-primary);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 7px 8px 7px 16px;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  cursor: pointer;
+  font-family: "League Spartan", sans-serif;
+  font-style: normal;
+  line-height: normal;
+}
+.user-management-container {
+  font-family: "League Spartan", sans-serif;
+}
+.profile-picture {
+  aspect-ratio: 1 / 1;
+  border-radius: 70px;
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+}
+.profile-name {
+  color: var(--black-primary);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+.access-grp{
+  color: var(--Black, #2B2B2B);
+  font-family: "League Spartan";
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-transform: capitalize;
+}
+.admin {
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: #BCE038;
+  color: var(--Black, #2B2B2B);
+  font-family: "League Spartan";
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-transform: capitalize;
+}
+.update {
+  background: #e0d9ee;
+  border-radius: 9px;
+  padding: 4px 8px;
+  color: var(--Black, #2B2B2B);
+  font-family: "League Spartan";
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-transform: capitalize;
+}
+.user-email {
+  color: #95989a;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.filter-text {
+  color: #95989a;
+}
+.p-datatable-thead {
+  background: var(--grey-box);
+}
+.p-datatable .p-datatable-tbody > tr > td {
+  border: none;
+  border-bottom: 1px solid #e6e6e6;
+}
+.user-heading {
+  color: var(--black-primary);
+  font-size: 22px;
+  font-weight: 600;
+  margin-right: 10px;
+}
+.user-count {
+  color: var(--grey-primary);
+  font-size: 22px;
+  font-weight: 600;
+}
+.details-btn {
+  border: none;
+  outline: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+.total-users-text {
+  font-size: 24px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: normal;
+  margin: 0;
+}
+.users-table .p-datatable-thead {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+.p-checkbox .p-checkbox-box.p-highlight {
+  border-color: transparent;
+  background: #fff;
+}
+.p-checkbox .p-checkbox-box .p-checkbox-icon {
+  transition-duration: 0.15s;
+  color: #000;
+}
+.false-icon-img {
+  width: 11px;
+}
+.group-name-text {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+.groups-table .p-datatable-tbody > tr:hover {
+  border-radius: 2px;
+  background-color: var(--grey-box);
+}
+.mt-16 {
+  margin-top: 16px;
+}
+.active-icon {
+  width: 12px;
+  height: 12px;
+  background-color: #138ab6;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.pending-icon {
+  width: 12px;
+  height: 12px;
+  background-color: var(--grey-secondary);
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.active-text {
+  color: #138ab6;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  text-transform: capitalize;
+}
+.pending-text {
+  color: var(--grey-secondary);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  text-transform: capitalize;
+}
+.table-subheader{
+  padding: 0 10px 16px 24px;
+}
+.search-input::placeholder{
+color: var(--grey-secondary);
+font-family: "League Spartan";
+font-size: 16px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+}
+
+.userdata-table .p-datatable-tbody > tr:hover .p-checkbox .p-checkbox-box{
+  visibility: visible;
+}
+.userdata-table .p-checkbox-box {
+  visibility: hidden;
+}
+.context-menu-icon{
+  visibility: visible;
+}
+/* Target the td element containing the row editor button */
+.p-datatable .p-datatable-tbody > tr > td[data-pc-section="bodycell"]:has(button[data-p-row-editor-init="true"]) {
+  width: 80px; /* Adjust the width as needed */
+  max-width: 12px;
+  min-width: 12px;
+  overflow: hidden;
+  padding: 0;
+  text-align: center;
+}
+
+/* Ensure the row editor button fits within the cell */
+.p-datatable .p-datatable-tbody > tr > td[data-pc-section="bodycell"]:has(button[data-p-row-editor-init="true"]) button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.p-datatable .p-datatable-tbody > tr > td[data-pc-section="bodycell"]:has(button[data-p-row-editor-save="true"]),
+.p-datatable .p-datatable-tbody > tr > td[data-pc-section="bodycell"]:has(button[data-p-row-editor-cancel="true"]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.btn{
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #66757d;
+  cursor: pointer;
+}

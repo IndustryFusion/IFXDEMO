@@ -1,0 +1,143 @@
+.registration-container {
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.registration-form {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: white;
+    padding: 2rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.registration-image {
+    flex: 1;
+    background-image: url("../../public/auth/side-image.png");
+    background-size: cover;
+    background-position: center;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.logo-title-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.logo {
+    height: 40px;
+    margin-right: 10px;
+}
+
+.site-title {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.sub-headers {
+    margin-bottom: 1.5rem;
+}
+
+.sub-headers h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.sub-headers p {
+    margin: 0;
+}
+
+.form-container {
+    width: 100%;
+}
+
+.p-field {
+    margin-bottom: 1.5rem;
+}
+
+.p-field.p-float-label .input-field,
+.p-field.p-float-label .p-dropdown {
+    width: 100%;
+}
+
+.p-field-checkbox {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.p-field-checkbox input[type="checkbox"] {
+    margin-right: 0.5rem;
+}
+
+.btn {
+    width: 100%;
+    border-radius: 25px;
+}
+
+.sign-up {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+@media (max-width: 1200px) {
+    .form-wrapper {
+        max-width: 90%;
+    }
+}
+
+@media (max-width: 992px) {
+    .registration-image {
+        display: none;
+    }
+
+    .registration-form {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .registration-container {
+        flex-direction: column;
+    }
+
+    .registration-form {
+        padding: 1rem;
+    }
+
+    .form-wrapper {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .logo {
+        height: 30px;
+    }
+
+    .site-title {
+        font-size: 1rem;
+    }
+
+    .sub-headers h1 {
+        font-size: 1.25rem;
+    }
+
+    .p-field-checkbox {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .p-field-checkbox input[type="checkbox"] {
+        margin-bottom: 0.5rem;
+    }
+}

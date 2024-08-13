@@ -1,0 +1,98 @@
+.card-container {
+  background: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px;
+}
+
+.qrCode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qrCode img {
+  margin-bottom: 10px;
+}
+
+.card-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-section {
+  flex: 1;
+  padding: 20px;
+}
+
+.qr-card {
+  position: relative;
+  display: inline-block;
+  margin-top: 20px;
+  margin-right: 10px;
+}
+
+.qr-card img {
+  width: 100px; 
+}
+
+.card-label {
+  text-align: center;
+  margin-top: 5px;
+  font-weight: bold;
+}
+
+.p-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.design-preferences-container{
+    display: flex;;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    width: 100%;
+}
+.design-preferences-container .p-panel-header{
+  font-family: "League Spartan", sans-serif;
+  font-size: 20px;
+}
+.design-preferences-container .p-panel{
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+.design-preferences-container .p-panel-content{
+  font-family: "League Spartan", sans-serif;
+  color: #2b2b2b;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  margin-bottom: 1rem;
+}
+.design-preferences-container .p-panel-header{
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  border:none;
+}
+.pick-color-btn{
+  background-color: transparent;
+  color:#2b2b2b;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #adadaf;
+  cursor: pointer;
+  font-family: "League Spartan", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+.qr-heading{
+  font-family: "League Spartan", sans-serif;
+  font-size: 24px;
+}
+.qr-create-container{
+  border-top: 1px solid #e6e6e6;
+  padding: 0 24px;
+}

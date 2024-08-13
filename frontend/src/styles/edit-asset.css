@@ -1,0 +1,100 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+.p-button.p-fileupload-choose {
+    color: #1241df;
+    background: #1521d424;
+    border: none;
+    padding: 5px 10px;
+    margin-top: 5px;
+  }
+  .relations-dropdown {
+    width: 90%;
+    padding: 10px;
+  }
+  .relations-label {
+    font-size: 18px;
+    border-bottom: 4px solid rgb(18 143 223);
+    width: 17%;
+    padding-bottom: 4px;
+  }
+  .selected-relations {
+    font-size: 18px;
+  }
+  .p-listbox-item div {
+    display: flex;
+    justify-content: space-between;
+  }
+  .p-inputtext-lg,
+  .p-inputtext {
+    border-radius: 10px;
+  }
+  .input-invalid-text{
+    font-size: 12px;
+    color: #ff0000;
+    font-weight: bold;
+  }
+  .form-btn-container {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    bottom: 2.7rem;
+    padding-right: 5rem;
+    z-index: 100;
+    background-color: transparent;
+  }
+  .reset-btn{
+    border: 1px solid #ccc;
+  }
+
+.asset-dropdown .p-dropdown-panel{
+  left: 0 !important;
+}
+
+.edit-container{
+   padding-top: 10px;
+   width: 97%;
+   margin-left: 265px;
+}
+.edit-container-collpase{
+  padding-top: 10px;
+   width: 97%;
+   margin-left: 65px;
+}
+.edit-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.edit-container .p-card-title,
+.edit-container label{
+  font-family: "League Spartan", sans-serif;
+  color: #2b2b2b;
+}
+.edit-container .p-button{
+  border-radius: 10px;
+  font-family: "League Spartan", sans-serif;
+}
+.edit-container .p-inputtext{
+  border-radius: 10px;
+  border: 1px solid #ced4da;
+  background: var(--white);
+  font-family: "League Spartan";
+  padding: 14px 0px 11px 16px;
+  outline: none;
+}
+.edit-content{
+  overflow: auto;
+  padding: 0 24px;
+  border-top: 1px solid #e6e6e6;
+}
+.edit-qr-btn{
+  padding: 8px 14px;
+  background-color: transparent;
+  border-radius: 10px;
+  font-family: "League Spartan";
+  font-size: 18px;
+  cursor: pointer;
+  background-color: #000;
+  color:#fff
+}
