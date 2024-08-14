@@ -40,7 +40,6 @@ interface QrCodeCreatorProps {
 }
 
 const QrCodeCreator: React.FC<QrCodeCreatorProps> = ({ responseId }) => {
-  const [link, setLink] = useState<string>("");
   const [dotsColor, setDotsColor] = useState<string>("black");
   const [backgroundColor, setBackgroundColor] = useState<string>("white");
   const [cardBackgroundColor, setCardBackgroundColor] = useState<string>("#bebdbd");
@@ -162,7 +161,7 @@ useEffect(() => {
               onMarkerBorderColorChange={setMarkerBorderColor}
               onMarkerCenterColorChange={setMarkerCenterColor}
               onStyleChange={setStyle}
-              ifricId={ifricId || ""}
+              ifricId={ifricId}
             />
           </Panel>
           <Panel header="EClass Fields" toggleable className="mb-3"  style={{ maxHeight: "50vh", overflowY: "auto", overflowX:"hidden" }}>

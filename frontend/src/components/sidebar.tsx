@@ -47,12 +47,13 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
             </div>
           </div>
           <div>
+        
             <div>
               <h4 className="nav-heading">Digital Product Pass</h4>
               <ul className="nav-list">
                 <li
                   className="flex align-items-center"
-                  onClick={() => router.push("/asset-overview?tab=Models")}
+                  // onClick={() => router.push("/asset-overview?tab=Models")}  no need since we dont have models , need to find different actions
                 >
                   {" "}
                   <img
@@ -74,21 +75,25 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
                   />
                   Assets
                 </li>
-                <li
-                  className="flex align-items-center "
-                  onClick={() =>
-                    router.push(
-                      "/digital-pass-creator/qr-code-generator/create"
-                    )
-                  }
-                >
+              </ul>
+            </div>
+            <div className="second-item">
+              <h4 className="nav-heading">Data Room</h4>
+              <ul className="nav-list">
+                <li className="flex align-items-center ">
                   {" "}
-                  <img
-                    src="/qr-code-1.jpg"
-                    alt="qr-code-icon"
-                    className="mr-2"
-                  />
-                  Pass Creator
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Room Access
+                </li>
+                <li className="flex align-items-center ">
+                  {" "}
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Menupoint 2
+                </li>
+                <li className="flex align-items-center ">
+                  {" "}
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Menupoint 3
                 </li>
               </ul>
             </div>
