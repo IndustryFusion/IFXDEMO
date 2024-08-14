@@ -47,6 +47,7 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
             </div>
           </div>
           <div>
+        
             <div>
               <h4 className="nav-heading">Digital Product Pass</h4>
               <ul className="nav-list">
@@ -73,6 +74,26 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
                     className="mr-2"
                   />
                   Assets
+                </li>
+              </ul>
+            </div>
+            <div className="second-item">
+              <h4 className="nav-heading">Data Room</h4>
+              <ul className="nav-list">
+                <li className="flex align-items-center ">
+                  {" "}
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Room Access
+                </li>
+                <li className="flex align-items-center ">
+                  {" "}
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Menupoint 2
+                </li>
+                <li className="flex align-items-center ">
+                  {" "}
+                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
+                  Menupoint 3
                 </li>
               </ul>
             </div>
