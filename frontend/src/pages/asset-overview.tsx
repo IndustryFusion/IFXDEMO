@@ -23,7 +23,7 @@ import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
 import Cookies from "js-cookie";
-import {fetchAssets} from "@/utility/asset";
+import {fetchAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import QRCodeDialog from "@/components/qrcode-dialog";
@@ -289,22 +289,28 @@ const AssetOverView: React.FC = () => {
   };
   const handleDeleteAsset = async (assetId: string) => {
     try {
-      const response = await axios.delete(
-        BACKEND_API_URL + `/asset/${assetId}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          withCredentials: true,
+      const companyIfricId = await getCompanyIfricId();
+      if(companyIfricId) {
+        const response = await axios.delete(
+          BACKEND_API_URL + `/asset/${assetId}`,
+          {
+            data: {
+              companyIfricId: companyIfricId, 
+            },
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            withCredentials: true,
+          }
+        );
+        if (response.status === 200) {
+          const updatedAssets = assets.filter((asset) => asset.id !== assetId);
+          setAssets(updatedAssets);
+          showToast("success", "Deleted success", "Asset deleted successfully");
+        } else {
+          console.error("Failed to delete asset");
         }
-      );
-      if (response.status === 200) {
-        const updatedAssets = assets.filter((asset) => asset.id !== assetId);
-        setAssets(updatedAssets);
-        showToast("success", "Deleted success", "Asset deleted successfully");
-      } else {
-        console.error("Failed to delete asset");
       }
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
