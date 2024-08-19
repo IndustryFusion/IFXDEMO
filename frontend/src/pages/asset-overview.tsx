@@ -295,7 +295,7 @@ const AssetOverView: React.FC = () => {
           BACKEND_API_URL + `/asset/${assetId}`,
           {
             data: {
-              companyIfricId: companyIfricId, 
+              companyIfricId, 
             },
             headers: {
               "Content-Type": "application/json",

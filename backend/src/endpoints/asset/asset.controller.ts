@@ -122,9 +122,9 @@ export class AssetController {
   }
 
   @Delete(':id')
-  async deleteAssetById(@Param('id') id: string, @Body() data) {
+  async deleteAssetById(@Param('id') id: string, @Body('companyIfricId') companyIfricId: string) {
     try {
-      const response = await this.assetService.deleteAssetById(id, data);
+      const response = await this.assetService.deleteAssetById(id, companyIfricId);
       if(response['status'] == 200 || response['status'] == 204) {
         return {
           success: true,

@@ -396,7 +396,7 @@ export class AssetService {
     }
   }
   
-  async deleteAssetById(id: string, data) {
+  async deleteAssetById(id: string, companyIfricId: string) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -430,7 +430,7 @@ export class AssetService {
       };
 
       if (data.assetId) {
-        await this.deleteAssetById(data.assetId, {company_ifric_id: data.company_ifric_id});
+        await this.deleteAssetById(data.assetId, data.company_ifric_id);
         // Pass templateId as the first argument to setAssetData
         const recreatedAsset = await this.setAssetData(templateId, data);
         return recreatedAsset;
