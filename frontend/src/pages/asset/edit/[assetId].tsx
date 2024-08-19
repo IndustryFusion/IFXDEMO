@@ -48,6 +48,7 @@ import Sidebar from "@/components/sidebar";
 import { FaQrcode } from "react-icons/fa";
 import "../../../styles/create-form.css"
 import {getAccessGroup ,fetchAccessGroupId } from "@/utility/indexed-db";
+import { getCompanyIfricId } from "@/utility/asset";
 const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
 const AssetEdit = () => {
@@ -244,30 +245,36 @@ const AssetEdit = () => {
 
   const submitUpdatedData = async () => {
     try {
-      const response = await axios.patch(
-        API_URL + `/asset/${formData.id}`,
-        updatedData,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
+      const company_ifric_id = await getCompanyIfricId();
+      if(company_ifric_id) {
+        const response = await axios.patch(
+          API_URL + `/asset/${formData.id}`,
+          {
+            updatedData,
+            company_ifric_id
           },
-          withCredentials: true,
-        }
-      );
-      if (response.data.success) {
-        showToast(
-          "success",
-          "Edited Successfully",
-          "Data updated successfully"
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            withCredentials: true,
+          }
         );
-        setTimeout(() => {
-          router.push(
-            "/digital-pass-creator/qr-code-generator/" + `${assetId}`
+        if (response.data.success) {
+          showToast(
+            "success",
+            "Edited Successfully",
+            "Data updated successfully"
           );
-        }, 1000);
-      } else {
-        showToast("warn", "Warning", response.data.message);
+          setTimeout(() => {
+            router.push(
+              "/digital-pass-creator/qr-code-generator/" + `${assetId}`
+            );
+          }, 1000);
+        } else {
+          showToast("warn", "Warning", response.data.message);
+        }
       }
     } catch (error: any) {
       console.error("Error updating asset:", error);
