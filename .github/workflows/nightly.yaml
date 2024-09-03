@@ -39,7 +39,7 @@ jobs:
           echo "NIGHTLY_DOCKER_TAG=${NIGHTLY_DOCKER_TAG}" >> "${GITHUB_OUTPUT}"
   deploy:
     needs: build
-    uses: IndustryFusion/GitOpsRepo/.github/workflows/deploy.yaml@main
+    uses: IndustryFusion/GitOpsRepo/.github/workflows/deploy.yaml@ifx-pipeline
     with:
       APPS: ifx-platform
       NAMESPACE: ifx-platform
