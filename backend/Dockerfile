@@ -11,7 +11,7 @@ COPY package*.json ./
 COPY . .
 
 # Expose the port that the application will run on
-EXPOSE 4003
+EXPOSE 4008
 
 # Install application dependencies
 RUN npm install

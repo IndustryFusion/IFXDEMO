@@ -17,7 +17,7 @@ RUN npm install
 COPY . .
 
 # Open the desired port
-EXPOSE 3003
+EXPOSE 3008
 
 # Run the web service on container startup.
 CMD ["npm", "run", "dev"]
