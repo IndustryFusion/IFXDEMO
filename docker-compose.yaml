@@ -21,4 +21,3 @@ services:
     - "3008:3008"
     networks:
       - shared-network
-~                                      
