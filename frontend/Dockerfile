@@ -19,5 +19,15 @@ COPY . .
 # Open the desired port
 EXPOSE 3008
 
-# Run the web service on container startup.
-CMD ["npm", "run", "dev"]
+# Define a build argument with a default value "dev"
+ARG ENV=dev
+
+# Set environment variable
+ENV NODE_ENV=$ENV
+
+# Conditionally run commands based on the ENV argument
+RUN if [ "$ENV" = "prod" ]; then \
+    npm run build; \
+    fi
+
+CMD ["/bin/sh", "-c", "if [ \"$NODE_ENV\" = \"prod\" ]; then npm start; else npm run dev; fi"]
