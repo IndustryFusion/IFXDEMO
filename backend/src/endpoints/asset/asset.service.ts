@@ -125,6 +125,43 @@ export class AssetService {
     }
   }
 
+  async getFilteredData(id: string) {
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+      const dppAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`);
+      
+      const dppTwinAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${id}`);
+      
+      const filteredIds = dppAssetIds.data.map(assetData => {
+        let check = true;
+        dppTwinAssetIds.data.forEach(twinData => {
+          if(assetData.asset_ifric_id == twinData.asset_ifric_id) {
+            check = false;
+          }
+        })
+        if(check){
+          return assetData.asset_ifric_id;
+        }
+      });
+
+      const result = [];
+      for(let i = 0; i < filteredIds.length; i++) {
+        try {
+          const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${filteredIds[i]}`, { headers });
+          result.push(response.data);
+        } catch(err) {
+          continue;
+        }
+      }
+      return result;
+    } catch(err) {
+      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+    }
+  }
+
   async setAssetData(id: string, data: TemplateDescriptionDto) {
     try {
       const headers = {
@@ -207,7 +244,7 @@ export class AssetService {
         const templateProperties = templateData[0].properties;
         for(let key in templateProperties) {
           if(data.properties[key]) {
-            if (key.includes("has")) {
+            if (templateProperties[key].segment == "component") {
               let obj = {
                 type: "Relationship",
                 object: data.properties[key],
@@ -243,7 +280,7 @@ export class AssetService {
               totalCount++;
             }
           } else {
-            if (key.includes("has")) {
+            if (templateProperties[key].segment == "component") {
               let obj = {
                 type: "Relationship",
                 object: "",
@@ -274,11 +311,6 @@ export class AssetService {
                   model: { type: 'Property', value: templateProperties[key].model },
                   unit: templateProperties[key].unit,
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                };
-              } else if (key.includes('iffr')) {
-                result[key] = {
-                  type: "Property",
-                  value: 222
                 };
               } else if(key.includes('asset_status')) {
                 statusKey = key;
@@ -312,6 +344,9 @@ export class AssetService {
 
         const scorpioResponse = await axios.post(this.scorpioUrl, result, { headers });
         if (scorpioResponse.status == 201) {
+          // Create Asset in IFRIC Platform
+          await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
+
           let registryResponse = await axios.post(`${this.registryUrl}/auth/company-asset`, 
             {
               company_ifric_id: data.company_ifric_id,
@@ -323,9 +358,6 @@ export class AssetService {
             return registryResponse.data;
           }
         }
-
-        // Create Asset in IFRIC Platform
-        await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
 
         return {
           id: result.id,
@@ -342,6 +374,25 @@ export class AssetService {
       }
       
     } catch (err) {
+      throw err;
+    }
+  }
+
+  async createAssetInDpp(data: string[]) {
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+      for(let i = 0; i < data.length; i++) {
+        const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${data[i]}`);
+        await axios.post(this.scorpioUrl, response.data, { headers });
+      }
+      return {
+        status: 201,
+        message: "Assets Created Successfully"
+      }
+    } catch(err) {
       throw err;
     }
   }

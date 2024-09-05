@@ -17,11 +17,18 @@
 
 import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException, Req, Res, Session, Query } from '@nestjs/common';
 import { AssetService } from './asset.service';
-import { Request } from 'express';
-
 @Controller('asset')
 export class AssetController {
   constructor(private readonly assetService: AssetService) {}
+
+  @Get('get-filter-data/:id')
+  async getFilteredData(@Param('id') id: string) {
+    try {
+      return await this.assetService.getFilteredData(id);
+    } catch(err) {
+      throw err;
+    }
+  }
 
   @Get()
   async getAssetData(@Query('type') type: string) {
@@ -73,6 +80,20 @@ export class AssetController {
       return {
         success: false,
         message: err.message,
+      };
+    }
+  }
+
+  @Post('create-asset-dpp')
+  async createAssetInDpp(@Body() data: string[]) {
+    try {
+      const response = await this.assetService.createAssetInDpp(data);
+      return response;
+    } catch (err) {
+      console.error("Error in deleteAndRecreateAsset:", err);
+      return {
+        success: false,
+        message: err.response.message,
       };
     }
   }
