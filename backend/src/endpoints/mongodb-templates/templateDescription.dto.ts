@@ -1,4 +1,3 @@
-
 // 
 // Copyright (c) 2024 IB Systems GmbH 
 // 
@@ -14,10 +13,14 @@
 // See the License for the specific language governing permissions and 
 // limitations under the License. 
 // 
-export interface TemplateDto {
-    id: string;
-    title: string;
-    description: string;
-    templateId: string;
-    type:string
+
+import { IcsField } from "../../types/template-fields";
+export interface TemplateDescriptionDto  {
+    type?: string;
+    title?: string;
+    description?: string;
+    company_ifric_id? : string;
+    assetId?:string,
+    templateId?:string
+    properties: IcsField;
 }

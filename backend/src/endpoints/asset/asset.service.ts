@@ -15,13 +15,13 @@
 // 
 
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { TemplateDescriptionDto } from '../templates/dto/templateDescription.dto';
-import { TemplatesService } from '../templates/templates.service';
 import axios from 'axios';
 import * as moment from 'moment';
+import { TemplateDescriptionDto } from '../mongodb-templates/templateDescription.dto';
+import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.service';
 @Injectable()
 export class AssetService {
-  constructor(private readonly templatesService: TemplatesService) { }
+  constructor(private readonly mongoTemplatesService: MongodbTemplatesService) { }
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
   private readonly assetCode = process.env.ASSETS_DEFAULT_CODE;
@@ -29,47 +29,37 @@ export class AssetService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
   private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
-  async getAssetData() {
+  async getAssetData(id: string) {
     try {
       const assetData = [];
-      const templates = await this.templatesService.getTemplates();
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-      for (let i = 0; i < templates.length; i++) {
-        let template = templates[i];
-        let id = Buffer.from(template.id, 'base64').toString('utf-8');
-        const url = this.scorpioUrl + '?type=' + id;
-        const response = await axios.get(url, { headers });
-        if (response.data.length > 0) {
-          assetData.push(...response.data);
+      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`, { headers });
+      if (assetIds.data.length > 0) {
+        for (let i = assetIds.data.length - 1; i >= 0; i--) {
+          let assetId = assetIds.data[i].asset_ifric_id;
+          try {
+            const response = await this.getAssetDataById(assetId);
+            if (Object.keys(response).length > 0) {
+              assetData.push(response);
+            }
+          } catch (err) {
+            if (err.response && err.response.statusCode === 404) {
+              continue;
+            } else {
+              throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+            }
+          }
         }
       }
-      
-      if(assetData.length > 0) {
-        
-        assetData.sort((a, b) => {
-          const aKey = Object.keys(a).find(key => key.includes("creation_date"));
-          const bKey = Object.keys(b).find(key => key.includes("creation_date"));
-          const format = 'DD.MM.YYYY HH:mm:ss';
-          const dateA = moment(a[aKey]?.value, format);
-          const dateB = moment(b[bKey]?.value, format);
-          if (dateA.isBefore(dateB)) {
-            return 1; 
-          } else if (dateA.isAfter(dateB)) {
-            return -1; 
-          } else {
-            return 0; 
-          }
-        });
-      }
-      
       return assetData;
     } catch (err) {
       throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
     }
   }
+
 
   async getAssetDataById(id: string) {
     try {
@@ -132,32 +122,32 @@ export class AssetService {
         'Accept': 'application/ld+json'
       };
       const dppAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`);
-      
+
       const dppTwinAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${id}`);
-      
+
       const filteredIds = dppAssetIds.data.map(assetData => {
         let check = true;
         dppTwinAssetIds.data.forEach(twinData => {
-          if(assetData.asset_ifric_id == twinData.asset_ifric_id) {
+          if (assetData.asset_ifric_id == twinData.asset_ifric_id) {
             check = false;
           }
         })
-        if(check){
+        if (check) {
           return assetData.asset_ifric_id;
         }
       });
 
       const result = [];
-      for(let i = 0; i < filteredIds.length; i++) {
+      for (let i = 0; i < filteredIds.length; i++) {
         try {
           const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${filteredIds[i]}`, { headers });
           result.push(response.data);
-        } catch(err) {
+        } catch (err) {
           continue;
         }
       }
       return result;
-    } catch(err) {
+    } catch (err) {
       throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
     }
   }
@@ -176,24 +166,22 @@ export class AssetService {
       });
 
       const productKey = `${response.data['@context'][1]['@vocab']}product_name`;
-      
+
       let checkUrl = `${this.scorpioUrl}?type=${data.type}&q=${productKey}==%22${data.properties['product_name']}%22`;
       let assetData = await axios.get(checkUrl, { headers });
 
-      let templateData;
       if (!assetData.data.length || data.assetId) {
         let result;
-        
+
         if (data.assetId) {
           result = {
             "@context": this.context,
             "id": data.assetId,
             "type": data.type
           };
-          templateData = await this.templatesService.getTemplateById(id);
+
         } else {
           let assetCodeArr = this.assetCode.split('-');
-        
           try {
             let ifricResponse = await axios.post(`${this.icidUrl}/asset`, {
               dataspace_code: assetCodeArr[0],
@@ -214,21 +202,11 @@ export class AssetService {
                 "message": ifricResponse.data.message || "Failed to generate asset ID"
               };
             }
-            
+
             result = {
               "@context": this.context,
               "id": ifricResponse.data.urn_id,
               "type": data.type
-            };
-
-            templateData = await this.templatesService.getTemplateById(id);
-            
-            if (!templateData || templateData.length === 0) {
-              return {
-                "success": false,
-                "status": 404,
-                "message": "Template not found"
-              };
             }
 
           } catch (error) {
@@ -239,12 +217,21 @@ export class AssetService {
             };
           }
         }
+        const templateData = await this.mongoTemplatesService.getTemplateByMongoId(atob(id));
+
+        if (!templateData || templateData.length === 0) {
+          return {
+            "success": false,
+            "status": 404,
+            "message": "Template not found"
+          };
+        }
 
         let statusCount = -1, totalCount = -2, statusKey = '';
-        const templateProperties = templateData[0].properties;
-        for(let key in templateProperties) {
-          if(data.properties[key]) {
-            if (templateProperties[key].segment == "component") {
+        const templateProperties = templateData.properties;
+        for (let key in templateProperties) {
+          if (data.properties[key]) {
+            if (templateProperties[key].segment === "component") {
               let obj = {
                 type: "Relationship",
                 object: data.properties[key],
@@ -257,7 +244,7 @@ export class AssetService {
               result[key] = obj;
               continue;
             } else {
-              if(key.includes('template')){
+              if (key.includes('template')) {
                 result[key] = {
                   type: "Property",
                   value: templateProperties[key]['default'],
@@ -267,6 +254,9 @@ export class AssetService {
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                 };
               } else {
+                if (key.includes('asset_status')) {
+                  statusKey = key;
+                }
                 result[key] = {
                   type: "Property",
                   value: data.properties[key],
@@ -280,7 +270,7 @@ export class AssetService {
               totalCount++;
             }
           } else {
-            if (templateProperties[key].segment == "component") {
+            if (templateProperties[key].segment === "component") {
               let obj = {
                 type: "Relationship",
                 object: "",
@@ -294,16 +284,18 @@ export class AssetService {
               continue;
             } else {
               let emptyValue;
-              if(templateProperties[key].type == 'number'){
+              if (templateProperties[key].type == 'number') {
                 emptyValue = 0;
-              } else if (templateProperties[key].type == 'object'){
+              } else if (templateProperties[key].type == 'object') {
                 emptyValue = 'NULL';
-              } else if (templateProperties[key].type == 'array'){
+              } else if (templateProperties[key].type == 'array') {
                 emptyValue = ['NULL'];
+              } else if (templateProperties[key].type == 'real') {
+                emptyValue = 0;
               } else {
                 emptyValue = 'NULL';
               }
-              if(key.includes('template')){
+              if (key.includes('template')) {
                 result[key] = {
                   type: "Property",
                   value: templateProperties[key]['default'],
@@ -312,9 +304,22 @@ export class AssetService {
                   unit: templateProperties[key].unit,
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                 };
-              } else if(key.includes('asset_status')) {
+              } else if (templateProperties[key].segment === "realtime") {
+                result[key] = {
+                  type: "Property",
+                  value: 222,
+                  segment: { type: 'Property', value: templateProperties[key].segment },
+                  model: { type: 'Property', value: templateProperties[key].model },
+                  unit: templateProperties[key].unit,
+                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+                };
+              } else if (key.includes('asset_status')) {
                 statusKey = key;
-              } else {
+              }
+              // else if(key.includes('required')) {
+              //   continue;
+              // } 
+              else {
                 result[key] = {
                   type: "Property",
                   value: emptyValue,
@@ -328,9 +333,9 @@ export class AssetService {
             }
           }
         }
-      
+
         let statusValue: string;
-        if(statusCount === totalCount) {
+        if (statusCount === totalCount) {
           statusValue = "complete";
         } else {
           statusValue = "incomplete";
@@ -339,26 +344,25 @@ export class AssetService {
           type: "Property",
           value: statusValue,
           segment: { type: 'Property', value: templateProperties[statusKey].segment },
-          model: {type: 'Property', value: templateProperties[statusKey].model },
+          model: { type: 'Property', value: templateProperties[statusKey].model },
         };
 
+        delete result.required;
+        result = JSON.stringify(result);
         const scorpioResponse = await axios.post(this.scorpioUrl, result, { headers });
+        result = JSON.parse(result);
         if (scorpioResponse.status == 201) {
-          // Create Asset in IFRIC Platform
-          await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
-
-          let registryResponse = await axios.post(`${this.registryUrl}/auth/company-asset`, 
+          let registryResponse = await axios.post(`${this.registryUrl}/auth/company-asset`,
             {
               company_ifric_id: data.company_ifric_id,
               asset_ifric_id: result.id
             },
           );
-        
+
           if (!registryResponse.data.success) {
             return registryResponse.data;
           }
         }
-
         return {
           id: result.id,
           status: scorpioResponse.status,
@@ -372,28 +376,60 @@ export class AssetService {
           "message": "Product Name Already Exists"
         };
       }
-      
+
     } catch (err) {
-      throw err;
+      throw new Error(`Error Fetching Company Owner Assets: ${err.message}`);
     }
   }
 
-  async createAssetInDpp(data: string[]) {
+  async createAssetInPdt(company_ifric_id: string, data: string[]) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-      for(let i = 0; i < data.length; i++) {
-        const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${data[i]}`);
-        await axios.post(this.scorpioUrl, response.data, { headers });
-      }
+      for (let i = 0; i < data.length; i++) {
+        const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${data[i]}`, { headers });
+        console.log("IFRIC scorpio:", response.data);
+        if (response.data) {
+          try {
+            response.data
+            //const responseModified = JSON.stringify(response.data);
+            const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
+            console.log("IFX post scorpio:", reponsePDT);
+
+            if (reponsePDT.status == 201) {
+              let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+                {
+                  owner_company_ifric_id: company_ifric_id,
+                  manufacturer_ifric_id: company_ifric_id,
+                  asset_ifric_id: data[i],
+                },
+              );
+
+              console.log("ComoanyTwin:", registryResponse);
+              if (!registryResponse.data) {
+                console.log("Failed company twin mapping:", i);
+                throw new Error(`Failed company twin mapping ${i}`);
+              }
+            } else {
+              console.log("Asset creation failed for index:", i);
+              continue;
+            }
+          } catch (error) {
+            console.log("IFX post scorpio:", error);
+          }} else {
+            console.log("Asset not found in IFRIC scorpio", i);
+            continue;
+          }
+        }
+      
       return {
         status: 201,
         message: "Assets Created Successfully"
       }
-    } catch(err) {
-      throw err;
+    } catch (err) {
+      throw new Error(`Error during Asset cretion: ${err.message}`);
     }
   }
 
@@ -405,21 +441,21 @@ export class AssetService {
       };
       let flag = true;
       const productKey = Object.keys(data.updatedData).find(key => key.includes("product_name"));
-      if(productKey) {
+      if (productKey) {
         let productName = data.updatedData[productKey];
         let checkUrl = `${this.scorpioUrl}?type=${data.updatedData.type}&q=${productKey}==%22${productName}%22`;
         let assetData = await axios.get(checkUrl, { headers });
 
-        if(assetData.data.length) {
+        if (assetData.data.length) {
           flag = false;
         }
       }
-      if(flag) {
+      if (flag) {
         let updatedData = {};
         let assetData = await this.getAssetDataById(id);
         Object.keys(data.updatedData).forEach(key => {
           const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key));
-          if(actualKey !== undefined) {
+          if (actualKey !== undefined) {
             updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
           }
         });
@@ -446,7 +482,7 @@ export class AssetService {
       throw err;
     }
   }
-  
+
   async deleteAssetById(id: string, companyIfricId: string) {
     try {
       const headers = {
@@ -462,7 +498,7 @@ export class AssetService {
       // Delete asset in IFRIC Platform
       const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
       await axios.delete(ifricPlatformUrl, { headers });
-      
+
       return {
         status: response.status,
         data: response.data
