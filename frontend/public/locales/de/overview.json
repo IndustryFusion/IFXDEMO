@@ -20,5 +20,8 @@
     "cancel": "Stornieren",
     "relationCommand": "Verwenden Sie Factory, um Beziehungen zu verwalten.",
     "qrCode":"QR-Code",
-    "actions":"Aktionen"
+    "actions":"Aktionen",
+    "ifricSerialNumber":"IFRIC Seriennummer",
+    "assetCategory":"Anlagenklasse",
+    "createDataTwin":"Erstellen eines Datenzwillings"
 }

@@ -20,5 +20,8 @@
     "cancel": "Cancel",
     "relationCommand": "Use Factory Manager to manage relationships.",
     "qrCode": "QR Code",
-    "actions": "Actions"
+    "actions": "Actions",
+    "ifricSerialNumber":"IFRIC Serial Number",
+    "assetCategory":"Asset Category",
+    "createDataTwin":"Create Data Twin"
 }
