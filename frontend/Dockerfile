@@ -1,33 +1,28 @@
-# Use the official lightweight Node.js 16 image.
-# https://hub.docker.com/_/node
+# Use the official Node.js 20 image (or change to 18/16 if required).
 FROM node:20-alpine
 
-# Create and change to the app directory.
+# Set the working directory inside the container
 WORKDIR /usr/src/app
 
-# Copy application dependency manifests to the container image.
-# A wildcard is used to ensure both package.json AND package-lock.json are copied.
-# Copying this separately prevents re-running npm install on every code change.
+# Copy package.json and package-lock.json to leverage Docker caching
 COPY package*.json ./
 
-# Install production dependencies.
-RUN npm install
-
-# Copy local code to the container image.
+# Install dependencies (use --production for production builds)
+ARG ENV=dev
+RUN npm install;
+RUN npm i sharp;
+# Copy the rest of the application source code
 COPY . .
 
-# Open the desired port
+# Expose the port your app runs on
 EXPOSE 3008
 
-# Define a build argument with a default value "dev"
-ARG ENV=dev
-
-# Set environment variable
-ENV NODE_ENV=$ENV
-
-# Conditionally run commands based on the ENV argument
+# Run the build for production
 RUN if [ "$ENV" = "prod" ]; then \
     npm run build; \
     fi
 
-CMD ["/bin/sh", "-c", "if [ \"$NODE_ENV\" = \"prod\" ]; then npm start; else npm run dev; fi"]
+ENV ENV=$ENV
+
+# Use the appropriate startup command based on the environment
+CMD ["sh", "-c", "if [ \"$ENV\" = \"prod\" ]; then npm run start; else npm run dev; fi"]
