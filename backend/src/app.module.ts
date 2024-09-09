@@ -18,27 +18,21 @@ import * as dotenv from 'dotenv';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { TemplatesController } from './endpoints/templates/templates.controller';
 import { AuthController } from './endpoints/auth/auth.controller';
 import { AssetController } from './endpoints/asset/asset.controller';
-import { FileController } from './endpoints/file/file.controller';
-import { TemplatesService } from './endpoints/templates/templates.service';
 import { AuthService } from './endpoints/auth/auth.service';
 import { AssetService } from './endpoints/asset/asset.service';
-import { FileService } from './endpoints/file/file.service';
-import { ModelObjectService } from './endpoints/model-object/model-object.service';
-import { ModelObjectController } from './endpoints/model-object/model-object.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import {
   ModelObject,
   ModelObjectSchema,
 } from './endpoints/schemas/model-object.schema';
-import { ErpService } from './endpoints/erp/erp.service';
-import { ErpController } from './endpoints/erp/erp.controller';
 import { Erp, ErpSchema } from './endpoints/schemas/erp.schema';
 import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './endpoints/auth/constants';
 import { MongodbTemplatesModule } from './endpoints/mongodb-templates/mongodb-templates.module';
+import { MongodbTemplatesService } from './endpoints/mongodb-templates/mongodb-templates.service';
+import { MongodbTemplatesController } from './endpoints/mongodb-templates/mongodb-templates.controller';
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
 @Module({
@@ -57,21 +51,15 @@ const mongoURI = process.env.MONGO_URL;
   ],
   controllers: [
     AppController,
-    TemplatesController,
     AuthController,
     AssetController,
-    FileController,
-    ModelObjectController,
-    ErpController,
+    MongodbTemplatesController
   ],
   providers: [
     AppService,
-    TemplatesService,
     AuthService,
     AssetService,
-    FileService,
-    ModelObjectService,
-    ErpService,
+    MongodbTemplatesService
   ],
 })
 export class AppModule {}

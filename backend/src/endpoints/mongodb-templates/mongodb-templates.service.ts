@@ -22,14 +22,14 @@ const templateSandboxUrl = process.env.TEMPLATE_SANDBOX_BACKEND_URL;
 
 @Injectable()
 export class MongodbTemplatesService {
-  constructor() {}
+  constructor() { }
 
   async getTemplates() {
     try {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
       return response.data;
     } catch (error) {
-        throw new NotFoundException('Failed to fetch templates');
+      throw new NotFoundException('Failed to fetch templates');
     }
   }
 
@@ -38,7 +38,16 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/${id}`);
       return response.data;
     } catch (error) {
-        throw new NotFoundException(`Template with ID ${id} not found`);
+      throw new NotFoundException(`Template with ID ${id} not found` +  error);
     }
-  } 
+  }
+
+  async getTemplateByMongoId(id: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/mongo/${id}`);
+      return response.data;
+    } catch (error) {
+      throw new NotFoundException(`Template with ID ${id} not found` +  error);
+    }
+  }
 }

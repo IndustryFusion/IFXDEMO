@@ -30,14 +30,10 @@ export class AssetController {
     }
   }
 
-  @Get()
-  async getAssetData(@Query('type') type: string) {
+  @Get('/company-specific/:id')
+  async getAssetData(@Param('id') id: string) {
     try {
-      if (type) {
-        return this.getAssetByType(type);
-      } else {
-      return await this.assetService.getAssetData();
-      }
+      return await this.assetService.getAssetData(id);
     } catch (err) {
       throw new NotFoundException();
     }
@@ -84,16 +80,16 @@ export class AssetController {
     }
   }
 
-  @Post('create-asset-dpp')
-  async createAssetInDpp(@Body() data: string[]) {
+  @Post('create-asset-pdt/:id')
+  async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[]) {
     try {
-      const response = await this.assetService.createAssetInDpp(data);
+      const response = await this.assetService.createAssetInPdt(company_ifric_id, data);
       return response;
     } catch (err) {
-      console.error("Error in deleteAndRecreateAsset:", err);
+      console.error("Error in createAsset:", err);
       return {
         success: false,
-        message: err.response.message,
+        message: err,
       };
     }
   }
