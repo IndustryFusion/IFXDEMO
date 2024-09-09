@@ -1,0 +1,106 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+
+body {
+  font-family: "League Spartan", sans-serif;
+}
+
+.card-container {
+  width: 95%;
+}
+
+.asset-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.asset-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+  /* background-color: #f8f9fa; */
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.asset-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.asset-image-placeholder {
+  width: 100px;
+  height: 100px;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.product-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.serial-number {
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.create-data-twin {
+  font-size: 0.9rem;
+  color: #000000;
+  cursor: pointer;
+}
+
+.create-data-twin img {
+  width: 20px;
+  height: 20px;
+}
+
+.asset-info {
+  margin-bottom: 0.5rem;
+}
+
+.asset-info img {
+  width: 20px;
+  height: 20px;
+}
+
+.info-label {
+  font-weight: 600;
+  margin-right: 0.5rem;
+  color: #495057;
+}
+
+.info-value {
+  color: #6c757d;
+}
+
+@media screen and (max-width: 768px) {
+  .col-12.md\:col-6.lg\:col-4 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  .col-12.md\:col-6.lg\:col-4 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media screen and (min-width: 1025px) {
+  .col-12.md\:col-6.lg\:col-4 {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+}

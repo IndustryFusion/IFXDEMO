@@ -19,7 +19,7 @@ import { Asset } from "@/interfaces/assetTypes";
 import axios from "axios";
 import {EClassProperty,EClassResponse,FilteredEClassData} from "../interfaces/e-class"
 import { FilteredGeneralDataSchema } from "@/interfaces/schema-general";
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || "";
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 
 export const getCompanyIfricId = (): string => {
   if (typeof window !== 'undefined' && localStorage.getItem('company_ifric_id')) {
@@ -56,7 +56,7 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
 
 export  const fetchAssets = async () => {
   try {
-    const response = await axios.get(BACKEND_API_URL + "/asset", {
+    const response = await axios.get(BACKEND_API_URL + "/asset/get-filter-data/urn:ifric:ifx-eu-com-nap-6ab7cb06-bbe0-5610-878f-a9aa56a632ec", {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"
