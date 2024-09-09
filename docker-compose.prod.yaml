@@ -1,0 +1,27 @@
+version: '3.8'
+
+networks:
+  shared-network:
+    external: true
+
+services:
+  pp-backend:
+    image: ${DOCKER_PREFIX:-ifx40}/ifx-platform-backend:${DOCKER_TAG:-latest}
+    build:
+      context: ./backend
+      args:
+        ENV: prod
+    ports:
+    - "4008:4008"
+    networks:
+      - shared-network
+  pp-frontend:
+    image: ${DOCKER_PREFIX:-ifx40}/ifx-platform-frontend:${DOCKER_TAG:-latest}
+    build:
+      context: ./frontend
+      args:
+        ENV: prod
+    ports:
+    - "3008:3008"
+    networks:
+      - shared-network
