@@ -29,6 +29,7 @@ export const fetchAssetsRedux = createAsyncThunk(
       }
     );
     const responseData = mapBackendDataToAsset(response.data);
+    
     console.log("redux assets ",responseData)
     return responseData;
   }
