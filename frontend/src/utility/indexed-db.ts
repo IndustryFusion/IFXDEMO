@@ -81,38 +81,41 @@ export async function storeAccessGroup(accessGroup: any) {
     }
 }
 
-export async function getAccessGroup(callback: (data: any) => void) {
+export async function getAccessGroup(): Promise<any> {
     try {
         const db = await openDatabase();
         await ensureObjectStore(db, "accessGroupStore");
         const transaction = db.transaction(["accessGroupStore"], "readonly");
         const objectStore = transaction.objectStore("accessGroupStore");
 
-        const request = objectStore.get("accessGroup");
-
-        request.onsuccess = function () {
-            const result = request.result;
-            if (result && result.data) {
-                callback(result.data);
-            } else {
-                console.error("No access group data found");
-            }
-        };
-
-        request.onerror = function (event) {
-            console.error("Error retrieving access group data: " + (event.target as IDBRequest).error);
-        };
+        return new Promise((resolve, reject) => {
+            const request = objectStore.get("accessGroup");
+            request.onsuccess = function () {
+                const result = request.result;
+                if (result && result.data) {
+                    resolve(result.data);
+                } else {
+                    console.error("No access group data found");
+                    resolve(null);
+                }
+            };
+            request.onerror = function (event) {
+                console.error("Error retrieving access group data: " + (event.target as IDBRequest).error);
+                reject(new Error("Failed to retrieve access group data"));
+            };
+        });
     } catch (error) {
         console.error(error);
+        throw error;
     }
 }
 
 export async function getAccessGroupId(): Promise<string | null> {
     try {
         const db = await openDatabase();
-        await ensureObjectStore(db, "accessGroupStore");
-        const transaction = db.transaction(["accessGroupStore"], "readonly");
-        const objectStore = transaction.objectStore("accessGroupStore");
+        await ensureObjectStore(db, "accessGroup");
+        const transaction = db.transaction(["accessGroup"], "readonly");
+        const objectStore = transaction.objectStore("accessGroup");
 
         return new Promise((resolve, reject) => {
             const request = objectStore.get("accessGroup");
@@ -138,6 +141,7 @@ export async function getAccessGroupId(): Promise<string | null> {
 
 export const fetchAccessGroupId = async () => {
     const id = await getAccessGroupId();
+    console.log("getAccessGroupId",id)
     if (id) {
         const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${id}`);
         if (response.data) {

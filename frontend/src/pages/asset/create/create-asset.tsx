@@ -34,7 +34,7 @@ import { FileLoadingState, Property, Schema } from '@/interfaces/assetTypes';
 import { ListBox } from 'primereact/listbox';
 import '@/styles/create-form.css'; 
 dotenv.config();
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || '';
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
 const CreateAssetForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -240,7 +240,9 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                           router,
                           API_URL,
                           currentTemplateID,
-                          assetCategory
+                          assetCategory,
+                          selectedNode.data.id
+                          
                         )
                       }
                     >

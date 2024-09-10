@@ -49,7 +49,7 @@ import { FaQrcode } from "react-icons/fa";
 import "../../../styles/create-form.css"
 import {getAccessGroup ,fetchAccessGroupId } from "@/utility/indexed-db";
 import { getCompanyIfricId } from "@/utility/asset";
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 const AssetEdit = () => {
   const router = useRouter();

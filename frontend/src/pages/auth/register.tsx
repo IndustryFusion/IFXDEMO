@@ -14,23 +14,10 @@
 // limitations under the License.
 //
 
-import React, { useRef } from "react";
 import RegisterForm from "@/components/auth/registration-form";
-import { Toast } from "primereact/toast";
-import "../../styles/register.css";
 
-const RegisterPage: React.FC = () => {
-    const toast = useRef<Toast>(null);
-
-    return (
-        <div className="registration-container">
-            <Toast ref={toast} />
-            <div className="registration-form">
-                <RegisterForm toast={toast} />
-            </div>
-            <div className="registration-image"></div>
-        </div>
-    );
-};
+function RegisterPage() {
+  return <RegisterForm />;
+}
 
 export default RegisterPage;

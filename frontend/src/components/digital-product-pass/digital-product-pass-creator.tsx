@@ -33,7 +33,7 @@ import axios from 'axios';
 import "../../styles/digital-pass-generator.css";
 import "../../styles/edit-asset.css";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 interface QrCodeCreatorProps {
   responseId: string | null;

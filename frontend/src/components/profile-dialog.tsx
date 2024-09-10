@@ -17,11 +17,11 @@
 import { startTimer } from "@/redux/auth/authSlice";
 import { RootState } from "@/redux/store";
 import { Dialog } from "primereact/dialog";
-import { Dispatch, SetStateAction, useEffect, useRef } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Button } from "primereact/button";
 import { logout } from "@/services/auth/auth-service";
-import { clearIndexedDbOnLogout } from "@/utility/indexed-db";
+import { clearIndexedDbOnLogout, getAccessGroup } from "@/utility/indexed-db";
 import { showToast } from "@/utility/toast";
 import router from "next/router";
 import { Toast } from "primereact/toast";
@@ -31,22 +31,35 @@ interface ProfileDialogProps {
     setProfileDetailProp: Dispatch<SetStateAction<boolean>>;
 }
 
-
-const ProfileDialog: React.FC<ProfileDialogProps> = ({ profileDetailProp,
-    setProfileDetailProp
+const ProfileDialog: React.FC<ProfileDialogProps> = ({ 
+    profileDetailProp,
+    setProfileDetailProp 
 }) => {
-
     const timerValue = useSelector((state: RootState) => state.auth.timerValue);
     const dispatch = useDispatch();
     const toast = useRef<Toast>(null);
+    const [userData, setUserData] = useState<any>(null);
 
     useEffect(() => {
-      
+        const fetchUserData = async () => {
+            try {
+                const data = await getAccessGroup();
+                if (data) {
+                    setUserData(data);
+                }
+            } catch (error) {
+                console.error("Error fetching user data:", error);
+            }
+        };
+
+        fetchUserData();
+
         const timerId = setInterval(() => {
-            dispatch(startTimer()); 
+            dispatch(startTimer());
         }, 1000);
+
         return () => clearInterval(timerId);
-    }, [dispatch])
+    }, [dispatch]);
 
     const formatTime = (seconds: any) => {
         const h = Math.floor(seconds / 3600);
@@ -55,19 +68,15 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({ profileDetailProp,
         return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     };
 
-   // we will move these localeStorage things to indexedDB later
-    const user_name = localStorage.getItem("user_name");
-    const user_email = localStorage.getItem("user_email")
     const handleLogout = async () => {
         try {
-            if (user_email) {
-                await logout(user_email);
+            if (userData && userData.user_email) {
+                await logout(userData.user_email);
                 await clearIndexedDbOnLogout();
-                localStorage.clear();
                 showToast(toast, 'success', 'Logout Successful', 'You have been logged out');
                 setTimeout(() => {
                     router.push('/auth/login');
-                },500);
+                }, 500);
             } else {
                 showToast(toast, 'error', 'Logout Failed', 'User email not found');
             }
@@ -76,23 +85,34 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({ profileDetailProp,
             showToast(toast, 'error', 'Logout Failed', 'An error occurred during logout');
         }
     };
+
     return (
-        <div className=" flex justify-content-center">
-            <Dialog visible={profileDetailProp} modal
+        <div className="flex justify-content-center">
+            <Dialog 
+                visible={profileDetailProp} 
+                modal
                 header="Profile Details"
-                draggable={false} resizable={false}
+                draggable={false} 
+                resizable={false}
                 style={{ width: '40rem' }}
-                onHide={() => setProfileDetailProp(false)}>
-                <p>User Name : {user_name}</p>
-                <p>User Email : {user_email}</p>
-                <p className="mt-0" style={{ color: "green", fontSize: "13px" }}>Login Since: {formatTime(timerValue)}</p>
-                <Button label="Logout" 
-                    className="bg-black-alpha-90 text-white hover:bg-black-alpha-80 border-none"
-                    onClick={handleLogout}
-                />
+                onHide={() => setProfileDetailProp(false)}
+            >
+                {userData ? (
+                    <>
+                        <p>User Name: {userData.user_name}</p>
+                        <p>User Email: {userData.user_email}</p>
+                        <Button 
+                            label="Logout"
+                            className="bg-black-alpha-90 text-white hover:bg-black-alpha-80 border-none"
+                            onClick={handleLogout}
+                        />
+                    </>
+                ) : (
+                    <p>Loading user data...</p>
+                )}
             </Dialog>
         </div>
-    )
-}
+    );
+};
 
 export default ProfileDialog;

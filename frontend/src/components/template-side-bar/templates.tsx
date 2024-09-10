@@ -48,7 +48,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
       const parsedData = template.parsedData || template;
       return {
         key: template.id,
-        label: (parsedData.title || template.title || "Unnamed Template").replace("template", "").trim(),
+        label: (parsedData.title || template.title || "Unnamed Template"),
         data: { type: "template", ...template, parsedData },
         selectable: true,
       };

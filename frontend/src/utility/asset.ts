@@ -19,15 +19,19 @@ import { Asset } from "@/interfaces/assetTypes";
 import axios from "axios";
 import {EClassProperty,EClassResponse,FilteredEClassData} from "../interfaces/e-class"
 import { FilteredGeneralDataSchema } from "@/interfaces/schema-general";
+import { getAccessGroup } from "./indexed-db";
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 
-export const getCompanyIfricId = (): string => {
-  if (typeof window !== 'undefined' && localStorage.getItem('company_ifric_id')) {
-    return localStorage.getItem('company_ifric_id') as string;
+export const getCompanyIfricId = async (): Promise<string> => {
+  try {
+    const accessGroup = await getAccessGroup();
+    console.log("accessGroup",accessGroup)
+    return accessGroup?.data?.company_ifric_id || "";
+  } catch (error) {
+    console.error("Error fetching company IFRIC ID:", error);
+    return "";
   }
-  return "";
 };
-
   // Function to map the backend data to the Asset structure
 export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
   return backendData.map((item: any) => {

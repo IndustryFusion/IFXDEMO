@@ -14,26 +14,65 @@
 // limitations under the License.
 //
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import Image from "next/image";
 import "../../styles/recover-password.css";
 import { Password } from "primereact/password";
-import { Button } from "primereact/button";
-import { Dialog } from "primereact/dialog";
+import { Divider } from "primereact/divider";
 import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
+import { validateEmail, validatePassword } from "../../utility/validationUtils";
+import Link from "next/link";
 import { MdLockReset } from "react-icons/md";
+import "../../app/globals.css";
+import { recoverPassword } from "@/services/auth/auth-service";
 
 function RecoverPasswordForm() {
   const router = useRouter();
-  const [visible, setVisible] = useState(false);
   const [formValues, setFormValues] = useState({
     email: "",
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
+  //backend form validation starts
+  const [messageInfo, setMessageInfo] = useState<{
+    severity: "success" | "error" | undefined;
+    text: string;
+  }>({ severity: undefined, text: "" });
+
+  const showMessage = (severity: "success" | "error", text: string) => {
+    setMessageInfo({ severity, text });
+  };
+  //backend form validation ends
+
+  //frontend form validation starts
+  const [passwordMismatch, setPasswordMismatch] = useState<string>("");
+  const [emailError, setEmailError] = useState<string>("");
+  const [passwordError, setPasswordError] = useState<string>("");
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const { email } = router.query;
+    if (email && typeof email === "string") {
+      setFormValues((prev) => ({ ...prev, email: decodeURIComponent(email) }));
+    }
+  }, [router.query]);
+
+  const handleEmailBlur = () => {
+    if (formValues.email) {
+      setEmailError(validateEmail(formValues.email));
+    }
+  };
+
+  const handlePasswordBlur = () => {
+    if (formValues.newPassword) {
+      setPasswordError(validatePassword(formValues.newPassword));
+      validatePasswords();
+    }
+  };
 
   const handleChange = (e: any) => {
     const { name, value } = e.target;
@@ -46,14 +85,31 @@ function RecoverPasswordForm() {
       formValues.confirmPassword &&
       formValues.newPassword !== formValues.confirmPassword
     ) {
-      setError("New Password and Confirm Password do not match!");
+      setPasswordMismatch("New Password and Confirm Password do not match!");
     } else {
-      setError("");
+      setPasswordMismatch("");
     }
   };
+  //frontend form validation ends
+  const footer = (
+    <>
+      <Divider />
+      <p className="mt-2">Suggestions</p>
+      <ul className="pl-2 ml-2 mt-0 line-height-3">
+        <li>Minimum 8 characters</li>
+        <li>At least one number</li>
+        <li>At least one special character</li>
+      </ul>
+    </>
+  );
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    if (emailError || passwordError || passwordMismatch) {
+      showMessage("error", "Please fix the errors before proceeding!");
+      return;
+    }
 
     // Check if new and confirm passwords match
     if (formValues.newPassword !== formValues.confirmPassword) {
@@ -61,31 +117,45 @@ function RecoverPasswordForm() {
       return;
     }
 
-    // Simulate backend values
-    const simulatedBackend = {
-      email: "test@test.com",
-      currentPassword: "test123",
-    };
-
-    if (formValues.email !== simulatedBackend.email) {
-      setError("Invalid email, please enter your email correctly.");
-    } else if (
-      formValues.currentPassword !== simulatedBackend.currentPassword
+    if (
+      !formValues.email ||
+      !formValues.currentPassword ||
+      !formValues.newPassword
     ) {
-      setError(
-        "Invalid current password, please enter your current password correctly."
-      );
-    } else {
-      console.log(formValues);
-      setError("");
-      setVisible(true);
+      setError("Please fill in all required fields.");
+      return;
+    }
 
-      setFormValues({
-        email: "",
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
+    try {
+      const result = await recoverPassword(
+        formValues.email,
+        formValues.currentPassword,
+        formValues.newPassword
+      );
+
+      if (result.success && result.status === 200) {
+        setError("");
+        setVisible(true);
+        setFormValues({
+          email: "",
+          currentPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        });
+        showMessage("success", "Password upadted successful!");
+        setTimeout(() => {
+          router.push(`/auth/login`);
+        }, 1000);
+      } else {
+        setError(
+          result.message || "Failed to update password. Please try again."
+        );
+      }
+    } catch (error) {
+      console.error("Error updating password:", error);
+      setError(
+        "An error occurred while updating the password. Please try again."
+      );
     }
   };
 
@@ -93,7 +163,15 @@ function RecoverPasswordForm() {
     <section className="section_reset_password">
       <div className="page-wrapper">
         <div className="padding-global">
-          <div className="form_wrapper">
+          <div className="form_cover">
+            <div className="logo_wrapper">
+              <Image
+                src="/auth/ifric_auth_page_logo.png"
+                alt="Ifric logo"
+                height={30}
+                width={126}
+              ></Image>
+            </div>
             <div className="text-align-center">
               <div className="title_wrapper">
                 <MdLockReset className="reset_icon" />
@@ -105,72 +183,102 @@ function RecoverPasswordForm() {
               </div>
             </div>
             <div className="spacer-medium"></div>
-            <form onSubmit={handleSubmit}>
-              {error && <Message severity="error" text={error} />}
-              <div className="form_field">
-                <InputText
-                  type="email"
-                  name="email"
-                  placeholder="Email Address*"
-                  autoComplete="email"
-                  required
-                  value={formValues.email}
-                  onChange={handleChange}
+            <form onSubmit={handleSubmit} className="p-fluid form-container">
+              {messageInfo.text && (
+                <Message
+                  severity={messageInfo.severity}
+                  text={messageInfo.text}
                 />
+              )}
+              <div className="form_field">
+                <div className="p-field p-float-label">
+                  <InputText
+                    type="email"
+                    id="email"
+                    name="email"
+                    autoComplete="email"
+                    value={formValues.email}
+                    onChange={handleChange}
+                    onBlur={handleEmailBlur}
+                    required
+                  />
+                  <label htmlFor="email">Email Address*</label>
+                </div>
+                {emailError && (
+                  <label htmlFor="email" className="error_message">
+                    {emailError}
+                  </label>
+                )}
               </div>
               <div className="form_field">
-                <Password
-                  name="currentPassword"
-                  toggleMask
-                  feedback={false}
-                  placeholder="Current / Temporary Password*"
-                  required
-                  value={formValues.currentPassword}
-                  onChange={handleChange}
-                />
+                <div className="p-field p-float-label">
+                  <Password
+                    name="currentPassword"
+                    inputId="current-password"
+                    toggleMask
+                    feedback={false}
+                    required
+                    value={formValues.currentPassword}
+                    onChange={handleChange}
+                  />
+                  <label htmlFor="current-password">
+                    Current / Temporary Password*
+                  </label>
+                </div>
               </div>
               <div className="form_field">
-                <Password
-                  name="newPassword"
-                  toggleMask
-                  placeholder="New Password*"
-                  required
-                  value={formValues.newPassword}
-                  onChange={handleChange}
-                  onBlur={validatePasswords}
-                />
+                <div className="p-field p-float-label">
+                  <Password
+                    name="newPassword"
+                    toggleMask
+                    inputId="new-password"
+                    required
+                    header={""}
+                    footer={footer}
+                    value={formValues.newPassword}
+                    onChange={handleChange}
+                    onBlur={handlePasswordBlur}
+                  />
+                  <label htmlFor="new-password">New Password*</label>
+                </div>
+                {passwordError && (
+                  <label htmlFor="email" className="error_message">
+                    {passwordError}
+                  </label>
+                )}
               </div>
               <div className="form_field">
-                <Password
-                  name="confirmPassword"
-                  toggleMask
-                  feedback={false}
-                  placeholder="Confirm New Password*"
-                  required
-                  value={formValues.confirmPassword}
-                  onChange={handleChange}
-                  onBlur={validatePasswords}
-                />
+                <div className="p-field p-float-label">
+                  <Password
+                    name="confirmPassword"
+                    toggleMask
+                    inputId="confirm-password"
+                    feedback={false}
+                    required
+                    value={formValues.confirmPassword}
+                    onChange={handleChange}
+                    onBlur={validatePasswords}
+                  />
+                  <label htmlFor="confirm-password">
+                    Confirm New Password*
+                  </label>
+                </div>
+                {passwordMismatch && (
+                  <label htmlFor="confirm-password" className="error_message">
+                    {passwordMismatch}
+                  </label>
+                )}
               </div>
-              <Button label="Submit" type="submit" />
+              <button className="action_button" type="submit">
+                Submit
+              </button>
             </form>
             <div className="spacer-small"></div>
-            <a href="/auth/login" className="text_link">
-              Go back to login
-            </a>
-            <Dialog
-              visible={visible}
-              header="Password updated"
-              modal
-              onHide={() => setVisible(false)}
-            >
-              <div className="reset_successful_popup">
-                <Button
-                  label="Go back and login again"
-                  onClick={() => router.push("/auth/login")}
-                />
-              </div>
-            </Dialog>
+            <div className="flex_center">
+              <Link href="/auth/login" className="text_link">
+                Go back to login
+              </Link>
+            </div>
           </div>
         </div>
       </div>

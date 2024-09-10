@@ -16,7 +16,7 @@
 
 import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const api = axios.create({
     baseURL: API_URL,
 });

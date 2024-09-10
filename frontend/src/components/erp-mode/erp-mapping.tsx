@@ -10,7 +10,7 @@ import { showToast } from "@/utility/toast";
 import { useRouter } from "next/router";
 import { Checkbox } from "primereact/checkbox";
 import {getCompanyIfricId} from "@/utility/asset"
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 interface MappedField {
   id: number;

@@ -41,7 +41,7 @@ import { useDispatch } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup  } from "@/utility/indexed-db";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 type ExpandValue = {
   [key: string]: boolean;
 };

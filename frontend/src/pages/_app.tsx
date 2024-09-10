@@ -14,8 +14,7 @@
 // See the License for the specific language governing permissions and 
 // limitations under the License. 
 // 
-
-import {AppProps} from "next/app"
+import { AppProps } from "next/app";
 import "primereact/resources/primereact.min.css";
 import "primeflex/primeflex.css";
 import "primereact/resources/themes/bootstrap4-light-blue/theme.css";
@@ -25,9 +24,11 @@ import { store } from "@/redux/store";
 import { appWithTranslation } from "next-i18next";
 import withAuth from "@/app/withAuth";
 
-function MyApp({ Component, pageProps, router }:AppProps) {
+function MyApp({ Component, pageProps, router }: AppProps) {
+  // Apply withAuth to all components except those in unprotectedPaths
+  const unprotectedPaths = ['/auth/register', '/auth/login', '/recover-password', '/auth/reset/update-password', '/privacy', '/terms-and-conditions'];
+  const AuthComponent = unprotectedPaths.includes(router.pathname) ? Component : withAuth(Component);
 
-  const AuthComponent = router.pathname === '/auth/login' ? Component : withAuth(Component)
   return (
     <Provider store={store}>
       <AuthComponent {...pageProps} />

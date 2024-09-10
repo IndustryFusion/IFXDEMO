@@ -21,7 +21,7 @@
 .show-btn-container {
   display: flex;
   align-items: flex-end;
-  justify-content: end;
+  justify-content: flex-end;
 }
 .show-btn {
   color: var(--blue);

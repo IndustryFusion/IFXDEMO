@@ -1,51 +1,124 @@
-import React, { useState, useEffect } from "react";
+//
+// Copyright (c) 2024 IB Systems GmbH
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//    http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+
+import React, { useState } from "react";
 import { useRouter } from "next/router";
-import { showToast } from "@/utility/toast";
 import { verifyTemporaryCredentials } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
-import { Button } from "primereact/button";
+import { Message } from "primereact/message";
+import { Divider } from "primereact/divider";
 import Image from "next/image";
-import { ToastProps } from "@/interfaces/toast";
+import { validateEmail, validatePassword } from "../../utility/validationUtils";
+import "../../app/globals.css";
 import "../../styles/reset-password-form.css";
-const DPP_CREATOR_FRONTENDIP = process.env.NEXT_PUBLIC_DPP_CREATOR_IP;
-const ResetPasswordForm: React.FC<ToastProps> = ({ toast }) => {
-  const [email, setEmail] = useState("");
-  const [tempPassword, setTempPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+
+function ResetPasswordForm() {
   const router = useRouter();
+  const [formValues, setFormValues] = useState({
+    email: "",
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [messageInfo, setMessageInfo] = useState<{
+    severity: "success" | "error" | undefined;
+    text: string;
+  }>({ severity: undefined, text: "" });
+
+  const showMessage = (severity: "success" | "error", text: string) => {
+    setMessageInfo({ severity, text });
+  };
+
+  const [passwordMismatch, setPasswordMismatch] = useState<string>("");
+  const [emailError, setEmailError] = useState<string>("");
+  const [passwordError, setPasswordError] = useState<string>("");
+
+  const handleEmailBlur = () => {
+    if (formValues.email) {
+      setEmailError(validateEmail(formValues.email));
+    }
+  };
+
+  const handlePasswordBlur = () => {
+    if (formValues.newPassword) {
+      setPasswordError(validatePassword(formValues.newPassword));
+      validatePasswords();
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormValues((prevState) => ({ ...prevState, [name]: value }));
+  };
+
+  const validatePasswords = () => {
+    if (
+      formValues.newPassword &&
+      formValues.confirmPassword &&
+      formValues.newPassword !== formValues.confirmPassword
+    ) {
+      setPasswordMismatch("New Password and Confirm Password do not match!");
+    } else {
+      setPasswordMismatch("");
+    }
+  };
+
+  const footer = (
+    <>
+      <Divider />
+      <p className="mt-2">Suggestions</p>
+      <ul className="pl-2 ml-2 mt-0 line-height-3">
+        <li>Minimum 8 characters</li>
+        <li>At least one number</li>
+        <li>At least one special character</li>
+      </ul>
+    </>
+  );
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (emailError || passwordError || passwordMismatch) {
+      showMessage("error", "Please fix the errors before proceeding!");
+      return;
+    }
     try {
+      const { email, currentPassword, newPassword } = formValues;
       const response = await verifyTemporaryCredentials(
         email,
-        tempPassword,
+        currentPassword,
         newPassword
       );
-      console.log("response777", response);
+
       if (response.status === 204) {
-        showToast(toast, "success", "Success", response.message);
+        showMessage("success", response.message);
         setTimeout(() => {
-          router.push('/asset-overview');
+          router.push("/dashboard");
         }, 1000);
       } else {
-        showToast(toast, "error", "Error", response.message );
+        showMessage("error", response.message);
       }
     } catch (error) {
       if (error instanceof Error) {
-        showToast(
-            toast,
-            "error",
-            "Password Reset Failed",
-            error.message 
-        );
+        showMessage("error", "Password reset failed: " + error.message);
       } else {
-        showToast(
-            toast,
-            "error",
-            "Password Reset Failed",
-            "An unknown error occurred." 
+        showMessage(
+          "error",
+          "Password reset failed. An unknown error occurred."
         );
       }
     }
@@ -56,81 +129,130 @@ const ResetPasswordForm: React.FC<ToastProps> = ({ toast }) => {
   };
 
   return (
-    <div className="form-wrapper">
-      <div className="logo-title-container">
-        <Image
-          src="/auth/ifric-logo.png"
-          alt="ifric.org logo"
-          className="logo"
-          width={50}
-          height={50}
-        />
-        <h2 className="site-title">ifric.org</h2>
+    <section className="section_update_password">
+      <div className="form_content">
+        <div className="form_wrapper">
+          <Image
+            src="/auth/ifric_auth_page_logo.png"
+            alt="Ifric logo"
+            height={30}
+            width={126}
+          />
+          <div className="spacer-small"></div>
+          <h1 className="auth_title">Reset Password</h1>
+          <div className="spacer-xsmall"></div>
+          <div className="subtext">
+            Enter your temporary credentials and new password.
+          </div>
+          <div className="spacer-medium"></div>
+          <form onSubmit={handleSubmit} className="p-fluid form-container">
+            {messageInfo.text && (
+              <Message
+                severity={messageInfo.severity}
+                text={messageInfo.text}
+              />
+            )}
+            <div className="form_field">
+              <div className="p-field p-float-label">
+                <InputText
+                  className="input-field"
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formValues.email}
+                  required
+                  onBlur={handleEmailBlur}
+                  onChange={handleChange}
+                />
+                <label htmlFor="email">Email*</label>
+              </div>
+              {emailError && (
+                <label htmlFor="email" className="error_message">
+                  {emailError}
+                </label>
+              )}
+            </div>
+            <div className="form_field">
+              <div className="p-field p-float-label password-container">
+                <Password
+                  className="input-field"
+                  id="currentPassword"
+                  name="currentPassword"
+                  value={formValues.currentPassword}
+                  onChange={handleChange}
+                  toggleMask
+                  feedback={false}
+                  required
+                />
+                <label htmlFor="currentPassword">Temporary Password*</label>
+              </div>
+            </div>
+            <div className="form_field">
+              <div className="p-field p-float-label password-container">
+                <Password
+                  className="input-field"
+                  inputId="newPassword"
+                  name="newPassword"
+                  value={formValues.newPassword}
+                  toggleMask
+                  promptLabel="Enter your new password"
+                  onBlur={handlePasswordBlur}
+                  onChange={handleChange}
+                  header={""}
+                  footer={footer}
+                  weakLabel="Weak"
+                  mediumLabel="Medium"
+                  strongLabel="Strong"
+                  required
+                />
+                <label htmlFor="newPassword">New Password*</label>
+              </div>
+              {passwordError && (
+                <label htmlFor="newPassword" className="error_message">
+                  {passwordError}
+                </label>
+              )}
+            </div>
+            <div className="form_field">
+              <div className="p-field p-float-label">
+                <Password
+                  name="confirmPassword"
+                  toggleMask
+                  inputId="confirm-password"
+                  feedback={false}
+                  required
+                  value={formValues.confirmPassword}
+                  onChange={handleChange}
+                  onBlur={validatePasswords}
+                />
+                <label htmlFor="confirm-password">Confirm New Password*</label>
+              </div>
+              {passwordMismatch && (
+                <label htmlFor="confirm-password" className="error_message">
+                  {passwordMismatch}
+                </label>
+              )}
+            </div>
+            <div className="button_group">
+              <button type="submit" className="action_button">
+                Save
+              </button>
+              <button
+                type="button"
+                className="action_button button_danger"
+                onClick={handleCancel}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-      <div className="sub-headers">
-        <h1>Reset Password</h1>
-        <p>Enter your temporary credentials and new password</p>
+      <div className="image_content">
+        <div className="sticky_image"></div>
       </div>
-      <form
-        onSubmit={handleSubmit}
-        className="p-fluid form-container"
-      >
-        <div className="p-field p-float-label">
-          <InputText
-            className="input-field"
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <label htmlFor="email">Email</label>
-        </div>
-        <div className="p-field p-float-label password-container">
-          <Password
-            className="input-field"
-            id="tempPassword"
-            value={tempPassword}
-            onChange={(e) => setTempPassword(e.target.value)}
-            toggleMask
-            promptLabel="Enter your temporary password"
-            weakLabel="Weak"
-            mediumLabel="Medium"
-            strongLabel="Strong"
-            required
-          />
-          <label htmlFor="tempPassword">Temporary Password</label>
-        </div>
-        <div className="p-field p-float-label password-container">
-          <Password
-            className="input-field"
-            id="newPassword"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            toggleMask
-            promptLabel="Enter your new password"
-            weakLabel="Weak"
-            mediumLabel="Medium"
-            strongLabel="Strong"
-            required
-          />
-          <label htmlFor="newPassword">New Password</label>
-        </div>
-        <div className="button-group">
-          <Button
-            label="Save"
-            type="submit"
-            className="btn"
-          />
-          <Button
-            label="Cancel"
-            className="btn btn-cancel"
-            onClick={handleCancel}
-          />
-        </div>
-      </form>
-    </div>
+    </section>
   );
-};
+}
 
 export default ResetPasswordForm;

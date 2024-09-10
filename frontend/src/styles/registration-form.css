@@ -1,248 +1,255 @@
-.form-wrapper {
-    max-width: 50%;
-    margin: 0 auto;
-    padding: 2rem;
-    background-color: #fff;
-    margin-left: 25%;
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+
+body {
+  margin: 0;
+  padding: 0;
+}
+.section_login {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  grid-template-rows: 1fr;
+  min-height: 100vh;
+}
+.form_content {
+  padding: 5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+.form_wrapper {
+  width: 100%;
+  max-width: 350px;
+  margin: 0px auto;
+}
+.form_fluid_container {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+}
+.auth_title {
+  font-size: 30px;
+  font-weight: 500;
+  margin: 0px;
+}
+.subtext {
+  color: #888;
+  font-size: 16px;
+}
+.form_field {
+  margin-bottom: 15px;
+}
+.image_content {
+  position: relative;
+}
+.sticky_image {
+  width: 100%;
+  height: 100vh;
+  background: url("../../public/auth/auth_cover_image.webp");
+  background-size: cover;
+  background-repeat: no-repeat;
+  position: sticky;
+  top: 0;
+}
+.spacer-xsmall {
+  padding-top: 10px;
+}
+.spacer-small {
+  padding-top: 20px;
+}
+.spacer-medium {
+  padding-top: 35px;
+}
+.flex_spacebetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.text-align-center {
+  text-align: center;
+}
+.text_link {
+  text-align: center;
+  text-decoration: none;
+  color: #138ab6;
+}
+/* .checkbox_field input[type="checkbox"] {
+  height: auto;
+} */
+.checkbox_field {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  cursor: pointer;
+}
+.checkbox_field > label {
+  line-height: 18px;
+}
+.action_button {
+  width: 100%;
+  text-align: center;
+  height: 45px;
+  font-size: 16px;
+  border-radius: 8px;
+  margin-top: 10px;
+  background: #2b2b2b;
+  box-shadow: none;
+  color: white;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.action_button .spinner {
+  width: 24px;
+  height: 24px;
+  margin: 0px auto;
+  background-image: url("/loading_circle.svg");
+  animation: loading 1s linear infinite;
+}
+@keyframes loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.action_button[disabled] {
+  opacity: 50%;
 }
 
-.sub-headers {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-left: 0;
+@media screen and (max-width: 992px) {
+  .section_login {
+    grid-template-columns: 1fr;
+  }
+  .form_content {
+    padding: 2.5rem 1.25rem;
+  }
+  .image_content {
+    display: none;
+  }
+  .sticky_image {
+    background: white;
+  }
 }
 
-.logo-title-container {
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-    margin-top: 4%;
+/* Theme overrides */
+.form_field .p-inputtext {
+  width: 100%;
+  height: 40px;
+  padding-left: 15px;
+  border-radius: 8px;
+  font-family: inherit;
+}
+.form_field .p-inputtext:focus {
+  border-color: #138ab6;
+  box-shadow: 0 0 0 2px #138ab6 !important;
+}
+.form_field .p-dropdown .p-dropdown-label.p-inputtext {
+  color: #495057;
+  padding: 0.5rem 0.75rem;
+  padding-left: 0.75rem !important;
+}
+.form_field .p-dropdown {
+  height: 40px;
+  width: 100%;
+  border-radius: 8px;
+  font-family: inherit;
+  border: 1px solid #ced4da;
+}
+.form_field .p-dropdown-label {
+  margin-top: 5px;
+}
+.form_field .p-inputwrapper-focus.p-inputwrapper-focus {
+  border-color: #138ab6;
+  box-shadow: 0 0 0 2px #138ab6;
+  border-radius: 8px;
+}
+.form_field .p-dropdown .p-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.p-dropdown-panel,
+.p-dropdown-label {
+  font-family: inherit;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  background: #2b2b2b;
+}
+.p-dropdown-header {
+  padding: 8px 12px;
+}
+.p-dropdown-filter {
+  height: 30px;
+}
+.p-dropdown-filter:focus {
+  box-shadow: none;
+  border: 1px solid #2b2b2b;
+}
+.form_field .p-component {
+  font-family: inherit;
+}
+.form_field .p-float-label > label {
+  left: 15px;
+}
+.form_field .p-float-label input:focus ~ label,
+.form_field .p-float-label input:-webkit-autofill ~ label,
+.form_field .p-float-label input.p-filled ~ label,
+.form_field .p-float-label textarea:focus ~ label,
+.form_field .p-float-label textarea.p-filled ~ label,
+.form_field .p-float-label .p-inputwrapper-focus ~ label,
+.form_field .p-float-label .p-inputwrapper-filled ~ label,
+.form_field .p-float-label .p-tooltip-target-wrapper ~ label {
+  top: 2px;
+  left: 10px;
+  background: white;
+  padding: 0px 5px;
+}
+.form_field .p-float-label label {
+  top: 21px;
 }
 
-.logo {
-    height: 50px;
-    margin-right: 10px;
+.form_wrapper .p-inline-message {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-family: inherit;
 }
-
-.site-title {
-    font-size: 1.5rem;
-    margin-top: 1%;
+.form_wrapper .p-inline-message.p-inline-message-error {
+  background: #ffe6e8;
 }
-
-h1 {
-    font-size: 1.5rem;
-    text-align: left;
-    margin-bottom: -0.4rem;
+.form_wrapper .p-inline-message.p-inline-message-error {
+  color: #d63a2f;
 }
-
-p {
-    text-align: left;
-    margin-bottom: 2rem;
+.form_wrapper .p-inline-message.p-inline-message-error .p-inline-message-icon {
+  color: #d63a2f;
+  width: 14px;
+  height: 14px;
 }
-
-.form-container {
-    width: 100%;
+.form_wrapper .p-inline-message-text {
+  font-size: 14px;
+  line-height: 18px;
+  margin-top: 2px;
 }
-
-.p-field {
-    margin-bottom: 1.5rem;
+.checkbox_field .p-checkbox .p-checkbox-box .p-checkbox-icon.p-icon {
+  width: 10px;
+  height: 10px;
+  box-shadow: none;
 }
-
-.p-field.p-float-label .input-field {
-    width: 100%;
+.checkbox_field .p-checkbox .p-checkbox-box {
+  box-shadow: none;
+  width: 16px;
+  height: 16px;
 }
-
-.input-field {
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
+.checkbox_field .p-checkbox {
+  width: 16px;
+  height: 16px;
 }
-
-.p-field-checkbox {
-    display: flex;
-    align-items: center;
-    margin-bottom: 1.5rem;
-    width: 100%;
+.checkbox_field .p-checkbox .p-checkbox-box.p-highlight {
+  border-color: #138ab6;
+  background: #138ab6;
 }
-
-.p-field-checkbox input[type="checkbox"] {
-    margin-right: 0.5rem;
-}
-
-.recover-password {
-    text-decoration: none;
-    color: red;
-    margin-left: auto;
-}
-
-.btn {
-    width: 100%;
-    border-radius: 25px;
-}
-
-.sign-up {
-    text-align: center;
-    margin-top: 1rem;
-}
-
-.password-toggle-icon {
-    position: absolute;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #999;
-}
-
-.password-input {
-    padding-right: 2.5rem;
-}
-
-.toggle-switch {
-    position: relative;
-    display: inline-block;
-    width: 34px;
-    height: 20px;
-    margin-right: 10px;
-}
-
-.toggle-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #ccc;
-    transition: 0.4s;
-    border-radius: 20px;
-}
-
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 14px;
-    width: 14px;
-    left: 3px;
-    bottom: 3px;
-    background-color: white;
-    transition: 0.4s;
-    border-radius: 50%;
-}
-
-input:checked + .slider {
-    background-color: #2196f3;
-}
-
-input:checked + .slider:before {
-    transform: translateX(14px);
-}
-
-/* Responsive Styles */
-@media (max-width: 1200px) {
-    .form-wrapper {
-        max-width: 60%;
-    }
-
-    .sub-headers {
-        margin-left: 0;
-    }
-
-    .logo-title-container {
-        margin-left: 0;
-    }
-
-    .form-container {
-        width: 120%;
-    }
-}
-
-@media (max-width: 992px) {
-    .form-wrapper {
-        max-width: 70%;
-    }
-
-    .sub-headers {
-        margin-left: 0;
-    }
-
-    .logo-title-container {
-        margin-left: 0;
-    }
-
-    .form-container {
-        width: 100%;
-    }
-}
-
-@media (max-width: 768px) {
-    .form-wrapper {
-        max-width: 90%;
-        padding: 1rem;
-    }
-
-    .sub-headers {
-        margin-left: 0;
-    }
-
-    .logo-title-container {
-        margin-left: 0;
-        justify-content: flex-start;
-    }
-
-    .form-container {
-        width: 100%;
-    }
-
-    .input-field {
-        width: 90%;
-    }
-
-    .recover-password {
-        text-align: right;
-        margin-left: auto;
-    }
-}
-
-@media (max-width: 576px) {
-    .form-wrapper {
-        max-width: 100%;
-    }
-
-    .input-field {
-        width: 100%;
-    }
-
-    .logo {
-        height: 40px;
-        margin-right: 5px;
-    }
-
-    .site-title {
-        font-size: 1.25rem;
-    }
-
-    h1 {
-        font-size: 1.25rem;
-    }
-
-    p {
-        margin-bottom: 1rem;
-    }
-
-    .btn {
-        width: 100%;
-        border-radius: 15px;
-    }
-
-    .sign-up {
-        margin-top: 0.5rem;
-    }
+.checkbox_field .p-focus {
+  border-color: #ced4da;
 }
