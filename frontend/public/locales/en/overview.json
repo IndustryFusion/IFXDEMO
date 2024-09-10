@@ -21,7 +21,7 @@
     "relationCommand": "Use Factory Manager to manage relationships.",
     "qrCode": "QR Code",
     "actions": "Actions",
-    "ifricSerialNumber":"IFRIC Serial Number",
+    "ifricId":"IFRIC ID",
     "assetCategory":"Asset Category",
     "createDataTwin":"Create Data Twin"
 }
