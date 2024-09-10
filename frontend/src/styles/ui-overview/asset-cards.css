@@ -20,17 +20,26 @@ body {
 }
 
 .card-header {
-  /* background-color: #f8f9fa; */
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
 }
 
-.asset-image {
+.asset-image-container {
   width: 100px;
   height: 100px;
-  object-fit: cover;
   border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.asset-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .asset-image-placeholder {
   width: 100px;
   height: 100px;
@@ -41,6 +50,7 @@ body {
   font-size: 2rem;
   font-weight: bold;
   color: #333;
+  border-radius: 50%;
 }
 
 .product-name {
@@ -82,6 +92,43 @@ body {
 
 .info-value {
   color: #6c757d;
+}
+
+.expandable-ifric-id {
+  display: flex;
+  align-items: center;
+}
+
+.expandable-ifric-id .expand-button {
+  margin-left: 8px;
+  background: none;
+  border: none;
+  color: #007bff;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+}
+
+.expandable-ifric-id .expand-button:hover {
+  text-decoration: underline;
+}
+
+.expandable-ifric-id .expand-button::after {
+  content: '\25BC';
+  font-size: 0.7rem;
+  margin-left: 4px;
+  transition: transform 0.3s ease;
+}
+
+.expandable-ifric-id .expand-button.expanded::after {
+  transform: rotate(180deg);
+}
+
+.group-header {
+  font-size: 1.5rem;
+  color: #333;
+  margin-bottom: 1rem;
 }
 
 @media screen and (max-width: 768px) {

@@ -21,7 +21,7 @@
     "relationCommand": "Verwenden Sie Factory, um Beziehungen zu verwalten.",
     "qrCode":"QR-Code",
     "actions":"Aktionen",
-    "ifricSerialNumber":"IFRIC Seriennummer",
     "assetCategory":"Anlagenklasse",
-    "createDataTwin":"Erstellen eines Datenzwillings"
+    "createDataTwin":"Erstellen eines Datenzwillings",
+    "ifricId":"IFRIC-Kennung"
 }

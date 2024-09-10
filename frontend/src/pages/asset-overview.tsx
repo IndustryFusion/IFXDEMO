@@ -26,7 +26,6 @@ import Cookies from "js-cookie";
 import {fetchAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import QRCodeDialog from "@/components/qrcode-dialog";
 import { FiCopy, FiEdit3 } from "react-icons/fi";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Sidebar from "@/components/sidebar";
@@ -197,11 +196,9 @@ const AssetOverView: React.FC = () => {
       }
     }
   };
-
-  useEffect(() => {
+ useEffect(() => {
     dispatch(fetchTemplates());
   }, []);
-
   useEffect(() => {
     if (Cookies.get("login_flag") === "false") {
       router.push("/login");
@@ -554,12 +551,6 @@ const AssetOverView: React.FC = () => {
               </div>
             )}
           </div>
-          <QRCodeDialog
-            qrCodeLink={qrCodeLink}
-            dialogProp={isDialogVisible}
-            setDialogProp={setIsDialogVisible}
-            qrCodeDialogRef={qrCodeDialogRef}
-          />
           {cloneDialog && 
           <CloneDialog
           cloneDialog={cloneDialog}
