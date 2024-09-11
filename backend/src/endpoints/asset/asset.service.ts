@@ -29,14 +29,14 @@ export class AssetService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
   private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
-  async getAssetData(id: string) {
+  async getAssetData(company_ifric_id: string) {
     try {
       const assetData = [];
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`, { headers });
+      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers });
       if (assetIds.data.length > 0) {
         for (let i = assetIds.data.length - 1; i >= 0; i--) {
           let assetId = assetIds.data[i].asset_ifric_id;
