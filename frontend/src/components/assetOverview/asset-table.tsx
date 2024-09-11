@@ -1,6 +1,5 @@
 import { Asset } from "@/interfaces/assetTypes";
 import {
-  actionItemsTemplate,
   assetTypeBodyTemplate,
   ifricIdHeader,
   manufacturerDataTemplate,
@@ -20,7 +19,7 @@ import {
 import { Column } from "primereact/column";
 
 import { DataTable } from "primereact/datatable";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 
 const AssetTable: React.FC<any> = ({
@@ -42,9 +41,12 @@ const AssetTable: React.FC<any> = ({
   assetIdBodyTemplate,
   assetsData,
   activeTab,
+  actionItemsTemplate
 }) => {
 
   const [rangeDisplay, setRangeDisplay] = useState('');
+
+ 
   const columnConfig = [
     {
       selectionMode: "multiple" as "multiple",
@@ -152,7 +154,7 @@ const AssetTable: React.FC<any> = ({
         first={currentPage * Number(selectedRowsPerPage)}
         paginator
         reorderableColumns={enableReordering}
-        selectionMode="multiple"
+        selectionMode="checkbox" 
         rows={Number(selectedRowsPerPage)}     
         className="custom-row-padding asset-dynamic-table"
         tableStyle={{
@@ -161,12 +163,11 @@ const AssetTable: React.FC<any> = ({
         }}
         scrollable
         scrollHeight={`calc(100vh - 10px)`}
-        onRowClick={(e) => setSelectedAssets(e.data as [])}
         onRowDoubleClick={(e) => handleSelect(e.data as Asset)}
         selection={selectedAssets}
         onSelectionChange={(e) => {
           if (Array.isArray(e.value)) {
-            setSelectedAssets(e.value);
+             setSelectedAssets(e.value);
             setShowSelectedAsset(true);
           } else {
             console.error("Expected e.value to be an array, but got:", e.value);

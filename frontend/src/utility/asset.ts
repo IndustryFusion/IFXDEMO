@@ -22,11 +22,10 @@ import { FilteredGeneralDataSchema } from "@/interfaces/schema-general";
 import { getAccessGroup } from "./indexed-db";
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 
-export const getCompanyIfricId = async (): Promise<string> => {
+export const getCompanyIfricId = async () =>{
   try {
-    const accessGroup = await getAccessGroup();
-    console.log("accessGroup",accessGroup)
-    return accessGroup?.data?.company_ifric_id || "";
+    const accessGroup:any = await getAccessGroup();  /// for testing giving any type , later will change
+    return accessGroup?.company_ifric_id || "";
   } catch (error) {
     console.error("Error fetching company IFRIC ID:", error);
     return "";
@@ -59,9 +58,43 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
 };
 
 export  const fetchAssets = async () => {
-  //hardcoded data will be removed
+
   try {
-    const response = await axios.get(BACKEND_API_URL + "/asset/get-filter-data/urn:ifric:ifx-eu-com-nap-6ab7cb06-bbe0-5610-878f-a9aa56a632ec", {
+    const companyIfricId= await getCompanyIfricId()
+    const response = await axios.get(BACKEND_API_URL + `/asset/get-filter-data/${companyIfricId}`, {
+      headers: {
+        "Content-Type": "application/ld+json",
+          "Accept": "application/ld+json"
+          }
+    });
+    const responseData = response.data;
+    const mappedData = mapBackendDataToAsset(responseData);
+    return mappedData;
+    } catch (error:any) {
+        console.error("Error:", error);  
+    }
+};
+
+export const deleteAsset = async (assetId: string, companyIfricId: string): Promise<void> => {
+  try {
+    await axios.delete(`${BACKEND_API_URL}/asset/${assetId}`, {
+      data: { companyIfricId },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      withCredentials: true,
+    });
+  } catch (error) {
+    console.error('Error deleting asset:', error);
+    throw error;
+  }
+};
+export  const fetchCompanySpecificAssets = async () => {
+
+  try {
+    const companyIfricId= await getCompanyIfricId()
+    const response = await axios.get(BACKEND_API_URL + `/asset/company-specific/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"

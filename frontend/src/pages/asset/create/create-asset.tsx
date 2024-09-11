@@ -51,7 +51,7 @@ const CreateAssetForm: React.FC = () => {
   const [assetCategory, setAssetCategory] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [isSidebarExpand, setSidebarExpand] = useState(true);
-  const [currentTemplateID, setCurrentTemplateID] = useState<string | null>(null);
+  const [currentTemplateType, setCurrentTemplateType] = useState<string | null>(null);
   const { t } = useTranslation(['button', 'asset']);
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
 
@@ -61,9 +61,9 @@ const CreateAssetForm: React.FC = () => {
 
   useEffect(() => {
     if (templates.length > 0) {
-      if (!currentTemplateID) {
+      if (!currentTemplateType) {
         const firstTemplate = templates[0];
-        setCurrentTemplateID(firstTemplate.parsedData.$id);
+        setCurrentTemplateType(firstTemplate.parsedData.$id);
         setTemplateData(firstTemplate);
       }
     }
@@ -194,7 +194,7 @@ const CreateAssetForm: React.FC = () => {
 
 const handleTemplateSelect = (nodeType: 'template', data: any) => {
   setSelectedNode({ type: nodeType, data });
-  setCurrentTemplateID(data.$id);
+  setCurrentTemplateType(data.$id);
   setTemplateData(data);
   const templateTitle = data.title || '';
   setAssetCategory(templateTitle.replace('template', '').trim());
@@ -239,7 +239,7 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                           toast,
                           router,
                           API_URL,
-                          currentTemplateID,
+                          currentTemplateType,
                           assetCategory,
                           selectedNode.data.id
                           

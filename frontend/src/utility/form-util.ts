@@ -5,7 +5,7 @@ import { RefObject } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
 import {getCompanyIfricId} from "@/utility/asset"
-import {fetchAccessGroupId } from "@/utility/indexed-db";
+import {fetchACompanyMongoId } from "@/utility/indexed-db";
 
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
@@ -76,18 +76,11 @@ export const handleSubmit = async (
   toast: RefObject<Toast>,
   router: any,
   API_URL: string | undefined,
-  currentTemplateID: string | null,
+  currentTemplateType: string | null,
   assetCategory: string,
   template_mongo_id: string // Added mongo template id parameter
 ) => {
   event.preventDefault();
-  // const accessGroup = await fetchAccessGroupId()
-  // console.log("accessGroup",accessGroup)
-
-  // if(!accessGroup?.create){
-  //   showToast(toast, "error", "Access Denied", "You don't have permission to create assets.");
-  //   return;
-  // }
 
   if (!API_URL) {
     showToast(toast, "error", "Configuration Error", "API URL is not defined.");
@@ -103,23 +96,17 @@ export const handleSubmit = async (
   }
   
   const submissionData = {
-    type: currentTemplateID, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
+    type: currentTemplateType, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
     company_ifric_id:  await getCompanyIfricId(),
     properties: { ...formData,template_mongo_id: template_mongo_id}
   };
-   console.log("submissionData",submissionData)
-  //  eclass fields
-  Object.keys(submissionData.properties).forEach(key => {
-    if (key.startsWith('eclass')) {
-      submissionData.properties[`eclass:${key}`] = submissionData.properties[key];
-      delete submissionData.properties[key];
-    }
-  });
+  
+  console.log("submissionData",submissionData)
   //  asset_category and creation_date 
   submissionData.properties.asset_category = assetCategory;
   submissionData.properties.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
 
-  if (currentTemplateID) {
+  if (currentTemplateType) {
     try {
       const response = await axios.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {
         headers: {
@@ -129,7 +116,6 @@ export const handleSubmit = async (
         withCredentials: true,
       });
 
-      console.log("response",response)
       if (response.data.success) {
         showToast(toast, "success", "Success", "Asset created successfully");
         setTimeout(() => {

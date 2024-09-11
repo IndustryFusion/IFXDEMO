@@ -66,23 +66,29 @@ const UiOverView: React.FC = () => {
   const [activeTab, setActiveTab] = useState(Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets"));
   const [enableReordering, setEnableReordering] = useState(false);
 
-  useEffect(() => {
-    getAccessGroup((data) => {
+  const fetchAccessGroup = async () => {
+    try {
+      const data = await getAccessGroup();
       setAccessgroupIndexedDb(data);
-    });
-  }, []);
-
+    } catch (error) {
+      console.error("Failed to fetch access group:", error);
+      showToast("error", "Error", "Failed to fetch access group data");
+    }
+  };
+  
   useEffect(() => {
     if (query.tab) {
       const tab = Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets");
       setActiveTab(tab);
     }
+    fetchAccessGroup();
   }, [query.tab]);
 
   const dataTableStyle: CSSProperties = {
     flexGrow: 1,
     overflow: "auto",
   };
+
 
   const handleRowsPerPageChange = (event: any) => {
     setSelectedRowsPerPage(event.target.value);

@@ -217,7 +217,7 @@ export class AssetService {
             };
           }
         }
-        const templateData = await this.mongoTemplatesService.getTemplateByMongoId(atob(id));
+        const templateData = await this.mongoTemplatesService.getTemplateByMongoId(id);
 
         if (!templateData || templateData.length === 0) {
           return {

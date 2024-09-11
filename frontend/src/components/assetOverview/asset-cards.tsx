@@ -7,6 +7,7 @@ import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import { fetchAssetsRedux } from '@/redux/asset/assetsSlice';
+import { getCompanyIfricId } from '../../utility/asset';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
@@ -81,8 +82,9 @@ const AssetCards: React.FC<AssetCardsProps> = ({
 
   const createTwin = async (assetIds: string[]) => {
     try {
+      const companyIfricId = await getCompanyIfricId();
       const response = await axios.post(
-        `${BACKEND_API_URL}/asset/create-asset-pdt/urn:ifric:ifx-eu-com-nap-6ab7cb06-bbe0-5610-878f-a9aa56a632ec`,
+        `${BACKEND_API_URL}/asset/create-asset-pdt/${companyIfricId}`,
         assetIds, 
         {
           headers: {

@@ -12,7 +12,12 @@
   font-family: "League Spartan", sans-serif;
 }
 .dashboard-container{
-  padding: 10px 10px 0px 0px;
+  padding: 10px 0px 0px 0px;
+  margin-left: 265px;
+}
+.dashboard-container-collapse{
+  padding: 10px 0px 0px 0px;
+  margin-left: 65px;
 }
 .dashboard-content {
   padding: 32px 24px 0 32px;
