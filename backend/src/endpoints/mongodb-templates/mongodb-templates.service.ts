@@ -51,4 +51,13 @@ export class MongodbTemplatesService {
       throw new NotFoundException(`Template with ID ${id} not found` +  error);
     }
   }
+
+  async getTemplateByType(type: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/type/${btoa(type)}`);
+      return response.data;
+    } catch (error) {
+      throw new NotFoundException(`Template with ID ${type} not found` +  error);
+    }
+  }
 }
