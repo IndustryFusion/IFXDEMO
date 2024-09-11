@@ -27,6 +27,7 @@ export class MongodbTemplatesService {
   async getTemplates() {
     try {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
+      console.log("template",response.data );
       return response.data;
     } catch (error) {
       throw new NotFoundException('Failed to fetch templates');
