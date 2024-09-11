@@ -18,8 +18,9 @@ const initialState: AssetsState = {
 export const fetchAssetsRedux = createAsyncThunk(
   "assets/fetchAssets",
   async () => {
+    console.log("redux called")
     const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL}/asset`,
+      `${process.env.NEXT_PUBLIC_IFX_BACKEND_URL}/asset/get-filter-data/urn:ifric:ifx-eu-com-nap-6ab7cb06-bbe0-5610-878f-a9aa56a632ec`,
       {
         headers: {
           "Content-Type": "application/ld+json",
@@ -28,6 +29,8 @@ export const fetchAssetsRedux = createAsyncThunk(
       }
     );
     const responseData = mapBackendDataToAsset(response.data);
+    
+    console.log("redux assets ",responseData)
     return responseData;
   }
 );

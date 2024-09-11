@@ -55,6 +55,7 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
 };
 
 export  const fetchAssets = async () => {
+  //hardcoded data will be removed
   try {
     const response = await axios.get(BACKEND_API_URL + "/asset/get-filter-data/urn:ifric:ifx-eu-com-nap-6ab7cb06-bbe0-5610-878f-a9aa56a632ec", {
       headers: {
