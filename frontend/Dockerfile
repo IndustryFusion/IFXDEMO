@@ -22,7 +22,5 @@ RUN if [ "$ENV" = "prod" ]; then \
     npm run build; \
     fi
 
-ENV ENV=$ENV
-
 # Use the appropriate startup command based on the environment
 CMD ["sh", "-c", "if [ \"$ENV\" = \"prod\" ]; then npm run start; else npm run dev; fi"]

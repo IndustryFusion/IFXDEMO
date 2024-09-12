@@ -14,8 +14,6 @@
 // limitations under the License. 
 // 
 
-import "../app/globals.css"
-
 const Footer: React.FC = () => {
   return (
     <footer className="mt-auto footer-container"

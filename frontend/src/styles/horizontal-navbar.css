@@ -1,5 +1,5 @@
 .custom-icon-button  {
-  background-image: url('../../public/qrCodeCreatorIcon.png'); 
+  background-image: url('/qrCodeCreatorIcon.png'); 
   background-size: contain;
   background-repeat: no-repeat;
   width: 1.5em; 

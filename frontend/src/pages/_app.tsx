@@ -23,6 +23,7 @@ import { Provider } from "react-redux";
 import { store } from "@/redux/store";
 import { appWithTranslation } from "next-i18next";
 import withAuth from "@/app/withAuth";
+import "../app/globals.css"
 
 function MyApp({ Component, pageProps, router }: AppProps) {
   // Apply withAuth to all components except those in unprotectedPaths
