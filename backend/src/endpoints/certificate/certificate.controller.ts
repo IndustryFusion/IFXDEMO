@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { CertificateService } from './certificate.service';
 import { CreateAssetCertificateDto, GetAssetCertificateDto } from './dto/create-certificate.dto';
+import { AssetService } from '../asset/asset.service';
 
 
 @Controller('certificate')
@@ -36,10 +37,10 @@ export class CertificateController {
     }
   }
 
-  @Get('get-asset-certificate/:asset_ifric_id') 
-  async getAssetCertificate(@Param('asset_ifric_id') asset_ifric_id: string) {
+  @Get('get-asset-certificate') 
+  async getAssetCertificate(@Query('asset_ifric_id') asset_ifric_id: string, @Query('company_ifric_id') company_ifric_id: string) {
     try {
-      return await this.certificateService.getAssetCertificate(asset_ifric_id);
+      return await this.certificateService.getAssetCertificate(asset_ifric_id, company_ifric_id);
     } catch(err) {
       return { 
         success: false, 

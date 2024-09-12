@@ -47,32 +47,37 @@ export class CertificateService {
     }
   }
 
-  async getAssetCertificate(asset_ifric_id: string) {
+  async getAssetCertificate(asset_ifric_id: string, company_ifric_id: string) {
     try {
-      // check whether the company id is the owner or manufacturer of the asset
-      const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`);
-      if(!getCompanyTwinData.data.length) {
-        return {
-          "success": false,
-          "status": 422,
-          "message": "Company Id is not the owner or manufacturer of the given asset id"
+      // check whether the company id is the manufacturer of the asset
+      const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`);
+      if(getCompanyAssetData.data.company_ifric_id !== company_ifric_id)
+      {
+        // check whether the company id is the owner or manufacturer of the asset
+        const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`);
+        if(!getCompanyTwinData.data.length && getCompanyTwinData.data.owner_company_id !== company_ifric_id) {
+          return {
+            "success": false,
+            "status": 422,
+            "message": "Company Id is not the owner or manufacturer of the given asset id"
+          }
         }
       }
-
       // check whether the last created certificate is valid or expired or not
-      const lastCertificate = await this.certificateModel.find({asset_ifric_id}).sort({ created_on: -1 }).limit(1); 
-      if(lastCertificate.length > 0) {
+      const companyCertificates = await axios.get(`${this.ifricRegistryUrl}/certificate/get-company-certificate/${company_ifric_id}`);
+      //const lastCertificate = await this.certificateModel.find({asset_ifric_id}).sort({ created_on: -1 }).limit(1); 
+      if(companyCertificates.data.length > 0) {
         const verifyLastCertificate = await axios.post(`${this.ifricRegistryUrl}/certificate/verify-company-certificate`,{
-          certificate_data: lastCertificate[0].certificate_data,
-          asset_ifric_id,
+          certificate_data: companyCertificates.data[0].certificate_data,
+          company_ifric_id: company_ifric_id,
         }, {
           headers: {
             'Content-Type': 'application/json'
           }
         });
-        
         if(verifyLastCertificate.data.valid) {
-          return await this.certificateModel.find({asset_ifric_id});
+          const certAssetReponse = await this.certificateModel.find({asset_ifric_id});
+          return certAssetReponse;
         } else {
           return {
             success: false,
@@ -81,7 +86,11 @@ export class CertificateService {
           };
         }
       } else { 
-        return [];
+        return {
+          success: false,
+          status: 400,
+          message: 'No Company Certificate found. Please create one'
+        };
       }
     } catch(err) {
       throw err;
