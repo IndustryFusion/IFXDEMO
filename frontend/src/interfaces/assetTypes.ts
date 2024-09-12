@@ -14,6 +14,8 @@
 // limitations under the License. 
 // 
 export interface Asset {
+    _id:any;
+    properties: any;
     id: string;
     type: string;
     manufacturer: string;

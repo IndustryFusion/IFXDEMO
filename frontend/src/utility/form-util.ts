@@ -98,9 +98,9 @@ export const handleSubmit = async (
   const submissionData = {
     type: currentTemplateType, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
     company_ifric_id:  await getCompanyIfricId(),
-    properties: { ...formData,template_mongo_id: template_mongo_id}
+    properties: { ...formData}
   };
-  
+  template_mongo_id= btoa(template_mongo_id)
   console.log("submissionData",submissionData)
   //  asset_category and creation_date 
   submissionData.properties.asset_category = assetCategory;

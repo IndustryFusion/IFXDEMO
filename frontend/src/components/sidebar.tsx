@@ -25,8 +25,8 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
               src="/ifx_logo.png"
               alt="ifric-org-logo"
               className="ifric-org-logo-icon"
-              width={210}
-              height={60}
+              width={200}
+              height={65}
               onClick={() => router.push("/dashboard")}
             />
             <img
@@ -77,7 +77,7 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
                     alt="asset-series-icon"
                     className="mr-2"
                   />
-                  Ui Overview
+                  IFRIC Eco-system Assets
                 </li>
               </ul>
             </div>

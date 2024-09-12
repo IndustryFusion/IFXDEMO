@@ -23,7 +23,7 @@ export const login = async (email: string, password: string) => {
         const response = await axios.post(`${API_URL}/auth/login`, {
             email,
             password,
-            product_name:"DPP Viewer"
+            product_name:"IFX Platform"
         });
         return response;
     } catch (error) {
