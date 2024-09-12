@@ -23,7 +23,7 @@ export const login = async (email: string, password: string) => {
         const response = await axios.post(`${API_URL}/auth/login`, {
             email,
             password,
-            product_name:"DPP Creator"
+            product_name:"IFX Platform"
         });
         return response;
     } catch (error) {
@@ -37,7 +37,7 @@ export const login = async (email: string, password: string) => {
 
 export const register = async (data: any) => {
     try {
-        const response = await axios.post(`${API_URL}/auth`, data);
+        const response = await axios.post(`${API_URL}/auth/create-company`, data);
         return response;
     } catch (error) {
         if (axios.isAxiosError(error)) {
@@ -59,7 +59,7 @@ export const verifyTemporaryCredentials = async (
             oldPassword: tempPassword,
             newPassword: newPassword,
         };
-        const response = await axios.patch(`${API_URL}/auth/${email}`, payLoad);
+        const response = await axios.patch(`${API_URL}/auth/update-password`, payLoad);
         console.log("response", response);
         return response.data;
     } catch (error) {
@@ -80,6 +80,35 @@ export const logout = async (email:string) => {
     } catch (error) {
         if (axios.isAxiosError(error)) {
             throw error.response?.data;
+        } else {
+            throw new Error("An unknown error occurred.");
+        }
+    }
+};
+
+export const recoverPasswordEmail = async (email: string) => {
+    try {
+        const response = await axios.post(`${API_URL}/auth/recover-password-email`, { email });
+        return response;
+    } catch (error) {
+        console.error('Error in recoverPasswordEmail:', error);
+        throw error;
+    }
+};
+
+export const recoverPassword = async (email: string, temporaryPassword: string, newPassword: string) => {
+    console.log("LKDS$58898kjfs")
+    try {
+        const response = await axios.post(`${API_URL}/auth/recover-password`, {
+            email,
+            temporaryPassword,
+            newPassword
+        });
+        console.log("response",response)
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            throw error.response?.data || error.message;
         } else {
             throw new Error("An unknown error occurred.");
         }

@@ -17,21 +17,9 @@
 import React from "react";
 import ResetPasswordForm from "@/components/auth/reset-password-form";
 import "../../../styles/reset.css";
-import { ToastProps } from "../../../interfaces/toast";
-import { Toast } from "primereact/toast";
-import { useRef } from "react";
 
-const ResetPasswordPage: React.FC= ({  }) => {
-    const toast = useRef<Toast>(null);
-    return (
-        <div className="reset-password-container">
-            <Toast ref={toast} />
-            <div className="reset-password-form">
-                <ResetPasswordForm toast={toast} />
-            </div>
-            <div className="reset-image"></div>
-        </div>
-    );
-};
+function ResetPasswordPage() {
+  return <ResetPasswordForm />;
+}
 
 export default ResetPasswordPage;

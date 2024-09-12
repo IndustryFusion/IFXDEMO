@@ -7,7 +7,7 @@ import { Checkbox } from "primereact/checkbox";
 
 export const ifricIdHeader = (t: (key: string) => string): React.ReactNode => {
   return (
-    <div className="flex gap-1 align-items-center">
+    <div className="flex gap-1 align-items-center ml-4">
       <p>{t("overview:id")} </p>
       <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
     </div>
@@ -213,7 +213,7 @@ export const filterAssets = (
     return sortedassets;
   }
 
-  return sortedassets.filter((asset) => {
+  return sortedassets.filter((asset:Asset) => {
     const manufacturerName = activeTab === "Models" ? asset?.properties?.asset_manufacturer_name : asset.asset_manufacturer_name
     return Object.keys(selectedFilters).every((filterCategory) => {
       const filters = selectedFilters[filterCategory];

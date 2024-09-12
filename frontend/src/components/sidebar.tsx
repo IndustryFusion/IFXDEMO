@@ -11,6 +11,7 @@ interface SideBarProps {
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }
 
+
 const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
   const { t } = useTranslation(["overview", "placeholder"]);
   const router = useRouter();
@@ -21,9 +22,11 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
         <>
           <div className="logo-container flex gap-3">
             <img
-              src="/ifric-org_horizontal.jpg"
+              src="/ifx_logo.png"
               alt="ifric-org-logo"
               className="ifric-org-logo-icon"
+              width={200}
+              height={65}
               onClick={() => router.push("/dashboard")}
             />
             <img
@@ -49,20 +52,9 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
           <div>
         
             <div>
-              <h4 className="nav-heading">Digital Product Pass</h4>
+              <h4 className="nav-heading">Process Digital Twin</h4>
               <ul className="nav-list">
-                <li
-                  className="flex align-items-center"
-                  // onClick={() => router.push("/asset-overview?tab=Models")}  no need since we dont have models , need to find different actions
-                >
-                  {" "}
-                  <img
-                    src="/dashboard-images/asset-series.jpg"
-                    alt="asset-series-icon"
-                    className="mr-2"
-                  />
-                  Asset Series
-                </li>
+               
                 <li
                   className="flex align-items-center "
                   onClick={() => router.push("/asset-overview")}
@@ -73,7 +65,19 @@ const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
                     alt="assets-icon"
                     className="mr-2"
                   />
-                  Assets
+                  PDT
+                </li>
+                 <li
+                  className="flex align-items-center"
+                  onClick={() => router.push("/ui-overview")}  
+                >
+                  {" "}
+                  <img
+                    src="/dashboard-images/asset-series.jpg"
+                    alt="asset-series-icon"
+                    className="mr-2"
+                  />
+                  IFRIC Eco-system Assets
                 </li>
               </ul>
             </div>

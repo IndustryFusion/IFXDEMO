@@ -164,7 +164,7 @@ const Login: React.FC = () => {
             ) : (
                 <>
                     <Card className="flex login-card" style={{ marginTop: "50px", width: "500px", height: "600px" }}>
-                        <h1 style={{ color: "white", marginTop: "5px" }}> Digital Product Pass Creator </h1>
+                        <h1 style={{ color: "white", marginTop: "5px" }}> IFX Platform </h1>
                     </Card>
                     <Card className="flex"
                         style={{ color: "balck", marginTop: "50px", width: "500px", height: "600px" }}>

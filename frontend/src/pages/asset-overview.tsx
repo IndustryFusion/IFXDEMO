@@ -23,7 +23,7 @@ import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
 import Cookies from "js-cookie";
-import {fetchAssets, getCompanyIfricId} from "@/utility/asset";
+import {fetchCompanySpecificAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { FiCopy, FiEdit3 } from "react-icons/fi";
@@ -41,7 +41,8 @@ import { useDispatch } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup  } from "@/utility/indexed-db";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 type ExpandValue = {
   [key: string]: boolean;
 };
@@ -63,9 +64,7 @@ const AssetOverView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const dataTableCardWidth = showExtraCard ? "70%" : "100%";
   const { t } = useTranslation(["overview", "placeholder"]);
-  const [qrCodeLink, setQrCodeLink] = useState<string | null>(null);
   const [isDialogVisible, setIsDialogVisible] = useState<boolean>(false);
-  const qrCodeDialogRef = useRef<HTMLDivElement>(null);
   const [expandValue, setExpandValue] = useState<ExpandValue>({});
   const [enableReordering, setEnableReordering] = useState(false);
   const [isBlue, setIsBlue] = useState(false);
@@ -84,22 +83,29 @@ const AssetOverView: React.FC = () => {
   const [accessgroupIndexDb, setAccessgroupIndexedDb] =useState<any>(null);
   const { query } = router;
   const dispatch = useDispatch<AppDispatch>();
+  const [showContextMenu, setShowContextMenu] = useState(true);
+  const [selectedClone, setSelectedClone] = useState<Asset | null>(null);
 
-  useEffect(() => {
-    getAccessGroup((data) => {
+  const fetchAccessGroup = async () => {
+    try {
+      const data = await getAccessGroup();
       setAccessgroupIndexedDb(data);
-  
-    });
-  }, []);
-
+    } catch (error) {
+      console.error("Failed to fetch access group:", error);
+      showToast("error", "Error", "Failed to fetch access group data");
+    }
+  };
+  const dataTableStyle: CSSProperties = {
+    flexGrow: 1,
+    overflow: "auto",
+  };
   const menuModel = [
     {
       label: "Edit",
       icon: <FiEdit3 />,
       command: () => {
         if (activeTab === "Assets") {
-          getAccessGroup((latestAccessGroup) => {
-            if (latestAccessGroup?.update) {
+            if (accessgroupIndexDb?.access_group?.update) {
               if (selectedProduct && selectedProduct.id) {
                 router.push(`/asset/edit/${selectedProduct.id}`);
               } else {
@@ -108,26 +114,27 @@ const AssetOverView: React.FC = () => {
             } else {
               showToast("error", "Access Denied", "You don't have permission to edit");
             }
-          });
+          ;
         } else if (activeTab === "Models") {
           router.push("/model-object/edit");
         }
       },
-      disabled: !accessgroupIndexDb?.update
+      disabled: !accessgroupIndexDb?.access_group?.update
     } ,
       { 
         label: "Clone", 
         icon: <FiCopy />, 
         command: () => {
-          getAccessGroup((latestAccessGroup) => {
-            if (latestAccessGroup?.create) { 
+         
+           if (selectedProduct && accessgroupIndexDb?.access_group?.create) { 
+              setSelectedClone(selectedProduct);
               setCloneDialog(true);
             } else {
               showToast("error", "Access Denied", "You don't have permission to clone");
             }
-          });
+        
         },
-        disabled: !accessgroupIndexDb?.create
+        disabled: !accessgroupIndexDb?.access_group?.create
       },
       {
         label: "Deactivated Alert",
@@ -145,19 +152,19 @@ const AssetOverView: React.FC = () => {
         label: "Delete",
         icon: <RiDeleteBinLine />,
         command: () => {
-          if (activeTab === "Assets") {
-          getAccessGroup((latestAccessGroup) => {
-            if (latestAccessGroup?.delete) {
-              if (selectedProduct && window.confirm(deleteWarning)) {
+          if (accessgroupIndexDb?.access_group?.delete) {
+            if (selectedProduct && window.confirm(deleteWarning)) {
+              if (activeTab === "Assets") {
+                handleDeleteAsset(selectedProduct.id);
+              } else if(selectedProduct.id) {
                 handleDeleteAsset(selectedProduct.id);
               }
-            } else {
-              showToast("error", "Access Denied", "You don't have permission to delete");
             }
-          });
-        }
+          } else {
+            showToast("error", "Access Denied", "You don't have permission to delete");
+          }
         },
-        disabled: !accessgroupIndexDb?.delete
+        disabled: !accessgroupIndexDb?.access_group?.delete
       },
     ]
 
@@ -166,23 +173,37 @@ const AssetOverView: React.FC = () => {
       const tab = Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets");
       setActiveTab(tab);
     }
+    fetchAccessGroup();
   }, [query.tab]);
   const initialTab = Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets");
   const [activeTab, setActiveTab] = useState(initialTab);
 
-  const dataTableStyle: CSSProperties = {
-    flexGrow: 1,
-    overflow: "auto",
+ 
+  const handleClick = (event: React.MouseEvent, rowData: Asset) => {
+    event.preventDefault(); 
+    setSelectedProduct(rowData);
+    cm.current.show(event);
   };
-
-
+    const actionItemsTemplate = (rowData: Asset) => {
+    return (
+      <button
+        className="context-menu-icon-btn"
+        onClick={(e) => handleClick(e, rowData)}>
+        <img
+          src="/context-menu.jpg"
+          alt="context-menu-icon"
+          className="context-menu-icon"
+        />
+      </button>
+    );
+  };
   const handleRowsPerPageChange = (event: any) => {
     setSelectedRowsPerPage(event.target.value);
   };
 
   const fetchAsset = async () => {
     try {
-      const response = await fetchAssets();
+      const response = await fetchCompanySpecificAssets();
       setAssetCount(response?.length || 0);
       setAssets(response || []);
       console.log("all assets here", response);
@@ -230,9 +251,6 @@ const AssetOverView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isDialogVisible) {
-      setTimeout(renderQrCode, 100); // Add a delay to ensure the dialog is fully rendered
-    }
     localStorage.setItem("selectedRowsPerPage", String(selectedRowsPerPage));
 
     const paginator = document.querySelector(".p-paginator");
@@ -267,7 +285,6 @@ const AssetOverView: React.FC = () => {
     selectedRowsPerPage,
     handleRowsPerPageChange,
     isDialogVisible,
-    qrCodeLink,
   ]);
 
   const toggleExpansion = (key: string) => {
@@ -320,46 +337,7 @@ const AssetOverView: React.FC = () => {
     }
   };
 
-  //Render QR CODE
-  const renderQrCode = async () => {
-    if (qrCodeLink && qrCodeDialogRef.current) {
-      try {
-        const QRCodeStyling = (await import("qr-code-styling")).default;
-        const qrCodeInstance = new QRCodeStyling({
-          width: 300,
-          height: 300,
-          data: qrCodeLink,
-          image: "/industryFusion_icon-removebg-preview.png",
-          dotsOptions: {
-            color: "#000000",
-            type: "rounded",
-          },
-          backgroundOptions: {
-            color: "#FFFFFF",
-          },
-          cornersSquareOptions: {
-            color: "#716a6a",
-          },
-          cornersDotOptions: {
-            color: "#000000",
-          },
-          imageOptions: {
-            crossOrigin: "anonymous",
-          },
-        });
-        qrCodeDialogRef.current.innerHTML = "";
-        qrCodeInstance.append(qrCodeDialogRef.current);
-      } catch (error) {
-        console.error("Failed to load QRCodeStyling or create QR code:", error);
-      }
-    } else {
-      console.error(
-        "qrCodeDialogRef.current is null or qrCodeLink is null",
-        qrCodeDialogRef.current,
-        qrCodeLink
-      );
-    }
-  };
+
   const assetIdBodyTemplate = (rowData: any) => {
     const key = expandValue[rowData?.id] || false;
     return (
@@ -384,17 +362,7 @@ const AssetOverView: React.FC = () => {
       </div>
     );
   };
-  const qrCodeTemplate = (rowData: Asset) => {
-    const handleQrCodeClick = () => {
-      setQrCodeLink(`https://dev-passport.ifric.org/` + rowData.id);
-      setIsDialogVisible(true);
-    };
-    return (
-      <button onClick={handleQrCodeClick} className="transparent-btn">
-        <img src="/qr-code-2.jpg" alt="qr-icon" style={{ cursor: "pointer" }} />
-      </button>
-    );
-  };
+ 
   const showToast = (
     severity: ToastMessage["severity"],
     summary: string,
@@ -456,7 +424,7 @@ const AssetOverView: React.FC = () => {
           }`}
         >
           <Navbar 
-          navHeader={activeTab === "Assets" ?"Asset Overview":"Model Overview"}
+          navHeader={activeTab === "Assets" ?"PDT Overview":"Model Overview"}
           />
           <OverviewHeader
             assetCount={activeTab === "Assets" ? assetCount : modelAssetCount}
@@ -489,11 +457,13 @@ const AssetOverView: React.FC = () => {
             }}
           >
             <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
-              <ContextMenu
+              {showContextMenu && 
+                <ContextMenu
                 model={menuModel}
                 ref={cm}
                 onHide={() => setSelectedProduct(null)}
               />
+              }
               {activeTab === "Assets" &&
               checkboxContainer(selectedAssets, showSelectedAsset, setSelectedAssets, filterAssetsData)
               } 
@@ -511,12 +481,12 @@ const AssetOverView: React.FC = () => {
                   cm={cm}
                   selectedGroupOption={selectedGroupOption}
                   t={t}
-                  qrCodeTemplate={qrCodeTemplate}
                   toggleColor={toggleColor}
                   isBlue={isBlue}
                   assetIdBodyTemplate={assetIdBodyTemplate}
                   assetsData={filterAssetsData}
                   activeTab={activeTab}
+                  actionItemsTemplate={actionItemsTemplate}            
                 />
               )}
               {activeTab === "Models" && (
@@ -533,7 +503,6 @@ const AssetOverView: React.FC = () => {
                   cm={cm}
                   selectedGroupOption={selectedGroupOption}
                   t={t}
-                  qrCodeTemplate={qrCodeTemplate}
                   toggleColor={toggleColor}
                   isBlue={isBlue}
                   assetIdBodyTemplate={assetIdBodyTemplate}
@@ -551,12 +520,13 @@ const AssetOverView: React.FC = () => {
               </div>
             )}
           </div>
-          {cloneDialog && 
-          <CloneDialog
-          cloneDialog={cloneDialog}
-          setCloneDialog={setCloneDialog}
-          activeTab={activeTab}
-          />
+          {(cloneDialog && selectedClone) &&
+            <CloneDialog
+            cloneDialog={cloneDialog}
+            setCloneDialog={setCloneDialog}
+            activeTab={activeTab}
+            selectedProduct={{...selectedClone}}
+            />
           }
         </div>
       </div>

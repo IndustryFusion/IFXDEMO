@@ -16,11 +16,12 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { jwtDecode } from 'jwt-decode'; 
+import { jwtDecode } from 'jwt-decode';
 import { NextComponentType, NextPageContext } from 'next';
+import { getAccessGroup } from '@/utility/indexed-db';
 
 interface DecodedToken {
-  exp: number; 
+  exp: number;
 }
 
 const withAuth = (WrappedComponent: NextComponentType<NextPageContext>) => {
@@ -28,25 +29,39 @@ const withAuth = (WrappedComponent: NextComponentType<NextPageContext>) => {
     const router = useRouter();
 
     useEffect(() => {
-      if (router.pathname !== '/auth/login') {
-        const token = localStorage.getItem('jwt_token');
-        if (token) {
+      const checkAuth = async () => {
+        // List of paths that don't require authentication
+        const unprotectedPaths = ['/auth/register', '/auth/login', '/recover-password', '/auth/reset/update-password', '/privacy', '/terms-and-conditions'];
+
+        if (!unprotectedPaths.includes(router.pathname)) {
           try {
-            const decoded: DecodedToken = jwtDecode(token);
-            const currentTime = Math.floor(Date.now() / 1000);
-            if (decoded.exp < currentTime) {
-                console.log("decoded.exp < currentTime",decoded.exp < currentTime)
-              // Token has expired
+            const loginData = await new Promise<any>((resolve) => getAccessGroup(resolve));
+            if (loginData && loginData.jwt_token) {
+              const token = loginData.jwt_token;
+              try {
+                const decoded: DecodedToken = jwtDecode(token);
+                const currentTime = Math.floor(Date.now() / 1000);
+                if (decoded.exp < currentTime) {
+                  // Token has expired
+                  console.log('Token expired, redirecting to login');
+                  router.push('/auth/login');
+                }
+              } catch (error) {
+                console.error('Failed to decode token:', error);
+                router.push('/auth/login');
+              }
+            } else {
+              console.log('No token found, redirecting to login');
               router.push('/auth/login');
             }
           } catch (error) {
-            console.error('Failed to decode token:', error);
+            console.error('Failed to retrieve login data:', error);
             router.push('/auth/login');
           }
-        } else {
-          router.push('/auth/login');
         }
-      }
+      };
+
+      checkAuth();
     }, [router]);
 
     return <WrappedComponent {...props} />;

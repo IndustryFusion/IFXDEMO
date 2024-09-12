@@ -15,9 +15,10 @@
 }
 
 .logo-container {
-  padding: 23px 0px 0 12px;
+  padding: 10px 0px 0 12px;
   justify-content: space-between;
   align-items: center;
+  display: flex;
 }
 
 .nav-heading {

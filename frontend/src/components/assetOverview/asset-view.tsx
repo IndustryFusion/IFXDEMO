@@ -32,7 +32,7 @@ interface AssetDetailsCardProps {
   templateId?: any;
 }
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 export default function AssetDetailsCard({ asset, setShowExtraCard }: AssetDetailsCardProps) {
   const [templateKeys, setTemplateKeys] = useState<string[]>([]);
