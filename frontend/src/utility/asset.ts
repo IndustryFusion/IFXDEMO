@@ -94,7 +94,7 @@ export  const fetchCompanySpecificAssets = async () => {
 
   try {
     const companyIfricId= await getCompanyIfricId()
-    const response = await axios.get(BACKEND_API_URL + `/asset/company-specific/${companyIfricId}`, {
+    const response = await axios.get(BACKEND_API_URL + `/asset/company-specific-asset/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"

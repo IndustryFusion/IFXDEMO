@@ -35,7 +35,6 @@ const AssetTable: React.FC<any> = ({
   cm,
   t,
   selectedGroupOption,
-  qrCodeTemplate,
   toggleColor,
   isBlue,
   assetIdBodyTemplate,
@@ -52,12 +51,6 @@ const AssetTable: React.FC<any> = ({
       selectionMode: "multiple" as "multiple",
       headerStyle: { width: "3rem" },
       columnKey: "assetSelectCheckBox",
-    },
-    {
-      field: "qr-code",
-      header: t("overview:qrCode"),
-      body: qrCodeTemplate,
-      columnKey: "qrCode",
     },
     {
       field: "id",

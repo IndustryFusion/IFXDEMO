@@ -108,7 +108,7 @@ function ResetPasswordForm() {
         showMessage("success", response.message);
         setTimeout(() => {
           router.push("/dashboard");
-        }, 1000);
+        }, 500);
       } else {
         showMessage("error", response.message);
       }

@@ -115,12 +115,12 @@ export const handleSubmit = async (
         },
         withCredentials: true,
       });
-
+      console.log("response ifric id",response)
       if (response.data.success) {
         showToast(toast, "success", "Success", "Asset created successfully");
         setTimeout(() => {
-          router.push('/ui-overview');
-        }, 1000);
+          router.push('/asset-overview');
+        }, 500);
       } else {
         showToast(toast, "error", "Error", response.data.message);
       }

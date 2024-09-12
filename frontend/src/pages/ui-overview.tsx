@@ -198,7 +198,7 @@ const UiOverView: React.FC = () => {
           <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
         </div>
         <div className={`asset-overview ${isSidebarExpand ? "" : "asset-overview-expand"} ${isSidebarExpand && showExtraCard ? "asset-overview-sidebar-expand" : ""}`}>
-          <Navbar navHeader={activeTab === "Assets" ? "IFX Overview" : "Model Overview"} />
+          <Navbar navHeader={activeTab === "Assets" ? "IFRIC Eco-system Assets" : "Model Overview"} />
           <OverviewHeader
             assetCount={activeTab === "Assets" ? filteredAssets.length : 0}
             activeTab={activeTab}

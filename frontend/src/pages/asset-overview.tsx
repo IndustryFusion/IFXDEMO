@@ -23,7 +23,7 @@ import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
 import Cookies from "js-cookie";
-import {fetchAssets, fetchCompanySpecificAssets, getCompanyIfricId} from "@/utility/asset";
+import {fetchCompanySpecificAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { FiCopy, FiEdit3 } from "react-icons/fi";
@@ -64,9 +64,7 @@ const AssetOverView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const dataTableCardWidth = showExtraCard ? "70%" : "100%";
   const { t } = useTranslation(["overview", "placeholder"]);
-  const [qrCodeLink, setQrCodeLink] = useState<string | null>(null);
   const [isDialogVisible, setIsDialogVisible] = useState<boolean>(false);
-  const qrCodeDialogRef = useRef<HTMLDivElement>(null);
   const [expandValue, setExpandValue] = useState<ExpandValue>({});
   const [enableReordering, setEnableReordering] = useState(false);
   const [isBlue, setIsBlue] = useState(false);
@@ -86,6 +84,7 @@ const AssetOverView: React.FC = () => {
   const { query } = router;
   const dispatch = useDispatch<AppDispatch>();
   const [showContextMenu, setShowContextMenu] = useState(true);
+  const [selectedClone, setSelectedClone] = useState<Asset | null>(null);
 
   const fetchAccessGroup = async () => {
     try {
@@ -128,6 +127,7 @@ const AssetOverView: React.FC = () => {
         command: () => {
          
            if (selectedProduct && accessgroupIndexDb?.access_group?.create) { 
+              setSelectedClone(selectedProduct);
               setCloneDialog(true);
             } else {
               showToast("error", "Access Denied", "You don't have permission to clone");
@@ -251,9 +251,6 @@ const AssetOverView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isDialogVisible) {
-      setTimeout(renderQrCode, 100); // Add a delay to ensure the dialog is fully rendered
-    }
     localStorage.setItem("selectedRowsPerPage", String(selectedRowsPerPage));
 
     const paginator = document.querySelector(".p-paginator");
@@ -288,7 +285,6 @@ const AssetOverView: React.FC = () => {
     selectedRowsPerPage,
     handleRowsPerPageChange,
     isDialogVisible,
-    qrCodeLink,
   ]);
 
   const toggleExpansion = (key: string) => {
@@ -341,46 +337,7 @@ const AssetOverView: React.FC = () => {
     }
   };
 
-  //Render QR CODE
-  const renderQrCode = async () => {
-    if (qrCodeLink && qrCodeDialogRef.current) {
-      try {
-        const QRCodeStyling = (await import("qr-code-styling")).default;
-        const qrCodeInstance = new QRCodeStyling({
-          width: 300,
-          height: 300,
-          data: qrCodeLink,
-          image: "/industryFusion_icon-removebg-preview.png",
-          dotsOptions: {
-            color: "#000000",
-            type: "rounded",
-          },
-          backgroundOptions: {
-            color: "#FFFFFF",
-          },
-          cornersSquareOptions: {
-            color: "#716a6a",
-          },
-          cornersDotOptions: {
-            color: "#000000",
-          },
-          imageOptions: {
-            crossOrigin: "anonymous",
-          },
-        });
-        qrCodeDialogRef.current.innerHTML = "";
-        qrCodeInstance.append(qrCodeDialogRef.current);
-      } catch (error) {
-        console.error("Failed to load QRCodeStyling or create QR code:", error);
-      }
-    } else {
-      console.error(
-        "qrCodeDialogRef.current is null or qrCodeLink is null",
-        qrCodeDialogRef.current,
-        qrCodeLink
-      );
-    }
-  };
+
   const assetIdBodyTemplate = (rowData: any) => {
     const key = expandValue[rowData?.id] || false;
     return (
@@ -405,17 +362,7 @@ const AssetOverView: React.FC = () => {
       </div>
     );
   };
-  const qrCodeTemplate = (rowData: Asset) => {
-    const handleQrCodeClick = () => {
-      setQrCodeLink(`https://dev-passport.ifric.org/` + rowData.id);
-      setIsDialogVisible(true);
-    };
-    return (
-      <button onClick={handleQrCodeClick} className="transparent-btn">
-        <img src="/qr-code-2.jpg" alt="qr-icon" style={{ cursor: "pointer" }} />
-      </button>
-    );
-  };
+ 
   const showToast = (
     severity: ToastMessage["severity"],
     summary: string,
@@ -477,7 +424,7 @@ const AssetOverView: React.FC = () => {
           }`}
         >
           <Navbar 
-          navHeader={activeTab === "Assets" ?"Asset Overview":"Model Overview"}
+          navHeader={activeTab === "Assets" ?"PDT Overview":"Model Overview"}
           />
           <OverviewHeader
             assetCount={activeTab === "Assets" ? assetCount : modelAssetCount}
@@ -534,7 +481,6 @@ const AssetOverView: React.FC = () => {
                   cm={cm}
                   selectedGroupOption={selectedGroupOption}
                   t={t}
-                  qrCodeTemplate={qrCodeTemplate}
                   toggleColor={toggleColor}
                   isBlue={isBlue}
                   assetIdBodyTemplate={assetIdBodyTemplate}
@@ -557,7 +503,6 @@ const AssetOverView: React.FC = () => {
                   cm={cm}
                   selectedGroupOption={selectedGroupOption}
                   t={t}
-                  qrCodeTemplate={qrCodeTemplate}
                   toggleColor={toggleColor}
                   isBlue={isBlue}
                   assetIdBodyTemplate={assetIdBodyTemplate}
@@ -575,12 +520,13 @@ const AssetOverView: React.FC = () => {
               </div>
             )}
           </div>
-          {cloneDialog && 
-          <CloneDialog
-          cloneDialog={cloneDialog}
-          setCloneDialog={setCloneDialog}
-          activeTab={activeTab}
-          />
+          {(cloneDialog && selectedClone) &&
+            <CloneDialog
+            cloneDialog={cloneDialog}
+            setCloneDialog={setCloneDialog}
+            activeTab={activeTab}
+            selectedProduct={{...selectedClone}}
+            />
           }
         </div>
       </div>
