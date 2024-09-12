@@ -35,6 +35,10 @@ import { jwtConstants } from './endpoints/auth/constants';
 import { MongodbTemplatesModule } from './endpoints/mongodb-templates/mongodb-templates.module';
 import { MongodbTemplatesService } from './endpoints/mongodb-templates/mongodb-templates.service';
 import { MongodbTemplatesController } from './endpoints/mongodb-templates/mongodb-templates.controller';
+import { Certificate, CertificateSchema } from './endpoints/schemas/certificate.schema';
+import { CertificateController } from './endpoints/certificate/certificate.controller';
+import { CertificateService } from './endpoints/certificate/certificate.service';
+
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
 @Module({
@@ -43,6 +47,7 @@ const mongoURI = process.env.MONGO_URL;
     MongooseModule.forFeature([
       { name: ModelObject.name, schema: ModelObjectSchema },
       { name: Erp.name, schema: ErpSchema },
+      { name: Certificate.name, schema: CertificateSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -56,6 +61,7 @@ const mongoURI = process.env.MONGO_URL;
     AuthController,
     AssetController,
     MongodbTemplatesController,
+    CertificateController,
     FileController,
   ],
   providers: [
@@ -63,6 +69,7 @@ const mongoURI = process.env.MONGO_URL;
     AuthService,
     AssetService,
     MongodbTemplatesService,
+    CertificateService,
     FileService,
   ],
 })

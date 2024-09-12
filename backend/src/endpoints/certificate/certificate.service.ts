@@ -1,0 +1,105 @@
+import { Injectable } from '@nestjs/common';
+import axios from 'axios';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Certificate } from '../schemas/certificate.schema';
+
+@Injectable()
+export class CertificateService {
+  constructor(
+    @InjectModel(Certificate.name)
+    private certificateModel: Model<Certificate>,
+  ) {}
+  private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
+  private readonly ifricRegistryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+
+  async generateAssetCertificate(asset_ifric_id: string, expiry: Date) {
+    try {
+      
+      // create a new certificate if it is expired
+      const response = await axios.post(`${this.icidUrl}/certificate/create-asset-certificate`,{
+        asset_ifric_id,
+        expiry
+      }, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const certificate_data = response.data;
+      console.log('certificate_data ',certificate_data);
+      const certificateValue = new this.certificateModel({
+        created_on: new Date(),
+        expiry_on: new Date(expiry),
+        certificate_data: JSON.stringify(certificate_data),
+        asset_ifric_id
+      })
+
+      await certificateValue.save();
+      return {
+        success: true,
+        status: 201,
+        message: 'Certificate created successfully'
+      }
+      
+    } catch(err) {
+      throw err;
+    }
+  }
+
+  async getAssetCertificate(asset_ifric_id: string) {
+    try {
+      // check whether the company id is the owner or manufacturer of the asset
+      const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`);
+      if(!getCompanyTwinData.data.length) {
+        return {
+          "success": false,
+          "status": 422,
+          "message": "Company Id is not the owner or manufacturer of the given asset id"
+        }
+      }
+
+      // check whether the last created certificate is valid or expired or not
+      const lastCertificate = await this.certificateModel.find({asset_ifric_id}).sort({ created_on: -1 }).limit(1); 
+      if(lastCertificate.length > 0) {
+        const verifyLastCertificate = await axios.post(`${this.ifricRegistryUrl}/certificate/verify-company-certificate`,{
+          certificate_data: lastCertificate[0].certificate_data,
+          asset_ifric_id,
+        }, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if(verifyLastCertificate.data.valid) {
+          return await this.certificateModel.find({asset_ifric_id});
+        } else {
+          return {
+            success: false,
+            status: 400,
+            message: 'The last certificate is expired. Please create one'
+          };
+        }
+      } else { 
+        return [];
+      }
+    } catch(err) {
+      throw err;
+    }
+  }
+
+  async verifyAssetCertificate(asset_ifric_id: string, certificate_data: string) {
+    try {
+      return await axios.post(`${this.icidUrl}/certificate/verify-company-certificate`,{
+        asset_ifric_id,
+        certificate_data
+      }, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    } catch(err) {
+      throw err;
+    }
+  }
+}
