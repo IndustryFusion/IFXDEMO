@@ -81,33 +81,7 @@ export async function storeAccessGroup(accessGroup: any) {
     }
 }
 
-export async function getAccessGroup(callback: (data: any) => void) {
-    try {
-        const db = await openDatabase();
-        await ensureObjectStore(db, "accessGroupStore");
-        const transaction = db.transaction(["accessGroupStore"], "readonly");
-        const objectStore = transaction.objectStore("accessGroupStore");
-
-        const request = objectStore.get("accessGroup");
-
-        request.onsuccess = function () {
-            const result = request.result;
-            if (result && result.data) {
-                callback(result.data);
-            } else {
-                console.error("No access group data found");
-            }
-        };
-
-        request.onerror = function (event) {
-            console.error("Error retrieving access group data: " + (event.target as IDBRequest).error);
-        };
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-export async function getAccessGroupId(): Promise<string | null> {
+export async function getAccessGroup() {
     try {
         const db = await openDatabase();
         await ensureObjectStore(db, "accessGroupStore");
@@ -118,33 +92,43 @@ export async function getAccessGroupId(): Promise<string | null> {
             const request = objectStore.get("accessGroup");
             request.onsuccess = function () {
                 const result = request.result;
-                if (result && result.data && result.data._id) {
-                    resolve(result.data._id);
+                if (result && result.data) {
+                    resolve(result.data);
                 } else {
-                    console.error("No access group ID found");
+                    console.error("No access group data found");
                     resolve(null);
                 }
             };
             request.onerror = function (event) {
-                console.error("Error retrieving access group ID: " + (event.target as IDBRequest).error);
-                reject(null);
+                console.error("Error retrieving access group data: " + (event.target as IDBRequest).error);
+                reject(new Error("Failed to retrieve access group data"));
             };
         });
     } catch (error) {
         console.error(error);
-        return null;
+        throw error;
     }
 }
 
-export const fetchAccessGroupId = async () => {
-    const id = await getAccessGroupId();
-    if (id) {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${id}`);
-        if (response.data) {
-            return response.data
+
+export const fetchACompanyMongoId = async () => {
+    try {
+        const accessGroupData: any = await getAccessGroup();
+        if (accessGroupData && accessGroupData.access_group && accessGroupData.access_group.company_id) {
+            const companyId = accessGroupData.access_group.company_id;
+            console.log("Company ID:", companyId);
+            
+            const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${companyId}`);
+            if (response.data) {
+                return response.data;
+            }
+        } else {
+            console.error("Company ID not found in access group data");
+            return null;
         }
-    } else {
-        console.error("No access group ID found");
+    } catch (error) {
+        console.error("Error fetching company MongoDB ID:", error);
+        return null;
     }
 }
 

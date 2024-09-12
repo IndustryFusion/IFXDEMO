@@ -1,176 +1,316 @@
-@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+/* @import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap"); */
 
-.add-user-container{
-    padding: 10px 160px 0 73px;
-    font-family: "League Spartan", sans-serif;
-    border-top: 1px solid #e6e6e6;
+.profile_container {
+  font-family: "League Spartan", sans-serif;
+  padding: 40px 40px;
+  width: 100%;
+  max-width: 550px;
 }
-.add-user-heading{
-    font-size: 27px;
-    font-weight: 500;
+
+.profile_picture_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
 }
-.add-user-subheading{
-    font-size: 22px;
-    font-weight: 500;
-    margin: 0;
+.user_avatar {
+  width: 55px;
+  height: 55px;
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: 600;
+  padding-top: 7px;
 }
-.add-user-para{
-    width: 600px;
-    color: var(--grey-secondary);
-    margin: 10px 0 25px 0;
+.user_avatar_image {
+  border-radius: 100px;
+}
+.button_group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.button_group.align_right {
+  justify-content: flex-end;
+}
+.error_message {
+  display: block;
+  font-size: 13px;
+  margin: 5px 0px 0px 5px;
+  color: red;
+}
+.profile_btn {
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 12px;
+  font-size: 16px;
+  font-weight: 400;
+  border-radius: 8px;
+  font-family: inherit;
+  background-color: #2b2b2b;
+  color: white;
+  cursor: pointer;
+}
+.profile_btn.is_save {
+  background-color: #3cc049;
+  color: white;
+}
+.profile_form {
+  margin: 30px 0px 15px 0px;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+}
+.form_field {
+  margin-bottom: 15px;
+}
+.profile_form .form_field .p-inputtext {
+  width: 100%;
+  height: 40px;
+  padding-left: 15px;
+  border-radius: 8px;
+  border-width: 2px;
+  font-family: inherit;
+}
+.profile_form .form_field .p-inputtext:focus {
+  border-color: #138ab6;
+  box-shadow: 0 0 0 1px #138ab6 !important;
+}
+.spacer-xsmall {
+  padding-top: 10px;
+}
+.spacer-small {
+  padding-top: 20px;
+}
+.profile_title {
+  font-size: 18px;
+  color: black;
+  font-weight: 500;
+}
+.profile_description {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #848484;
+}
+.profile_label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+.profile_container .divider {
+  height: 1px;
+  width: 100%;
+  background-color: rgb(227, 227, 227);
+  margin: 10px 0px 20px 0px;
+}
+.password_wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* theme overrides */
+.form_field .p-float-label > label {
+  left: 15px;
+}
+.form_field .p-float-label label {
+  top: 21px;
+}
+.form_field .p-float-label input:focus ~ label,
+.form_field .p-float-label input:-webkit-autofill ~ label,
+.form_field .p-float-label input.p-filled ~ label,
+.form_field .p-float-label textarea:focus ~ label,
+.form_field .p-float-label textarea.p-filled ~ label,
+.form_field .p-float-label .p-inputwrapper-focus ~ label,
+.form_field .p-float-label .p-inputwrapper-filled ~ label,
+.form_field .p-float-label .p-tooltip-target-wrapper ~ label {
+  top: 2px;
+  left: 10px;
+  background: white;
+  padding: 0px 5px;
+}
+/* .add-user-container {
+  padding: 10px 160px 0 73px;
+  font-family: "League Spartan", sans-serif;
+}
+.add-user-heading {
+  font-size: 27px;
+  font-weight: 500;
+}
+.add-user-subheading {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0;
+}
+.add-user-para {
+  width: 600px;
+  color: var(--grey-secondary);
+  margin: 10px 0 25px 0;
 }
 .label-text {
-    margin-bottom: 5px;
-    color: #2B2B2B;
-    font-family: "League Spartan";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+  margin-bottom: 5px;
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
 }
-.star-icon{
-    color: #ff0000;
+.star-icon {
+  color: #ff0000;
 }
-.email-input{
-    width: 50%;
-    margin-bottom: 25px;
-    border-radius: 10px;
-    border: 1px solid var(--grey-box) !important;
-    background: var(--white);
-    font-family: "League Spartan";
-    padding: 14px 0px 11px 16px;
+.user-details-container {
+  padding-top: 10px;
+  width: 97%;
+  margin-left: 265px;
+}
+.user-details-collpase {
+  padding-top: 10px;
+  width: 97%;
+  margin-left: 65px;
+}
+.email-input {
+  width: 50%;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  border: 1px solid #ced4da !important;
+  background: var(--white);
+  font-family: "League Spartan";
+  padding: 14px 0px 11px 16px;
 }
 .email-input::placeholder,
 .p-password-input::placeholder {
-    color: #2B2B2B;
-    font-family: "League Spartan";
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
 }
-.email-input .p-password-input{
-    width: 100%;
-    border-radius: 10px;
-    background: var(--white);
-    font-family: "League Spartan";
+.email-input .p-password-input {
+  width: 100%;
+  border-radius: 10px;
+  background: var(--white);
+  font-family: "League Spartan";
 }
-.add-user-container
-.p-inputtext:active,
+.add-user-container .p-inputtext:active,
 .add-user-container .p-password-input,
-.add-user-container .p-inputtext{
-border:none;
-
+.add-user-container .p-inputtext {
+  border: none;
 }
-.add-user-container .p-password-input{
-    padding: 0;
+.add-user-container .p-password-input {
+  padding: 3px;
 }
 
 .email-input::placeholder,
-.email-input .p-password-input::placeholder{
-    font-family: "League Spartan", sans-serif;
+.email-input .p-password-input::placeholder {
+  font-family: "League Spartan", sans-serif;
 }
-.add-group-btn{
-    border: none;
-    outline: none;
-    background-color: var(--grey-box);
-    padding: 8px 14px;
-    border-radius: 10px;
-    color: var(--grey-primary);
-    font-family: "League Spartan", sans-serif;
-    font-weight: 600;
-    font-size: 16px;
-    cursor: pointer;
+.add-group-btn {
+  border: none;
+  outline: none;
+  background-color: var(--grey-box);
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--grey-primary);
+  font-family: "League Spartan", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
 }
-.add-group-header{
-    width: 60%;
+.add-group-header {
+  width: 60%;
 }
-.user-info-container{
-    flex: 0 25%;  
-    font-family: "League Spartan", sans-serif;
+.user-info-container {
+  flex: 0 25%;
+  font-family: "League Spartan", sans-serif;
 }
-.product-access-container{
-    flex: 0 70%;
-    font-family: "League Spartan", sans-serif;
+.product-access-container {
+  flex: 0 70%;
+  font-family: "League Spartan", sans-serif;
 }
-.user-info-content{
-    border: 1px solid var(--grey-box);
-    border-radius: 5px;
-    width: 350px;
-    padding: 16px;
+.user-info-content {
+  border: 1px solid var(--grey-box);
+  border-radius: 5px;
+  width: 350px;
+  padding: 16px;
 }
-.user-info-label{
-    font-size: 15px;
-    font-weight: 600;
-    color: #696c6f;
+.user-info-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #696c6f;
 }
-.user-info-text{
-    font-size: 19px;
-    margin: 0;
-    margin-top: 8px;
-    margin-bottom: 20px;
-    color: var(--black-new)
+.user-info-text {
+  font-size: 19px;
+  margin: 0;
+  margin-top: 8px;
+  margin-bottom: 20px;
+  color: var(--black-new);
 }
-.user-name-profile{
-    width: 50px;
-    height: 50px;
-    padding: 50px;
-    border: 1px solid #ccc;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #206e26f7;
-    margin-bottom: 30px;
+.user-name-profile {
+  width: 50px;
+  height: 50px;
+  padding: 50px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #206e26f7;
+  margin-bottom: 30px;
 }
-.user-name{
-    color: #fff;
-    font-size: 40px;
-    font-weight: 600;
+.user-name {
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
 }
-.product-dropdown{
-    background: var(--white);
-    padding: 2px 10px;
-    border-radius: 10px;
-    width: 100px;
-    border: 1px solid var(--grey-box);
-    width: 105px;
+.product-dropdown {
+  background: var(--white);
+  padding: 2px 10px;
+  border-radius: 10px;
+  width: 100px;
+  border: 1px solid var(--grey-box);
+  width: 105px;
 }
 .product-dropdown .p-dropdown .p-dropdown-trigger {
-    display: none;
+  display: none;
 }
-.dropdown-icon-img{
-    margin-top: 8px;
-    width: 6px;
-    cursor: pointer;
-  }
+.dropdown-icon-img {
+  margin-top: 8px;
+  width: 6px;
+  cursor: pointer;
+}
 .product-dropdown .p-dropdown {
-    background: transparent;
+  background: transparent;
 }
 .product-dropdown .p-dropdown-label {
-    color:var(--grey-primary)
+  color: var(--grey-primary);
 }
-.p-drodown:focus{
-    border:none
+.p-drodown:focus {
+  border: none;
 }
-.p-dropdown:not(.p-disabled).p-focus{
-    border-color: none;
-    box-shadow: none;
+.p-dropdown:not(.p-disabled).p-focus {
+  border-color: none;
+  box-shadow: none;
 }
-.product-dropdown .p-dropdown-panel{
-    left:-11px !important;
-    border-radius: 8px;
-    background: var(--White, #FFF);
-    box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
+.product-dropdown .p-dropdown-panel {
+  left: -11px !important;
+  border-radius: 8px;
+  background: var(--White, #fff);
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
 }
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
-    border-radius: 10px;
-    background-color: var(--grey-box);
-    color:#2b2b2b;
+  border-radius: 10px;
+  background-color: var(--grey-box);
+  color: #2b2b2b;
 }
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item:hover {
-    border-radius: 10px;
-    background-color: var(--grey-box);
-    color:#138ab6;
-}
-
+  border-radius: 10px;
+  background-color: var(--grey-box);
+  color: #138ab6;
+} */

@@ -30,7 +30,7 @@ export class AssetController {
     }
   }
 
-  @Get('/company-specific/:id')
+  @Get('/company-specific-asset/:id')
   async getAssetData(@Param('id') id: string) {
     try {
       return await this.assetService.getAssetData(id);
@@ -109,6 +109,7 @@ export class AssetController {
         return response;
       }
     } catch (err) {
+      throw new Error(`Error Creating asset: ${err.message}`);
       return { 
         success: false,
         message: err.response

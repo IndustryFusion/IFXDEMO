@@ -47,9 +47,9 @@ import Navbar from "@/components/navbar";
 import Sidebar from "@/components/sidebar";
 import { FaQrcode } from "react-icons/fa";
 import "../../../styles/create-form.css"
-import {getAccessGroup ,fetchAccessGroupId } from "@/utility/indexed-db";
+import {getAccessGroup  } from "@/utility/indexed-db";
 import { getCompanyIfricId } from "@/utility/asset";
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 const AssetEdit = () => {
   const router = useRouter();
@@ -82,17 +82,23 @@ const AssetEdit = () => {
   const { t } = useTranslation(["button", "asset"]);
   const { assetId } = router.query;
 
-   useEffect(() => {
-    getAccessGroup((data) => {
-      setAccessgroupIndexedDb(data);
-    });
-  }, []);
 
+
+  const fetchAccessGroup = async () => {
+    try {
+      const data = await getAccessGroup();
+      setAccessgroupIndexedDb(data);
+    } catch (error) {
+      console.error("Failed to fetch access group:", error);
+      showToast("error", "Error", "Failed to fetch access group data");
+    }
+  };
   useEffect(() => {
     if (Cookies.get("login_flag") === "false") {
       router.push("/login");
     } else {
       if (router.isReady) {
+        fetchAccessGroup()
         fetchData(assetId);
         setLoading(false);
       }
@@ -161,9 +167,12 @@ const AssetEdit = () => {
           setFormData(asset);
           setAsset(asset);
           const templateId = btoa(asset.type);
+          console.log("templateType",templateId)
           const templateName = asset.type.split("/").pop().toLowerCase();
+          const test = btoa(templateName)
+          console.log("test",test)
           setAssetType(templateName);
-          const response = await fetch(API_URL + `/templates/${templateId}`);
+          const response = await fetch(API_URL + `/mongodb-templates/type/aHR0cHM6Ly9pbmR1c3RyeS1mdXNpb24ub3JnL2Jhc2UvdjAuMS9jb21tb24=`);
           const data = await response.json();
           if (data && Array.isArray(data)) {
             const template = data[0];
@@ -208,12 +217,10 @@ const AssetEdit = () => {
   const handleSubmit = async (event: any) => {
     event.preventDefault();
     try {
-      const res = await fetchAccessGroupId();
-      if (res?.update) {
+   
+     
         proceedWithSubmit();
-      } else {
-        showToast("error", "Access Denied", "You don't have permission to update");
-      }
+      
     } catch (error) {
       console.error("Error fetching access group:", error);
       showToast("error", "Error", "Failed to verify access permissions");

@@ -19,7 +19,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const loginUrl = BACKEND_API_URL + '/auth/login';
 
 //on sucessfull login , we store access_token and refresh_token in cookies

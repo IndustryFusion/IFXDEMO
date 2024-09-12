@@ -20,8 +20,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthController } from './endpoints/auth/auth.controller';
 import { AssetController } from './endpoints/asset/asset.controller';
+import { FileController } from './endpoints/file/file.controller';
 import { AuthService } from './endpoints/auth/auth.service';
 import { AssetService } from './endpoints/asset/asset.service';
+import { FileService } from './endpoints/file/file.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import {
   ModelObject,
@@ -59,14 +61,16 @@ const mongoURI = process.env.MONGO_URL;
     AuthController,
     AssetController,
     MongodbTemplatesController,
-    CertificateController
+    CertificateController,
+    FileController,
   ],
   providers: [
     AppService,
     AuthService,
     AssetService,
     MongodbTemplatesService,
-    CertificateService
+    CertificateService,
+    FileService,
   ],
 })
 export class AppModule {}

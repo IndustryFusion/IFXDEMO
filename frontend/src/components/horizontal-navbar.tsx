@@ -90,7 +90,7 @@ const HorizontalNavbar: React.FC = () => {
         onClick={() => router.push("/asset-overview")}
       >
         <img src="/industryFusion_icon-removebg-preview.png" alt="Logo" style={logoStyle} />
-        <p style={logoText}>Digital Product Pass Creator</p>
+        <p style={logoText}>IFX Platform</p>
       </div>
       <div className="flex  justify-content-between align-items-center" >
         <div className="mr-3">

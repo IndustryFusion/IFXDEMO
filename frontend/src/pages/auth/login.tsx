@@ -14,23 +14,11 @@
 // limitations under the License.
 //
 
-import React, { useRef } from "react";
-import { Toast } from "primereact/toast";
 import LoginForm from "@/components/auth/login-form";
-import "../../styles/login-ifric-style.css";
+//import "../../styles/login-ifric-style.css";
 
-const LoginPage: React.FC = () => {
-    const toast = useRef<Toast>(null);
-
-    return (
-        <div className="login-container">
-            <Toast ref={toast} />
-            <div className="login-form">
-                <LoginForm toast={toast} />
-            </div>
-            <div className="login-image"></div>
-        </div>
-    );
-};
+function LoginPage() {
+  return <LoginForm />;
+}
 
 export default LoginPage;

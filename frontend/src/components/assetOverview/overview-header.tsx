@@ -50,8 +50,8 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
             <Button
               className="add-asset-btn flex justify-content-center align-items-center border-none"
               onClick={handleCreateAssetClick}
-              disabled={!accessgroupIndexDb?.create} 
-              tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
+              disabled={!accessgroupIndexDb?.access_group?.create} 
+              tooltip={!accessgroupIndexDb?.access_group?.create ? tooltipContent : undefined}
               tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
             >
               {t("overview:addAsset")}

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 export const getErpSettings = async (companyId: string) => {
   try {

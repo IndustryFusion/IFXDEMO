@@ -4,9 +4,8 @@ import { Schema } from "@/interfaces/assetTypes";
 import { RefObject } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
-import { generateQrCodeBlob } from "@/utility/qrCodes";
 import {getCompanyIfricId} from "@/utility/asset"
-import {fetchAccessGroupId } from "@/utility/indexed-db";
+import {fetchACompanyMongoId } from "@/utility/indexed-db";
 
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
@@ -46,6 +45,7 @@ export const handleUpload = async (
   const formFileData = new FormData();
   formFileData.append("file", file);
   try {
+    console.log("API_URL",API_URL)
     const response = await fetch(API_URL + "/file", {
       method: "POST",
       body: formFileData,
@@ -76,16 +76,11 @@ export const handleSubmit = async (
   toast: RefObject<Toast>,
   router: any,
   API_URL: string | undefined,
-  currentTemplateID: string | null,
-  assetCategory: string
+  currentTemplateType: string | null,
+  assetCategory: string,
+  template_mongo_id: string // Added mongo template id parameter
 ) => {
   event.preventDefault();
-  const accessGroup = await fetchAccessGroupId()
-
-  if(!accessGroup?.create){
-    showToast(toast, "error", "Access Denied", "You don't have permission to create assets.");
-    return;
-  }
 
   if (!API_URL) {
     showToast(toast, "error", "Configuration Error", "API URL is not defined.");
@@ -101,43 +96,31 @@ export const handleSubmit = async (
   }
   
   const submissionData = {
-    type: currentTemplateID, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
-    company_ifric_id:  getCompanyIfricId(),
-    properties: { ...formData }
+    type: currentTemplateType, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
+    company_ifric_id:  await getCompanyIfricId(),
+    properties: { ...formData}
   };
-  
-  //  eclass fields
-  Object.keys(submissionData.properties).forEach(key => {
-    if (key.startsWith('eclass')) {
-      submissionData.properties[`eclass:${key}`] = submissionData.properties[key];
-      delete submissionData.properties[key];
-    }
-  });
+  template_mongo_id= btoa(template_mongo_id)
+  console.log("submissionData",submissionData)
   //  asset_category and creation_date 
   submissionData.properties.asset_category = assetCategory;
   submissionData.properties.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
 
-  if (currentTemplateID) {
-    const base64TemplateID = btoa(currentTemplateID);
+  if (currentTemplateType) {
     try {
-      const response = await axios.post(`${API_URL}/asset/${base64TemplateID}`, submissionData, {
+      const response = await axios.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         withCredentials: true,
       });
+      console.log("response ifric id",response)
       if (response.data.success) {
         showToast(toast, "success", "Success", "Asset created successfully");
-        const assetId = response.data.id; 
-        // Generate and upload QR code
-        const qrCodeResult = await generateQrCode(assetId, API_URL, toast);
-        if (qrCodeResult) {
-          showToast(toast, "success", "Success", "QR code generated and uploaded successfully");
-        }
         setTimeout(() => {
           router.push('/asset-overview');
-        }, 1000);
+        }, 500);
       } else {
         showToast(toast, "error", "Error", response.data.message);
       }
@@ -152,47 +135,6 @@ export const handleSubmit = async (
     }
   } else {
     showToast(toast, "error", "Error", "Template ID is missing");
-  }
-};
-
-export const generateQrCode = async (assetId: string, API_URL: string, toast: RefObject<Toast>) => {
-  const qrCodeLink = `https://dev-passport.ifric.org/${assetId}`;
-  try {
-    const blob = await generateQrCodeBlob(
-      qrCodeLink,
-      "#000000", // dotsColor
-      "#ffffff", // backgroundColor
-      "#000000", // markerBorderColor
-      "#000000", // markerCenterColor
-      "dots", // style
-      300, // size
-      ""
-    );
-    if (!blob) {
-      throw new Error("Failed to generate QR code blob");
-    }
-    const fileName = `QRCode_${assetId}.jpg`;
-    const file = new File([blob], fileName, { type: "image/jpeg" });
-    const formFileData = new FormData();
-    formFileData.append("file", file, fileName);
-    const response = await axios.post(API_URL + "/file", formFileData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    if (response.status === 201) {
-      return {
-        url: response.data,
-        fileName: fileName,
-        status: response.status,
-      };
-    } else {
-      throw new Error("Server response does not contain a URL");
-    }
-  } catch (error) {
-    console.error("Error generating QR code:", error);
-    showToast(toast, "error", "Error", "Failed to generate QR code");
-    return null;
   }
 };
 
