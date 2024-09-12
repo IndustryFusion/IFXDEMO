@@ -16,7 +16,7 @@
 
 .reset-image {
     flex: 1;
-    background-image: url("../../public/auth/side-image.png");
+    background-image: url("/auth/side-image.png");
     background-size: cover;
     background-position: center;
 }

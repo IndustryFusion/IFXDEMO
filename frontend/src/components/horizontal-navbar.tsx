@@ -29,7 +29,7 @@ import ProfileDialog from "./profile-dialog";
 import Language from "./language";
 import { useTranslation } from "next-i18next";
 import "../styles/horizontal-navbar.css"
-import "../../public/qrCodeCreatorIcon.png"
+import "/qrCodeCreatorIcon.png"
 const HorizontalNavbar: React.FC = () => {
   const router = useRouter();
   const { t } = useTranslation('header');
