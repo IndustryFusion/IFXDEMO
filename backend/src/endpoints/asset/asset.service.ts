@@ -169,6 +169,7 @@ export class AssetService {
 
       let checkUrl = `${this.scorpioUrl}?type=${data.type}&q=${productKey}==%22${data.properties['product_name']}%22`;
       let assetData = await axios.get(checkUrl, { headers });
+      let templateData;
 
       if (!assetData.data.length || data.assetId) {
         let result;
@@ -217,7 +218,14 @@ export class AssetService {
             };
           }
         }
-        const templateData = await this.mongoTemplatesService.getTemplateByMongoId(id);
+
+        if (atob(id).includes("https://industry-fusion.org")) {
+          templateData = await this.mongoTemplatesService.getTemplateByType(atob(id));
+        }
+        else {
+          templateData = await this.mongoTemplatesService.getTemplateByMongoId(atob(id));
+        }
+        
 
         if (!templateData || templateData.length === 0) {
           return {
@@ -231,7 +239,7 @@ export class AssetService {
         const templateProperties = templateData.properties;
         for (let key in templateProperties) {
           if (data.properties[key]) {
-            if (templateProperties[key].segment === "component") {
+            if (templateProperties[key].segment==="component") {
               let obj = {
                 type: "Relationship",
                 object: data.properties[key],
@@ -249,28 +257,40 @@ export class AssetService {
                   type: "Property",
                   value: templateProperties[key]['default'],
                   segment: { type: 'Property', value: templateProperties[key].segment },
+                  readOnly: { type: 'Property', value: templateProperties[key].readOnly },
                   model: { type: 'Property', value: templateProperties[key].model },
-                  unit: templateProperties[key].unit,
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                 };
               } else {
                 if (key.includes('asset_status')) {
                   statusKey = key;
                 }
-                result[key] = {
-                  type: "Property",
-                  value: data.properties[key],
-                  segment: { type: 'Property', value: templateProperties[key].segment },
-                  model: { type: 'Property', value: templateProperties[key].model },
-                  unit: templateProperties[key].unit,
-                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                };
+                if (templateProperties[key].unit !== undefined) {
+                  result[key] = {
+                    type: "Property",
+                    value: data.properties[key],
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    unit: { type: 'Property', value: templateProperties[key].unit },
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+                  };
+                }
+                else {
+                  result[key] = {
+                    type: "Property",
+                    value: data.properties[key],
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+                  };
+                }
+                
               }
               statusCount++;
               totalCount++;
             }
           } else {
-            if (templateProperties[key].segment === "component") {
+            if (templateProperties[key].segment==="component") {
               let obj = {
                 type: "Relationship",
                 object: "",
@@ -300,34 +320,55 @@ export class AssetService {
                   type: "Property",
                   value: templateProperties[key]['default'],
                   segment: { type: 'Property', value: templateProperties[key].segment },
+                  readOnly: { type: 'Property', value: templateProperties[key].readOnly },
                   model: { type: 'Property', value: templateProperties[key].model },
-                  unit: templateProperties[key].unit,
-                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                };
-              } else if (templateProperties[key].segment === "realtime") {
-                result[key] = {
-                  type: "Property",
-                  value: 222,
-                  segment: { type: 'Property', value: templateProperties[key].segment },
-                  model: { type: 'Property', value: templateProperties[key].model },
-                  unit: templateProperties[key].unit,
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
                 };
+              } else if (templateProperties[key].segment==="realtime") {
+                if (templateProperties[key].unit !== undefined) {
+                  result[key] = {
+                    type: "Property",
+                    value: 222,
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    unit: { type: 'Property', value: templateProperties[key].unit },
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+                  };
+                }
+                else {
+                  result[key] = {
+                    type: "Property",
+                    value: 222,
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+                  };
+                }
+                
               } else if (key.includes('asset_status')) {
                 statusKey = key;
               }
-              // else if(key.includes('required')) {
-              //   continue;
-              // } 
               else {
-                result[key] = {
-                  type: "Property",
-                  value: emptyValue,
-                  segment: { type: 'Property', value: templateProperties[key].segment },
-                  model: { type: 'Property', value: templateProperties[key].model },
-                  unit: templateProperties[key].unit,
-                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                };
+                if (templateProperties[key].unit !== undefined) {
+                  result[key] = {
+                    type: "Property",
+                    value: emptyValue,
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    unit: { type: 'Property', value: templateProperties[key].unit},
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                  };
+                }
+                else {
+                  result[key] = {
+                    type: "Property",
+                    value: emptyValue,
+                    segment: { type: 'Property', value: templateProperties[key].segment },
+                    model: { type: 'Property', value: templateProperties[key].model },
+                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                  };
+                }
+                
               }
               totalCount++;
             }
@@ -352,10 +393,11 @@ export class AssetService {
         const scorpioResponse = await axios.post(this.scorpioUrl, result, { headers });
         result = JSON.parse(result);
         if (scorpioResponse.status == 201) {
-          let registryResponse = await axios.post(`${this.registryUrl}/auth/company-asset`,
+          let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
             {
-              company_ifric_id: data.company_ifric_id,
-              asset_ifric_id: result.id
+              owner_company_ifric_id:data.company_ifric_id,
+              manufacturer_ifric_id: data.company_ifric_id,
+              asset_ifric_id:  result.id,
             },
           );
 
@@ -378,7 +420,7 @@ export class AssetService {
       }
 
     } catch (err) {
-      throw new Error(`Error Fetching Company Owner Assets: ${err.message}`);
+      throw new Error(`Error creating Asset: ${err.message}`);
     }
   }
 

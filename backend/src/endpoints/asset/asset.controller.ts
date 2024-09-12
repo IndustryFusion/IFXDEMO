@@ -109,6 +109,7 @@ export class AssetController {
         return response;
       }
     } catch (err) {
+      throw new Error(`Error Creating asset: ${err.message}`);
       return { 
         success: false,
         message: err.response
