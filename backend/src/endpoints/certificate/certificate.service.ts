@@ -76,7 +76,7 @@ export class CertificateService {
           }
         });
         if(verifyLastCertificate.data.valid) {
-          const certAssetReponse = await this.certificateModel.find({asset_ifric_id});
+          const certAssetReponse = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
           return certAssetReponse;
         } else {
           return {
