@@ -28,9 +28,7 @@ async function bootstrap() {
   app.use(
     cors({
       origin: [process.env.CORS_ORIGIN, process.env.IFRIC_REGISTRY_BACKEND_URL, process.env.ICID_SERVICE_BACKEND_URL, process.env.IFRIC_PLATFORM_FRONTEND_URL,
-              process.env.IFRIC_PLATFORM_BACKEND_URL
-
-      ],
+               process.env.IFRIC_PLATFORM_BACKEND_URL],
       credentials: true,
     }),
   );
