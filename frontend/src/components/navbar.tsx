@@ -52,7 +52,7 @@ const Navbar:React.FC<NavbarProps> = ({ navHeader}) => {
         {pathParts[0] !== "dashboard" ? (
           <div className="flex align-items-center">
             <img
-              src="/back-arrow.jpg"
+              src="/back-arrow.svg"
               alt="back-arrow"
               className="cursor-pointer"
             />
@@ -73,9 +73,11 @@ const Navbar:React.FC<NavbarProps> = ({ navHeader}) => {
             <h3 className="user-company-name">Companyname GmbH & Co. KG</h3>
           </div>
         )}
-        <div className="flex gap-4 nav-items">
-          <img src="/notification-icon.svg" alt="notification-icon" />
+        <div className="flex gap-3 nav-items">
+          <button className="nav_icon_button"><img src="/notification-icon.svg" alt="notification-icon" /></button>
+          <button className="nav_icon_button">
           <img src="/app-icon.svg" alt="app-icon" />
+          </button>
           <img
             src="/profile-icon.jpg"
             alt="profile-icon"

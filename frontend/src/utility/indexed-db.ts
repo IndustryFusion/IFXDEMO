@@ -93,6 +93,7 @@ export async function getAccessGroup() {
             request.onsuccess = function () {
                 const result = request.result;
                 if (result && result.data) {
+                    console.log("getting result", result.data);
                     resolve(result.data);
                 } else {
                     console.error("No access group data found");
@@ -117,7 +118,7 @@ export const fetchACompanyMongoId = async () => {
         if (accessGroupData && accessGroupData.access_group && accessGroupData.access_group.company_id) {
             const companyId = accessGroupData.access_group.company_id;
             console.log("Company ID:", companyId);
-            
+
             const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${companyId}`);
             if (response.data) {
                 return response.data;

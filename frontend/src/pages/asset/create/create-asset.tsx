@@ -50,7 +50,6 @@ const CreateAssetForm: React.FC = () => {
   const toast = useRef<Toast>(null);
   const [assetCategory, setAssetCategory] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
-  const [isSidebarExpand, setSidebarExpand] = useState(true);
   const [currentTemplateType, setCurrentTemplateType] = useState<string | null>(null);
   const { t } = useTranslation(['button', 'asset']);
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
@@ -207,12 +206,10 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
     <BlockUI blocked={loading}>
       <Toast ref={toast} />
       <div className="flex"  >
-        <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
-          <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
-        </div>
-        <div className={isSidebarExpand ? "create-container" : " create-container-collapse"}>
+          <Sidebar />
+        <div className="create-container">
           <Navbar navHeader={t('asset:createAsset')} />
-          <div className='container-fluid create-asset-form-container mt-2 d-flex'>
+          <div className='container-fluid create-asset-form-container d-flex'>
             <div className='template-sidebar col-3'>
               <h3>Templates</h3>
               <TemplateSidebar

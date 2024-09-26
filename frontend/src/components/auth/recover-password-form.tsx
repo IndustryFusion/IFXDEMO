@@ -165,12 +165,12 @@ function RecoverPasswordForm() {
         <div className="padding-global">
           <div className="form_cover">
             <div className="logo_wrapper">
-              <Image
-                src="/auth/ifric_auth_page_logo.png"
-                alt="Ifric logo"
-                height={30}
-                width={126}
-              ></Image>
+            <Image
+            src="/sidebar/logo_expanded.svg"
+            alt="Ifric logo"
+            height={55}
+            width={200}
+          ></Image>
             </div>
             <div className="text-align-center">
               <div className="title_wrapper">

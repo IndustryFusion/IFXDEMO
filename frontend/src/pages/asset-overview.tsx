@@ -68,7 +68,6 @@ const AssetOverView: React.FC = () => {
   const [expandValue, setExpandValue] = useState<ExpandValue>({});
   const [enableReordering, setEnableReordering] = useState(false);
   const [isBlue, setIsBlue] = useState(false);
-  const [isSidebarExpand, setSidebarExpand] = useState(true);
   const [selectedFilters, setSelectedFilters] = useState({});
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
   const [groupOptions, setGroupOptions] = useState([
@@ -411,14 +410,10 @@ const AssetOverView: React.FC = () => {
     <div className="container">
       <Toast ref={toast} />
       <div className="flex">
-        <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
-          <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
-        </div>
+          <Sidebar />
         <div
           className={`asset-overview ${
-            isSidebarExpand ? "" : "asset-overview-expand"
-          } ${
-            isSidebarExpand && showExtraCard
+            showExtraCard
               ? "asset-overview-sidebar-expand"
               : ""
           }`}
