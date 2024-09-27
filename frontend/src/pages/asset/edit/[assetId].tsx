@@ -66,7 +66,7 @@ const AssetEdit = () => {
   const [showStatus, setShowStatus] = useState(false);
   const [selectedRelationsList, setSelectedRelationsList] = useState<
     RelationItem[]
-  >([]); const [isSidebarExpand, setSidebarExpand] = useState(true);
+  >([]); 
   const [loading, setLoading] = useState<boolean>(true);
   const [assetType, setAssetType] = useState<string>();
   const [dynamicUrl, setDynamicUrl] = useState<string>("");
@@ -564,10 +564,8 @@ const AssetEdit = () => {
     <BlockUI blocked={loading}>  
       <Toast ref={toast} />
       <div className="flex"  >
-        <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
-          <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
-        </div>
-      <div className={isSidebarExpand ? "edit-container" : "  edit-container-collpase"}>
+          <Sidebar />
+      <div className="edit-container">
          <Navbar navHeader={t("asset:editAsset")}/>
          <div className="edit-content">
           <div className="edit-header">

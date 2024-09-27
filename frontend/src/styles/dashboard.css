@@ -11,17 +11,12 @@
 .ifric-dashboard {
   font-family: "League Spartan", sans-serif;
 }
-.dashboard-container{
-  padding: 10px 0px 0px 0px;
-  margin-left: 265px;
-}
 .dashboard-container-collapse{
   padding: 10px 0px 0px 0px;
   margin-left: 65px;
 }
 .dashboard-content {
   padding: 32px 24px 0 32px;
-  border-top: 1px solid #e6e6e6;
 }
 .show-btn-container {
   display: flex;
@@ -73,10 +68,10 @@
   line-height: normal;
 }
 .dashboard-card-container {
-  padding: 33px 0 32px 14px;
+  padding: 33px 20px 32px 14px;
   border-radius: 10px;
   border: 3px solid var(--grey-box);
-  width: 362px;
+  /* width: 362px; */
   margin-right: 18px;
   flex: 0 35%;
   margin-bottom: 28px;
@@ -103,7 +98,7 @@
   font-weight: 400;
   line-height: normal;
   margin: 0;
-  width: 273px;
+  /* width: 273px; */
 }
 
 

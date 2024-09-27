@@ -51,7 +51,6 @@ const UiOverView: React.FC = () => {
   const [globalFilterValue, setGlobalFilterValue] = useState<string>("");
   const dataTableCardWidth = showExtraCard ? "70%" : "100%";
   const { t } = useTranslation(["overview", "placeholder"]);
-  const [isSidebarExpand, setSidebarExpand] = useState(true);
   const [selectedFilters, setSelectedFilters] = useState({});
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
   const [groupOptions] = useState([
@@ -193,10 +192,8 @@ const UiOverView: React.FC = () => {
     <div className="container">
       <Toast ref={toast} />
       <div className="flex">
-        <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
-          <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
-        </div>
-        <div className={`asset-overview ${isSidebarExpand ? "" : "asset-overview-expand"} ${isSidebarExpand && showExtraCard ? "asset-overview-sidebar-expand" : ""}`}>
+          <Sidebar />
+        <div className={`asset-overview ${showExtraCard ? "asset-overview-sidebar-expand" : ""}`}>
           <Navbar navHeader={activeTab === "Assets" ? "IFRIC Eco-system Assets" : "Model Overview"} />
           <OverviewHeader
             assetCount={activeTab === "Assets" ? filteredAssets.length : 0}

@@ -46,7 +46,7 @@ const TableHeader:React.FC<any> =({
         <>
          <div className="table-header flex justify-content-between">
             <div className="search-container">
-              <img src="/search_icon.jpg" alt="search-icon" />
+              <img src="/search_icon.svg" alt="search-icon"  style={{marginBottom: "5px"}}/>
               <InputText
                 className="search-input"
                 value={globalFilterValue}
@@ -56,8 +56,8 @@ const TableHeader:React.FC<any> =({
             </div>
             <div className="right-content">
               <ul>
-                <div>
-                <img src="/filter_icon.jpg" alt="group-icon" style={{marginRight:"8px"}} />
+                <div className="hover_state_group flex_align_center">
+                <img src="/filter_icon.svg" alt="group-icon" style={{marginRight:"8px"}} />
                 <DropdownWithCustomOptions
                   filterProp={selectedFilters}
                   setFilterProp={setSelectedFilters}
@@ -65,8 +65,8 @@ const TableHeader:React.FC<any> =({
                   activeTab={activeTab}
                 />
                 </div>             
-                <div>
-                <img src="/group.jpg" alt="group-icon" style={{marginRight:"8px"}} />
+                <div className="hover_state_group flex_align_center">
+                <img src="/group_icon.svg" alt="group-icon" style={{marginRight:"8px"}} />
                 <Dropdown
                   optionLabel="label"
                   placeholder="Group"
@@ -77,7 +77,7 @@ const TableHeader:React.FC<any> =({
                 </div>
                 <li
                   onClick={() => setEnableReordering(!enableReordering)}
-                  style={{ color: getStrokeColor() }}
+                  style={{ color: getStrokeColor(), padding: "11px 12px 11px 12px" }} className="hover_state_group flex_align_center"
                 >
                   <svg
                     className="mr-2"

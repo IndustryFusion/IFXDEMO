@@ -6,6 +6,7 @@ import "../../styles/ui-overview/asset-cards.css";
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import { fetchAssetsRedux } from '@/redux/asset/assetsSlice';
+import { Button } from 'primereact/button';
 import { getCompanyIfricId, createAssetPdt } from '../../utility/asset';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
@@ -41,12 +42,12 @@ interface AssetCardsProps {
 
 const ExpandableIfricId: React.FC<{ id: string }> = ({ id }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const displayId = isExpanded ? id : id.slice(0, 32) + '.......';
+  const displayId = isExpanded ? id : id.slice(0, 17) + '...';
 
   return (
     <div className="expandable-ifric-id" onClick={() => setIsExpanded(!isExpanded)}>
       <span className="info-value">{displayId}</span>
-      {id.length > 32 && (
+      {id.length > 16 && (
         <i className={`pi pi-angle-down expand-icon p-clickable ${isExpanded ? 'expanded' : ''}`} />
       )}
     </div>
@@ -66,6 +67,7 @@ const AssetCards: React.FC<AssetCardsProps> = ({
   const [currentPage, setCurrentPage] = useState<number>(0);
   const toast = useRef<Toast>(null);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>(assetsData);
+  const[expandId, setExpandID] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
@@ -154,28 +156,29 @@ const AssetCards: React.FC<AssetCardsProps> = ({
   };
 
   const header = (asset: Asset) => (
-    <div className="flex justify-content-between align-items-center p-3 card-header">
+    <div className="flex justify-content-between align-items-center pt-3 card-header">
       <div className="flex align-items-center">
         {renderAssetImage(asset)}
         <div className="ml-3">
           <h3 className="product-name m-0" style={{ wordBreak: 'break-word' }}>
             {formatProductName(asset.product_name)}
           </h3>
-          <p className="serial-number m-0">{formatProductName(asset.asset_serial_number)}</p>
+          <p className="serial-number">{formatProductName(asset.asset_serial_number)}</p>
         </div>
       </div>
-      <div
+      <Button
         className="flex align-items-center create-data-twin"
         onClick={() => handleCreateTwin(asset.id)}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: 'pointer' }} tooltip={t("overview:createDataTwin")}
+        tooltipOptions={{ position: "bottom", event: "both" }}
       >
         <img
           src="/ui-overview-cards/create-data-twin-icon.svg"
           alt="Create Data Twin Icon"
           className="mr-2"
         />
-        <span>{t("overview:createDataTwin")}</span>
-      </div>
+        <span></span>
+      </Button>
     </div>
   );
 
@@ -204,12 +207,31 @@ const AssetCards: React.FC<AssetCardsProps> = ({
     const paginatedAssets = filteredAssets.slice(startIndex, endIndex);
 
     return paginatedAssets.map((asset, index) => (
-      <div key={asset.id || index} className="col-12 md:col-6 lg:col-4 p-2">
+      <div key={asset.id || index} className="asset_card_wrapper">
         <Card header={() => header(asset)} className="asset-card">
           <div className="flex flex-column">
-            <div className="flex align-items-center mb-3 asset-info">
+            <div className="asset_card_content_grid">
+              <div className="asset_card_info">
+              <div className="info-label" style={{whiteSpace: "nowrap"}}>{t("overview:ifricId")}:</div>
+              <ExpandableIfricId id={asset.id} />
+              {/* <div onClick={()=> setExpandID(!expandId)} className={`info-value ifric_id_custom_wrap ${expandId ? "id_expanded" : ''}`}>{asset.id}</div> */}
+              </div>
+              <div className="asset_card_info">
+              <div className="info-label">Manufacturer</div>
+              <div className="info-value">Microstep Gmbh</div>
+              </div>
+              <div className="asset_card_info">
+              <div className="info-label">{t("overview:assetCategory")}:</div>
+              <div className="info-value">{formatType(asset.type)}</div>
+              </div>
+              <div className="asset_card_info">
+              <div className="info-label">{t("overview:creationDate")}:</div>
+              <div className="info-value">{asset.creation_date}</div>
+              </div>
+              </div>
+              {/* <div className="flex align-items-center mb-3 asset-info">
               <img src="/ui-overview-cards/ifric-serial-number-icon.svg" alt="IFRIC Serial Number Icon" className="mr-2" />
-              <span className="info-label">{t("overview:ifricId")}:</span>
+              <span className="info-label" style={{whiteSpace: "nowrap"}}>{t("overview:ifricId")}:</span>
               <ExpandableIfricId id={asset.id} />
             </div>
             <div className="flex align-items-center mb-3 asset-info">
@@ -218,10 +240,10 @@ const AssetCards: React.FC<AssetCardsProps> = ({
               <span className="info-value">{formatType(asset.type)}</span>
             </div>
             <div className="flex align-items-center asset-info">
-              <img src="/ui-overview-cards/creation-date-icon.svg" alt="Creation Date Icon" className="mr-2" />
+              <img src="/calendar_icon.svg" alt="Creation Date Icon" className="mr-2" width="16" height="16"/>
               <span className="info-label">{t("overview:creationDate")}:</span>
               <span className="info-value">{asset.creation_date}</span>
-            </div>
+            </div> */}
           </div>
         </Card>
       </div>
@@ -241,7 +263,7 @@ const AssetCards: React.FC<AssetCardsProps> = ({
         assets.length > 0 && (
           <div key={groupName} className="mb-4">
             <h2 className="group-header">{groupName}</h2>
-            <div className="grid">
+            <div className="asset_card_grid">
               {renderAssetCards()}
             </div>
           </div>

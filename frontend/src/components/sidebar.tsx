@@ -1,169 +1,290 @@
-import { InputText } from "primereact/inputtext";
-import "../styles/sidebar.css";
-import { useTranslation } from "next-i18next";
-import { IoSettingsOutline } from "react-icons/io5";
+import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/router";
-import { Dispatch, SetStateAction, useState } from "react";
+import { useTranslation } from "next-i18next";
+import { Button } from "primereact/button";
 import SettingsDialog from "./settings/settings-dialog";
+import "../styles/sidebar1.css";
 
-interface SideBarProps {
-  isOpen: boolean;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
-}
+// interface SideBarProps {
+//   isOpen: boolean;
+//   setIsOpen: Dispatch<SetStateAction<boolean>>;
+// }
 
-
-const Sidebar: React.FC<SideBarProps> = ({ isOpen, setIsOpen }) => {
-  const { t } = useTranslation(["overview", "placeholder"]);
+function Sidebar() {
   const router = useRouter();
+  const { t } = useTranslation(["overview", "placeholder"]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+
+
+  function handleSidebarClose() {
+    setSidebarOpen(false);
+  }
+  function handleSidebarOpen() {
+    if (sidebarOpen === false) {
+      setSidebarOpen(true);
+    } else {
+      return;
+    }
+  }
+  function handleRoute(value: string) {
+    router.push(`/${value}`);
+  }
   return (
-    <section className="sidebar">
-      {isOpen ? (
-        <>
-          <div className="logo-container flex gap-3">
-            <img
-              src="/ifx_logo.png"
-              alt="ifric-org-logo"
-              className="ifric-org-logo-icon"
-              width={200}
-              height={65}
-              onClick={() => router.push("/dashboard")}
-            />
-            <img
-              src="/sidebar-icon.jpg"
-              alt="sidebar-icon"
-              onClick={() => setIsOpen(!isOpen)}
-              style={{ cursor: "pointer" }}
-            />
-          </div>
-          <div className="sidebar-dashboard-item">
-            <div className="flex align-items-center justify-content-between ">
-              <div className="flex align-items-center sidebar-dashboard-text">
-                <img
-                  src="/dashboard-images/dashboard.jpg"
-                  alt="asset-series-icon"
-                  className="mr-2"
-                />
-                <p className="m-0">Dashboard</p>
-              </div>
-              <span className="new-tag">new</span>
-            </div>
-          </div>
-          <div>
-        
-            <div>
-              <h4 className="nav-heading">Process Digital Twin</h4>
-              <ul className="nav-list">
-               
-                <li
-                  className="flex align-items-center "
-                  onClick={() => router.push("/asset-overview")}
-                >
-                  {" "}
-                  <img
-                    src="/dashboard-images/assets.jpg"
-                    alt="assets-icon"
-                    className="mr-2"
-                  />
-                  PDT
-                </li>
-                 <li
-                  className="flex align-items-center"
-                  onClick={() => router.push("/ui-overview")}  
-                >
-                  {" "}
-                  <img
-                    src="/dashboard-images/asset-series.jpg"
-                    alt="asset-series-icon"
-                    className="mr-2"
-                  />
-                  IFRIC Eco-system Assets
-                </li>
-              </ul>
-            </div>
-            <div className="second-item">
-              <h4 className="nav-heading">Data Room</h4>
-              <ul className="nav-list">
-                <li className="flex align-items-center ">
-                  {" "}
-                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
-                  Room Access
-                </li>
-                <li className="flex align-items-center ">
-                  {" "}
-                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
-                  Menupoint 2
-                </li>
-                <li className="flex align-items-center ">
-                  {" "}
-                  <img src="/ai-browser.jpg" alt="docs-icon" className="mr-2" />
-                  Menupoint 3
-                </li>
-              </ul>
-            </div>
-            <div className="pass-quota-container mt-7">
-              <h3 className="m-0">Product Pass Quota</h3>
-              <img
-                src="/usage-bar.jpg"
-                alt="progress-bar"
-                className="progress-bar"
-              />
-              <p className="progress-value m-0">Quota remaining: 9,159</p>
-              <p className="progress-value m-0">Total quota: 10,000</p>
-
-              <p className="upgrade-text">Upgrade Plan</p>
-            </div>
-            <div className="flex align-items-center item-container">
-              <img src="/book.jpg" alt="docs-icon" className="mr-2" />
-              <h3 className="item-heading">Helpcenter</h3>
-            </div>
-            <div
-              className="flex align-items-center item-container"
-              onClick={() => setVisible(true)}
-            >
-              <img src="/settings.jpg" alt="settings-icon" className="mr-2" />
-              <h3 className="item-heading">Settings</h3>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div>
-          <div className="flex">
-            <img
-              src="/ifric-org_horizontal-RGB.png"
-              alt="ifric-org_horizontal-icon"
-              className="ifric-org-logo-icon"
-              onClick={() => router.push("/dashboard")}
-            />
-            <img
-              onClick={() => setIsOpen(!isOpen)}
-              src="/sidebar-right.png"
-              alt="sidebar-right"
-              className="sidebar-right-icon"
-            />
-          </div>
-          <div className="collapse-sidebar-menu">
-            <div className="flex flex-column gap-4 sidebar-items">
-              <img
-                src="/ai-browser-gray.svg"
-                alt="menu-item-icon"
-                width="100%"
-                height="100%"
-              />
-              <img src="/qr-code-1.jpg" alt="qr-code-icon" />
-              <img src="/ai-browser-gray.svg" alt="menu-item-icon" />
-            </div>
-            <div className="flex flex-column gap-4 sidebar-second-items mt-7">
-              <img src="/book.jpg" alt="docs-icon" className="mr-2" />
-              <img src="/settings.jpg" alt="settings-icon" className="mr-2" />
-            </div>
-          </div>
-          <div></div>
+    <div
+      className={`sidebar_wrapper ${!sidebarOpen ? "collapse" : ""}`}
+      //onClick={handleSidebarOpen}
+      //onMouseEnter={handleSidebarOpen}
+    >
+      <div className="sidebar_header">
+        <div className={`sidebar_logo_wrapper ${!sidebarOpen ? "collapse" : ""}`}>
+          <Image
+            src="/sidebar/logo_expanded.svg"
+            width={170}
+            height={50}
+            alt="IFRIC logo"
+            onClick={() => handleRoute("dashboard")}
+            style={{ cursor: "pointer" }}
+          ></Image>
+          <Image
+            src="/sidebar/sidebar_collapse_icon.svg"
+            width={14}
+            height={14}
+            alt="collapse_icon"
+            onClick={handleSidebarClose}
+            className="sidebar_close"
+          ></Image>
         </div>
-      )}
-      {visible && <SettingsDialog visible={visible} setVisible={setVisible} />}
-    </section>
-  );
-};
+        {!sidebarOpen && (
+          <Image
+            src="/sidebar/sidebar_expand_icon.svg"
+            width={14}
+            height={14}
+            alt="expand_icon"
+            onClick={handleSidebarOpen}
+            className="sidebar_open"
+          ></Image>
+        )}
+      </div>
+      <div className="sidebar_content">
+        <div className="sidebar_link_wrapper">
+          <Button
+            className={`sidebar_navlink ${
+              router.pathname === "/dashboard" ? "is_active" : ""
+            }`}
+            onClick={() => handleRoute("dashboard")}
+            tooltip={!sidebarOpen ? "Dashboard" : undefined}
+            tooltipOptions={{ position: "right", event: "both" }}
+          >
+            <Image
+              src="/sidebar/home_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Dashboard
+            </div>
+          </Button>
+          <div
+            className={`link_group_title ${
+              !sidebarOpen ? "sidebar_collapse_fade" : ""
+            }`}
+          >
+            Process Digital Twin
+          </div>
+          <Button
+            className={`sidebar_navlink ${
+              router.pathname === "/asset-overview" ? "is_active" : ""
+            }`}
+            tooltip={!sidebarOpen ? "Process Data Twin" : undefined}
+            tooltipOptions={{ position: "right", event: "both" }}
+            onClick={() => handleRoute("asset-overview")}
+          >
+            <Image
+              src="/sidebar/digital_twin_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Process Data Twin
+            </div>
+          </Button>
+          <Button
+            className={`sidebar_navlink ${
+              router.pathname === "/ui-overview" ? "is_active" : ""
+            }`}
+            onClick={() => handleRoute("ui-overview")}
+            tooltip={!sidebarOpen ? "Digital Product Pass" : undefined}
+            tooltipOptions={{ position: "right", event: "both" }}
+          >
+            <Image
+              src="/sidebar/assets_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Digital Product Pass
+            </div>
+          </Button>
+          <div
+            className={`link_group_title ${
+              !sidebarOpen ? "sidebar_collapse_fade" : ""
+            }`}
+          >
+            Data Room
+          </div>
+          <Button
+            className="sidebar_navlink"
+            disabled
+            // onClick={() => handleRoute("passcreator")}
+          >
+            <Image
+              src="/sidebar/asset_series_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Room Access
+            </div>
+          </Button>
+          <Button
+            className="sidebar_navlink"
+            disabled
+            // onClick={() => handleRoute("passcreator")}
+          >
+            <Image
+              src="/sidebar/dataroom_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Data Room
+            </div>
+          </Button>
+          <Button
+            className="sidebar_navlink"
+            disabled
+            // onClick={() => handleRoute("passcreator")}
+          >
+            <Image
+              src="/sidebar/dataroom_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              Data Room
+            </div>
+          </Button>
+          {sidebarOpen && (
+            <div className="pass_quota_container">
+              <h3>Product Pass Quota</h3>
 
+              <div className="progress_bar_container">
+                <div
+                  className="progress_bar_fill"
+                  style={{
+                    width: `50%`,
+                  }}
+                ></div>
+              </div>
+              <p className="progress_value">
+                Quota remaining:{" "}
+                9159
+              </p>
+              <p className="progress_value" style={{marginTop: "4px"}}>Total quota: 10,000</p>
+
+              <br />
+              
+    
+
+              <Button disabled className="upgrade_text" style={{color: "#333333"}}>
+                Upgrade Plan
+              </Button>
+            </div>
+          )}
+
+          <Button
+            tooltip={!sidebarOpen ? "Help Center" : undefined}
+            tooltipOptions={{ position: "right", event: "both" }}
+            className={`sidebar_navlink ${
+              router.pathname === "/help-center" ? "is_active" : ""
+            }`}
+            onClick={() => handleRoute("help-center")}
+          >
+            <Image
+              src="/sidebar/help_center_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+              style={{ color: "#95989A" }}
+            >
+              Help Center
+            </div>
+          </Button>
+          <Button
+            tooltip={!sidebarOpen ? "Settings" : undefined}
+            tooltipOptions={{ position: "right", event: "both" }}
+            className="sidebar_navlink"
+            onClick={() => setVisible(true)}
+          >
+            <Image
+              src="/sidebar/settings_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+              style={{ color: "#95989A" }}
+            >
+              Settings
+            </div>
+          </Button>
+
+          {visible && (
+            <SettingsDialog visible={visible} setVisible={setVisible} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 export default Sidebar;

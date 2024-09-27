@@ -10,7 +10,6 @@ import { FaChevronDown } from "react-icons/fa";
 import { useRouter } from "next/router";
 
 const Dashboard = () => {
-    const [isSidebarExpand, setSidebarExpand] = useState(true);
     const [showOnboard, setShowOnboard] = useState(false);
     const router = useRouter();
 
@@ -21,10 +20,8 @@ const Dashboard = () => {
   return (
     <>
       <div className="flex ifric-dashboard">
-        <div className={isSidebarExpand ? "sidebar-container" : "collapse-sidebar"}>
-          <Sidebar isOpen={isSidebarExpand} setIsOpen={setSidebarExpand} />
-        </div>
-        <div className="dashboard-container " style={{ width: "100%" }}>
+          <Sidebar />
+        <div className="dashboard-container" style={{ width: "100%" }}>
           <Navbar />
           <div className="dashboard-content">
             <div className="show-btn-container">

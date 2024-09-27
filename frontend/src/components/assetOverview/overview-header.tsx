@@ -48,14 +48,14 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
           </div>
           <div className="flex gap-2">
             <Button
-              className="add-asset-btn flex justify-content-center align-items-center border-none"
+              className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
               onClick={handleCreateAssetClick}
               disabled={!accessgroupIndexDb?.access_group?.create} 
               tooltip={!accessgroupIndexDb?.access_group?.create ? tooltipContent : undefined}
               tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
             >
               {t("overview:addAsset")}
-              <img src="/plus-icon.png" alt="plus icon" />
+              <img src="/plus-icon.svg" alt="plus icon" />
             </Button>
           </div>
         </div>

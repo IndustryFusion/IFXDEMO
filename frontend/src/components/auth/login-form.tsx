@@ -145,10 +145,10 @@ function LoginForm() {
       <div className="form_content">
         <div className="form_wrapper">
           <Image
-            src="/auth/ifric_auth_page_logo.png"
+            src="/sidebar/logo_expanded.svg"
             alt="Ifric logo"
-            height={30}
-            width={126}
+            height={55}
+            width={200}
           ></Image>
           <div className="spacer-small"></div>
           <h1 className="auth_title">Welcome Back!</h1>
