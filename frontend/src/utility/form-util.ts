@@ -4,8 +4,9 @@ import { Schema } from "@/interfaces/assetTypes";
 import { RefObject } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
-import {getCompanyIfricId} from "@/utility/asset"
-import {fetchACompanyMongoId } from "@/utility/indexed-db";
+import {getCompanyIfricId} from "@/utility/asset";
+import api from "./jwt";
+import { updatePopupVisible } from './update-popup';
 
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
@@ -108,7 +109,7 @@ export const handleSubmit = async (
 
   if (currentTemplateType) {
     try {
-      const response = await axios.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {
+      const response = await api.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
@@ -127,7 +128,11 @@ export const handleSubmit = async (
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
         console.error("Error response:", error.response?.data);
-        showToast(toast, "error", "Error", error.response?.data.message);
+        if (error?.response && error?.response?.status === 401) {
+          updatePopupVisible(true);
+        } else {
+          showToast(toast, "error", "Error", error.response?.data.message);
+        }
       } else {
         console.error("Error:", error);
         showToast(toast, "error", "Error", error.toString());

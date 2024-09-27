@@ -48,7 +48,8 @@ import Sidebar from "@/components/sidebar";
 import { FaQrcode } from "react-icons/fa";
 import "../../../styles/create-form.css"
 import {getAccessGroup  } from "@/utility/indexed-db";
-import { getCompanyIfricId } from "@/utility/asset";
+import { getCompanyIfricId, getAssetById , updateAssetById } from "@/utility/asset";
+import { getMongoTemplateByType } from "@/utility/templates";
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 const AssetEdit = () => {
@@ -117,52 +118,10 @@ const AssetEdit = () => {
     });
   });
 
-  const fetchAsset = async (assetId: string) => {
-    try {
-      const response = await axios.get(API_URL + `/asset/${assetId}`, {
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        withCredentials: true,
-      });
-      const assetData: Asset | any = response.data;
-
-      // Flatten and format the data structure for the form
-      const flattenedData = Object.keys(assetData).reduce((acc: any, key) => {
-        if (key.includes("/")) {
-          const newKey = key.split("/").pop() || "";
-          setDynamicUrl(key.split(newKey)[0]);
-          if (newKey.includes("has")) {
-            acc[newKey] = assetData[key].object;
-          } else {
-            acc[newKey] = assetData[key].value;
-          }
-        } else if (key.startsWith('eclass#')) {
-          // Keep the 'eclass#' prefix for eClass properties
-          acc[key] = assetData[key];
-        } else {
-          acc[key] = assetData[key];
-        }
-        return acc;
-      }, {} as Asset);
-      
-      return flattenedData;
-    } catch (error: any) {
-      if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data.message);
-        showToast("error", "Error", "Error fetching asset data");
-      } else {
-        console.error("Error:", error);
-        showToast("error", "Error", error);
-      }
-    }
-  };
-
   const fetchData = async (assetId: any) => {
     try {
       if (assetId) {
-        const asset: Asset | any = await fetchAsset(assetId);
+        const asset: Asset | any = await getAssetById(assetId);
         if (asset) {
           setFormData(asset);
           setAsset(asset);
@@ -254,21 +213,11 @@ const AssetEdit = () => {
     try {
       const company_ifric_id = await getCompanyIfricId();
       if(company_ifric_id) {
-        const response = await axios.patch(
-          API_URL + `/asset/${formData.id}`,
-          {
-            updatedData,
-            company_ifric_id
-          },
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        if (response.data.success) {
+        const response = await updateAssetById(formData.id, {
+          updatedData,
+          company_ifric_id
+        });
+        if (response && response.data.success) {
           showToast(
             "success",
             "Edited Successfully",
@@ -280,7 +229,7 @@ const AssetEdit = () => {
             );
           }, 1000);
         } else {
-          showToast("warn", "Warning", response.data.message);
+          showToast("warn", "Warning", response?.data.message);
         }
       }
     } catch (error: any) {

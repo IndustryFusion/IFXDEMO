@@ -1,8 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import axios from "axios";
 import { Asset } from "@/interfaces/assetTypes";
 import {deleteAsset, fetchCompanySpecificAssets, mapBackendDataToAsset} from "@/utility/asset"
-import { getCompanyIfricId } from "@/utility/asset";
+import { getCompanyIfricId, fetchAssets } from "@/utility/asset";
 
 interface AssetsState {
   assets: Asset[];
@@ -22,19 +21,12 @@ export const fetchAssetsRedux = createAsyncThunk(
     console.log("redux called")
     const companyIfricId = await getCompanyIfricId();
     console.log("companyIfricId redux",companyIfricId)
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_IFX_BACKEND_URL}/asset/get-filter-data/${companyIfricId}`,
-      {
-        headers: {
-          "Content-Type": "application/ld+json",
-          Accept: "application/ld+json",
-        },
-      }
-    );
-    const responseData = mapBackendDataToAsset(response.data);
-    
-    console.log("redux assets ",responseData)
-    return responseData;
+    const assetData = await fetchAssets();
+    if(assetData) {
+      return assetData
+    } else {
+      return [];
+    }
   }
 );
 

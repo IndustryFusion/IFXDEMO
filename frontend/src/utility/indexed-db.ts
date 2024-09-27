@@ -111,8 +111,7 @@ export async function getAccessGroup() {
     }
 }
 
-
-export const fetchACompanyMongoId = async () => {
+/*export const fetchACompanyMongoId = async () => {
     try {
         const accessGroupData: any = await getAccessGroup();
         if (accessGroupData && accessGroupData.access_group && accessGroupData.access_group.company_id) {
@@ -131,7 +130,8 @@ export const fetchACompanyMongoId = async () => {
         console.error("Error fetching company MongoDB ID:", error);
         return null;
     }
-}
+}*/
+
 
 export const clearIndexedDbOnLogout = async () => {
     try {

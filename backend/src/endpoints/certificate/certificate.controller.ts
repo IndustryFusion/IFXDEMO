@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Req } from '@nestjs/common';
 import { CertificateService } from './certificate.service';
 import { CreateAssetCertificateDto, GetAssetCertificateDto } from './dto/create-certificate.dto';
 import { AssetService } from '../asset/asset.service';
-
+import { Request } from 'express';
 
 @Controller('certificate')
 export class CertificateController {
@@ -13,12 +13,7 @@ export class CertificateController {
     try {
       return await this.certificateService.generateAssetCertificate(data.asset_ifric_id, new Date(data.expiry));
     } catch(err) {
-      return { 
-        success: false, 
-        status: err?.response?.status,
-        message: 'Failed to generate certificate',
-        error: err.message
-      };
+      throw err;
     }
   }
 
@@ -28,26 +23,16 @@ export class CertificateController {
       const response = await this.certificateService.verifyAssetCertificate(data.asset_ifric_id, data.certificate_data);
       return response.data;  
     } catch(err) {
-      return { 
-        success: false, 
-        status: err?.response?.status,
-        message: 'Failed to fetch certificate',
-        error: err.message
-      };
+      throw err;
     }
   }
 
   @Get('get-asset-certificate') 
-  async getAssetCertificate(@Query('asset_ifric_id') asset_ifric_id: string, @Query('company_ifric_id') company_ifric_id: string) {
+  async getAssetCertificate(@Query('asset_ifric_id') asset_ifric_id: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
-      return await this.certificateService.getAssetCertificate(asset_ifric_id, company_ifric_id);
+      return await this.certificateService.getAssetCertificate(asset_ifric_id, company_ifric_id, req);
     } catch(err) {
-      return { 
-        success: false, 
-        status: err?.response?.status,
-        message: 'Failed to fetch certificate',
-        error: err.message
-      };
+      throw err;
     }
   }
 }

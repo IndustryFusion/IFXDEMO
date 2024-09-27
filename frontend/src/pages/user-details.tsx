@@ -10,6 +10,8 @@ import { Toast } from "primereact/toast";
 import axios from "axios";
 import { RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
+import { updateUserAccessGroup, getUserDetails, getCompanyAccessGroup, getAccessGroupById, getUserProductAccess } from "@/utility/auth";
+import { getProductName } from "@/utility/setting";
 
 const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
@@ -35,18 +37,12 @@ const UserDetails = () => {
 
   const handleProductAccessUpdate = async() => {
     try {
-      const response = await axios.patch(`${REGISTRY_API_URL}/auth/update-user-access-group/${userId}`,
-        userData,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-      })
+      const response = await updateUserAccessGroup(userId, userData);
 
-      if(response.data.status == 204) {
+      if(response?.data.status == 204) {
         showToast(toast, 'success', 'Success', 'User Product Access Updated Successfully');
       } else {
-        showToast(toast, 'warn', 'warn', response.data.message);
+        showToast(toast, 'warn', 'warn', response?.data.message);
       } 
     } catch(error: any) {
       if (axios.isAxiosError(error)) {
@@ -59,13 +55,9 @@ const UserDetails = () => {
 
   const fetchUserDetails = async() => {
     try {
-      const response = await axios.get(`${REGISTRY_API_URL}/auth/get-user-details/${userId}`,{
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await getUserDetails(userId);
       
-      if(response.data) {
+      if(response?.data) {
         let obj = {
           user_email: response.data.user_email,
           user_name: response.data.user_name,
@@ -73,37 +65,21 @@ const UserDetails = () => {
         };
         setUserCredentails(obj);
         const products: Product[] = [];
-        const userProductAccessResponse = await axios.get(`${REGISTRY_API_URL}/auth/get-user-product-access/${userId}`,{
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const userProductAccessResponse = await getUserProductAccess(userId);
 
-        if(userProductAccessResponse.data.length > 0) {
-          const companyAccessData = await axios.get(`${REGISTRY_API_URL}/auth/get-company-access-group/${companyIfricId}`,{
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
+        if(userProductAccessResponse && userProductAccessResponse.data.length > 0) {
+          const companyAccessData = await getCompanyAccessGroup(companyIfricId);
 
-          if(companyAccessData.data.length > 0) {
+          if(companyAccessData && companyAccessData.data.length > 0) {
             let product_roles = [];
             for(let i = 0; i < companyAccessData.data.length; i++) {
               product_roles.push(companyAccessData.data[i].group_name);
             }
             for(let i = 0; i < userProductAccessResponse.data.length; i++) {
-              const fetchProductName = await axios.get(`${REGISTRY_API_URL}/auth/get-product-name/${userProductAccessResponse.data[i].product_id}`,{
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              })
+              const fetchProductName = await getProductName(userProductAccessResponse.data[i].product_id);
 
-              const fetchAccessGroupName = await axios.get(`${REGISTRY_API_URL}/auth/get-access-group/${userProductAccessResponse.data[i].access_group_id}`,{
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              })
-              if(fetchProductName.data && fetchAccessGroupName.data) {
+              const fetchAccessGroupName = await getAccessGroupById(userProductAccessResponse.data[i].access_group_id);
+              if(fetchProductName && fetchProductName.data && fetchAccessGroupName && fetchAccessGroupName.data) {
                 products.push({
                   product: fetchProductName.data.product_name,
                   product_roles,

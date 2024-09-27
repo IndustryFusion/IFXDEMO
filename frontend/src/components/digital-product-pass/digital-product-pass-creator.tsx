@@ -28,8 +28,7 @@ import QRCodeView from "./qr-code-view/qr-code-view";
 import MobilePassView from "./qr-code-view/pass-view-card";
 import StickerView from "./qr-code-view/pass-view-sticker";
 import DesktopView from "./qr-code-view/pass-view-mobile";
-import { getAssetById } from "@/utility/asset";
-import axios from 'axios';
+import { getAssetById, fetchQrCodeById } from "@/utility/asset";
 import "../../styles/digital-pass-generator.css";
 import "../../styles/edit-asset.css";
 
@@ -105,10 +104,8 @@ useEffect(() => {
 
   const fetchOriginalQRCode = async (assetId: string) => {
     try {
-      const response = await axios.get(`${BACKEND_API_URL}/file/${assetId}`, {
-        responseType: 'blob'
-      });
-      const imageUrl = URL.createObjectURL(response.data);
+      const response = await fetchQrCodeById(assetId);
+      const imageUrl = URL.createObjectURL(response?.data);
       setOriginalQRCode(imageUrl);
     } catch (error) {
       console.error('Failed to fetch original QR code:', error);
