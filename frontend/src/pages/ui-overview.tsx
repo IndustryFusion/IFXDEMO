@@ -17,7 +17,6 @@
 
 import React, { useState, useEffect, useRef, CSSProperties } from "react";
 import { useRouter } from "next/router";
-import axios from "axios";
 import AssetDetailsCard from "../components/assetOverview/asset-view";
 import Footer from "../components/footer";
 import { Toast, ToastMessage } from "primereact/toast";

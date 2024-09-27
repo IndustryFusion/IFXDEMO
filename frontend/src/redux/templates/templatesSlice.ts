@@ -15,7 +15,7 @@
 //
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import axios from "axios";
+import { getMongoTemplateByTtile, getMongoTemplates } from "@/utility/templates";
 
 interface Template {
   title: any;
@@ -62,29 +62,15 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const listResponse = await axios.get(
-        `${process.env.NEXT_PUBLIC_TEMPLATE_SANDBOX_BACKEND_URL}/templates/mongo-templates`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      const templateList = listResponse.data;
+      const listResponse = await getMongoTemplates();
+      const templateList = listResponse?.data;
 
       // Fetch detailed data for each template
         const detailedTemplates = await Promise.all(
         templateList.map(async (template: any) => {
           try {
-            const detailResponse = await axios.get(
-              `${process.env.NEXT_PUBLIC_TEMPLATE_SANDBOX_BACKEND_URL}/templates/mongo-templates/${encodeURIComponent(template.title)}`,
-              {
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              }
-            );
-            const detailedTemplate = Array.isArray(detailResponse.data) ? detailResponse.data[0] : detailResponse.data;
+            const detailResponse = await getMongoTemplateByTtile(template.title);
+            const detailedTemplate = Array.isArray(detailResponse?.data) ? detailResponse.data[0] : detailResponse?.data;
             if (!detailedTemplate || typeof detailedTemplate.template_data !== 'string') {
               console.warn(`Invalid detailed template data for ${template.title}`);
               throw new Error("Invalid detailed template data");

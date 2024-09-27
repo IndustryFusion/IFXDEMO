@@ -13,6 +13,7 @@ import { RootState, AppDispatch } from "@/redux/store";
 import moment from "moment";
 import {getCompanyIfricId} from "@/utility/asset";
 import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
+import { postModelObject, postAsset } from "@/utility/asset";
 
 interface cloneDialogProps{
   cloneDialog: boolean,
@@ -62,26 +63,16 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
         obj.company_ifric_id = await getCompanyIfricId();
 
         const base64TemplateID = btoa(selectedProduct.type);
-        const response = await axios.post(
-          BACKEND_API_URL + `/asset/${base64TemplateID}`,
-          obj,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        console.log('response ',response.data);
-        if (response.data.success) {
+        const response = await postAsset(base64TemplateID, obj);
+        console.log('response ',response?.data);
+        if (response && response.data.success) {
           showToast(toast, "success", "Added Successfully", "new asset added successfully");
           dispatch(fetchAssetsRedux());
           setTimeout(() => {
             setCloneDialog(false);
           },2000);
         } else {
-          showToast(toast, "warn", "Warning", response.data.message);
+          showToast(toast, "warn", "Warning", response?.data.message);
         }
       } else {
         delete selectedProduct._id;
@@ -90,20 +81,16 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           selectedProduct.properties.product_name = selectedProduct.product_name;
         }
         const url = `${BACKEND_API_URL}/model-object`;
-        const response = await axios.post(url, selectedProduct, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await postModelObject(selectedProduct);
         
-        if (response.data.success) {
+        if (response?.data.success) {
           showToast(toast, "success", "Success", "asset created successfully");
           setTimeout(() => {
             setCloneDialog(false);
           },2000);
       
         } else {
-          showToast(toast, "warn", "Warning", response.data.message);
+          showToast(toast, "warn", "Warning", response?.data.message);
         }
       }
     } catch (error: any) {

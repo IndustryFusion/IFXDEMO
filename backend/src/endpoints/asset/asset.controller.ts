@@ -17,25 +17,26 @@
 
 import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException, Req, Res, Session, Query } from '@nestjs/common';
 import { AssetService } from './asset.service';
+import { Request } from 'express';
 @Controller('asset')
 export class AssetController {
   constructor(private readonly assetService: AssetService) {}
 
   @Get('get-filter-data/:id')
-  async getFilteredData(@Param('id') id: string) {
+  async getFilteredData(@Param('id') id: string, @Req() req: Request) {
     try {
-      return await this.assetService.getFilteredData(id);
+      return await this.assetService.getFilteredData(id, req);
     } catch(err) {
       throw err;
     }
   }
 
   @Get('/company-specific-asset/:id')
-  async getAssetData(@Param('id') id: string) {
+  async getAssetData(@Param('id') id: string, @Req() req: Request) {
     try {
-      return await this.assetService.getAssetData(id);
+      return await this.assetService.getAssetData(id, req);
     } catch (err) {
-      throw new NotFoundException();
+      throw err;
     }
   }
 
@@ -44,7 +45,7 @@ export class AssetController {
     try {
       return await this.assetService.getAssetByType(type);
     } catch (err) {
-      throw new NotFoundException();
+      throw err;
     }
   }
 
@@ -53,7 +54,7 @@ export class AssetController {
     try {
       return await this.assetService.getAssetDataById(id);
     } catch (err) {
-      throw new NotFoundException();
+      throw err;
     }
   }
 
@@ -62,42 +63,34 @@ export class AssetController {
     try {
       return await this.assetService.getkeyValuesById(id);
     } catch (err) {
-      throw new NotFoundException();
+      throw err;
     }
   }
 
   @Post('delete-recreate')
-  async deleteAndRecreateAsset(@Body() data) {
+  async deleteAndRecreateAsset(@Body() data, @Req() req: Request) {
     try {
-      const response = await this.assetService.deleteAndRecreateAsset(data.templateId, data);
+      const response = await this.assetService.deleteAndRecreateAsset(data.templateId, data, req);
       return response;
     } catch (err) {
-      console.error("Error in deleteAndRecreateAsset:", err);
-      return {
-        success: false,
-        message: err.message,
-      };
+      throw err;
     }
   }
 
   @Post('create-asset-pdt/:id')
-  async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[]) {
+  async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[], @Req() req: Request) {
     try {
-      const response = await this.assetService.createAssetInPdt(company_ifric_id, data);
+      const response = await this.assetService.createAssetInPdt(company_ifric_id, data, req);
       return response;
     } catch (err) {
-      console.error("Error in createAsset:", err);
-      return {
-        success: false,
-        message: err,
-      };
+      throw err;
     }
   }
 
   @Post(':id')
-  async setAssetData(@Param('id') id: string, @Body() data) {
+  async setAssetData(@Param('id') id: string, @Body() data, @Req() req: Request) {
     try {
-      const response = await this.assetService.setAssetData(id, data);
+      const response = await this.assetService.setAssetData(id, data, req);
       if(response['status'] == 200 || response['status'] == 201) {
         return {
           success: true,
@@ -109,11 +102,7 @@ export class AssetController {
         return response;
       }
     } catch (err) {
-      throw new Error(`Error Creating asset: ${err.message}`);
-      return { 
-        success: false,
-        message: err.response
-      };
+      throw err;
     }
   }
 
@@ -131,18 +120,14 @@ export class AssetController {
         return response;
       }
     } catch (err) {
-      return { 
-        success: false, 
-        status: err.response.status,
-        message: err.response.data 
-      };
+      throw err;
     }
   }
 
   @Delete(':id')
-  async deleteAssetById(@Param('id') id: string, @Body('companyIfricId') companyIfricId: string) {
+  async deleteAssetById(@Param('id') id: string, @Body('companyIfricId') companyIfricId: string, @Req() req: Request) {
     try {
-      const response = await this.assetService.deleteAssetById(id, companyIfricId);
+      const response = await this.assetService.deleteAssetById(id, companyIfricId, req);
       if(response['status'] == 200 || response['status'] == 204) {
         return {
           success: true,
@@ -151,11 +136,7 @@ export class AssetController {
         }
       }
     } catch (err) {
-      return { 
-        success: false, 
-        status: err.response.status,
-        message: err.response.data 
-      };
+      throw err;
     }
   }
 }

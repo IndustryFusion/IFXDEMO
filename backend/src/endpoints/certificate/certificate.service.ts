@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Certificate } from '../schemas/certificate.schema';
+import { Request } from 'express';
 
 @Injectable()
 export class CertificateService {
@@ -43,18 +44,23 @@ export class CertificateService {
       }
       
     } catch(err) {
-      throw err;
+      throw new InternalServerErrorException(`Failed to generate asset certificate: ${err.message}`);
     }
   }
 
-  async getAssetCertificate(asset_ifric_id: string, company_ifric_id: string) {
+  async getAssetCertificate(asset_ifric_id: string, company_ifric_id: string, req: Request) {
     try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
       // check whether the company id is the manufacturer of the asset
-      const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`);
+      const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
       if(getCompanyAssetData.data.company_ifric_id !== company_ifric_id)
       {
         // check whether the company id is the owner or manufacturer of the asset
-        const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`);
+        const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
         if(!getCompanyTwinData.data.length && getCompanyTwinData.data.owner_company_id !== company_ifric_id) {
           return {
             "success": false,
@@ -64,16 +70,14 @@ export class CertificateService {
         }
       }
       // check whether the last created certificate is valid or expired or not
-      const companyCertificates = await axios.get(`${this.ifricRegistryUrl}/certificate/get-company-certificate/${company_ifric_id}`);
+      const companyCertificates = await axios.get(`${this.ifricRegistryUrl}/certificate/get-company-certificate/${company_ifric_id}`, {headers: registryHeaders});
       //const lastCertificate = await this.certificateModel.find({asset_ifric_id}).sort({ created_on: -1 }).limit(1); 
       if(companyCertificates.data.length > 0) {
         const verifyLastCertificate = await axios.post(`${this.ifricRegistryUrl}/certificate/verify-company-certificate`,{
           certificate_data: companyCertificates.data[0].certificate_data,
           company_ifric_id: company_ifric_id,
         }, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
+          headers: registryHeaders
         });
         if(verifyLastCertificate.data.valid) {
           const certAssetReponse = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
@@ -93,7 +97,10 @@ export class CertificateService {
         };
       }
     } catch(err) {
-      throw err;
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new NotFoundException(`Failed to fetch asset certificate: ${err.message}`);
     }
   }
 
@@ -108,7 +115,7 @@ export class CertificateService {
         }
       });
     } catch(err) {
-      throw err;
+      throw new InternalServerErrorException(`Failed to verify asset certificate: ${err.message}`);
     }
   }
 }

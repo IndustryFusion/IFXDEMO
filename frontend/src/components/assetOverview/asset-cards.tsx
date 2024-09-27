@@ -3,11 +3,10 @@ import { Card } from 'primereact/card';
 import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
 import { Toast } from 'primereact/toast';
 import "../../styles/ui-overview/asset-cards.css";
-import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import { fetchAssetsRedux } from '@/redux/asset/assetsSlice';
-import { getCompanyIfricId } from '../../utility/asset';
+import { getCompanyIfricId, createAssetPdt } from '../../utility/asset';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
@@ -83,24 +82,15 @@ const AssetCards: React.FC<AssetCardsProps> = ({
   const createTwin = async (assetIds: string[]) => {
     try {
       const companyIfricId = await getCompanyIfricId();
-      const response = await axios.post(
-        `${BACKEND_API_URL}/asset/create-asset-pdt/${companyIfricId}`,
-        assetIds, 
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/ld+json'
-          },
-        }
-      );
+      const response = await createAssetPdt(companyIfricId, assetIds);
       console.log("assetIds", assetIds);
       console.log("response", response);
-      if (response.status === 201 || response.status === 204) {
+      if (response?.status === 201 || response?.status === 204) {
         showToast('success', 'Success', 'Twins created successfully');
         dispatch(fetchAssetsRedux());
         return response.data;
       } else {
-        showToast('warn', 'Warning', 'Unexpected response status: ' + response.status);
+        showToast('warn', 'Warning', 'Unexpected response status: ' + response?.status);
         return null;
       }
     } catch (error) {

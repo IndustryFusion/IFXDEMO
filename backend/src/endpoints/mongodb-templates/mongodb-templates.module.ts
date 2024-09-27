@@ -15,15 +15,10 @@
 // 
 
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
 import { MongodbTemplatesService } from './mongodb-templates.service';
 import { MongodbTemplatesController } from './mongodb-templates.controller';
-import { Template, TemplateSchema } from '../schemas/mogodb-template.schema';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: Template.name, schema: TemplateSchema }]),
-  ],
   providers: [MongodbTemplatesService],
   controllers: [MongodbTemplatesController],
 })

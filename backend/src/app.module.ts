@@ -25,14 +25,8 @@ import { AuthService } from './endpoints/auth/auth.service';
 import { AssetService } from './endpoints/asset/asset.service';
 import { FileService } from './endpoints/file/file.service';
 import { MongooseModule } from '@nestjs/mongoose';
-import {
-  ModelObject,
-  ModelObjectSchema,
-} from './endpoints/schemas/model-object.schema';
-import { Erp, ErpSchema } from './endpoints/schemas/erp.schema';
 import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './endpoints/auth/constants';
-import { MongodbTemplatesModule } from './endpoints/mongodb-templates/mongodb-templates.module';
 import { MongodbTemplatesService } from './endpoints/mongodb-templates/mongodb-templates.service';
 import { MongodbTemplatesController } from './endpoints/mongodb-templates/mongodb-templates.controller';
 import { Certificate, CertificateSchema } from './endpoints/schemas/certificate.schema';
@@ -45,8 +39,6 @@ const mongoURI = process.env.MONGO_URL;
   imports: [
     MongooseModule.forRoot(mongoURI),
     MongooseModule.forFeature([
-      { name: ModelObject.name, schema: ModelObjectSchema },
-      { name: Erp.name, schema: ErpSchema },
       { name: Certificate.name, schema: CertificateSchema },
     ]),
     JwtModule.register({
@@ -54,7 +46,6 @@ const mongoURI = process.env.MONGO_URL;
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '1516242622s' },
     }),
-     MongodbTemplatesModule,
   ],
   controllers: [
     AppController,
