@@ -13,6 +13,7 @@ import UserTable from "../userManagement/userTable";
 import GroupTable from "../userManagement/groupTable";
 import { useRouter } from "next/router";
 import { BreadCrumb } from "primereact/breadcrumb";
+import { getCompanyUser, fetchCompanyAccessGroup } from "@/utility/setting";
 
 enum FilterMatchMode {
   CONTAINS = "contains",
@@ -72,15 +73,8 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
 
   const fetchUserCount = async () => {
     try {
-      const response = await axios.get(
-        `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (response.data.length > 0) {
+      const response = await getCompanyUser(companyIfricId); 
+      if (response && response.data.length > 0) {
         setUsersCount(response.data.length);
       }
     } catch (err) {
@@ -90,15 +84,8 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
 
   const fetchCompanyAccess = async () => {
     try {
-      const response = await axios.get(
-        `${REGISTRY_API_URL}/auth/get-company-access-group/${companyIfricId}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (response.data.length > 0) {
+      const response = await fetchCompanyAccessGroup(companyIfricId);
+      if (response && response.data.length > 0) {
         setGroupData(response.data);
         setGroupsCount(response.data.length);
       }

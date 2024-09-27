@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import axios from "axios";
+import { createUser, fetchCompanyProduct, fetchCompanyAccessGroup, getProductName } from "@/utility/setting";
 
 interface Product {
   product: string;
@@ -50,18 +51,12 @@ const AddUser = () => {
           company_ifric_id: companyIfricId,
           products: newUserData
         }
-        const response = await axios.post(`${REGISTRY_API_URL}/auth/create-user`,
-          value,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-        })
+        const response = await createUser(value);
 
-        if(response.data.status == 201) {
+        if(response?.data.status == 201) {
           showToast(toast, 'success', 'Success', 'User Created Successfully');
         } else {
-          showToast(toast, 'warn', 'warn', response.data.message);
+          showToast(toast, 'warn', 'warn', response?.data.message);
         } 
       }
     } catch(error: any) {
@@ -76,31 +71,19 @@ const AddUser = () => {
   const fetchProductAndAccess = async() => {
     try {
       const products: Product[] = [];
-      const productResponse = await axios.get(`${REGISTRY_API_URL}/auth/get-company-products/${companyIfricId}`,{
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const productResponse = await fetchCompanyProduct(companyIfricId);
 
-      if(productResponse.data.length > 0) {
-        const companyAccessData = await axios.get(`${REGISTRY_API_URL}/auth/get-company-access-group/${companyIfricId}`,{
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+      if(productResponse && productResponse.data.length > 0) {
+        const companyAccessData = await fetchCompanyAccessGroup(companyIfricId);
 
-        if(companyAccessData.data.length > 0) {
+        if(companyAccessData && companyAccessData.data.length > 0) {
           let product_roles = [];
           for(let i = 0; i < companyAccessData.data.length; i++) {
             product_roles.push(companyAccessData.data[i].group_name);
           }
           for(let i = 0; i < productResponse.data.length; i++) {
-            const fetchProductName = await axios.get(`${REGISTRY_API_URL}/auth/get-product-name/${productResponse.data[i].product_id}`,{
-              headers: {
-                "Content-Type": "application/json",
-              },
-            })
-            if(fetchProductName.data) {
+            const fetchProductName = await getProductName(productResponse.data[i].product_id);
+            if(fetchProductName && fetchProductName.data) {
               products.push({
                 product: fetchProductName.data.product_name,
                 product_roles,

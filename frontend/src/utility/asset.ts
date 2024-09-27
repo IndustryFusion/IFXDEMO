@@ -20,6 +20,9 @@ import axios from "axios";
 import {EClassProperty,EClassResponse,FilteredEClassData} from "../interfaces/e-class"
 import { FilteredGeneralDataSchema } from "@/interfaces/schema-general";
 import { getAccessGroup } from "./indexed-db";
+import api from "./jwt";
+import { updatePopupVisible } from './update-popup';
+
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 
 export const getCompanyIfricId = async () =>{
@@ -31,6 +34,7 @@ export const getCompanyIfricId = async () =>{
     return "";
   }
 };
+
   // Function to map the backend data to the Asset structure
 export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
   return backendData.map((item: any) => {
@@ -57,11 +61,10 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
     });
 };
 
-export  const fetchAssets = async () => {
-
+export const fetchAssets = async () => {
   try {
     const companyIfricId= await getCompanyIfricId()
-    const response = await axios.get(BACKEND_API_URL + `/asset/get-filter-data/${companyIfricId}`, {
+    const response = await api.get(BACKEND_API_URL + `/asset/get-filter-data/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"
@@ -71,13 +74,17 @@ export  const fetchAssets = async () => {
     const mappedData = mapBackendDataToAsset(responseData);
     return mappedData;
     } catch (error:any) {
-        console.error("Error:", error);  
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
     }
 };
 
-export const deleteAsset = async (assetId: string, companyIfricId: string): Promise<void> => {
+export const deleteAsset = async (assetId: string, companyIfricId: string) => {
   try {
-    await axios.delete(`${BACKEND_API_URL}/asset/${assetId}`, {
+    return await api.delete(`${BACKEND_API_URL}/asset/${assetId}`, {
       data: { companyIfricId },
       headers: {
         "Content-Type": "application/json",
@@ -85,16 +92,19 @@ export const deleteAsset = async (assetId: string, companyIfricId: string): Prom
       },
       withCredentials: true,
     });
-  } catch (error) {
-    console.error('Error deleting asset:', error);
-    throw error;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
   }
 };
-export  const fetchCompanySpecificAssets = async () => {
 
+export  const fetchCompanySpecificAssets = async () => {
   try {
     const companyIfricId= await getCompanyIfricId()
-    const response = await axios.get(BACKEND_API_URL + `/asset/company-specific-asset/${companyIfricId}`, {
+    const response = await api.get(BACKEND_API_URL + `/asset/company-specific-asset/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"
@@ -104,7 +114,11 @@ export  const fetchCompanySpecificAssets = async () => {
     const mappedData = mapBackendDataToAsset(responseData);
     return mappedData;
     } catch (error:any) {
-        console.error("Error:", error);  
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
     }
 };
 
@@ -114,7 +128,7 @@ const capitalizeWords = (str: string): string => {
 
 export const getEClassData = async (assetId: string): Promise<FilteredEClassData> => {
   try {
-    const response = await axios.get<EClassResponse>(`${BACKEND_API_URL}/asset/${assetId}`);
+    const response = await api.get<EClassResponse>(`${BACKEND_API_URL}/asset/${assetId}`);
     const data = response.data;
     const filteredData: FilteredEClassData = {};
     for (const key in data) {
@@ -124,15 +138,19 @@ export const getEClassData = async (assetId: string): Promise<FilteredEClassData
       }
     }
     return filteredData;
-  } catch (error) {
-    console.error('Error fetching EClass data:', error);
-    throw error;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return {};
+    } else {
+      throw error;
+    }
   }
 };
 
 export const getGeneralDataSchema = async (assetId: string): Promise<FilteredGeneralDataSchema> => {
   try {
-    const response = await axios.get<EClassResponse>(`${BACKEND_API_URL}/asset/${assetId}`);
+    const response = await api.get<EClassResponse>(`${BACKEND_API_URL}/asset/${assetId}`);
     const data = response.data;
 
     const filteredData: FilteredGeneralDataSchema = {};
@@ -147,14 +165,19 @@ export const getGeneralDataSchema = async (assetId: string): Promise<FilteredGen
       }
     }
     return filteredData;
-  } catch (error) {
-    console.error('Error fetching General Data Schema:', error);
-    throw error;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return {};
+    } else {
+      throw error;
+    }
   }
 }
+
 export const getAssetById = async (assetId: string): Promise<Asset | null> => {
   try {
-    const response = await axios.get(`${BACKEND_API_URL}/asset/${assetId}`, {
+    const response = await api.get(`${BACKEND_API_URL}/asset/${assetId}`, {
       headers: {
         "Content-Type": "application/ld+json",
         "Accept": "application/ld+json"
@@ -163,8 +186,179 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
     const responseData = response.data;
     const mappedData = mapBackendDataToAsset([responseData]);
     return mappedData.length > 0 ? mappedData[0] : null;
-  } catch (error) {
-    console.error('Error fetching asset by ID:', error);
-    throw error;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return null;
+    } else {
+      throw error;
+    }
   }
 };
+
+export const createAssetPdt = async (companyIfricId: string, assetIds: string[]) => {
+  try {
+    return await api.post(
+      `${BACKEND_API_URL}/asset/create-asset-pdt/${companyIfricId}`,
+      assetIds, 
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/ld+json'
+        },
+      }
+    );
+  } catch (error: any) {
+    console.log('err from get company model object ',error);
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const gettemplatesByName = async (asset_category: string | undefined) => {
+  try {
+    return await api.get(BACKEND_API_URL + `/templates/template-name/`, {
+      params: {
+        name: asset_category
+      },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      }
+    })
+  } catch (error: any) {
+    console.log('err from get company model object ',error);
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const postModelObject = async (selectedProduct: Asset) => {
+  try {
+      return await api.post(`${BACKEND_API_URL}/model-object`, selectedProduct, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+      });
+  } catch (error: any) {
+      console.log('err from post model object ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+};
+
+export const postAsset = async (base64TemplateID: string, obj: Record<string,any>) => {
+  try {
+      return await api.post(
+        BACKEND_API_URL + `/asset/${base64TemplateID}`,
+        obj,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+  } catch (error: any) {
+      console.log('err from post model object ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+};
+
+export const fetchQrCodeById = async (assetId: string) => {
+  try {
+    return await api.get(`${BACKEND_API_URL}/file/${assetId}`, {
+      responseType: 'blob'
+    });
+  } catch (error: any) {
+      console.log('err from fetch qr code by id ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+}
+
+export const updateQrCodeById = async (assetId: string, formData: Record<string,any>) => {
+  try {
+    return await api.put(
+      `${BACKEND_API_URL}/file/update-qr-code/${assetId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        timeout: 30000,
+        responseType: 'json'
+      }
+    );
+  } catch (error: any) {
+      console.log('err from update qr code by id ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+}
+
+export const createQrCode = async (formData: Record<string,any>) => {
+  try {
+    return await api.post(
+      `${BACKEND_API_URL}/file`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        timeout: 30000,
+        responseType: 'json'
+      }
+    );
+  } catch (error: any) {
+      console.log('err from creating qr code ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+}
+
+export const updateAssetById = async (assetId: string, submissionData: {updatedData: Record<string, any>, company_ifric_id: string}) => {
+  try {
+    return await api.patch(
+      BACKEND_API_URL + `/asset/${assetId}`,
+      submissionData,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      }
+    )
+  } catch (error: any) {
+    console.log('err from update asset bt id ',error);
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}

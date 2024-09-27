@@ -17,12 +17,12 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
-import axios from 'axios';
 import { showToast } from '@/utility/toast';
 import { readQRCodeFromImage } from '@/utility/qrCodes'; 
 import 'primereact/resources/themes/saga-blue/theme.css'; 
 import dynamic from 'next/dynamic';
-import "../../../styles/create-form.css"
+import "../../../styles/create-form.css";
+import { fetchQrCodeById, updateQrCodeById } from '@/utility/asset';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
@@ -74,13 +74,12 @@ const QRCodeView: React.FC<QRCodeViewProps> = ({
   }, [dotsColor, backgroundColor, markerBorderColor, markerCenterColor, style, QRCodeStyling, qrCodeContent]);
 
   const fetchQRCode = async () => {
+    if (!assetId) return;
     try {
-      const response = await axios.get(`${BACKEND_API_URL}/file/${assetId}`, {
-        responseType: 'blob'
-      });
-      const imageUrl = URL.createObjectURL(response.data);
+      const response = await fetchQrCodeById(assetId);
+      const imageUrl = URL.createObjectURL(response?.data);
       setOriginalQRCode(imageUrl);
-      processQRCodeFromBlob(response.data);
+      processQRCodeFromBlob(response?.data);
     } catch (error) {
       console.error('Failed to fetch QR code:', error);
     }
@@ -158,17 +157,22 @@ const QRCodeView: React.FC<QRCodeViewProps> = ({
   };
 
   const handleSaveToServer = async () => {
+    if (!modifiedQRCode || !assetId) {
+      showToast(
+        toast,
+        "error",
+        "Error",
+        "No modified QR code or asset ID available for saving."
+      );
+      return;
+    }
     if (isModified && modifiedQRCode) {
       try {
         const response = await fetch(modifiedQRCode);
         const blob = await response.blob();
         const formData = new FormData();
         formData.append('file', blob, `QRCode_${assetId}.png`);
-        await axios.put(`${BACKEND_API_URL}/file/update-qr-code/${assetId}`, formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        });
+        await updateQrCodeById(assetId, formData);
         showToast(toast, 'success', 'Success', 'QR code saved to server successfully!');
       } catch (error) {
         console.error('Failed to save QR code to server:', error);

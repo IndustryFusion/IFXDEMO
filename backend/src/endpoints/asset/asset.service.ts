@@ -14,11 +14,12 @@
 // limitations under the License. 
 // 
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
 import * as moment from 'moment';
 import { TemplateDescriptionDto } from '../mongodb-templates/templateDescription.dto';
 import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.service';
+import { Request } from 'express';
 @Injectable()
 export class AssetService {
   constructor(private readonly mongoTemplatesService: MongodbTemplatesService) { }
@@ -29,14 +30,19 @@ export class AssetService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
   private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
-  async getAssetData(company_ifric_id: string) {
+  async getAssetData(company_ifric_id: string, req: Request) {
     try {
       const assetData = [];
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers });
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers: registryHeaders });
       if (assetIds.data.length > 0) {
         for (let i = assetIds.data.length - 1; i >= 0; i--) {
           let assetId = assetIds.data[i].asset_ifric_id;
@@ -49,17 +55,19 @@ export class AssetService {
             if (err.response && err.response.statusCode === 404) {
               continue;
             } else {
-              throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+              throw new NotFoundException(`Failed to fetch asset data: ${err.message}`);
             }
           }
         }
       }
       return assetData;
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new NotFoundException(`Failed to fetch asset data: ${err.message}`);
     }
   }
-
 
   async getAssetDataById(id: string) {
     try {
@@ -75,7 +83,7 @@ export class AssetService {
         throw new NotFoundException('asset not found');
       }
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      throw new NotFoundException(`Failed to fetch asset data by id: ${err.message}`);
     }
   }
 
@@ -93,7 +101,7 @@ export class AssetService {
         throw new NotFoundException('asset not found');
       }
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      throw new NotFoundException(`Failed to fetch key values by id: ${err.message}`);
     }
   }
 
@@ -111,20 +119,25 @@ export class AssetService {
         throw new NotFoundException('asset not found');
       }
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      throw new NotFoundException(`Failed to fetch asset data by type: ${err.message}`);
     }
   }
 
-  async getFilteredData(id: string) {
+  async getFilteredData(id: string, req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-      const dppAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`);
-
-      const dppTwinAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${id}`);
-
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const dppAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-assets/${id}`, {headers: registryHeaders});
+      console.log("dppAssetIds ",dppAssetIds.data)
+      const dppTwinAssetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${id}`, {headers: registryHeaders});
+      console.log("dppTwinAssetIds ",dppTwinAssetIds.data)
       const filteredIds = dppAssetIds.data.map(assetData => {
         let check = true;
         dppTwinAssetIds.data.forEach(twinData => {
@@ -148,17 +161,25 @@ export class AssetService {
       }
       return result;
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new NotFoundException(`Failed to fetch filtered data: ${err.message}`);
     }
   }
 
-  async setAssetData(id: string, data: TemplateDescriptionDto) {
+  async setAssetData(id: string, data: TemplateDescriptionDto, req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
-
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      
       const response = await axios.get(this.context, {
         headers: {
           'Accept': 'application/json',
@@ -399,6 +420,7 @@ export class AssetService {
               manufacturer_ifric_id: data.company_ifric_id,
               asset_ifric_id:  result.id,
             },
+            {headers: registryHeaders}
           );
 
           if (!registryResponse.data.success) {
@@ -420,22 +442,30 @@ export class AssetService {
       }
 
     } catch (err) {
-      throw new Error(`Error creating Asset: ${err.message}`);
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new InternalServerErrorException(`Failed to create asset: ${err.message}`);
     }
   }
 
-  async createAssetInPdt(company_ifric_id: string, data: string[]) {
+  async createAssetInPdt(company_ifric_id: string, data: string[], req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      
       for (let i = 0; i < data.length; i++) {
         const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${data[i]}`, { headers });
         console.log("IFRIC scorpio:", response.data);
         if (response.data) {
           try {
-            response.data
             //const responseModified = JSON.stringify(response.data);
             const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
             console.log("IFX post scorpio:", reponsePDT);
@@ -447,6 +477,7 @@ export class AssetService {
                   manufacturer_ifric_id: company_ifric_id,
                   asset_ifric_id: data[i],
                 },
+                {headers: registryHeaders}
               );
 
               console.log("ComoanyTwin:", registryResponse);
@@ -454,24 +485,22 @@ export class AssetService {
                 console.log("Failed company twin mapping:", i);
                 throw new Error(`Failed company twin mapping ${i}`);
               }
-            } else {
-              console.log("Asset creation failed for index:", i);
-              continue;
             }
           } catch (error) {
             console.log("IFX post scorpio:", error);
-          }} else {
-            console.log("Asset not found in IFRIC scorpio", i);
-            continue;
           }
         }
+      }
       
       return {
         status: 201,
         message: "Assets Created Successfully"
       }
     } catch (err) {
-      throw new Error(`Error during Asset cretion: ${err.message}`);
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new InternalServerErrorException(`Failed to create asset in PDT: ${err.message}`);
     }
   }
 
@@ -521,21 +550,27 @@ export class AssetService {
         }
       }
     } catch (err) {
-      throw err;
+      throw new InternalServerErrorException(`Failed to update asset by id: ${err.message}`);
     }
   }
 
-  async deleteAssetById(id: string, companyIfricId: string) {
+  async deleteAssetById(id: string, companyIfricId: string, req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
       const url = this.scorpioUrl + '/' + id;
       const response = await axios.delete(url, { headers });
 
       // Delete assetId in mongo
-      await axios.delete(`${this.registryUrl}/delete-company-asset/${id}`);
+      await axios.delete(`${this.registryUrl}/delete-company-asset/${id}`, {headers: registryHeaders});
 
       // Delete asset in IFRIC Platform
       const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
@@ -546,12 +581,15 @@ export class AssetService {
         data: response.data
       }
     } catch (err) {
-      throw err;
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new InternalServerErrorException(`Failed to delete asset by id: ${err.message}`);
     }
 
   }
 
-  async deleteAndRecreateAsset(templateId: string, data: any) {
+  async deleteAndRecreateAsset(templateId: string, data: any, req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -559,14 +597,16 @@ export class AssetService {
       };
 
       if (data.assetId) {
-        await this.deleteAssetById(data.assetId, data.company_ifric_id);
+        await this.deleteAssetById(data.assetId, data.company_ifric_id, req);
         // Pass templateId as the first argument to setAssetData
-        const recreatedAsset = await this.setAssetData(templateId, data);
+        const recreatedAsset = await this.setAssetData(templateId, data, req);
         return recreatedAsset;
       }
     } catch (err) {
-      console.error("Error in deleteAndRecreateAsset:", err.message, err.stack);
-      throw new Error(`Failed to delete and recreate asset: ${err.message}`);
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
+      throw new InternalServerErrorException(`Failed to delete and recreate asset: ${err.message}`);
     }
   }
 }

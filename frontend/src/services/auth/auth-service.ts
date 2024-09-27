@@ -97,7 +97,6 @@ export const recoverPasswordEmail = async (email: string) => {
 };
 
 export const recoverPassword = async (email: string, temporaryPassword: string, newPassword: string) => {
-    console.log("LKDS$58898kjfs")
     try {
         const response = await axios.post(`${API_URL}/auth/recover-password`, {
             email,

@@ -110,28 +110,6 @@ export async function getAccessGroup() {
     }
 }
 
-
-export const fetchACompanyMongoId = async () => {
-    try {
-        const accessGroupData: any = await getAccessGroup();
-        if (accessGroupData && accessGroupData.access_group && accessGroupData.access_group.company_id) {
-            const companyId = accessGroupData.access_group.company_id;
-            console.log("Company ID:", companyId);
-            
-            const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${companyId}`);
-            if (response.data) {
-                return response.data;
-            }
-        } else {
-            console.error("Company ID not found in access group data");
-            return null;
-        }
-    } catch (error) {
-        console.error("Error fetching company MongoDB ID:", error);
-        return null;
-    }
-}
-
 export const clearIndexedDbOnLogout = async () => {
     try {
         const db = await new Promise<IDBDatabase>((resolve, reject) => {

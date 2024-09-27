@@ -40,6 +40,7 @@ import { AppDispatch } from '@/redux/store';
 import { useDispatch } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup  } from "@/utility/indexed-db";
+import { deleteAsset } from "@/utility/asset";
 
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
@@ -305,20 +306,8 @@ const AssetOverView: React.FC = () => {
     try {
       const companyIfricId = await getCompanyIfricId();
       if(companyIfricId) {
-        const response = await axios.delete(
-          BACKEND_API_URL + `/asset/${assetId}`,
-          {
-            data: {
-              companyIfricId, 
-            },
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        if (response.status === 200) {
+        const response = await deleteAsset(assetId, companyIfricId);
+        if (response?.data.success) {
           const updatedAssets = assets.filter((asset) => asset.id !== assetId);
           setAssets(updatedAssets);
           showToast("success", "Deleted success", "Asset deleted successfully");
