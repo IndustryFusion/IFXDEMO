@@ -65,7 +65,7 @@ export class CertificateService {
           return {
             "success": false,
             "status": 422,
-            "message": "Company Id is not the owner or manufacturer of the given asset id"
+            "message": "Company Id is not the owner or manufacturer, of the given asset id"
           }
         }
       }
@@ -86,7 +86,7 @@ export class CertificateService {
           return {
             success: false,
             status: 400,
-            message: 'The last certificate is expired. Please create one'
+            message: 'The Company certificate is expired. Please certify to access asset'
           };
         }
       } else { 
