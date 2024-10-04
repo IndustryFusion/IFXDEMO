@@ -32,6 +32,12 @@ import { MongodbTemplatesController } from './endpoints/mongodb-templates/mongod
 import { Certificate, CertificateSchema } from './endpoints/schemas/certificate.schema';
 import { CertificateController } from './endpoints/certificate/certificate.controller';
 import { CertificateService } from './endpoints/certificate/certificate.service';
+import { ContractController } from './endpoints/contract/contract.controller';
+import { ContractService } from './endpoints/contract/contract.service';
+import { BindingController } from './endpoints/binding/binding.controller';
+import { BindingService } from './endpoints/binding/binding.service';
+import { Contract, ContractSchema } from './endpoints/schemas/contract.schema';
+import { Binding, BindingSchema } from './endpoints/schemas/binding.schema';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -40,6 +46,8 @@ const mongoURI = process.env.MONGO_URL;
     MongooseModule.forRoot(mongoURI),
     MongooseModule.forFeature([
       { name: Certificate.name, schema: CertificateSchema },
+      { name: Contract.name, schema: ContractSchema },
+      { name: Binding.name, schema: BindingSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -54,6 +62,8 @@ const mongoURI = process.env.MONGO_URL;
     MongodbTemplatesController,
     CertificateController,
     FileController,
+    ContractController,
+    BindingController
   ],
   providers: [
     AppService,
@@ -62,6 +72,8 @@ const mongoURI = process.env.MONGO_URL;
     MongodbTemplatesService,
     CertificateService,
     FileService,
+    ContractService,
+    BindingService
   ],
 })
 export class AppModule {}
