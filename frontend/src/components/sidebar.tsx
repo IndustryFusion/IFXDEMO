@@ -41,11 +41,11 @@ function Sidebar() {
         <div className={`sidebar_logo_wrapper ${!sidebarOpen ? "collapse" : ""}`}>
           <Image
             src="/sidebar/logo_expanded.svg"
-            width={170}
-            height={50}
             alt="IFRIC logo"
+            width={260}
+            height={0}
             onClick={() => handleRoute("dashboard")}
-            style={{ cursor: "pointer" }}
+            style={{ cursor: "pointer",height:"auto" }}
           ></Image>
           <Image
             src="/sidebar/sidebar_collapse_icon.svg"
