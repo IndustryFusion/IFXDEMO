@@ -14,6 +14,58 @@
 //
 
 import axios from "axios";
+import { CompactEncrypt, compactDecrypt } from 'jose';
+import { createHash } from 'crypto';
+
+
+function deriveKey(secret: string): Uint8Array {
+    const hash = createHash('sha256');
+    hash.update(secret);
+    return new Uint8Array(hash.digest());
+}
+
+const ENCRYPTION_KEY: Uint8Array = deriveKey(process.env.NEXT_PUBLIC_JWT_SECRET || '');
+
+if (!process.env.NEXT_PUBLIC_JWT_SECRET) {
+    console.warn('WARNING: JWT_SECRET is not set. This is a security risk.');
+}
+
+interface LoginData {
+    company_ifric_id: string;
+    user_name: string;
+    jwt_token: string;
+    user_role: string;
+    access_group_DPP: string;
+    access_group_Ifric_Dashboard: string;
+    user_email: string;
+}
+
+interface AccessGroupData extends Omit<LoginData, 'jwt_token'> {
+    id: string;
+    jwt_token: string; 
+}
+
+async function encryptJWT(jwt: string) {
+    try {
+        const encoder = new TextEncoder();
+        const jwe = await new CompactEncrypt(encoder.encode(jwt))
+            .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
+            .encrypt(ENCRYPTION_KEY);
+        return jwe;
+    } catch (error) {
+        console.error("Error encrypting JWT:", error);
+        throw error;
+    }
+}
+
+async function decryptJWT(encryptedJWT: string) {
+    try {
+        const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
+        return new TextDecoder().decode(plaintext);
+    } catch (error) {
+        console.error("Error decrypting JWT:", error);
+    }
+}
 
 function openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -67,6 +119,11 @@ export async function storeAccessGroup(accessGroup: any) {
         const transaction = db.transaction(["accessGroupStore"], "readwrite");
         const objectStore = transaction.objectStore("accessGroupStore");
 
+          // Encrypt the JWT token
+        if (accessGroup.jwt_token) {
+            accessGroup.jwt_token = await encryptJWT(accessGroup.jwt_token);
+        }
+
         const request = objectStore.put({ id: "accessGroup", data: accessGroup });
 
         request.onsuccess = function () {
@@ -90,10 +147,12 @@ export async function getAccessGroup() {
 
         return new Promise((resolve, reject) => {
             const request = objectStore.get("accessGroup");
-            request.onsuccess = function () {
+            request.onsuccess = async function () {
                 const result = request.result;
                 if (result && result.data) {
-                    console.log("getting result", result.data);
+                   if (result.data.jwt_token) {
+                        result.data.jwt_token = await decryptJWT(result.data.jwt_token);
+                    }
                     resolve(result.data);
                 } else {
                     console.error("No access group data found");
