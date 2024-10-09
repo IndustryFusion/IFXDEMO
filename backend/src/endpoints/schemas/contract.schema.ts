@@ -42,10 +42,10 @@ export class Contract {
   contract_type: string;
 
   @Prop()
-  contract_clauses: string;
+  contract_clauses: string[];
 
   @Prop()
-  data_type: string;
+  data_type: string[];
 
   @Prop()
   interval: number;
@@ -54,7 +54,7 @@ export class Contract {
   contract_valid_till: Date;
 
   @Prop()
-  asset_properties: string;
+  asset_properties: string[];
 
   @Prop()
   consumer_company_certificate_data: string;
