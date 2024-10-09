@@ -33,7 +33,9 @@ export class ContractService {
         contract_valid_till: new Date(data.contract_valid_till),
         asset_properties: data.asset_properties,
         consumer_company_certificate_data: data.consumer_company_certificate_data,
-        contract_ifric_id
+        contract_ifric_id,
+        created_at: new Date(),
+        last_updated_at: new Date()
       });
 
       await contractData.save();
@@ -56,6 +58,14 @@ export class ContractService {
       return await this.contractModel.find({contract_ifric_id});
     } catch(err) {
       throw new NotFoundException(`Failed to fetch ${contract_ifric_id} contract: ${err.message}`);
+    }
+  }
+
+  async findByType(contract_type: string) {
+    try {
+      return await this.contractModel.find({contract_type});
+    } catch(err) {
+      throw new NotFoundException(`Failed to fetch contract by type ${contract_type}: ${err.message}`);
     }
   }
 
