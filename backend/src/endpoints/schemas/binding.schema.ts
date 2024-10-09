@@ -52,6 +52,9 @@ export class Binding {
   
     @Prop()
     last_updated_at: Date;
+    
+    @Prop({ type: Object })
+    meta_data: Record<string, any>;
 }
 
 export const BindingSchema = SchemaFactory.createForClass(Binding);

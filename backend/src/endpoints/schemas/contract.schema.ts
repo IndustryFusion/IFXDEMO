@@ -64,6 +64,9 @@ export class Contract {
 
   @Prop()
   last_updated_at: Date;
+
+  @Prop({ type: Object })
+  meta_data: Record<string, any>;
 }
 
 export const ContractSchema = SchemaFactory.createForClass(Contract);
