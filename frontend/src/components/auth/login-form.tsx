@@ -147,8 +147,8 @@ function LoginForm() {
           <Image
             src="/sidebar/logo_expanded.svg"
             alt="Ifric logo"
-            height={55}
-            width={250}
+            height={35}
+            width={160}
           ></Image>
           <div className="spacer-small"></div>
           <h1 className="auth_title">Welcome Back!</h1>
