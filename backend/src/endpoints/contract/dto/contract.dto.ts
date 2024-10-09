@@ -4,13 +4,14 @@ export class CreateContractDto {
     consumer_company_name: string;
     data_consumer_company_ifric_id: string;
     contract_type: string;
-    contract_clauses: string;
-    data_type: string;
+    contract_clauses: string[];
+    data_type: string[];
     interval: number;
     contract_valid_till: Date;
-    asset_properties: string;
+    asset_properties: string[];
     consumer_company_certificate_data: string;
-    contract_datetime_string: Date;
+    contract_datetime_string?: Date;
+    meta_data?: object;
 }
 
 export class UpdateContractDto {
@@ -20,10 +21,11 @@ export class UpdateContractDto {
     consumer_company_name?: string;
     data_consumer_company_ifric_id?: string;
     contract_type?: string;
-    contract_clauses?: string;
-    data_type?: string;
+    contract_clauses?: string[];
+    data_type?: string[];
     interval?: number;
     contract_valid_till?: Date;
-    asset_properties?: string;
+    asset_properties?: string[];
     consumer_company_certificate_data?: string;
+    meta_data?: object;
 }

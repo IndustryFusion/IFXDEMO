@@ -7,7 +7,8 @@ export class CreateBindingDto {
     asset_certificate_data: string;
     provider_company_certificate_data: string;
     contract_ifric_id: string;
-    binding_datetime_string: Date;
+    binding_datetime_string?: Date;
+    meta_data?: object;
 }
 
 
@@ -19,4 +20,5 @@ export class UpdateBindingDto {
     contract_binding_valid_till?: Date;
     asset_certificate_data?: string;
     provider_company_certificate_data?: string;
+    meta_data?: object;
 }
