@@ -21,6 +21,11 @@ export class ContractController {
     return this.contractService.findByType(atob(contract_type));
   }
 
+  @Get('get-contract-by-asset-type/:contract_type')
+  findByAssetType(@Param('contract_type') contract_type: string) {
+    return this.contractService.findByAssetType(atob(contract_type));
+  }
+
   @Get(':contract_ifric_id')
   findOne(@Param('contract_ifric_id') contract_ifric_id: string) {
     return this.contractService.findOne(contract_ifric_id);

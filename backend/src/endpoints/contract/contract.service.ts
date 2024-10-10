@@ -71,6 +71,14 @@ export class ContractService {
     }
   }
 
+  async findByAssetType(asset_type: string) {
+    try {
+      return await this.contractModel.find({asset_type});
+    } catch(err) {
+      throw new NotFoundException(`Failed to fetch contract by type ${asset_type}: ${err.message}`);
+    }
+  }
+
   async update(contract_ifric_id: string, data: UpdateContractDto) {
     try {
       return await this.contractModel.findOneAndUpdate({contract_ifric_id}, data, { new: true });
