@@ -11,7 +11,7 @@ export class CreateContractDto {
     asset_properties: string[];
     consumer_company_certificate_data: string;
     contract_datetime_string?: Date;
-    meta_data?: object;
+    meta_data?: Record<string,any>;
 }
 
 export class UpdateContractDto {
@@ -27,5 +27,5 @@ export class UpdateContractDto {
     contract_valid_till?: Date;
     asset_properties?: string[];
     consumer_company_certificate_data?: string;
-    meta_data?: object;
+    meta_data?: Record<string,any>;
 }

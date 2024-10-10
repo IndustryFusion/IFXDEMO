@@ -46,12 +46,6 @@ export class Binding {
   
     @Prop()
     provider_company_certificate_data: string;
-  
-    @Prop()
-    created_at: Date;
-  
-    @Prop()
-    last_updated_at: Date;
     
     @Prop({ type: Object })
     meta_data: Record<string, any>;
