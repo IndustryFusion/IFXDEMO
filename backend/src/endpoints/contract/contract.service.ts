@@ -34,8 +34,10 @@ export class ContractService {
         asset_properties: data.asset_properties,
         consumer_company_certificate_data: data.consumer_company_certificate_data,
         contract_ifric_id,
-        created_at: new Date(),
-        last_updated_at: new Date()
+        meta_data:{
+        created_at: new Date(data.meta_data.create_at),
+        created_user: data.meta_data.created_user,
+        last_updated_at: new Date(data.meta_data.last_updated_at)}
       });
 
       await contractData.save();

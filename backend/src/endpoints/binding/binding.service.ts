@@ -38,8 +38,10 @@ export class BindingService {
         contract_binding_valid_till: new Date(data.contract_binding_valid_till),
         asset_certificate_data: data.asset_certificate_data,
         provider_company_certificate_data: data.provider_company_certificate_data,
-        created_at: new Date(),
-        last_updated_at: new Date()
+        meta_data:{
+          created_at: new Date(data.meta_data.create_at),
+          created_user: data.meta_data.created_user,
+          last_updated_at: new Date(data.meta_data.last_updated_at)}
       });
 
       await bindingData.save();
