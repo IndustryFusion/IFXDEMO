@@ -16,6 +16,18 @@ COPY . .
 # Expose the port your app runs on
 EXPOSE 3008
 
+# Set dev as the default environment
+ARG ENV=dev
+
+# Conditionally copy the correct environment file based on ENV
+RUN if [ "$ENV" = "dev" ]; then \
+    cp .env.development .env.local; \
+  else \
+    cp .env.production .env.local; \
+  fi
+
+# Run the build (always)
 RUN npm run build
 
+# Start the application (production start command)
 CMD ["npm", "run", "start"]
