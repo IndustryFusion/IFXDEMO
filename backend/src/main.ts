@@ -24,11 +24,13 @@ dotenv.config();
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Split the CORS_ORIGIN environment variable into an array
+  const allowedOrigins = process.env.CORS_ORIGIN.split(',')|| [];
   // Using NestJS built-in CORS support with corrected origin format
   app.use(
     cors({
-      origin: [process.env.CORS_ORIGIN, process.env.IFRIC_REGISTRY_BACKEND_URL, process.env.ICID_SERVICE_BACKEND_URL, process.env.IFRIC_PLATFORM_FRONTEND_URL,
-               process.env.IFRIC_PLATFORM_BACKEND_URL, process.env.FLEET_FRONTEND_URL, process.env.FLEET_BACKEND_URL],
+      origin: allowedOrigins,
       credentials: true,
     }),
   );
@@ -36,3 +38,5 @@ async function bootstrap() {
   await app.listen(4008);
 }
 bootstrap();
+//[process.env.CORS_ORIGIN, process.env.IFRIC_REGISTRY_BACKEND_URL, process.env.ICID_SERVICE_BACKEND_URL, process.env.IFRIC_PLATFORM_FRONTEND_URL,
+//process.env.IFRIC_PLATFORM_BACKEND_URL, process.env.FLEET_FRONTEND_URL, process.env.FLEET_BACKEND_URL]

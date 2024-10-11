@@ -114,7 +114,6 @@ function LoginForm() {
     try {
       setLoading(true);
       const response = await login(email, password);
-      console.log("response ",response);
       if (response.data && response.data.status === 200 && response.data.data) {
         const loginData = response.data.data;
         await storeAccessGroup(loginData);

@@ -45,27 +45,31 @@ interface AccessGroupData extends Omit<LoginData, 'jwt_token'> {
     jwt_token: string; 
 }
 
-async function encryptJWT(jwt: string) {
+async function encryptJWT(jwt: string): Promise<string> {
     try {
-        const encoder = new TextEncoder();
-        const jwe = await new CompactEncrypt(encoder.encode(jwt))
-            .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
-            .encrypt(ENCRYPTION_KEY);
-        return jwe;
+      const encoder = new TextEncoder();
+      const encodedJWT = encoder.encode(jwt);
+  
+      const jwEncrypt = await new CompactEncrypt(encodedJWT)
+        .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
+        .encrypt(ENCRYPTION_KEY);
+      return jwEncrypt;
     } catch (error) {
-        console.error("Error encrypting JWT:", error);
-        throw error;
+      console.error("Error encrypting JWT:", error);
+      throw error;
     }
-}
+  }
 
-async function decryptJWT(encryptedJWT: string) {
+  async function decryptJWT(encryptedJWT: string): Promise<string> {
     try {
-        const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
-        return new TextDecoder().decode(plaintext);
+      const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
+      const decodedJWT = new TextDecoder().decode(plaintext);
+      return decodedJWT;
     } catch (error) {
-        console.error("Error decrypting JWT:", error);
+      console.error("Error decrypting JWT:", error);
+      throw error;
     }
-}
+  }
 
 function openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -112,27 +116,33 @@ async function ensureObjectStore(db: IDBDatabase, storeName: string): Promise<vo
     }
 }
 
-export async function storeAccessGroup(accessGroup: any) {
+export async function storeAccessGroup(loginData: any) {
     try {
+        if (loginData.jwt_token) {
+            const eoken = await encryptJWT(loginData.jwt_token);
+            loginData.jwt_token= eoken;
+        }
         const db = await openDatabase();
-        await ensureObjectStore(db, "accessGroupStore");
+        //await ensureObjectStore(db, "accessGroupStore");
         const transaction = db.transaction(["accessGroupStore"], "readwrite");
         const objectStore = transaction.objectStore("accessGroupStore");
-
-          // Encrypt the JWT token
-        if (accessGroup.jwt_token) {
-            accessGroup.jwt_token = await encryptJWT(accessGroup.jwt_token);
-        }
-
-        const request = objectStore.put({ id: "accessGroup", data: accessGroup });
-
+        const request = await objectStore.put({ id: "accessGroup", data: loginData });
         request.onsuccess = function () {
             console.log("Access group data stored successfully");
         };
 
         request.onerror = function (event) {
-            console.error("Error storing access group data: " + (event.target as IDBRequest).error);
+            console.error("Error storing access group data: " , (event.target as IDBRequest).error);
         };
+
+        transaction.oncomplete = function() {
+            console.log("Transaction completed successfully");
+      };
+  
+      
+        transaction.onerror = function(event) {
+            console.error("Transaction failed", (event.target as IDBRequest).error);
+      };
     } catch (error) {
         console.error(error);
     }
