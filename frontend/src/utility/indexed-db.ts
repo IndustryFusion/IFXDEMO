@@ -17,14 +17,13 @@ import axios from "axios";
 import { CompactEncrypt, compactDecrypt } from 'jose';
 import { createHash } from 'crypto';
 
-
+//get a consistent 256-bit key
 function deriveKey(secret: string): Uint8Array {
     const hash = createHash('sha256');
     hash.update(secret);
     return new Uint8Array(hash.digest());
 }
-
-const ENCRYPTION_KEY: Uint8Array = deriveKey(process.env.NEXT_PUBLIC_JWT_SECRET || '');
+const ENCRYPTION_KEY: Uint8Array =deriveKey(process.env.NEXT_PUBLIC_JWT_SECRET);
 
 if (!process.env.NEXT_PUBLIC_JWT_SECRET) {
     console.warn('WARNING: JWT_SECRET is not set. This is a security risk.');
@@ -35,7 +34,7 @@ interface LoginData {
     user_name: string;
     jwt_token: string;
     user_role: string;
-    access_group_DPP: string;
+    access_group: string;
     access_group_Ifric_Dashboard: string;
     user_email: string;
 }
@@ -45,31 +44,18 @@ interface AccessGroupData extends Omit<LoginData, 'jwt_token'> {
     jwt_token: string; 
 }
 
-async function encryptJWT(jwt: string): Promise<string> {
-    try {
-      const encoder = new TextEncoder();
-      const encodedJWT = encoder.encode(jwt);
-  
-      const jwEncrypt = await new CompactEncrypt(encodedJWT)
+async function encryptJWT(jwt: string) {
+    const encoder = new TextEncoder();
+    const jwe = await new CompactEncrypt(encoder.encode(jwt))
         .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
         .encrypt(ENCRYPTION_KEY);
-      return jwEncrypt;
-    } catch (error) {
-      console.error("Error encrypting JWT:", error);
-      throw error;
-    }
-  }
+    return jwe;
+}
 
-  async function decryptJWT(encryptedJWT: string): Promise<string> {
-    try {
-      const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
-      const decodedJWT = new TextDecoder().decode(plaintext);
-      return decodedJWT;
-    } catch (error) {
-      console.error("Error decrypting JWT:", error);
-      throw error;
-    }
-  }
+async function decryptJWT(encryptedJWT: string) {
+    const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
+    return new TextDecoder().decode(plaintext);
+}
 
 function openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -116,39 +102,44 @@ async function ensureObjectStore(db: IDBDatabase, storeName: string): Promise<vo
     }
 }
 
-export async function storeAccessGroup(loginData: any) {
+export async function storeAccessGroup(loginData: LoginData) : Promise<void> {
     try {
-        if (loginData.jwt_token) {
-            const eoken = await encryptJWT(loginData.jwt_token);
-            loginData.jwt_token= eoken;
-        }
+        const encryptedJWT = await encryptJWT(loginData.jwt_token);
         const db = await openDatabase();
-        //await ensureObjectStore(db, "accessGroupStore");
         const transaction = db.transaction(["accessGroupStore"], "readwrite");
         const objectStore = transaction.objectStore("accessGroupStore");
-        const request = await objectStore.put({ id: "accessGroup", data: loginData });
-        request.onsuccess = function () {
-            console.log("Access group data stored successfully");
+
+        const dataToStore = {
+            id: "accessGroup",
+            company_ifric_id: loginData.company_ifric_id,
+            user_name: loginData.user_name,
+            jwt_token: encryptedJWT,
+            user_role: loginData.user_role,
+            access_group: loginData.access_group,
+            access_group_Ifric_Dashboard: loginData.access_group_Ifric_Dashboard,
+            user_email: loginData.user_email
         };
 
-        request.onerror = function (event) {
-            console.error("Error storing access group data: " , (event.target as IDBRequest).error);
-        };
+        const request = objectStore.put(dataToStore);
 
-        transaction.oncomplete = function() {
-            console.log("Transaction completed successfully");
-      };
-  
-      
-        transaction.onerror = function(event) {
-            console.error("Transaction failed", (event.target as IDBRequest).error);
-      };
+        return new Promise<void>((resolve, reject) => {
+            const request  = objectStore.put(dataToStore);
+            request.onsuccess = function () {
+                console.log("Access group data stored successfully");
+                resolve();
+            };
+
+            request.onerror = function (event) {
+                console.error("Error storing access group data: " + (event.target as IDBRequest).error);
+                reject(new Error("Failed to store access group data"));
+            };
+        });
     } catch (error) {
         console.error(error);
+        throw error;
     }
 }
-
-export async function getAccessGroup() {
+export async function getAccessGroup(): Promise<AccessGroupData> {
     try {
         const db = await openDatabase();
         await ensureObjectStore(db, "accessGroupStore");
@@ -157,13 +148,11 @@ export async function getAccessGroup() {
 
         return new Promise((resolve, reject) => {
             const request = objectStore.get("accessGroup");
-            request.onsuccess = async function () {
-                const result = request.result;
-                if (result && result.data) {
-                   if (result.data.jwt_token) {
-                        result.data.jwt_token = await decryptJWT(result.data.jwt_token);
-                    }
-                    resolve(result.data);
+            request.onsuccess = async () => {
+                const result = request.result as AccessGroupData;
+                if (result) {
+                    result.jwt_token = await decryptJWT(result.jwt_token)
+                    resolve(result);
                 } else {
                     console.error("No access group data found");
                     resolve(null);
@@ -179,27 +168,6 @@ export async function getAccessGroup() {
         throw error;
     }
 }
-
-/*export const fetchACompanyMongoId = async () => {
-    try {
-        const accessGroupData: any = await getAccessGroup();
-        if (accessGroupData && accessGroupData.access_group && accessGroupData.access_group.company_id) {
-            const companyId = accessGroupData.access_group.company_id;
-            console.log("Company ID:", companyId);
-
-            const response = await axios.get(`${process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL}/auth/get-access-group/${companyId}`);
-            if (response.data) {
-                return response.data;
-            }
-        } else {
-            console.error("Company ID not found in access group data");
-            return null;
-        }
-    } catch (error) {
-        console.error("Error fetching company MongoDB ID:", error);
-        return null;
-    }
-}*/
 
 
 export const clearIndexedDbOnLogout = async () => {

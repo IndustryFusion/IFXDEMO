@@ -5,12 +5,14 @@ import { getCompanyIfricId, fetchAssets } from "@/utility/asset";
 
 interface AssetsState {
   assets: Asset[];
+  twinAssets: Asset[],
   status: string;
   error: string | null;
 }
 
 const initialState: AssetsState = {
   assets: [],
+  twinAssets: [],
   status: "idle",
   error: null,
 };
@@ -60,6 +62,22 @@ const assetsSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
+    builder
+      .addCase(fetchCompanyAssetsRedux.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(
+        fetchCompanyAssetsRedux.fulfilled,
+        (state, action: PayloadAction<Asset[]>) => {
+          state.status = "succeeded";
+          state.twinAssets = action.payload;
+        }
+      )
+      .addCase(fetchCompanyAssetsRedux.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.error.message || "Something went wrong";
+      });
+
     builder
       .addCase(fetchAssetsRedux.pending, (state) => {
         state.status = "loading";
