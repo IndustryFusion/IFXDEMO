@@ -8,7 +8,6 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 
 # Install dependencies (use --production for production builds)
-ARG ENV=dev
 RUN npm install;
 RUN npm i sharp;
 # Copy the rest of the application source code
@@ -17,10 +16,18 @@ COPY . .
 # Expose the port your app runs on
 EXPOSE 3008
 
-# Run the build for production
-RUN if [ "$ENV" = "prod" ]; then \
-    npm run build; \
-    fi
+# Set dev as the default environment
+ARG ENV=dev
 
-# Use the appropriate startup command based on the environment
-CMD ["sh", "-c", "if [ \"$ENV\" = \"prod\" ]; then npm run start; else npm run dev; fi"]
+# Conditionally copy the correct environment file based on ENV
+RUN if [ "$ENV" = "dev" ]; then \
+    cp .env.development .env.local; \
+  else \
+    cp .env.production .env.local; \
+  fi
+
+# Run the build (always)
+RUN npm run build
+
+# Start the application (production start command)
+CMD ["npm", "run", "start"]
