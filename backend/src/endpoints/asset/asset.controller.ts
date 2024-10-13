@@ -87,25 +87,6 @@ export class AssetController {
     }
   }
 
-  @Post('/clone/:id')
-  async cloneAssetData(@Param('id') id: string, @Body() data, @Req() req: Request) {
-    try {
-      const response = await this.assetService.cloneAssetData(id, data, req);
-      if(response['status'] == 200 || response['status'] == 201) {
-        return {
-          success: true,
-          status: response['status'],
-          message: response['statusText'],
-          id: response['id'],
-        }
-      } else {
-        return response;
-      }
-    } catch (err) {
-      throw err;
-    }
-  }
-
   @Post(':id')
   async setAssetData(@Param('id') id: string, @Body() data, @Req() req: Request) {
     try {

@@ -375,11 +375,11 @@ const AssetOverView: React.FC = () => {
     });
   };
 
-  const sortedAssetsData = [...assets].sort((a, b) => {
-    if (a.product_name < b.product_name) return -1;
-    if (a.product_name > b.product_name) return 1;
-    return 0;
-  });
+  // const sortedAssetsData = [...assets].sort((a, b) => {
+  //   if (a.product_name < b.product_name) return -1;
+  //   if (a.product_name > b.product_name) return 1;
+  //   return 0;
+  // });
  
   const onFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -401,7 +401,7 @@ const AssetOverView: React.FC = () => {
   };
 
   const filterAssetsData = filterAssets(
-    sortedAssetsData,
+    assets,
     selectedFilters,
     activeTab
   );
@@ -438,7 +438,7 @@ const AssetOverView: React.FC = () => {
             setSelectedFilters={setSelectedFilters}
             groupOptions={groupOptions}
             tableData={
-              activeTab === "Assets" ? sortedAssetsData : "" /// this line is related to model object needs to  modify
+              activeTab === "Assets" ? assets : "" /// this line is related to model object needs to  modify
             }
             activeTab={activeTab}
           />

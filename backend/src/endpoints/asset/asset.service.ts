@@ -437,6 +437,7 @@ export class AssetService {
           if (!registryResponse.data.success) {
             return registryResponse.data;
           }
+          await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
         }
         return {
           id: result.id,
@@ -454,31 +455,6 @@ export class AssetService {
       }
 
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
-      }
-      throw new InternalServerErrorException(`Failed to create asset: ${err.message}`);
-    }
-  }
-
-  async cloneAssetData(id: string, data: TemplateDescriptionDto,req: Request) {
-    try {
-      const headers = {
-        'Content-Type': 'application/ld+json',
-        'Accept': 'application/ld+json'
-      };
-      const registryHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      };
-      const response = await this.setAssetData(id, data, req);
-      if(response.status === 201) {
-        await axios.post(this.ifricPlatformScorpioUrl, response.result, { headers });
-      }
-      return response;
-
-    } catch(err) {
       if(err.response.status == 401) {
         throw new UnauthorizedException();
       }
@@ -572,8 +548,8 @@ export class AssetService {
         const response = await axios.post(url, updatedData, { headers });
 
         // Update asset in IFRIC Platform
-        const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
-        await axios.post(ifricPlatformUrl, updatedData, { headers });
+        // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
+        // await axios.post(ifricPlatformUrl, updatedData, { headers });
 
         return {
           status: response.status,
@@ -610,8 +586,8 @@ export class AssetService {
       await axios.delete(`${this.registryUrl}/auth/delete-company-asset/${id}`, {headers: registryHeaders});
 
       // Delete asset in IFRIC Platform
-      const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
-      await axios.delete(ifricPlatformUrl, { headers });
+      // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
+      // await axios.delete(ifricPlatformUrl, { headers });
 
       return {
         status: response.status,
