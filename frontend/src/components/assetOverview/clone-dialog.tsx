@@ -13,7 +13,7 @@ import { RootState, AppDispatch } from "@/redux/store";
 import moment from "moment";
 import {getCompanyIfricId} from "@/utility/asset";
 import { fetchCompanyAssetsRedux } from "@/redux/asset/assetsSlice";
-import { cloneAsset } from "@/utility/asset";
+import { postAsset } from "@/utility/asset";
 
 interface cloneDialogProps{
   cloneDialog: boolean,
@@ -65,7 +65,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
         obj.properties.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
         obj.company_ifric_id = await getCompanyIfricId();
         const base64TemplateID = btoa(selectedProduct.type);
-        const response = await cloneAsset(base64TemplateID, obj);
+        const response = await postAsset(base64TemplateID, obj);
         console.log('response ',response?.data);
         if (response && response.data.success) {
           showToast(toast, "success", "Added Successfully", "new asset added successfully");
