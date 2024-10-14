@@ -582,8 +582,8 @@ export class AssetService {
       const url = this.scorpioUrl + '/' + id;
       const response = await axios.delete(url, { headers });
 
-      // Delete assetId in mongo
-      await axios.delete(`${this.registryUrl}/auth/delete-company-asset/${id}`, {headers: registryHeaders});
+      // Delete assetId in company twin mongo
+      await axios.delete(`${this.registryUrl}/auth/delete-company-twin/${id}`, {headers: registryHeaders});
 
       // Delete asset in IFRIC Platform
       // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;

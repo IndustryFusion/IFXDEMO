@@ -12,6 +12,7 @@ import { Message } from "primereact/message";
 import { Button } from "primereact/button";
 import { getCompanyDetailsById } from "@/utility/auth";
 import { Toast } from "primereact/toast";
+import { getUserDetails } from "@/utility/setting";
 
 type NavbarProps = {
   navHeader?: string;
@@ -25,6 +26,7 @@ type UserData = {
   user_name: string;
   company_id: string;
   company_name: string;
+  user_image: string
 };
 
 type BreadcrumbItem = {
@@ -60,7 +62,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
 
   const fetchCompanyDetails = async (
     companyIfricId: string
-  ): Promise<string> => {
+  ) => {
     try {
       const response = await getCompanyDetailsById(companyIfricId);
       console.log("Full API response:", response);
@@ -69,22 +71,14 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
         console.log("API response data:", response.data);
         console.log("First item in data array:", response.data[0]);
 
-        const companyName = response.data[0].company_name;
-        console.log("Extracted company name:", companyName);
-
-        if (companyName) {
-          return companyName;
-        } else {
-          console.log("Company name is undefined or empty");
-          return "";
-        }
+        return response.data[0];
       } else {
         console.log("API response does not contain expected data structure");
-        return "";
+        return {};
       }
     } catch (error) {
       console.error("Failed to fetch company details:", error);
-      return "";
+      return {};
     }
   };
 
@@ -96,21 +90,34 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
           user_name: data.user_name,
           company_id: data.company_ifric_id,
           company_name: "",
+          user_image: ""
         };
 
         setUserData(initialUserData);
 
         // Fetch company details
-        const companyName = await fetchCompanyDetails(data.company_ifric_id);
-        console.log("Fetched company name:", companyName);
-        setUserData((prevState) => {
-          const newState = {
-            ...prevState!,
-            company_name: companyName,
-          };
-          console.log("Updated user data state:", newState);
-          return newState;
-        });
+        const companyDetails = await fetchCompanyDetails(data.company_ifric_id);
+        console.log("Fetched company name:", companyDetails);
+
+        const dataToSend = {
+          user_email: companyDetails.email,
+          company_ifric_id: companyDetails.company_ifric_id,
+        };
+
+        // Fetch user data
+        const response = await getUserDetails(dataToSend);
+
+        if(Object.keys(companyDetails).length) {
+          setUserData((prevState) => {
+            const newState = {
+              ...prevState!,
+              company_name: companyDetails.company_name,
+              user_image: response?.data[0].user_image ? response?.data[0].user_image : ""
+            };
+            console.log("Updated user data state:", newState);
+            return newState;
+          });
+        }
       }
     } catch (error) {
       console.error("Failed to fetch user data:", error);
@@ -314,7 +321,11 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
             <img src="/app-icon.svg" alt="app-icon" />
           </button>
           <div className="nav_avatar" onClick={() => setProfileDetail(true)}>
-            {userData?.user_name.charAt(0).toUpperCase()}
+            {(userData?.user_image && userData?.user_image.length > 0) ?
+              <img src={userData.user_image} alt="Image" style={{borderRadius: "100px"}} width="55" height="55" />
+              :
+              userData?.user_name.charAt(0).toUpperCase()
+            }
           </div>
         </div>
       </div>
