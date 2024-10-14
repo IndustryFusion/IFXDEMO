@@ -583,7 +583,7 @@ export class AssetService {
       const response = await axios.delete(url, { headers });
 
       // Delete assetId in mongo
-      await axios.delete(`${this.registryUrl}/auth/delete-company-asset/${id}`, {headers: registryHeaders});
+      // await axios.delete(`${this.registryUrl}/auth/delete-company-asset/${id}`, {headers: registryHeaders});
 
       // Delete asset in IFRIC Platform
       // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
