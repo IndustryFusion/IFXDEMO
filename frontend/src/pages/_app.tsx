@@ -28,17 +28,23 @@ import "../app/globals.css";
 import { UnauthorizedPopup } from '../utility/jwt';
 
 function MyApp({ Component, pageProps, router }: AppProps) {
-  // Apply withAuth to all components except those in unprotectedPaths
-  const unprotectedPaths = ['/auth/register', '/auth/login', '/recover-password', '/auth/reset/update-password', '/privacy', '/terms-and-conditions'];
-  const AuthComponent = unprotectedPaths.includes(router.pathname) ? Component : withAuth(Component);
-
+  const AuthComponent =
+    router.pathname === "/auth/login" ||
+    "/auth/register" ||
+    "/auth/login" ||
+    "/recover-password" ||
+    "/auth/reset/update-password" ||
+    "/privacy" ||
+    "/terms-and-conditions"
+      ? Component
+      : withAuth(Component);
   return (
     <Provider store={store}>
       <Head>
-        <link href="/favicon.svg" rel="shortcut icon" type="image/x-icon" />
+        <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
       </Head>
       <AuthComponent {...pageProps} />
-      <UnauthorizedPopup />
+        <UnauthorizedPopup />
     </Provider>
   );
 }
