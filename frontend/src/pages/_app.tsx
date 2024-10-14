@@ -31,7 +31,6 @@ function MyApp({ Component, pageProps, router }: AppProps) {
   const AuthComponent =
     router.pathname === "/auth/login" ||
     "/auth/register" ||
-    "/auth/login" ||
     "/recover-password" ||
     "/auth/reset/update-password" ||
     "/privacy" ||
@@ -41,7 +40,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
   return (
     <Provider store={store}>
       <Head>
-        <link href="/favicon.svg" rel="shortcut icon" type="image/x-icon" />
+        <link href="/fav-icon.ico" rel="shortcut icon" type="image/x-icon" />
       </Head>
       <AuthComponent {...pageProps} />
         <UnauthorizedPopup />
