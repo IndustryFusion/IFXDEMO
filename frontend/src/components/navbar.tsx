@@ -1,88 +1,321 @@
 import { useTranslation } from "next-i18next";
 import { BreadCrumb } from "primereact/breadcrumb";
 import "../styles/horizontal-navbar.css";
-import "../styles/asset-overview.css"
+import "../styles/asset-overview.css";
 import ProfileDialog from "./profile-dialog";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
+import { getAccessGroup } from "@/utility/indexed-db";
+import Image from "next/image";
+import Link from "next/link";
+import { Message } from "primereact/message";
+import { Button } from "primereact/button";
+import { getCompanyDetailsById } from "@/utility/auth";
+import { Toast } from "primereact/toast";
 
-type NavbarProps={
-  navHeader?: string
-}
+type NavbarProps = {
+  navHeader?: string;
+  previousRoute?: {
+    path: string;
+    label: string;
+  };
+};
 
-const Navbar:React.FC<NavbarProps> = ({ navHeader}) => {
+type UserData = {
+  user_name: string;
+  company_id: string;
+  company_name: string;
+};
+
+type BreadcrumbItem = {
+  label: string;
+  url?: string;
+  className?: string;
+  command?: (event: any) => void;
+};
+
+const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
   const { t } = useTranslation(["overview", "placeholder"]);
   const [profileDetail, setProfileDetail] = useState(false);
   const router = useRouter();
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [previousPageRoute, setPreviousPageRoute] = useState<string | null>(
+    null
+  );
+  const toastRef = useRef(null);
 
-  let pathParts = router.asPath.split('/').filter((part) => part);
-  if(pathParts[0] === "digital-pass-creator" ){
-    pathParts = pathParts.filter(part => part === "digital-pass-creator");
-  }
- 
-    const items = pathParts.map((part, index) => {
-        let url = `/${pathParts.slice(0, index + 1).join('/')}`;
-        let label = part.replace(/-/g, ' ');
-         if(label === "asset overview"){
-          label = "Table View"
-         }else if(url === "/user-management?tab=Groups"){
-          label = "User Management"
-         }
-         label =label.replace(/\b\w/g, char => char.toUpperCase())
-         const className = index === pathParts.length - 1 ? 'current-page' : '';
-        return { label, url, className };
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toastRef.current?.show({
+        severity: "success",
+        summary: "Copied",
+        detail: "IFRIC ID copied to clipboard",
+        life: 3000,
+      });
+    } catch (err) {
+      console.error("Failed to copy text: ", err);
+    }
+  };
+
+  const fetchCompanyDetails = async (
+    companyIfricId: string
+  ): Promise<string> => {
+    try {
+      const response = await getCompanyDetailsById(companyIfricId);
+      console.log("Full API response:", response);
+      
+      if (response && response.data && Array.isArray(response.data) && response.data.length > 0) {
+        console.log("API response data:", response.data);
+        console.log("First item in data array:", response.data[0]);
+
+        const companyName = response.data[0].company_name;
+        console.log("Extracted company name:", companyName);
+
+        if (companyName) {
+          return companyName;
+        } else {
+          console.log("Company name is undefined or empty");
+          return "";
+        }
+      } else {
+        console.log("API response does not contain expected data structure");
+        return "";
+      }
+    } catch (error) {
+      console.error("Failed to fetch company details:", error);
+      return "";
+    }
+  };
+
+  const fetchUserData = async () => {
+    try {
+      const data = await getAccessGroup();
+      if (data) {
+        const initialUserData: UserData = {
+          user_name: data.user_name,
+          company_id: data.company_ifric_id,
+          company_name: "",
+        };
+
+        setUserData(initialUserData);
+
+        // Fetch company details
+        const companyName = await fetchCompanyDetails(data.company_ifric_id);
+        console.log("Fetched company name:", companyName);
+        setUserData((prevState) => {
+          const newState = {
+            ...prevState!,
+            company_name: companyName,
+          };
+          console.log("Updated user data state:", newState);
+          return newState;
+        });
+      }
+    } catch (error) {
+      console.error("Failed to fetch user data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserData();
+  }, []);
+
+  useEffect(() => {
+    const storedPreviousRoute = localStorage.getItem("previousRoute");
+    setPreviousPageRoute(storedPreviousRoute);
+
+    const handleRouteChange = (url: string) => {
+      localStorage.setItem("previousRoute", router.asPath);
+    };
+    router.events.on("routeChangeStart", handleRouteChange);
+    return () => {
+      router.events.off("routeChangeStart", handleRouteChange);
+    };
+  }, [router]);
+
+  const fullPath = router.asPath;
+  const generateBreadcrumbItems = (): BreadcrumbItem[] => {
+    let items: BreadcrumbItem[] = [];
+
+    const createLastItem = (label: string): BreadcrumbItem => ({
+      label,
+      className: "current-page",
+      command: (event: any) => {
+        event.originalEvent.preventDefault();
+        event.originalEvent.stopPropagation();
+      },
     });
 
-    const home = { label: "Assets", url: "/asset-overview" };
-    const homeRoute = { label: "Home", url: "/asset-overview" }; 
-    const addUserItems = [
-      {label:"Settings", url:""},
-      {label:"User Management", url:"/user-management"},
-      {label:"Add User", url:"/add-user",  className: "add-user-item"},
-      ]    
-      const userDetailsItems = [
-        {label:"Settings", url:""},
-        {label:"User Management", url:"/user-management"},
-        {label:"User Details", url:"/user-details",  className: "user-details-item"},
-     ]
-     
+    let pathParts = fullPath.split("/").filter((part) => part);
+    if (pathParts.length > 0) {
+      pathParts[pathParts.length - 1] =
+        pathParts[pathParts.length - 1].split("?")[0];
+    }
+
+    let currentPath = "/dashboard";
+
+    if (
+      pathParts[0] === "asset" ||
+      pathParts[0] === "assets" ||
+      pathParts[0] === "asset-overview"
+    ) {
+      items.push({
+        label: "PDT Overview",
+        url: "/asset-overview",
+      });
+      if (pathParts.length === 1) {
+        items[0].className = "current-page";
+        return items;
+      }
+    } else {
+      items.push({
+        label: pathParts[0].charAt(0).toUpperCase() + pathParts[0].slice(1),
+        url: `/${pathParts[0]}`,
+        className: pathParts.length === 1 ? "current-page" : "",
+      });
+      if (pathParts.length === 1) {
+        return items;
+      }
+    }
+
+    for (let i = 1; i < pathParts.length; i++) {
+      let part = pathParts[i];
+      currentPath += `/${part}`;
+      let label = part
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+
+      switch (part) {
+        case "create":
+          label = "Create Asset";
+          break;
+        case "edit":
+          label = "Edit Asset";
+          break;
+      }
+
+      const isLast = i === pathParts.length - 1;
+      items.push(
+        isLast
+          ? createLastItem(label)
+          : {
+              label,
+              url: currentPath,
+            }
+      );
+    }
+
+    items = items.filter(
+      (item, index, self) =>
+        index === self.findIndex((t) => t.label === item.label)
+    );
+
+    return items;
+  };
+
+  const breadcrumbItems = generateBreadcrumbItems();
+  const showBackButton = breadcrumbItems.length >= 2;
+
+  const handleBackClick = () => {
+    router.back();
+  };
+
+  const home = {
+    label: "",
+    url: "/dashboard",
+    template: () => (
+      <div className="flex gap-1 align-items-center">
+        {showBackButton && (
+          <Button
+            icon="pi pi-angle-double-left"
+            onClick={handleBackClick}
+            className="p-button-text p-button-rounded p-button-secondary -ml-3"
+            style={{ color: "#6c757d", padding: "0px 2px 0px 12px", height: "auto", width: "fit-content" }}
+            aria-label="Go back"
+          />
+        )}
+        <Link href="/dashboard" legacyBehavior>
+          <Image
+            src="/sidebar/home_icon.svg"
+            alt="Home"
+            width={18}
+            height={17}
+            style={{ cursor: "pointer" }}
+            className="-mt-1"
+          />
+        </Link>
+      </div>
+    ),
+  };
   return (
     <>
+      <Toast ref={toastRef} />
       <div className="flex gap-3 align-items-center asset-overview-header justify-content-between">
-        {pathParts[0] !== "dashboard" ? (
+        <div className="flex justify-content-between">
           <div className="flex align-items-center">
-            <img
-              src="/back-arrow.svg"
-              alt="back-arrow"
-              className="cursor-pointer"
-            />
             <div>
-              <h2 className="nav-header">{navHeader}</h2>
-              {router.route === "/add-user" ? (
-                <BreadCrumb model={addUserItems} home={homeRoute} className="nav-breadcrumb"/>
-              ) : router.route === "/user-details" ? (
-                <BreadCrumb model={userDetailsItems} home={homeRoute} className="nav-breadcrumb" />
-              ): (
-                <BreadCrumb model={items} home={home} className="nav-breadcrumb"/>
+              <h2 className="nav-header ">{navHeader}</h2>
+              {router.pathname !== "/dashboard" ? (
+                <BreadCrumb
+                  model={breadcrumbItems}
+                  home={home}
+                  className={`nav-breadcrumb p-1 border-none bg-transparent${
+                    breadcrumbItems.length <= 2 ? "mt-2 ml-1" : ""
+                  }`}
+                />
+              ) : (
+                <div className="flex align-items-center">
+                  <div className="flex flex-column">
+                    <h2 className="dashboard-user-name">
+                      {userData?.company_name}
+                    </h2>
+                    <div className="flex align-items-center">
+                      <h3 className="user-company-name">
+                        {userData?.company_id}
+                      </h3>
+                      <Button
+                        icon="pi pi-copy"
+                        onClick={() =>
+                          copyToClipboard(userData?.company_id || "")
+                        }
+                        className="p-button-text p-button-rounded p-button-secondary ml-2"
+                        tooltip="Copy IFRIC ID"
+                        tooltipOptions={{ position: "top" }} style={{flexShrink: "0"}}
+                      />
+                    </div>
+                  </div>
+                  <Message
+                    severity="info"
+                    text="In the background, verification of company details is in progress; we will notify you."
+                    className="certificate-msg-nav ml-8 mt-2"
+                  />
+                </div>
               )}
             </div>
           </div>
-        ) : (
-          <div>
-            <h2 className="dashboard-user-name">Michael Scott</h2>
-            <h3 className="user-company-name">Companyname GmbH & Co. KG</h3>
-          </div>
-        )}
+        </div>
         <div className="flex gap-3 nav-items">
-          <button className="nav_icon_button"><img src="/notification-icon.svg" alt="notification-icon" /></button>
-          <button className="nav_icon_button">
-          <img src="/app-icon.svg" alt="app-icon" />
+          <button
+            className="nav_icon_button"
+            onClick={() => router.push("/issue-tickets")}
+          >
+            <img
+              src="/notification-icon.svg"
+              alt="notification-icon"
+              width={19}
+              height={20}
+            />
           </button>
-          <img
-            src="/profile-icon.jpg"
-            alt="profile-icon"
-            onClick={() => setProfileDetail(true)}
-          />
+          <button
+            className="nav_icon_button"
+            onClick={() => router.push("/dashboard")}
+          >
+            <img src="/app-icon.svg" alt="app-icon" />
+          </button>
+          <div className="nav_avatar" onClick={() => setProfileDetail(true)}>
+            {userData?.user_name.charAt(0).toUpperCase()}
+          </div>
         </div>
       </div>
       {profileDetail && (

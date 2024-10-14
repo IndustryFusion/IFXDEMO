@@ -120,7 +120,7 @@ function LoginForm() {
         Cookies.set("login_flag", "true", { expires: 7 });
         showMessage("success", "Login successful!");
         setTimeout(() => {
-          router.push(`/ui-overview`);
+          router.push(`/asset-overview`);
         }, 500);
       } else {
         setLoading(false);
