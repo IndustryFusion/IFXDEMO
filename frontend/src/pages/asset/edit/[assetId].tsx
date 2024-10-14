@@ -226,9 +226,7 @@ const AssetEdit = () => {
             "Data updated successfully"
           );
           setTimeout(() => {
-            router.push(
-              "/digital-pass-creator/qr-code-generator/" + `${assetId}`
-            );
+            router.push('/asset-overview');
           }, 1000);
         } else {
           showToast("warn", "Warning", response?.data.message);
