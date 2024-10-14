@@ -23,6 +23,7 @@ import { Provider } from "react-redux";
 import { store } from "@/redux/store";
 import { appWithTranslation } from "next-i18next";
 import withAuth from "@/app/withAuth";
+import Head from "next/head";
 import "../app/globals.css";
 import { UnauthorizedPopup } from '../utility/jwt';
 
@@ -33,6 +34,9 @@ function MyApp({ Component, pageProps, router }: AppProps) {
 
   return (
     <Provider store={store}>
+      <Head>
+        <link href="/favicon.svg" rel="shortcut icon" type="image/x-icon" />
+      </Head>
       <AuthComponent {...pageProps} />
       <UnauthorizedPopup />
     </Provider>

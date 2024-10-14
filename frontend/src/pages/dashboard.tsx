@@ -13,8 +13,12 @@ const Dashboard = () => {
     const [showOnboard, setShowOnboard] = useState(false);
     const router = useRouter();
 
-    const handleFirstCardClick = () => {
-      router.push('/asset/create/create-asset'); 
+    const handleDppCardClick = () => {
+      router.push('/ui-overview'); 
+    };
+    
+    const handlePdtCardClick = () => {
+      router.push('/asset-overview'); 
     };
 
   return (
@@ -30,7 +34,7 @@ const Dashboard = () => {
                 >{showOnboard ? "Close onboarding tasks": "Show onboarding tasks"}</button>
             </div>
             <div className="onboard-container">
-                <p className="onboard-heading">Welcome to IFRIC - Your hub to Industry 4.0 👋</p>
+                <p className="onboard-heading">Welcome to IFX - Your hub to Industry 4.0 👋</p>
                 <p className="onboard-subheading">Complete these simple steps to get your company up and running.</p>
             </div>
             {showOnboard &&
@@ -45,12 +49,13 @@ const Dashboard = () => {
                 imgSrc={"/dashboard-images/passport.jpg"}
                 heading={"Digital Product Pass"}
                 content={" Do you wan’t to create Digital Product Passports for your products? Compliant with EU law and international standards. "}
-                onClick={handleFirstCardClick}
+                onClick={handleDppCardClick}
                 />
                 <DashboardCard
                 imgSrc={"/dashboard-images/change-screen-mode.jpg"}
                 heading={"Digital Twin"}
                 content={"Add semantic data to your products and make them interoperable also in the digital worlds with almost no effort."}
+                onClick={handlePdtCardClick}
                 />
                 <DashboardCard 
                 imgSrc={"/dashboard-images/database-sync.jpg"}

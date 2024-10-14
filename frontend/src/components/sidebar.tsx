@@ -241,6 +241,7 @@ function Sidebar() {
               router.pathname === "/help-center" ? "is_active" : ""
             }`}
             onClick={() => handleRoute("help-center")}
+            disabled
           >
             <Image
               src="/sidebar/help_center_icon.svg"
@@ -262,6 +263,7 @@ function Sidebar() {
             tooltipOptions={{ position: "right", event: "both" }}
             className="sidebar_navlink"
             onClick={() => setVisible(true)}
+            disabled
           >
             <Image
               src="/sidebar/settings_icon.svg"
