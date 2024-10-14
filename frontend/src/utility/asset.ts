@@ -196,6 +196,24 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
   }
 };
 
+export const fetchAssetById = async (asset: string | undefined) => {
+  try {
+      return await api.get(BACKEND_API_URL + `/asset/${asset}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          }
+      })
+  } catch (error: any) {
+      console.log('err from fetch asset ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+};
+
 export const createAssetPdt = async (companyIfricId: string, assetIds: string[]) => {
   try {
     return await api.post(
@@ -260,6 +278,29 @@ export const postAsset = async (base64TemplateID: string, obj: Record<string,any
   try {
       return await api.post(
         BACKEND_API_URL + `/asset/${base64TemplateID}`,
+        obj,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+  } catch (error: any) {
+      console.log('err from post model object ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+};
+
+export const cloneAsset = async (base64TemplateID: string, obj: Record<string,any>) => {
+  try {
+      return await api.post(
+        BACKEND_API_URL + `/asset/clone/${base64TemplateID}`,
         obj,
         {
           headers: {

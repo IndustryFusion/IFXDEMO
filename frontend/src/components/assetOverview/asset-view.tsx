@@ -1,89 +1,182 @@
-// 
-// Copyright (c) 2024 IB Systems GmbH 
-// 
-// Licensed under the Apache License, Version 2.0 (the "License"); 
-// you may not use this file except in compliance with the License. 
-// You may obtain a copy of the License at 
-// 
-//   http://www.apache.org/licenses/LICENSE-2.0 
-// 
-// Unless required by applicable law or agreed to in writing, software 
-// distributed under the License is distributed on an "AS IS" BASIS, 
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. 
-// See the License for the specific language governing permissions and 
-// limitations under the License. 
-// 
+//
+// Copyright (c) 2024 IB Systems GmbH
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
 
 import React, { useEffect, useRef, useState } from "react";
 import { Card } from "primereact/card";
 import "primereact/resources/primereact.min.css";
 import "primeflex/primeflex.css";
-import 'primereact/resources/themes/saga-blue/theme.css';  
+import "primereact/resources/themes/saga-blue/theme.css";
 import { TabPanel, TabView } from "primereact/tabview";
 import { Asset } from "@/interfaces/assetTypes";
 import { Button } from "primereact/button";
 import { Toast, ToastMessage } from "primereact/toast";
-import "../../styles/asset-view.css"
+import "../../styles/asset-view.css";
 import { useTranslation } from "next-i18next";
-import { gettemplatesByName } from "@/utility/asset";
+import { useRouter } from "next/router";
+import { fetchAssetById } from "@/utility/asset";
+
 interface AssetDetailsCardProps {
-  asset: Asset | null;
+  asset: string | undefined;
   setShowExtraCard: any;
   templateId?: any;
 }
+type ExpandValue = {
+  [key: string]: boolean;
+};
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
-export default function AssetDetailsCard({ asset, setShowExtraCard }: AssetDetailsCardProps) {
-  const [templateKeys, setTemplateKeys] = useState<string[]>([]);
+export default function AssetDetailsCard({
+  asset,
+  setShowExtraCard, 
+}: AssetDetailsCardProps) {
+  const [general, setGeneral] = useState<Record<string, any>>({});
+  const [eclass, setEclass] = useState<Record<string, any>>({});
+  const [expandValue, setExpandValue] = useState<ExpandValue>({});
   const toast = useRef<any>(null);
-  const { t } = useTranslation('overview');
-  const showToast = (severity: ToastMessage['severity'], summary: string, message: string) => {
-    toast.current?.show({ severity: severity, summary: summary, detail: message, life: 8000 });
-  };
-
+  const { t } = useTranslation("overview");
+  const router = useRouter();
+  const [activeViewTab, setActiveViewTab] = useState("General");
+  const { query } = router;
 
   useEffect(() => {
-    const fetchSchema = async () => {
-      try {
-        const response = await gettemplatesByName(asset?.asset_category);
-        setTemplateKeys(Object.keys(response?.data?.[0]?.properties));
-      } catch (error: any) {
-        console.error(error);
-        showToast('error', "Error", 'Fetching template schema');
-      }
+    if (query.tab) {
+      const tab = Array.isArray(query.tab) ? query.tab[0] : query.tab || "General";
+      setActiveViewTab(tab);
     }
-    fetchSchema();
-  }, []);
+  }, [query.tab]);
+
+  const showToast = (
+    severity: ToastMessage["severity"],
+    summary: string,
+    message: string
+  ) => {
+    toast.current?.show({
+      severity: severity,
+      summary: summary,
+      detail: message,
+      life: 8000,
+    });
+  };
+
+  const fetchAsset = async () => {
+    try {
+      const response = await fetchAssetById(asset);
+      
+      if(response && Object.keys(response.data).length > 0) {
+        let generalData: Record<string, any> = {
+          id: response.data.id,
+          type: response.data.type
+        }, eclassData: Record<string, any> = {};
+        for (let key in response.data) {
+          const context ="https://industry-fusion.org/base/v0.1/segment";   
+          if ( (response.data[key][context]?.value === 'identification' || response.data[key][context]?.value == 'documentation' || response.data[key][context]?.value === 'parameter' || response.data[key][context]?.value === 'realtime') && !key.includes("eclass#")) {
+            let actualKey = key.split('/').pop();
+            if(actualKey) {
+              const unitKey = Object.keys(response.data[key]).find(key => key.includes("unit"));
+              const unit = unitKey ? response.data[key][unitKey].value : '';
+              generalData[actualKey] = {
+                value: response.data[key].value,
+                unit 
+              };
+            }
+          }
+          if(key.includes("eclass#")) {
+            let actualKey = key && key.split('#').pop();
+            const unitKey = Object.keys(response.data[key]).find(key => key.includes("unit"));
+            const unit = unitKey ? response.data[key][unitKey].value : '';
+            if(actualKey){
+              eclassData[actualKey] = {
+                value: response.data[key].value,
+                unit 
+              };
+            }
+          }
+        }
+        setGeneral(generalData);
+        setEclass(eclassData);
+      }
+    } catch (error: any) {
+      console.error(error);
+      showToast("error", "Error", "Fetching template schema");
+    }
+  }
+  useEffect(() => {
+    if(asset) {
+      fetchAsset();
+    }
+  }, [asset]);
+  
+  const toggleExpansion = (key: string) => {
+    if (key) {
+      setExpandValue((prevState) => ({
+        ...prevState,
+        [key]: !prevState[key],
+      }));
+    }
+  };
 
   const renderGeneralContent = (): JSX.Element => {
     let visibleRowIndex = 0; // Initialize a counter for visible rows
-    let generalObject : {[key: string] :string} = {
-      id: asset ? asset.id : '',
-      type: asset ? asset.type : ''
-    }
-    for (let key of templateKeys) {
-      let actualKey = key ? key.split(':').pop() : '';
-      if (asset && actualKey && !key.includes("has") && !key.includes("eclass") && typeof asset[actualKey as keyof Asset ] !== "number") {
-        generalObject[actualKey] = asset[actualKey as keyof Asset] as string;
-      }
-    }
     return (
-      <div key={asset?.id} className="tab-content">
-        {generalObject && Object.entries(generalObject).map(([key, value]) => {
+      <div key={general?.id} className="tab-content">
+        {general && Object.entries(general).map(([key, data]) => {
           // Determine row class based on the count of visible rows
+          const textValue = expandValue[key] || false;
           const rowClass = visibleRowIndex % 2 === 0 ? 'list-row-even' : 'list-row-odd';
           visibleRowIndex++; // Increment the visible row index
           return (
             <ul key={key} style={{ listStyleType: 'none', padding: 0, margin: 0 }} >
               <li className={`py-2 px-2 ${rowClass}`} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <div className="flex justify-content-between align-items-center" style={{ width: '100%', padding: '1vh 2vw' }}>
+                <div className="flex justify-content-between align-items-center" style={{ width: '100%', padding: '1vh 2vw',borderBottom: "1px solid #e6e6e6"  }}>
                     <div className="flex align-items-center">
                       <label className="text-900 font-medium -ml-4 ">
                         {key.split("_").map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ")}
                       </label>
+                      <span className="ml-1 text-gray-500">{data.unit}</span>
                     </div>
-                    <span className="text-900" style={{marginLeft: "13rem"}}>{value}</span>
+                    {data.value?.length > 21 ? 
+                      <div className="flex gap-1">
+                          {<p className={textValue ? "expand-asset-view-text" : "asset-view-text"}>{data.value}</p>
+                        }
+                      
+                    <button
+                      onClick={() => toggleExpansion(key)}
+                      className="transparent-btn"
+                    >
+                      <i className="pi pi-angle-down"></i>
+                    </button>
+                      </div>
+                    : 
+                    (
+                      (key === "id" || key === "type") ? (
+                        <div className="flex gap-1">
+                        <p className={textValue ? "expand-asset-view-text" : "asset-view-text"}>{data}</p>
+                        <button
+                        onClick={() => toggleExpansion(key)}
+                        className="transparent-btn"
+                      >
+                        <i className="pi pi-angle-down"></i>
+                      </button>
+                      </div>
+                      ) : (
+                        <p className="asset-view-not-expand">{data.value}</p>
+                      )
+                    )
+                    }
                 </div>
               </li>
             </ul>
@@ -95,30 +188,47 @@ export default function AssetDetailsCard({ asset, setShowExtraCard }: AssetDetai
 
   const renderEclassContent = (): JSX.Element => {
     let visibleRowIndex = 0; 
-    let realtimeObject:Record<string, string> = {};
-    for (let key of templateKeys) {
-      let actualKey = key ? key.split(':').pop() : '';
-      if ((asset && actualKey) && key.includes("eclass")) {
-        realtimeObject[actualKey] = asset[actualKey as  keyof Asset] as string;
-      }
-    }
     return (
-      <div key={asset?.id} className="tab-content">
-        {realtimeObject && Object.entries(realtimeObject).map(([key, value]) => {
-          // Determine row class based on the count of visible rows
-          const rowClass = visibleRowIndex % 2 === 0 ? 'list-row-even' : 'list-row-odd';
-          visibleRowIndex++; // Increment the visible row index
-          return (
-            <ul key={key} style={{ listStyleType: 'none', padding: 0, margin: 0 }} >
-              <li className={`py-2 px-2 ${rowClass}`} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <div className="flex justify-content-between align-items-center" style={{ width: '100%', padding: '1vh 2vw' }}>
-                    <div className="flex align-items-center">
+      <div key={general?.id} className="tab-content">
+        {eclass &&
+          Object.entries(eclass).map(([key, data]) => {
+            // Determine row class based on the count of visible rows
+            let modifiedKey = key.replace("eclass:", "").split('_') .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+            const textValue = expandValue[key] || false;
+            const rowClass =
+              visibleRowIndex % 2 === 0 ? "list-row-even" : "list-row-odd";
+            visibleRowIndex++; // Increment the visible row index
+            return (
+              <ul
+                key={key}
+                style={{ listStyleType: "none", padding: 0, margin: 0 }}
+              >
+                <li
+                  className={`py-2 px-2 ${rowClass}`}
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <div 
+                    style={{ width: "100%", padding: "1vh 2vw",borderBottom: "1px solid #e6e6e6" }}
+                  >
                       <label className="text-900 font-medium -ml-4 ">
-                        {key.split("_").map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ")}
+                        {modifiedKey}
                       </label>
-                    </div>
-                    <span className="text-900 ml-4" >{value as string}</span>
-                </div>
+                      <span className="ml-1 text-gray-500">{data.unit}</span>
+                      </div>
+                    {data.value?.length > 21 ? 
+                      <div className="flex gap-1">
+                      <p className={textValue ? "expand-asset-view-text" : "asset-view-text"}>{data.value}</p>
+                    <button
+                      onClick={() => toggleExpansion(key)}
+                      className="transparent-btn"
+                    >
+                      <i className="pi pi-angle-down"></i>
+                    </button>
+                     </div>
+                    : 
+                     <p className="asset-view-not-expand">{data.value}</p>
+                    }
+                
               </li>
             </ul>
           )
@@ -127,31 +237,33 @@ export default function AssetDetailsCard({ asset, setShowExtraCard }: AssetDetai
     );
   };
 
-
   return (
     <>
       <Toast ref={toast} />
       <div className=" asset-view-card" style={{ width: "100%" }}>
-          <div className=" asset-card">
-            <div className="flex justify-content-between mb-4 asset-view-header">
-              <h1> Asset Details </h1>
-              <Button
-                icon="pi pi-times"
-                text
-                className="p-button-rounded p-button-secondary p-button-sm"
-                onClick={() => setShowExtraCard(false)}
-                style={{ marginTop: "0.5rem", fontSize: "2rem" }}
-              />
-            </div>
-           
-              <TabView >
-                <TabPanel header="General"> {renderGeneralContent()} </TabPanel>
-                <TabPanel header="Eclass"> {renderEclassContent()} </TabPanel>
-              </TabView>
-           
+        <div className=" asset-card">
+          <div className="flex justify-content-between  asset-view-header">
+            <h1> {"Asset Details"}</h1>
+            <TabView
+              style={{ marginTop: "0.4rem" }}
+              activeIndex={activeViewTab === "General" ? 0 : 1}
+              onTabChange={(e) => setActiveViewTab(e.index === 0 ? "General" : "Eclass")}
+            >
+              <TabPanel header="General"> </TabPanel>
+              <TabPanel header="Eclass"></TabPanel>
+            </TabView>
+            <Button
+              icon="pi pi-times"
+              text
+              className="p-button-rounded p-button-secondary p-button-sm"
+              onClick={() => setShowExtraCard(false)}
+              style={{ marginTop: "0.1rem", fontSize: "2rem" }}
+            />
           </div>
+          {activeViewTab === "General" && renderGeneralContent()}
+          {activeViewTab === "Eclass" && renderEclassContent()}
+        </div>
       </div>
     </>
   );
-
 }
