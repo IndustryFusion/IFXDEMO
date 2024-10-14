@@ -149,8 +149,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
 
     let pathParts = fullPath.split("/").filter((part) => part);
     if (pathParts.length > 0) {
-      pathParts[pathParts.length - 1] =
-        pathParts[pathParts.length - 1].split("?")[0];
+      pathParts[pathParts.length - 1] = pathParts[pathParts.length - 1].split("?")[0];
     }
 
     let currentPath = "/dashboard";
@@ -196,16 +195,22 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
       }
 
       const isLast = i === pathParts.length - 1;
-      items.push(
-        isLast
-          ? createLastItem(label)
-          : {
-              label,
-              url: currentPath,
-            }
-      );
+    items.push(
+      isLast || part === "edit" || part === "create" 
+      ? createLastItem(label)
+      : {
+        label,
+        url: currentPath,
+      }
+    );
+
+      // Stop breadcrumb generation after "Edit Asset" like we wont inlclude urn-ifric part 
+      if (part === "edit") {
+        break;
+      }
     }
 
+    // Filter out duplicate labels
     items = items.filter(
       (item, index, self) =>
         index === self.findIndex((t) => t.label === item.label)
@@ -260,9 +265,9 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
                 <BreadCrumb
                   model={breadcrumbItems}
                   home={home}
-                  className={`nav-breadcrumb p-1 border-none bg-transparent${
-                    breadcrumbItems.length <= 2 ? "mt-2 ml-1" : ""
-                  }`}
+                  className={`nav-breadcrumb p-1 border-none bg-transparent ${
+                  breadcrumbItems.length < 2 ? "ml-1" : "mt-2"
+                }`}
                 />
               ) : (
                 <div className="flex align-items-center">

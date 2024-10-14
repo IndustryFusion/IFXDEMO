@@ -10,7 +10,6 @@ import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { RiDeleteBinLine } from "react-icons/ri";
 import "../../styles/asset-overview.css";
-import { fetchAccessGroupId } from "@/utility/indexed-db";
 
 const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
@@ -84,13 +83,6 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
 
   const onRowEditComplete = async(e) => {
     let { newData, index } = e;
-    const accessGroupData = await fetchAccessGroupId();
-
-    if (!accessGroupData?.create || !accessGroupData?.update) {
-      showToast(toast, "error", "Error", "You don't have access to update");
-      return;
-     }
-
     if (newData.group_name !== 'admin' && newData.group_name !== 'read_only') {
       let group = [...groups];
       group[index] = newData;
@@ -220,12 +212,6 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
   }
 
   const handleDelete = async(id:string, name:string)=>{
-    const accessGroupData = await  fetchAccessGroupId();
-    if(!accessGroupData?.delete){
-      showToast(toast, "error", "Error", "You don't have access to delete");
-      return;
-    }
-
     if (name === 'admin' || name === 'read_only') {
       showToast(toast, "error", "Error", "Cannot delete the admin or read-only group");
       return;

@@ -593,9 +593,7 @@ const AssetEdit = () => {
       <div className="flex">
         <Sidebar />
         <div className="main_content_wrapper">
-          <div className="navbar_wrapper">
-            <Navbar navHeader={t("asset:editAsset")} />
-          </div>
+          <Navbar navHeader={t("asset:editAsset")} />
           <div className="edit-content">
             <div className="edit-header">
               <h5
@@ -608,32 +606,6 @@ const AssetEdit = () => {
               >
                 {assetType} form -- {asset.id}
               </h5>
-              {accessgroupIndexDb?.access_group?.update ? (
-                <button
-                  className="edit-qr-btn black_button_hover"
-                  onClick={() =>
-                    router.push(
-                      `/digital-pass-creator/qr-code-generator/${assetId}`
-                    )
-                  }
-                >
-                  <FaQrcode className="mr-2" />
-                  Edit QR Code
-                </button>
-              ) : (
-                <button
-                  className="edit-qr-btn"
-                  onClick={() =>
-                    router.push(
-                      `/digital-pass-creator/qr-code-generator/${assetId}`
-                    )
-                  }
-                  disabled
-                >
-                  <FaQrcode className="mr-2" />
-                  Edit QR Code
-                </button>
-              )}
             </div>
             <div className="mb-7">
               <form onSubmit={handleSubmit}>
