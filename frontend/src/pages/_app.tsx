@@ -41,7 +41,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
   return (
     <Provider store={store}>
       <Head>
-        <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+        <link href="/favicon.svg" rel="shortcut icon" type="image/x-icon" />
       </Head>
       <AuthComponent {...pageProps} />
         <UnauthorizedPopup />
