@@ -373,8 +373,8 @@ export default function AssetDetailsCard({
             >
               <TabPanel header="General"> </TabPanel>
               <TabPanel header="Eclass"></TabPanel>
-              <TabPanel header="Edge"></TabPanel>
-              <TabPanel header="Relations"></TabPanel>
+              <TabPanel header="Edge Attributes(Realtine)"></TabPanel>
+              <TabPanel header="Component (Relations) "></TabPanel>
             </TabView>
             <Button
               icon="pi pi-times"
