@@ -35,7 +35,7 @@ const Dashboard = () => {
             </div>
             <div className="onboard-container">
                 <p className="onboard-heading">Welcome to IFX - Your hub to Industry 4.0 👋</p>
-                <p className="onboard-subheading">Complete these simple steps to get your company up and running.</p>
+                {/* <p className="onboard-subheading">Complete these simple steps to get your company up and running.</p> */}
             </div>
             {showOnboard &&
              <DashboardPanels />

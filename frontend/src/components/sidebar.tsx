@@ -234,9 +234,9 @@ function Sidebar() {
             </div>
           )}
 
-        <Button
+          <Button
             tooltip={!sidebarOpen ? "Help Center (Coming Soon)" : "Coming Soon"}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltipOptions={{ position: "right", event: "both", className: sidebarOpen ? "-ml-7" : "" }}
             className={`sidebar_navlink ${
               router.pathname === "/help-center" ? "is_active" : ""
             }`}
@@ -259,7 +259,7 @@ function Sidebar() {
           </Button>
           <Button
             tooltip={!sidebarOpen ? "Settings (Coming Soon)" : "Coming Soon"}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltipOptions={{ position: "right", event: "both" , className: sidebarOpen ? "-ml-7" : ""}}
             className="sidebar_navlink"
             // onClick={() => setVisible(true)}
           >
