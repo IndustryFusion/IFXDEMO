@@ -99,3 +99,50 @@
   width: 100%;
 }
 
+@media screen and (max-width: 768px) {
+  .asset-view-card {
+    font-size: 14px;
+  }
+
+  .asset-view-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    font-size: 0.8em;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .relation-header-grid,
+  .relation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .asset-view-card {
+    font-size: 12px;
+  }
+
+  .asset-card {
+    padding: 0.5rem;
+  }
+
+  .asset-view-header {
+    padding: 0.5rem;
+  }
+
+  .asset-view-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    font-size: 0.75em;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .tab-content {
+    padding: 0.5rem;
+  }
+}
