@@ -22,7 +22,6 @@ import Footer from "../components/footer";
 import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
-import Cookies from "js-cookie";
 import {fetchCompanySpecificAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
@@ -228,33 +227,29 @@ const AssetOverView: React.FC = () => {
   };
 
   useEffect(() => {
-    if (Cookies.get("login_flag") === "false") {
-      router.push("/login");
-    } else {
-      const storedValue = localStorage.getItem("selectedRowsPerPage");
-      if (storedValue) {
-        setSelectedRowsPerPage(storedValue);
-      }
-      fetchAsset();
-      const handleEsc = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && activeTab === "Assets" ) {
-          setSelectedAssets([]);
-          setShowSelectedAsset(false);
-          showToast("success", "success", "All assets deselected");      
-          }else if(event.key === "Escape" && activeTab === "Models"){
-            setSelectedModelAssets([]);
-            setShowSelectedAsset(false);
-            showToast("success", "success", "All assets deselected");
-          }
-       
-        
-      };
-      window.addEventListener("keydown", handleEsc);
-
-      return () => {
-        window.removeEventListener("keydown", handleEsc);
-      };
+    const storedValue = localStorage.getItem("selectedRowsPerPage");
+    if (storedValue) {
+      setSelectedRowsPerPage(storedValue);
     }
+    fetchAsset();
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && activeTab === "Assets" ) {
+        setSelectedAssets([]);
+        setShowSelectedAsset(false);
+        showToast("success", "success", "All assets deselected");      
+        }else if(event.key === "Escape" && activeTab === "Models"){
+          setSelectedModelAssets([]);
+          setShowSelectedAsset(false);
+          showToast("success", "success", "All assets deselected");
+        }
+      
+      
+    };
+    window.addEventListener("keydown", handleEsc);
+
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
   }, []);
 
   useEffect(() => {
