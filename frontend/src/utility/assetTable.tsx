@@ -104,15 +104,10 @@ export const modelProductTypeTemplate = (rowData:any)=>{
 
 export const manufacturerDataTemplate = (rowData: Asset): React.ReactNode => {
   return (
-    <div className="flex flex-column">
-      {rowData.logo_manufacturer && rowData.logo_manufacturer !== "NULL" && (
-        <img
-          src={rowData.logo_manufacturer}
-          alt="maufacturer_logo"
-          className="w-4rem shadow-2 border-round"
-        />
-      )}
-      <p className="m-0 mt-1 tr-text">{rowData.asset_manufacturer_name}</p>
+    <div className="flex align-items-center h-4rem">
+      <p className="m-0 tr-text white-space-nowrap">
+        {rowData.asset_manufacturer_name}
+      </p>
     </div>
   );
 };

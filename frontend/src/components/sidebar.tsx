@@ -235,48 +235,45 @@ function Sidebar() {
           )}
 
           <Button
-            tooltip={!sidebarOpen ? "Help Center" : undefined}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltip={!sidebarOpen ? "Help Center (Coming Soon)" : "Coming Soon"}
+            tooltipOptions={{ position: "right", event: "both", className: sidebarOpen ? "-ml-7" : "" }}
             className={`sidebar_navlink ${
               router.pathname === "/help-center" ? "is_active" : ""
             }`}
-            onClick={() => handleRoute("help-center")}
-            disabled
+            // onClick={() => handleRoute("help-center")}
+          
           >
             <Image
               src="/sidebar/help_center_icon.svg"
               width={18}
               height={18}
-              alt="dashboard_icon"
+              alt="help_center_icon"
             />
             <div
               className={`sidebar_navlink_text ${
                 !sidebarOpen ? "sidebar_collapse_fade" : ""
               }`}
-              style={{ color: "#95989A" }}
-            >
+              style={{ color: "#95989A" }}            >
               Help Center
             </div>
           </Button>
           <Button
-            tooltip={!sidebarOpen ? "Settings" : undefined}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltip={!sidebarOpen ? "Settings (Coming Soon)" : "Coming Soon"}
+            tooltipOptions={{ position: "right", event: "both" , className: sidebarOpen ? "-ml-7" : ""}}
             className="sidebar_navlink"
-            onClick={() => setVisible(true)}
-            disabled
+            // onClick={() => setVisible(true)}
           >
             <Image
               src="/sidebar/settings_icon.svg"
               width={18}
               height={18}
-              alt="dashboard_icon"
+              alt="settings_icon"
             />
             <div
               className={`sidebar_navlink_text ${
                 !sidebarOpen ? "sidebar_collapse_fade" : ""
               }`}
-              style={{ color: "#95989A" }}
-            >
+              style={{ color: "#95989A" }}>
               Settings
             </div>
           </Button>

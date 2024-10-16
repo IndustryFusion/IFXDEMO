@@ -502,7 +502,7 @@ const AssetOverView: React.FC = () => {
               )}
             </div>
             {showExtraCard && (
-              <div style={{ width: "30%" }}>
+              <div style={{ width: "45%" }}>
                 <AssetDetailsCard
                   asset={
                     activeTab == "Assets"
