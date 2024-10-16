@@ -370,7 +370,6 @@ export default function AssetDetailsCard({
                     : "Relations";
                 setActiveViewTab(tabName);
               }}
-              className="custom-tabview" // Add this line
 
             >
               <TabPanel header="General"> </TabPanel>
