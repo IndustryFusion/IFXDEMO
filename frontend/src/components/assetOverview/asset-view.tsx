@@ -187,7 +187,7 @@ export default function AssetDetailsCard({
                       </label>
                       <span className="ml-1 text-gray-500">{data.unit}</span>
                     </div>
-                    {data.value?.length > 21 ? 
+                    {data.value?.length > 30 ? 
                       <div className="flex gap-1">
                           {<p className={textValue ? "expand-asset-view-text" : "asset-view-text"}>{data.value}</p>
                         }
@@ -343,10 +343,10 @@ export default function AssetDetailsCard({
   return (
     <>
       <Toast ref={toast} />
-      <div className=" asset-view-card" style={{ width: "100%" }}>
+      <div className=" asset-view-card" >
         <div className=" asset-card">
           <div className="flex justify-content-between  asset-view-header">
-            <h1> {"Asset Details"}</h1>
+            <h2 className="mr-2"> {"Asset Details"}</h2>
             <TabView
               style={{ marginTop: "0.4rem" }}
               activeIndex={
@@ -370,6 +370,7 @@ export default function AssetDetailsCard({
                     : "Relations";
                 setActiveViewTab(tabName);
               }}
+
             >
               <TabPanel header="General"> </TabPanel>
               <TabPanel header="Eclass"></TabPanel>
