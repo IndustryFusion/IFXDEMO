@@ -30,7 +30,8 @@ async function bootstrap() {
   // Using NestJS built-in CORS support with corrected origin format
   app.use(
     cors({
-      origin: allowedOrigins,
+      origin: [process.env.CORS_ORIGIN, process.env.IFRIC_REGISTRY_BACKEND_URL, process.env.ICID_SERVICE_BACKEND_URL, process.env.IFRIC_PLATFORM_FRONTEND_URL,
+        process.env.IFRIC_PLATFORM_BACKEND_URL, process.env.FLEET_FRONTEND_URL, process.env.FLEET_BACKEND_URL, process.env.FACTORY_MANAGER_FRONTEND_URL],
       credentials: true,
     }),
   );

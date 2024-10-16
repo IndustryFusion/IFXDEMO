@@ -38,6 +38,10 @@ import { BindingController } from './endpoints/binding/binding.controller';
 import { BindingService } from './endpoints/binding/binding.service';
 import { Contract, ContractSchema } from './endpoints/schemas/contract.schema';
 import { Binding, BindingSchema } from './endpoints/schemas/binding.schema';
+import { HelpcenterController } from './endpoints/helpcenter/helpcenter.controller';
+import { HelpcenterService } from './endpoints/helpcenter/helpcenter.service';
+import { EmailService } from './endpoints/helpcenter/email.service';
+import { HelpCenterSchema, HelpCenter } from './endpoints/schemas/help-center.schema';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -48,6 +52,7 @@ const mongoURI = process.env.MONGO_URL;
       { name: Certificate.name, schema: CertificateSchema },
       { name: Contract.name, schema: ContractSchema },
       { name: Binding.name, schema: BindingSchema },
+      { name: HelpCenter.name, schema: HelpCenterSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -63,7 +68,8 @@ const mongoURI = process.env.MONGO_URL;
     CertificateController,
     FileController,
     ContractController,
-    BindingController
+    BindingController,
+    HelpcenterController
   ],
   providers: [
     AppService,
@@ -73,7 +79,9 @@ const mongoURI = process.env.MONGO_URL;
     CertificateService,
     FileService,
     ContractService,
-    BindingService
+    BindingService,
+    HelpcenterService,
+    EmailService
   ],
 })
 export class AppModule {}
