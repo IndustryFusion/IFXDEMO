@@ -22,9 +22,7 @@ const IssueTicketsPage: NextPage = () => {
           <div className="issue-tickets-content">
             <Sidebar />
             <div className="main_content_wrapper">
-              <div className="navbar_wrapper">
-                <Navbar navHeader="Issue Tickets" />
-              </div>
+              <Navbar navHeader="Issue Tickets" />
               <div className="issue-tickets-main-content">
                 <div className="issue-tickets-wrapper">
                   <IssueTickets />
