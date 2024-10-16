@@ -9,7 +9,7 @@ COPY package*.json ./
 
 # Install dependencies (use --production for production builds)
 RUN npm install --legacy-peer-deps;
-RUN npm i sharp;
+RUN npm i sharp --legacy-peer-deps
 # Copy the rest of the application source code
 COPY . .
 
