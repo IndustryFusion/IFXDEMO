@@ -373,7 +373,7 @@ export default function AssetDetailsCard({
               className="custom-tabview" // Add this line
 
             >
-              <TabPanel header="General"  className="certificates-tabview spaced-tabs"> </TabPanel>
+              <TabPanel header="General"> </TabPanel>
               <TabPanel header="Eclass"></TabPanel>
               <TabPanel header="Edge Attributes(Realtine)"></TabPanel>
               <TabPanel header="Component (Relations) "></TabPanel>
