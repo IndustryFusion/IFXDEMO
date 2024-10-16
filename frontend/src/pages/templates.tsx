@@ -24,7 +24,6 @@ import axios from "axios";
 import HorizontalNavbar from "../components/horizontal-navbar";
 import { BlockUI } from "primereact/blockui";
 import "../styles/templates.css";
-import Cookies from "js-cookie";
 import { Toast, ToastMessage } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
 import Footer from "@/components/footer";
@@ -88,8 +87,7 @@ const GetListTemplate: React.FC = () => {
         }
       }
     };
-    if (Cookies.get("login_flag") === "false") { router.push("/login"); }
-    else { fetchTemplates(); }
+    fetchTemplates(); 
   }, []);
 
   const extractTitleWithoutTemplate = (title: string) => {

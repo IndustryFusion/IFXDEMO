@@ -155,7 +155,7 @@ export async function getAccessGroup(): Promise<AccessGroupData> {
                     resolve(result);
                 } else {
                     console.error("No access group data found");
-                    resolve(null);
+                    reject(new Error("No access group data found"));
                 }
             };
             request.onerror = function (event) {
