@@ -15,6 +15,10 @@ export class ContractService {
 
   async create(data: CreateContractDto) {
     try {
+      const checkAvailableContract = await this.contractModel.find({ contract_name: data.contract_name })
+      if(checkAvailableContract.length) {
+        throw new Error("Contract Name already exist");
+      }
       const response = await axios.post(`${this.icidUrl}/contract`, {
         data_consumer_company_ifric_id: data.data_consumer_company_ifric_id,
         contract_datetime_string: data.contract_datetime_string
