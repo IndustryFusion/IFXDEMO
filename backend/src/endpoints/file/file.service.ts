@@ -35,16 +35,20 @@ export class FileService implements OnModuleInit{
 
     async fileUpload(file, folderName: string): Promise<any> {
         if (!this.s3) {
-            this.initializeS3Client();
+          this.initializeS3Client();
         }
 
         const bucketName = process.env.S3_BUCKET;
 
         let key: string;
-        // Generate the key using the unique suffix and original file extension
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-        key = file.fieldname + '-' + uniqueSuffix + extname(file.originalname);
-
+        //if file name contains word QRCode_ then keep the original name
+        if (file.originalname.includes('QRCode_')) {
+          key = file.originalname;
+        } else {
+          // Generate the key using the unique suffix and original file extension
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+          key = file.fieldname + '-' + uniqueSuffix + extname(file.originalname);
+        }
 
         // Upload the file to IONOS S3
         const s3UploadParams = {
