@@ -14,7 +14,7 @@
 // limitations under the License. 
 // 
 
-import { Controller, Post, Put, UploadedFile, UseInterceptors, Logger , Get, Param, Res, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Put, UploadedFile, UseInterceptors, Logger , Get, Param, Res, NotFoundException, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileService } from './file.service';
 import { extname } from 'path';
@@ -37,7 +37,7 @@ export class FileController {
             ext !== '.pdf'
           ) {
             return cb(
-              new Error(
+              new BadRequestException(
                 'Only images (.png, .jpg, .jpeg) and .pdf files are allowed!',
               ),
               false,

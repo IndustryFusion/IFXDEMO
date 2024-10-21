@@ -18,12 +18,14 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./auth/authSlice";
 import templatesReducer from './templates/templatesSlice';
 import assetsSliceReducer from "./asset/assetsSlice";
+import issueTicketsReducer from "./issue-tickets/issueTicketsSlice";
 
 export const store = configureStore({
     reducer: {
         auth: authReducer,
         templates: templatesReducer,
-        assetsSlice:assetsSliceReducer
+        assetsSlice:assetsSliceReducer,
+        issueTickets: issueTicketsReducer,
     }
 });
 

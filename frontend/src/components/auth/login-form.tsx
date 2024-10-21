@@ -26,8 +26,7 @@ import { validateEmail } from "@/utility/validationUtils";
 import Image from "next/image";
 import "../../app/globals.css";
 import "../../styles/login-form.css";
-import Cookies from "js-cookie";
-import { storeAccessGroup } from "@/utility/indexed-db";
+import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -48,6 +47,21 @@ function LoginForm() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [messageInfo.text]);
+
+  const validateToken = async () => {
+    try {
+      const response = await getAccessGroup();
+      if(response) {
+        router.push("/dashboard");
+      }
+    } catch(err) {
+      console.log("no access group data available");
+    }
+  }
+
+  useEffect(() => {
+    validateToken();
+  }, [])
 
   // backend form validation ends
   const router = useRouter();
@@ -117,10 +131,9 @@ function LoginForm() {
       if (response.data && response.data.status === 200 && response.data.data) {
         const loginData = response.data.data;
         await storeAccessGroup(loginData);
-        Cookies.set("login_flag", "true", { expires: 7 });
         showMessage("success", "Login successful!");
         setTimeout(() => {
-          router.push(`/ui-overview`);
+          router.push(`/asset-overview`);
         }, 500);
       } else {
         setLoading(false);

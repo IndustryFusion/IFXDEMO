@@ -196,6 +196,24 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
   }
 };
 
+export const fetchAssetById = async (asset: string | undefined) => {
+  try {
+      return await api.get(BACKEND_API_URL + `/asset/${asset}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          }
+      })
+  } catch (error: any) {
+      console.log('err from fetch asset ',error);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+  }
+};
+
 export const createAssetPdt = async (companyIfricId: string, assetIds: string[]) => {
   try {
     return await api.post(

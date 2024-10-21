@@ -45,7 +45,7 @@ body {
 .sticky_image {
   width: 100%;
   height: 100vh;
-  background: url("../../public/auth/auth_cover_image.webp");
+  background: url("/auth/auth_cover_image.png");
   background-size: cover;
   background-repeat: no-repeat;
   position: sticky;

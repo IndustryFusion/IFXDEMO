@@ -1,0 +1,89 @@
+.rich-content {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.rich-content p {
+  margin-bottom: 1em;
+}
+
+.rich-content ul, .rich-content ol {
+  margin-bottom: 1em;
+  padding-left: 2em;
+}
+
+.rich-content-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1em;
+}
+
+.rich-content-table th, .rich-content-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.rich-content-table th {
+  background-color: #f2f2f2;
+  font-weight: bold;
+}
+
+.task-list {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5em;
+}
+
+.task-item input[type="checkbox"] {
+  margin-right: 0.5em;
+}
+
+.decision-list {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+.decision-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5em;
+}
+
+.decision-icon {
+  margin-right: 0.5em;
+}
+
+.mention {
+  color: #0366d6;
+  background-color: #f1f8ff;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+a {
+  color: #0366d6;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.editable-rich-content {
+  width: 100%;
+  min-height: 400px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background-color: #f9f9f9;
+}

@@ -36,7 +36,6 @@ import { BlockUI } from "primereact/blockui";
 import HorizontalNavbar from "../../../components/horizontal-navbar";
 import { useMountEffect } from "primereact/hooks";
 import { Messages } from "primereact/messages";
-import Cookies from "js-cookie";
 import { Toast, ToastMessage } from "primereact/toast";
 import { Calendar } from "primereact/calendar";
 import moment from "moment";
@@ -46,8 +45,8 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import Navbar from "@/components/navbar";
 import Sidebar from "@/components/sidebar";
 import { FaQrcode } from "react-icons/fa";
-import "../../../styles/create-form.css"
-import {getAccessGroup  } from "@/utility/indexed-db";
+import "../../../styles/create-form.css";
+import { getAccessGroup } from "@/utility/indexed-db";
 import { getCompanyIfricId, getAssetById , updateAssetById } from "@/utility/asset";
 import { getMongoTemplateByType } from "@/utility/templates";
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
@@ -66,7 +65,7 @@ const AssetEdit = () => {
   const [showStatus, setShowStatus] = useState(false);
   const [selectedRelationsList, setSelectedRelationsList] = useState<
     RelationItem[]
-  >([]); 
+  >([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [assetType, setAssetType] = useState<string>();
   const [dynamicUrl, setDynamicUrl] = useState<string>("");
@@ -95,14 +94,10 @@ const AssetEdit = () => {
     }
   };
   useEffect(() => {
-    if (Cookies.get("login_flag") === "false") {
-      router.push("/login");
-    } else {
-      if (router.isReady) {
-        fetchAccessGroup()
-        fetchData(assetId);
-        setLoading(false);
-      }
+    if (router.isReady) {
+      fetchAccessGroup()
+      fetchData(assetId);
+      setLoading(false);
     }
   }, [router.isReady]);
 
@@ -122,20 +117,16 @@ const AssetEdit = () => {
     try {
       if (assetId) {
         const asset: Asset | any = await getAssetById(assetId);
+        console.log("asset", asset);
         if (asset) {
           setFormData(asset);
           setAsset(asset);
           const templateId = btoa(asset.type);
-          console.log("templateType",templateId)
           const templateName = asset.type.split("/").pop().toLowerCase();
-          const test = btoa(templateName)
-          console.log("test",test)
           setAssetType(templateName);
-          const response = await fetch(API_URL + `/mongodb-templates/type/aHR0cHM6Ly9pbmR1c3RyeS1mdXNpb24ub3JnL2Jhc2UvdjAuMS9jb21tb24=`);
-          const data = await response.json();
-          if (data && Array.isArray(data)) {
-            const template = data[0];
-            setSchema(template);
+          const response = await getMongoTemplateByType(templateId);
+          if (response && response.data) {
+            setSchema(response.data);
           } else {
             console.error("Fetched data is not in the expected format");
             showToast(
@@ -176,10 +167,16 @@ const AssetEdit = () => {
   const handleSubmit = async (event: any) => {
     event.preventDefault();
     try {
-   
-     
+      const res = await getAccessGroup();
+      if (res?.access_group.update) {
         proceedWithSubmit();
-      
+      } else {
+        showToast(
+          "error",
+          "Access Denied",
+          "You don't have permission to update"
+        );
+      }
     } catch (error) {
       console.error("Error fetching access group:", error);
       showToast("error", "Error", "Failed to verify access permissions");
@@ -217,16 +214,14 @@ const AssetEdit = () => {
           updatedData,
           company_ifric_id
         });
-        if (response && response.data.success) {
+        if (response?.data.success) {
           showToast(
             "success",
             "Edited Successfully",
             "Data updated successfully"
           );
           setTimeout(() => {
-            router.push(
-              "/digital-pass-creator/qr-code-generator/" + `${assetId}`
-            );
+            router.push('/asset-overview');
           }, 1000);
         } else {
           showToast("warn", "Warning", response?.data.message);
@@ -314,13 +309,16 @@ const AssetEdit = () => {
       setFile(file);
     } else {
       let cleanKey = key;
-      if (key.startsWith('eclass:')) {
-        cleanKey = 'eclass#' + key.split(':').pop();
-      } else if (key.includes(':')) {
-        cleanKey = key.split(':').pop() || '';
+      if (key.startsWith("eclass:")) {
+        cleanKey = "eclass#" + key.split(":").pop();
+      } else if (key.includes(":")) {
+        cleanKey = key.split(":").pop() || "";
       }
       setFormData((prevFormData) => ({ ...prevFormData, [cleanKey]: value }));
-      setUpdatedData((prevUpdatedData) => ({ ...prevUpdatedData, [cleanKey]: value }));
+      setUpdatedData((prevUpdatedData) => ({
+        ...prevUpdatedData,
+        [cleanKey]: value,
+      }));
     }
   };
 
@@ -343,7 +341,9 @@ const AssetEdit = () => {
 
   const renderField = (id: string, key: string, property: Property) => {
     const fieldClass = "col-4";
-    const checkKey = key.startsWith('eclass:') ? key.replace('eclass:', 'eclass#') : key;
+    const checkKey = key.startsWith("eclass:")
+      ? key.replace("eclass:", "eclass#")
+      : key;
     const value = formData[checkKey];
     return (
       <div key={key} className={`p-field  ${fieldClass}  flex flex-column `}>
@@ -362,6 +362,8 @@ const AssetEdit = () => {
               onFocus={() => handleFocus(key)}
               onBlur={() => handleBlur(key)}
               readOnly={property.readOnly}
+              tooltip={property.description}
+              tooltipOptions={{ position: "top" }}
             />
           </div>
         )}
@@ -375,7 +377,7 @@ const AssetEdit = () => {
             <Calendar
               value={value ? new Date(value) : null}
               className="p-inputtext-lg mt-2"
-              style={{ width: "60%"}}
+              style={{ width: "60%" }}
               view="year"
               dateFormat="yy"
               onChange={(e) => {
@@ -387,6 +389,8 @@ const AssetEdit = () => {
                   .replace(/\//g, ".");
                 handleChange(key, formattedDate);
               }}
+              tooltip={property.description}
+              tooltipOptions={{ position: "top" }}
             />
           </div>
         )}
@@ -409,6 +413,8 @@ const AssetEdit = () => {
                 className="p-inputtext-lg mt-2"
                 style={{ width: "90%" }}
                 placeholder={""}
+                tooltip={property.description}
+                tooltipOptions={{ position: "top" }}
               />
               {property.title === "Product Name" &&
                 validateAsset.product_name && (
@@ -445,6 +451,10 @@ const AssetEdit = () => {
                 onBlur={() => handleBlur(key)}
                 readOnly={property.readOnly}
                 placeholder={"0"}
+                tooltip={property.description}
+                tooltipOptions={{ position: "top" }}
+                minFractionDigits={1}
+                maxFractionDigits={5}
               />
             </div>
           )}
@@ -453,25 +463,30 @@ const AssetEdit = () => {
           (property.type == "array" && property.enum)) && (
           <div key={key} className="p-field">
             <label htmlFor={key}>{property.title}</label>
-            <div className='asset-dropdown mt-1'>
-         <Dropdown
-              appendTo="self"
-              id={key}
-              value={value || ''}
-              options={property.enum.map((e: any) => ({ label: e, value: e }))}
-              onChange={(e) => handleChange(checkKey, e.value)}
-              className="p-inputtext-lg mt-2 "
-              style={{ width: "90%" }}
-              onFocus={() => handleFocus(key)}
-              onBlur={() => handleBlur(key)}
-              placeholder="Select an option"
-            />
-          <img
-            className="dropdown-icon-img"
-            src="/dropdown-icon.svg"
-            alt="dropdown-icon"
-          />
-          </div>
+            <div className="asset-dropdown mt-1">
+              <Dropdown
+                appendTo="self"
+                id={key}
+                value={value || ""}
+                options={property.enum.map((e: any) => ({
+                  label: e,
+                  value: e,
+                }))}
+                onChange={(e) => handleChange(checkKey, e.value)}
+                className="p-inputtext-lg mt-2 "
+                style={{ width: "90%" }}
+                onFocus={() => handleFocus(key)}
+                onBlur={() => handleBlur(key)}
+                placeholder="Select an option"
+                tooltip={property.description}
+                tooltipOptions={{ position: "top" }}
+              />
+              <img
+                className="dropdown-icon-img"
+                src="/dropdown-icon.svg"
+                alt="dropdown-icon"
+              />
+            </div>
           </div>
         )}
 
@@ -492,7 +507,13 @@ const AssetEdit = () => {
                   key={fileUploadKey}
                   name={key}
                   mode="basic"
-                  accept={property.contentMediaType}
+                  accept={
+                    property.contentMediaType === "application/pdf"
+                      ? "application/pdf"
+                      : property.contentMediaType.startsWith("image/")
+                      ? "image/*"
+                      : "*"
+                  }
                   maxFileSize={1000000}
                   onSelect={(e) => handleUpload(e.files[0], key)} // Pass key as well
                   className="p-inputtext-lg "
@@ -525,7 +546,9 @@ const AssetEdit = () => {
             renderedFields
           ) : (
             <div className="col-12 text-center p-4">
-              <p className="text-gray-500 font-italic no-data-tex">No Data Found !!</p>
+              <p className="text-gray-500 font-italic no-data-tex">
+                No Data Found !!
+              </p>
             </div>
           )}
         </div>
@@ -534,90 +557,61 @@ const AssetEdit = () => {
   };
 
   const iffIdentifications = Object.keys(schema?.properties || {}).filter(
-  (key) =>
-    schema?.properties[key].segment === "identification" &&
-    !key.startsWith("eclass") && (schema.properties[key].readOnly != true ) 
+    (key) =>
+      schema?.properties[key].segment === "identification" &&
+      !key.startsWith("eclass") &&
+      schema.properties[key].readOnly != true
   );
 
   const iffDocumentations = Object.keys(schema?.properties || {}).filter(
-  (key) =>
-    schema?.properties[key].segment === "documentation" &&
-    !key.startsWith("eclass") && (schema.properties[key].readOnly != true ) 
+    (key) =>
+      schema?.properties[key].segment === "documentation" &&
+      !key.startsWith("eclass") &&
+      schema.properties[key].readOnly != true
   );
 
   const parameterKeys = Object.keys(schema?.properties || {}).filter(
     (key) =>
       schema?.properties[key].segment === "parameter" &&
-      !key.startsWith("eclass") && (schema.properties[key].readOnly != true ) 
+      !key.startsWith("eclass") &&
+      schema.properties[key].readOnly != true
   );
 
-  const eclassKeys = Object.keys(schema?.properties || {}).filter((key) =>
-    key.startsWith("eclass") && (schema?.properties[key].readOnly != true ) 
-  );
-
-  const realtimeKeys = Object.keys(schema?.properties || {}).filter(
+  const eclassKeys = Object.keys(schema?.properties || {}).filter(
     (key) =>
-      schema?.properties[key].segment === "realtime" && !key.startsWith("eclass")
+      key.startsWith("eclass") && schema?.properties[key].readOnly != true
   );
 
   return (
-    <BlockUI blocked={loading}>  
+    <BlockUI blocked={loading}>
       <Toast ref={toast} />
-      <div className="flex"  >
-          <Sidebar />
-      <div className="edit-container">
-         <Navbar navHeader={t("asset:editAsset")}/>
-         <div className="edit-content">
-          <div className="edit-header">
-            <h5
-              style={{
-                fontWeight: "normal",
-                fontSize: "20px",
-                fontStyle: "italic",
-                color: "#226b11",
-              }}
-            >
-              {assetType} form -- {asset.id}
-            </h5>
-            {accessgroupIndexDb?.update ? (
-              <button  
-              className="edit-qr-btn"
-              onClick={() =>
-                router.push(
-                  `/digital-pass-creator/qr-code-generator/${assetId}`
-                )
-              }
+      <div className="flex">
+        <Sidebar />
+        <div className="main_content_wrapper">
+          <Navbar navHeader={t("asset:editAsset")} />
+          <div className="edit-content">
+            <div className="edit-header">
+              <h5
+                style={{
+                  fontWeight: "normal",
+                  fontSize: "20px",
+                  fontStyle: "italic",
+                  color: "#226b11",
+                }}
               >
-              <FaQrcode  className="mr-2"/> 
-              Edit QR Code
-       
-              </button>
-              
-              ) : (
-                <button 
-                className="edit-qr-btn"
-                onClick={() =>
-                  router.push(
-                    `/digital-pass-creator/qr-code-generator/${assetId}`
-                  )
-                }
-                disabled
-                >
-                <FaQrcode  className="mr-2"/>
-                Edit QR Code
-                </button>
-              )}
-          </div>      
-        <div className="mb-7">
-          <form onSubmit={handleSubmit}>
-            <div>
-              {renderCard("IFF Identifications", iffIdentifications)}
-              {renderCard("IFF Documentations", iffDocumentations)}
-              {renderCard("IFF Parameter Fields", parameterKeys)}
-              {renderCard("EClass Fields", eclassKeys)}
+                {assetType} form -- {asset.id}
+              </h5>
             </div>
+            <div className="mb-7">
+              <form onSubmit={handleSubmit}>
+                <div>
+                  {renderCard("IFF Identifications", iffIdentifications)}
+                  {renderCard("IFF Documentations", iffDocumentations)}
+                  {renderCard("IFF Parameter Fields", parameterKeys)}
+                  {renderCard("ECLASS Fields", eclassKeys)}
+                </div>
 
-            <div className="flex">
+                {/* <div className="flex">
               <div className="p-field col-13 mt-3 flex flex-column">
                 <label className="relations-label">
                   {t("button:relations")}
@@ -626,51 +620,51 @@ const AssetEdit = () => {
                   {t("button:addRelation")}
                 </label>
               </div>
-            </div>
+            </div> */}
 
-            <div className="form-btn-container mb-6  flex justify-content-end align-items-center">
-              <Button
-                label={t("button:cancel")}
-                severity="danger"
-                outlined
-                className="mr-2"
-                type="button"
-                onClick={handleCancel}
-              />
-              <Button
-                severity="secondary"
-                text
-                raised
-                label={t("button:reset")}
-                className="mr-2 reset-btn"
-                type="button"
-                onClick={handleReset}
-              />
-              <Button
-                label={t("button:submit")}
-                type="submit"
-                onSubmit={handleSubmit}
-                className="border-none    ml-2 mr-2"
-              />
-              {showStatus && (
-                <p
-                  className="font-semibold"
-                  style={{
-                    paddingTop: "30px",
-                    marginLeft: "20px",
-                    fontWeight: "bold",
-                    color: "#008000",
-                  }}
-                >
-                  {status}
-                </p>
-              )}
+                <div className="form-btn-container mb-6  flex justify-content-end align-items-center">
+                  <Button
+                    label={t("button:cancel")}
+                    severity="danger"
+                    outlined
+                    className="mr-2"
+                    type="button"
+                    onClick={handleCancel}
+                  />
+                  <Button
+                    severity="secondary"
+                    text
+                    raised
+                    label={t("button:reset")}
+                    className="mr-2 reset-btn"
+                    type="button"
+                    onClick={handleReset}
+                  />
+                  <Button
+                    label={t("button:submit")}
+                    type="submit"
+                    onSubmit={handleSubmit}
+                    className="border-none    ml-2 mr-2"
+                  />
+                  {showStatus && (
+                    <p
+                      className="font-semibold"
+                      style={{
+                        paddingTop: "30px",
+                        marginLeft: "20px",
+                        fontWeight: "bold",
+                        color: "#008000",
+                      }}
+                    >
+                      {status}
+                    </p>
+                  )}
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
+          <Footer />
         </div>
-         </div> 
-        <Footer />
-      </div>
       </div>
     </BlockUI>
   );

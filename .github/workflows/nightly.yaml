@@ -55,3 +55,9 @@ jobs:
       S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
       HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
       IFX_MONGO_URL_DEV: ${{ secrets.IFX_MONGO_URL_DEV }}
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+      TENANT_ID: ${{ secrets.TENANT_ID }}
+      JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+      EMAIL_URL: ${{ secrets.EMAIL_URL }}
+      JIRA_URL: ${{ secrets.JIRA_URL }}

@@ -20,6 +20,7 @@ import * as moment from 'moment';
 import { TemplateDescriptionDto } from '../mongodb-templates/templateDescription.dto';
 import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.service';
 import { Request } from 'express';
+import { getCountryCode, countries } from 'countries-list';
 @Injectable()
 export class AssetService {
   constructor(private readonly mongoTemplatesService: MongodbTemplatesService) { }
@@ -83,6 +84,9 @@ export class AssetService {
         throw new NotFoundException('asset not found');
       }
     } catch (err) {
+      if(err.response.status == 401) {
+        throw new UnauthorizedException();
+      }
       throw new NotFoundException(`Failed to fetch asset data by id: ${err.message}`);
     }
   }
@@ -205,9 +209,17 @@ export class AssetService {
         } else {
           let assetCodeArr = this.assetCode.split('-');
           try {
+            // fetch country to find region code.
+            let companyDetails = await axios.get(`${this.registryUrl}/auth/get-company-details/${data.company_ifric_id}`,
+              {headers : registryHeaders}
+            );
+            
+            let countryCode = getCountryCode(companyDetails.data[0].country);
+            let countryKey = Object.keys(countries).find(key => key == countryCode);
+            let regionCode = countries[countryKey].continent;
             let ifricResponse = await axios.post(`${this.icidUrl}/asset`, {
               dataspace_code: assetCodeArr[0],
-              region_code: assetCodeArr[1],
+              region_code: regionCode,
               object_type_code: assetCodeArr[2],
               object_sub_type_code: assetCodeArr[3],
               machine_serial_number: data.properties["asset_serial_number"]
@@ -239,14 +251,14 @@ export class AssetService {
             };
           }
         }
-
-        if (atob(id).includes("https://industry-fusion.org")) {
+        
+        if(id.includes("https://industry-fusion.org")) {
+          templateData = await this.mongoTemplatesService.getTemplateByType(id);
+        } else if(btoa(atob(id)) === id && atob(id).includes("https://industry-fusion.org")) {
           templateData = await this.mongoTemplatesService.getTemplateByType(atob(id));
-        }
-        else {
+        } else {
           templateData = await this.mongoTemplatesService.getTemplateByMongoId(atob(id));
         }
-        
 
         if (!templateData || templateData.length === 0) {
           return {
@@ -268,7 +280,7 @@ export class AssetService {
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                relationship_type: { type: 'Property', value: templateProperties[key].owner_ref }
+                relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
               result[key] = obj;
               continue;
@@ -319,7 +331,7 @@ export class AssetService {
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                relationship_type: { type: 'Property', value: templateProperties[key].owner_ref }
+                relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
               result[key] = obj;
               continue;
@@ -416,19 +428,20 @@ export class AssetService {
         if (scorpioResponse.status == 201) {
           let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
             {
-              owner_company_ifric_id:data.company_ifric_id,
+              owner_company_ifric_id: data.company_ifric_id,
               manufacturer_ifric_id: data.company_ifric_id,
               asset_ifric_id:  result.id,
             },
             {headers: registryHeaders}
           );
-
           if (!registryResponse.data.success) {
             return registryResponse.data;
           }
+          await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
         }
         return {
           id: result.id,
+          result: result,
           status: scorpioResponse.status,
           statusText: scorpioResponse.statusText,
           data: scorpioResponse.data
@@ -535,8 +548,8 @@ export class AssetService {
         const response = await axios.post(url, updatedData, { headers });
 
         // Update asset in IFRIC Platform
-        const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
-        await axios.post(ifricPlatformUrl, updatedData, { headers });
+        // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
+        // await axios.post(ifricPlatformUrl, updatedData, { headers });
 
         return {
           status: response.status,
@@ -569,12 +582,12 @@ export class AssetService {
       const url = this.scorpioUrl + '/' + id;
       const response = await axios.delete(url, { headers });
 
-      // Delete assetId in mongo
-      await axios.delete(`${this.registryUrl}/delete-company-asset/${id}`, {headers: registryHeaders});
+      // Delete assetId in company twin mongo
+      await axios.delete(`${this.registryUrl}/auth/delete-company-twin/${id}`, {headers: registryHeaders});
 
       // Delete asset in IFRIC Platform
-      const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
-      await axios.delete(ifricPlatformUrl, { headers });
+      // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
+      // await axios.delete(ifricPlatformUrl, { headers });
 
       return {
         status: response.status,

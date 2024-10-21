@@ -21,7 +21,6 @@ import AssetDetailsCard from "../components/assetOverview/asset-view";
 import Footer from "../components/footer";
 import { Toast, ToastMessage } from "primereact/toast";
 import { Asset } from "@/interfaces/assetTypes";
-import Cookies from "js-cookie";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import Sidebar from "@/components/sidebar";
@@ -93,15 +92,11 @@ const UiOverView: React.FC = () => {
   };
 
   useEffect(() => {
-    if (Cookies.get("login_flag") === "false") {
-      router.push("/login");
-    } else {
-      const storedValue = localStorage.getItem("selectedRowsPerPage");
-      if (storedValue) {
-        setSelectedRowsPerPage(storedValue);
-      }
-      dispatch(fetchAssetsRedux());
+    const storedValue = localStorage.getItem("selectedRowsPerPage");
+    if (storedValue) {
+      setSelectedRowsPerPage(storedValue);
     }
+    dispatch(fetchAssetsRedux());
   }, [dispatch, router]);
 
   useEffect(() => {

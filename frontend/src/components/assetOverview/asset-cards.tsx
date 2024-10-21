@@ -274,7 +274,7 @@ const AssetCards: React.FC<AssetCardsProps> = ({
         rows={parseInt(selectedRowsPerPage)}
         totalRecords={filteredAssets.length}
         onPageChange={handlePageChange}
-        className="mt-4"
+        className="paginator-container"
       />
     </div>
   );

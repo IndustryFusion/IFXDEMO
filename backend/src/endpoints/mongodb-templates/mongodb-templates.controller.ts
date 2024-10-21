@@ -30,6 +30,15 @@ export class MongodbTemplatesController {
     }
   }
 
+  @Get('/get-template-type/:id')
+  async getTemplateByType(@Param('id') id: string) {
+    try {
+      return await this.mongodbTemplatesService.getTemplateByTypeEncoded(id);
+    } catch (err) {
+      throw new NotFoundException();
+    }
+  }
+
   @Get(':id')
   async getTemplateById(@Param('id') id: string){
     try {

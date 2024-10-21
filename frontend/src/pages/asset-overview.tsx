@@ -22,7 +22,6 @@ import Footer from "../components/footer";
 import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset } from "@/interfaces/assetTypes";
-import Cookies from "js-cookie";
 import {fetchCompanySpecificAssets, getCompanyIfricId} from "@/utility/asset";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
@@ -36,11 +35,12 @@ import AssetTable from "@/components/assetOverview/asset-table";
 import TableHeader from "@/components/assetOverview/table-header";
 import CloneDialog from "@/components/assetOverview/clone-dialog";
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
-import { AppDispatch } from '@/redux/store';
-import { useDispatch } from 'react-redux';
+import { AppDispatch, RootState, store } from '@/redux/store';
+import { useDispatch, useSelector } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup  } from "@/utility/indexed-db";
 import { deleteAsset } from "@/utility/asset";
+import DeleteDialog from "@/components/assetOverview/delete-dialog";
 
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
@@ -52,13 +52,14 @@ type Model = {
 };
 
 const AssetOverView: React.FC = () => {
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const assetData = useSelector((state: RootState) => state.assetsSlice.twinAssets);
+  const [assets, setAssets] = useState<Asset[]>(assetData);
   const [selectedAssets, setSelectedAssets] = useState<Asset[]>([]);
   const [selectedModelAssets, setSelectedModelAssets]=useState<Asset[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Asset | null>(null);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
   const [selectedRowsPerPage, setSelectedRowsPerPage] = useState<string>("4");
-  const [assetCount, setAssetCount] = useState(0);
+  const [assetCount, setAssetCount] = useState(assetData.length);
   const [modelAssetCount, setModelAssetCount] = useState(0);
   const [showExtraCard, setShowExtraCard] = useState<boolean>(false);
   const [globalFilterValue, setGlobalFilter] = useState<string>("");
@@ -85,6 +86,9 @@ const AssetOverView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [showContextMenu, setShowContextMenu] = useState(true);
   const [selectedClone, setSelectedClone] = useState<Asset | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [selectedDeleteId, setSelectedDeleteId] = useState("");
+  const [selectedDeleteName, setSelectedDeleteName] = useState("");
 
   const fetchAccessGroup = async () => {
     try {
@@ -153,11 +157,15 @@ const AssetOverView: React.FC = () => {
         icon: <RiDeleteBinLine />,
         command: () => {
           if (accessgroupIndexDb?.access_group?.delete) {
-            if (selectedProduct && window.confirm(deleteWarning)) {
+            if (selectedProduct) {
               if (activeTab === "Assets") {
-                handleDeleteAsset(selectedProduct.id);
+                setDeleteDialog(true);
+                setSelectedDeleteName(selectedProduct.product_name);
+                setSelectedDeleteId(selectedProduct.id);
               } else if(selectedProduct.id) {
-                handleDeleteAsset(selectedProduct.id);
+                setDeleteDialog(true);
+                setSelectedDeleteName(selectedProduct.product_name);
+                setSelectedDeleteId(selectedProduct._id);
               }
             }
           } else {
@@ -217,37 +225,31 @@ const AssetOverView: React.FC = () => {
       }
     }
   };
- useEffect(() => {
-    dispatch(fetchTemplates());
-  }, []);
-  useEffect(() => {
-    if (Cookies.get("login_flag") === "false") {
-      router.push("/login");
-    } else {
-      const storedValue = localStorage.getItem("selectedRowsPerPage");
-      if (storedValue) {
-        setSelectedRowsPerPage(storedValue);
-      }
-      fetchAsset();
-      const handleEsc = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && activeTab === "Assets" ) {
-          setSelectedAssets([]);
-          setShowSelectedAsset(false);
-          showToast("success", "success", "All assets deselected");      
-          }else if(event.key === "Escape" && activeTab === "Models"){
-            setSelectedModelAssets([]);
-            setShowSelectedAsset(false);
-            showToast("success", "success", "All assets deselected");
-          }
-       
-        
-      };
-      window.addEventListener("keydown", handleEsc);
 
-      return () => {
-        window.removeEventListener("keydown", handleEsc);
-      };
+  useEffect(() => {
+    const storedValue = localStorage.getItem("selectedRowsPerPage");
+    if (storedValue) {
+      setSelectedRowsPerPage(storedValue);
     }
+    fetchAsset();
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && activeTab === "Assets" ) {
+        setSelectedAssets([]);
+        setShowSelectedAsset(false);
+        showToast("success", "success", "All assets deselected");      
+        }else if(event.key === "Escape" && activeTab === "Models"){
+          setSelectedModelAssets([]);
+          setShowSelectedAsset(false);
+          showToast("success", "success", "All assets deselected");
+        }
+      
+      
+    };
+    window.addEventListener("keydown", handleEsc);
+
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
   }, []);
 
   useEffect(() => {
@@ -287,6 +289,11 @@ const AssetOverView: React.FC = () => {
     isDialogVisible,
   ]);
 
+  useEffect(() => {
+    setAssets(assetData);
+    setAssetCount(assetData.length)
+  }, [assetData]);
+
   const toggleExpansion = (key: string) => {
     setExpandValue((prevState) => ({
       ...prevState,
@@ -307,8 +314,7 @@ const AssetOverView: React.FC = () => {
       if(companyIfricId) {
         const response = await deleteAsset(assetId, companyIfricId);
         if (response?.data.success) {
-          const updatedAssets = assets.filter((asset) => asset.id !== assetId);
-          setAssets(updatedAssets);
+          await fetchAsset();
           showToast("success", "Deleted success", "Asset deleted successfully");
         } else {
           console.error("Failed to delete asset");
@@ -364,11 +370,11 @@ const AssetOverView: React.FC = () => {
     });
   };
 
-  const sortedAssetsData = [...assets].sort((a, b) => {
-    if (a.product_name < b.product_name) return -1;
-    if (a.product_name > b.product_name) return 1;
-    return 0;
-  });
+  // const sortedAssetsData = [...assets].sort((a, b) => {
+  //   if (a.product_name < b.product_name) return -1;
+  //   if (a.product_name > b.product_name) return 1;
+  //   return 0;
+  // });
  
   const onFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -390,7 +396,7 @@ const AssetOverView: React.FC = () => {
   };
 
   const filterAssetsData = filterAssets(
-    sortedAssetsData,
+    assets,
     selectedFilters,
     activeTab
   );
@@ -427,7 +433,7 @@ const AssetOverView: React.FC = () => {
             setSelectedFilters={setSelectedFilters}
             groupOptions={groupOptions}
             tableData={
-              activeTab === "Assets" ? sortedAssetsData : "" /// this line is related to model object needs to  modify
+              activeTab === "Assets" ? assets : "" /// this line is related to model object needs to  modify
             }
             activeTab={activeTab}
           />
@@ -496,9 +502,13 @@ const AssetOverView: React.FC = () => {
               )}
             </div>
             {showExtraCard && (
-              <div style={{ width: "30%" }}>
+              <div style={{ width: "45%" }}>
                 <AssetDetailsCard
-                  asset={selectedProduct}
+                  asset={
+                    activeTab == "Assets"
+                      ? selectedProduct?.id
+                      : selectedProduct?._id
+                  }
                   setShowExtraCard={setShowExtraCard}
                 />
               </div>
@@ -511,6 +521,15 @@ const AssetOverView: React.FC = () => {
             activeTab={activeTab}
             selectedProduct={{...selectedClone}}
             />
+          }
+          {deleteDialog &&
+          <DeleteDialog
+          deleteDialog={deleteDialog}
+          setDeleteDialog={setDeleteDialog}
+          selectedValue={selectedDeleteId}
+          handleDelete={handleDeleteAsset}
+          deleteItemName={selectedDeleteName}
+          />
           }
         </div>
       </div>

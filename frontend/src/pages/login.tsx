@@ -20,7 +20,6 @@ import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import { Toast } from "primereact/toast";
 import authService from "@/auth/authService";
-import Cookies from "js-cookie";
 import "primereact/resources/themes/bootstrap4-light-blue/theme.css";
 import "primeflex/primeflex.css";
 import { Password } from 'primereact/password';
@@ -41,17 +40,6 @@ const Login: React.FC = () => {
     const router = useRouter();
     const submitButtonRef = useRef<HTMLButtonElement>(null);
     const dispatch = useDispatch();
-
-    useEffect(() => {
-        // Always do navigations after the first render
-
-        if (Cookies.get("login_flag") === "true") {
-            router.push("/asset-overview");
-        } else {
-            router.push("/login");
-        }
-    }, []);
-
 
     // validate username, it should be  Alpha Numeric includes underscore _
     const validateUsername = (value: string): boolean => {
@@ -101,7 +89,6 @@ const Login: React.FC = () => {
                 if (login_flag == true) {
                     dispatch(login(username));
                     dispatch(startTimer());
-                    Cookies.set("login_flag", "true", { expires: 7 });
                     toast.current?.show({
                         severity: "success",
                         summary: "Login Successful",
