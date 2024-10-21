@@ -31,6 +31,11 @@ export class ContractController {
     return this.contractService.findOne(contract_ifric_id);
   }
 
+  @Get(':contract_id')
+  findByRecord(@Param('contract_id') contract_id: string) {
+    return this.contractService.findByRecord(contract_id);
+  }
+
   @Patch(':contract_ifric_id')
   update(@Param('contract_ifric_id') contract_ifric_id: string, @Body() updateContractDto: UpdateContractDto) {
     return this.contractService.update(contract_ifric_id, updateContractDto);

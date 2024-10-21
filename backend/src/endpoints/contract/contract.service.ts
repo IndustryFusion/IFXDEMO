@@ -63,6 +63,14 @@ export class ContractService {
     }
   }
 
+  async findByRecord(_id: string) {
+    try {
+      return await this.contractModel.find({_id});
+    } catch(err) {
+      throw new NotFoundException(`Failed to fetch ${_id} contract: ${err.message}`);
+    }
+  }
+
   async findByType(contract_type: string) {
     try {
       return await this.contractModel.find({contract_type});
