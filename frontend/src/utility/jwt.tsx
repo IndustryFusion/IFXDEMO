@@ -22,6 +22,7 @@ import { Dialog } from 'primereact/dialog';
 import { useRouter } from 'next/router';
 import popupEventEmitter from './popupEventEmitter';
 import "../styles/asset-overview.css";
+import { clearIndexedDbOnLogout } from "@/utility/indexed-db";
 
 const api = axios.create({});
 api.interceptors.request.use(
@@ -57,7 +58,8 @@ export const UnauthorizedPopup: React.FC = () => {
     };
   }, []);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    await clearIndexedDbOnLogout();
     router.push('/auth/login');
     setVisible(false);
   }
