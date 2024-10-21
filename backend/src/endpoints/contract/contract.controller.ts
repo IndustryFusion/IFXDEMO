@@ -31,7 +31,7 @@ export class ContractController {
     return this.contractService.findOne(contract_ifric_id);
   }
 
-  @Get(':contract_id')
+  @Get('get-contract-by-record/:contract_id')
   findByRecord(@Param('contract_id') contract_id: string) {
     return this.contractService.findByRecord(contract_id);
   }
