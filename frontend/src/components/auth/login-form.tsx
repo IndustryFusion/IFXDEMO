@@ -27,6 +27,11 @@ import Image from "next/image";
 import "../../app/globals.css";
 import "../../styles/login-form.css";
 import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
+import { jwtDecode } from 'jwt-decode'; 
+
+interface DecodedToken {
+  exp: number; 
+}
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -51,8 +56,18 @@ function LoginForm() {
   const validateToken = async () => {
     try {
       const response = await getAccessGroup();
-      if(response) {
-        router.push("/dashboard");
+      if (response && response.jwt_token) {
+        const token = response.jwt_token;
+        try {
+          const decoded: DecodedToken = jwtDecode(token);
+          const currentTime = Math.floor(Date.now() / 1000);
+          if (decoded.exp > currentTime) {
+            // Token is not expired yet
+            router.push("/dashboard");
+          }
+        } catch (error) {
+          console.error('Failed to decode token:', error);
+        }
       }
     } catch(err) {
       console.log("no access group data available");
