@@ -67,6 +67,15 @@ export class AssetController {
     }
   }
 
+  @Get('/get-owner-asset/:company_ifric_id')
+  async getOwnerAssets(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    try {
+      return await this.assetService.getOwnerAssets(company_ifric_id, req);
+    } catch(err) {
+      throw new NotFoundException();
+    }
+  }
+
   @Post('delete-recreate')
   async deleteAndRecreateAsset(@Body() data, @Req() req: Request) {
     try {

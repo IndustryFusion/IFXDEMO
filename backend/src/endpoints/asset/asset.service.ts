@@ -31,6 +31,45 @@ export class AssetService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
   private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
+  async getOwnerAssets(company_ifric_id: string, req: Request) {
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      
+      const companyData = await axios.get(`${this.registryUrl}/auth/get-company-details/${company_ifric_id}`,{headers: registryHeaders});
+      if(!(companyData.data.length)) {
+        return {
+          status: 404,
+          message: 'No company found with the provided ID'
+        };
+      }
+      
+      const response = await axios.get(`${this.registryUrl}/auth/get-owner-asset/${companyData.data[0]['_id']}`,{headers: registryHeaders});
+      
+      const result = [];
+      for(let i = 0; i < response.data.length; i++) {
+        const assetId = response.data[i].asset_ifric_id;
+        try {
+          const scorpioResponse = await axios.get(`${this.scorpioUrl}/${assetId}`, {headers});
+          result.push(scorpioResponse.data);
+        } catch(err) {
+            console.log("Error fetching asset", i, err)
+            continue;
+        } 
+        }
+        return result;
+    } catch(err) {
+      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+    }
+  }
+
   async getAssetData(company_ifric_id: string, req: Request) {
     try {
       const assetData = [];
