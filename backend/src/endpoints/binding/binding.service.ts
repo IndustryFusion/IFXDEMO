@@ -67,6 +67,20 @@ export class BindingService {
     }
   }
 
+  async getAllBindingByContractId(contract_binding_ifric_id: string) {
+    try {
+      const bindingResponse = await this.bindingModel.find({contract_binding_ifric_id});
+      if(bindingResponse.length) {
+        const response = await this.bindingModel.find({contract_id: bindingResponse[0].contract_id});
+        return response;
+      } else {
+        return [];
+      }
+    } catch(err) {
+      throw new InternalServerErrorException(`Failed to fetch ${contract_binding_ifric_id} binding: ${err.message}`);
+    }
+  }
+
   async update(contract_binding_ifric_id: string, data: UpdateBindingDto) {
     try {
       return await this.bindingModel.findOneAndUpdate({contract_binding_ifric_id}, data, { new: true });
