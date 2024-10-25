@@ -1,0 +1,73 @@
+.file_uploader_large{
+    width: 140px;
+    height: 140px;
+}
+  
+  .file_uploader_large .upload-box {
+    width: 100%;
+    height: 100%;
+    border: 2px dashed #E6E6E6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .file_uploader_large .upload-box:hover{
+    background-color: #fafafa;
+  }
+  
+  .file_uploader_large .upload-box.uploaded {
+    padding: 10px;
+  }
+  
+  .file_uploader_large .custom-icon {
+    font-size: 48px;
+    color: #888;
+  }
+  
+  .file_uploader_large .uploaded-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  .file_uploader_large .upload-actions {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+  }
+  
+  .file_uploader_large .change_btn {
+    color: #3874C9;
+    font-family: inherit;
+    font-size: inherit;
+    display: block;
+    margin: 0;
+    padding: 0;
+    outline: 0;
+    border: 0;
+    background-color: transparent;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  
+  .file_uploader_large .delete_btn {
+    color: #A73737;
+    display: block;
+    font-family: inherit;
+    font-size: inherit;
+    margin: 0 0 0 auto;
+    padding: 0;
+    outline: 0;
+    border: 0;
+    background-color: transparent;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  

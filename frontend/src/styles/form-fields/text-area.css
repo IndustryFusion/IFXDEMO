@@ -1,0 +1,24 @@
+.custom_text_area_wrapper{
+    min-height: 70px;
+    background-color: #F3F3F5;
+    position: relative;
+    border-radius: 8px;
+    font-family: inherit;
+}
+.custom_text_area_wrapper textarea{
+    border: none;
+    resize: vertical;
+    width: 100%;
+    min-height: 100%;
+    background-color: white;
+    outline: none;
+    font-family: "League Spartan";
+    padding: 12px;
+    font-size: 16px;
+    color: #2b2b2b;
+    line-height: 1.1;
+    max-height: 300px;
+}
+.custom_text_area_wrapper textarea:focus{
+    background-color: transparent;
+}

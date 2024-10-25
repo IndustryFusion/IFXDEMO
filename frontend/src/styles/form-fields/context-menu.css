@@ -1,0 +1,18 @@
+.context_menu_wrapper{
+    height: 40px;
+    width: 40px;
+    display: grid;
+    place-items: center;
+    background-color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+}
+.context_menu_wrapper:hover{
+    background-color: #F3F3F5;
+}
+.custom_context_menu{
+    box-shadow: 0px 2px 6px 0px #00000020;
+    border: none;
+    border-radius: 12px;
+}
