@@ -1,0 +1,81 @@
+.upload_button{
+    height: 24px;
+    width: 24px;
+    background-color: white;
+    padding: 4px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: none;
+    font-family: inherit;
+    color: #2b2b2b;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+}
+.icon_button{
+    padding: 0;
+    outline: 0;
+    border: 0;
+    background-color: transparent;
+    display: grid;
+    place-items: center;
+}
+.uploaded_file_chip{
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+    font-weight: 500;
+    color: #2b2b2b;
+    padding: 4px 8px;
+    gap: 12px;
+    background-color: rgba(56, 116, 201, 0.2);
+    width: fit-content; 
+}
+.uploaded_file_chip div{
+ white-space: nowrap;
+ max-width: 300px;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+.uploaded_file_chip img{
+    cursor: pointer;
+}
+.file_uploader_small{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.uploaded_file_cover{
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+.tag_input{
+    border: none;
+    outline: none;
+    font-family: inherit;
+    border-radius: 6px;
+    background-color: white;
+    padding-left: 10px;
+}
+.tag_group_wrapper:has(.tag_input:focus){
+    box-shadow: 0px 0px 0px 1px #00000015
+}
+.tag_group_wrapper{
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    background-color: white;
+    padding: 0px 4px 0px 4px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: none;
+    font-family: inherit;
+    color: #2b2b2b;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+}
+
+.uploaded_file_wrapper, .uploaded_files_wrapper{
+    display:flex;
+    gap:8px;
+    flex-wrap: wrap;
+}

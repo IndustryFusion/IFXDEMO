@@ -1,0 +1,73 @@
+.form_group_panel {
+    font-family: "League Spartan";
+}
+.form_group_panel .p-panel-content{
+    padding: 12px 0px 0px 0px;
+    margin: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 16px;
+}
+
+.form_group_panel .panel_content{
+    border: 1px solid #E6E6E6;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.form_panel_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    user-select: none;
+}
+.form_panel_header.hidden{
+    display: none;
+}
+
+.form_group_title {
+    font-size: 20px;
+    margin: 0;
+
+}
+
+.form_panel_icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background-color: #F3F3F5;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.form_panel_icon img {
+    transition: transform 200ms ease-in-out;
+}
+
+.form_panel_icon.icon_open img {
+    transform: rotateX(180deg)
+}
+
+.form_group_cell {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 36px;
+}
+.form_cell_label{
+    padding-top: 11px;
+}
+.form_group_cell label {
+    font-size: 14px;
+    color: #2B2B2B;
+    font-family: "League Spartan";
+}
