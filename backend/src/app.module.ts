@@ -42,6 +42,9 @@ import { HelpcenterController } from './endpoints/helpcenter/helpcenter.controll
 import { HelpcenterService } from './endpoints/helpcenter/helpcenter.service';
 import { EmailService } from './endpoints/helpcenter/email.service';
 import { HelpCenterSchema, HelpCenter } from './endpoints/schemas/help-center.schema';
+import { AssetDraft, AssetDraftSchema } from './endpoints/schemas/asset-draft.schema';
+import { AssetDraftController } from './endpoints/asset-draft/asset-draft.controller';
+import { AssetDraftService } from './endpoints/asset-draft/asset-draft.service';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -53,6 +56,7 @@ const mongoURI = process.env.MONGO_URL;
       { name: Contract.name, schema: ContractSchema },
       { name: Binding.name, schema: BindingSchema },
       { name: HelpCenter.name, schema: HelpCenterSchema },
+      { name: AssetDraft.name, schema: AssetDraftSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -69,7 +73,8 @@ const mongoURI = process.env.MONGO_URL;
     FileController,
     ContractController,
     BindingController,
-    HelpcenterController
+    HelpcenterController,
+    AssetDraftController
   ],
   providers: [
     AppService,
@@ -81,7 +86,8 @@ const mongoURI = process.env.MONGO_URL;
     ContractService,
     BindingService,
     HelpcenterService,
-    EmailService
+    EmailService,
+    AssetDraftService
   ],
 })
 export class AppModule {}
