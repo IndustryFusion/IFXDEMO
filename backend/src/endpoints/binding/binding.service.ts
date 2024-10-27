@@ -29,6 +29,12 @@ export class BindingService {
       if(!contractData.length) {
         throw new Error("No contract found with the provided consumer company ifric id");
       }
+
+      const checkResponse = await this.bindingModel.find({asset_ifric_id: data.asset_ifric_id, contract_id: contractData[0]._id})
+      if(checkResponse.length) {
+        throw new Error("Binding for selected asset already exist for the selected contract");
+      }
+      
       const bindingData = new this.bindingModel({
         contract_id: contractData[0]._id,
         contract_binding_ifric_id: binding_ifric_id,
