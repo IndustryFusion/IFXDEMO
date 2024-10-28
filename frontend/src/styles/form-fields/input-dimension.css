@@ -1,0 +1,31 @@
+.custom_input_wrapper{
+    height: 36px;
+    background-color: #F3F3F5;
+    position: relative;
+    border-radius: 8px;
+    font-family: "league Spartan";
+}
+.custom_input_wrapper.dimension_input{
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-wrap: nowrap
+}
+.custom_input_wrapper.dimension_input input{
+    height: 23px;
+    background-color: transparent;
+    border-radius: 6px;
+    width: fit-content;
+    min-width: 32px;
+    max-width: 70px;
+    color: #2b2b2b;
+    font-family: "League Spartan";
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+.custom_input_wrapper.dimension_input input:focus{
+    background-color: white;
+}

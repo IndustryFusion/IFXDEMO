@@ -1,0 +1,159 @@
+.translation_button {
+    height: 30px;
+    width: 30px;
+    background-color: white;
+    padding: 4px;
+    border-radius: 4px;
+    border: none;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.translation_remove_button {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    padding: 0px 5px;
+    align-self: center;
+    display: grid;
+    place-items: center;
+}
+
+.translation_remove_button:disabled{
+    opacity: 50%;
+}
+
+.add_translation_button {
+    color: #7027f0;
+    padding: 0px;
+    background-color: transparent;
+    font-family: "League Spartan";
+    font-weight: 500;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    border: none;
+    box-shadow: none;
+    margin-top: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.add_translation_button img {
+    margin-top: -3px;
+}
+
+.translation_count {
+    height: 14px;
+    width: 14px;
+    display: grid;
+    place-items: center;
+    background-color: #3874C9;
+    border-radius: 50%;
+    color: white;
+    font-family: "League Spartan";
+    font-weight: 500;
+    font-size: 10px;
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    padding-top: 2px;
+}
+
+.translation_text_area {
+    border: none;
+    resize: vertical;
+    width: 100%;
+    min-height: 36px;
+    background-color: white;
+    outline: none;
+    font-family: "League Spartan";
+    padding: 12px;
+    font-size: 16px;
+    color: #2b2b2b;
+    line-height: 1.1;
+    max-height: 300px;
+}
+
+.translation_dropdown {
+    padding: 14px;
+    box-shadow: none;
+}
+
+.translation_dropdown.p-dropdown .p-dropdown-label {
+    padding: 0px;
+    border-radius: 0px;
+}
+
+.translation_dropdown.p-dropdown .p-dropdown-label.p-inputtext.p-placeholder {
+    color: #6c757d;
+}
+
+.translation_dropdown.p-dropdown .p-dropdown-label.p-inputtext:not(.p-placeholder) {
+    color: #2b2b2b;
+}
+
+.translation_default_button {
+    background-color: white;
+    padding: 5px 10px;
+    color: #2b2b2b;
+    font-family: "League Spartan";
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.translation_default_button input {
+    display: hidden;
+    visibility: hidden;
+}
+
+.translation_default_button:has(input:checked) {
+    background-color: #3874C9;
+    color: white;
+}
+
+.translation_row {
+    display: grid;
+    grid-template-columns: 100px 68px 1fr 30px;
+    gap: 2px;
+    border-radius: 8px;
+    border: 2px solid #E7EAEE;
+    align-items: stretch;
+    background-color: #f3f3f5;
+    overflow: hidden;
+}
+
+.translation_modal {
+    background-color: #f9fafb;
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.translation_dropdown_panel {
+    box-shadow: 0px 2px 6px 0px #00000020;
+    border: none;
+    border-radius: 12px;
+}
+
+.translation_dropdown_panel .p-dropdown-item {
+    border-radius: 6px;
+    color: #2b2b2b;
+    padding: 8px 12px;
+}
+
+.translation_dropdown_panel .p-dropdown-item.p-highlight {
+    background-color: rgba(56, 116, 201, 0.2);
+    color: #2b2b2b;
+}
+
+.language_dialog_footer{
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}

@@ -8,24 +8,24 @@ type FileUploaderMultipleProps = {
 };
 
 export default function FileUploaderMultiple({ onFileSelect, accept }: FileUploaderMultipleProps) {
-    const [files, setFiles] = useState<File[]>([]);  // Updated to hold multiple files
+    const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files) {
-            const selectedFiles = Array.from(event.target.files);  // Convert FileList to array
-            const updatedFiles = [...files, ...selectedFiles];  // Append new files to the existing state
+            const selectedFiles = Array.from(event.target.files);
+            const updatedFiles = [...files, ...selectedFiles];
             setFiles(updatedFiles);
-            onFileSelect(updatedFiles);  // Pass the updated array of files
+            onFileSelect(updatedFiles);
         }
     };
 
     const handleDelete = (index: number) => {
-        const updatedFiles = files.filter((_, i) => i !== index);  // Remove the specific file by index
+        const updatedFiles = files.filter((_, i) => i !== index);
         setFiles(updatedFiles);
-        onFileSelect(updatedFiles.length > 0 ? updatedFiles : null);  // Pass updated files or null if empty
+        onFileSelect(updatedFiles.length > 0 ? updatedFiles : null);
         if (updatedFiles.length === 0 && fileInputRef.current) {
-            fileInputRef.current.value = '';  // Clear the input when no files remain
+            fileInputRef.current.value = '';
         }
     };
 
@@ -39,9 +39,9 @@ export default function FileUploaderMultiple({ onFileSelect, accept }: FileUploa
         <div className="file_uploader_small">
             <div className="uploaded_files_wrapper">
                 {files.map((file, index) => (
-                    <div key={index} className="uploaded_file_chip" onClick={() => handleDelete(index)}>
+                    <div key={index} className="uploaded_file_chip">
                         <div>{file.name}</div>
-                        <Image src="/form_icons/close_icon.svg" width={16} height={16} alt="cancel_icon" />
+                        <Image src="/form_icons/close_icon.svg" width={16} height={16} alt="cancel_icon" onClick={() => handleDelete(index)}/>
                     </div>
                 ))}
                 <div className="upload_button" onClick={handleUploadClick} tabIndex={0}>

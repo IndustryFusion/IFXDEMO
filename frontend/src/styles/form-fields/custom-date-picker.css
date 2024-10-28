@@ -22,3 +22,26 @@
 .custom_calendar.p-inputwrapper-focus .p-inputtext{
     background-color: transparent;
 }
+.custom_calendar_panel{
+    font-family: "League Spartan";
+    box-shadow: 0px 2px 6px 0px #00000020;
+    border: none;
+    border-radius: 12px;
+}
+.custom_calendar_panel .p-datepicker-header{
+    padding: 8px 10px;
+    background-color: white;
+}
+.custom_calendar_panel .p-datepicker-header button{
+    font-family: "League Spartan";
+}
+.custom_calendar_panel .p-datepicker-header button:hover{
+    color: #3874C9;
+    background-color: #f3f3f5;
+}
+.custom_calendar_panel :focus{
+    box-shadow: none
+}
+.custom_calendar_panel .p-datepicker-calendar-container .p-highlight{
+    background-color: #3874C9
+}

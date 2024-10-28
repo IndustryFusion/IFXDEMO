@@ -1,4 +1,4 @@
-.upload_button{
+.upload_button {
     height: 24px;
     width: 24px;
     background-color: white;
@@ -10,7 +10,8 @@
     color: #2b2b2b;
     filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
 }
-.icon_button{
+
+.icon_button {
     padding: 0;
     outline: 0;
     border: 0;
@@ -18,7 +19,8 @@
     display: grid;
     place-items: center;
 }
-.uploaded_file_chip{
+
+.uploaded_file_chip {
     display: flex;
     align-items: center;
     border-radius: 6px;
@@ -27,29 +29,33 @@
     padding: 4px 8px;
     gap: 12px;
     background-color: rgba(56, 116, 201, 0.2);
-    width: fit-content; 
+    width: fit-content;
 }
-.uploaded_file_chip div{
- white-space: nowrap;
- max-width: 300px;
- overflow: hidden;
- text-overflow: ellipsis;
+
+.uploaded_file_chip div {
+    white-space: nowrap;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-.uploaded_file_chip img{
+
+.uploaded_file_chip img {
     cursor: pointer;
 }
-.file_uploader_small{
+
+.file_uploader_small {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.uploaded_file_cover{
+.uploaded_file_cover {
     display: flex;
     align-items: stretch;
     gap: 6px;
 }
-.tag_input{
+
+.tag_input {
     border: none;
     outline: none;
     font-family: inherit;
@@ -57,10 +63,12 @@
     background-color: white;
     padding-left: 10px;
 }
-.tag_group_wrapper:has(.tag_input:focus){
+
+.tag_group_wrapper:has(.tag_input:focus) {
     box-shadow: 0px 0px 0px 1px #00000015
 }
-.tag_group_wrapper{
+
+.tag_group_wrapper {
     display: flex;
     align-items: stretch;
     gap: 4px;
@@ -74,8 +82,9 @@
     filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
 }
 
-.uploaded_file_wrapper, .uploaded_files_wrapper{
-    display:flex;
-    gap:8px;
-    flex-wrap: wrap;
+.uploaded_files_wrapper, .uploaded_file_wrapper {
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    padding-left: 10px;
 }

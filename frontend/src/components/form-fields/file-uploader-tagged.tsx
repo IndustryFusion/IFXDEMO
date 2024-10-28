@@ -56,9 +56,9 @@ export default function FileUploaderTagged({ onFileSelect, accept }: FileUploade
             <div className="uploaded_file_wrapper">
                 {files.map((file) => (
                         <div key={file.name} className="uploaded_file_cover">
-                            <div className="uploaded_file_chip" onClick={() => handleDelete(file)}>
+                            <div className="uploaded_file_chip">
                                 <div>{file.name}</div>
-                                <Image src="/form_icons/close_icon.svg" width={16} height={16} alt="cancel_icon" />
+                                <Image src="/form_icons/close_icon.svg" width={16} height={16} alt="cancel_icon" onClick={() => handleDelete(file)}/>
                             </div>
                             <div className="tag_group_wrapper">
                                 {showTagInput[file.name] && (
@@ -91,7 +91,7 @@ export default function FileUploaderTagged({ onFileSelect, accept }: FileUploade
                 onChange={handleFileChange}
                 style={{ display: 'none' }}
                 accept={accept}
-                multiple  // Allow multiple files to be selected
+                multiple
             />
         </div>
     );

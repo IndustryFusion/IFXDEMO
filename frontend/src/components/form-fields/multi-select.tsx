@@ -1,29 +1,34 @@
-import { Chips } from "primereact/chips";
 import "../../styles/form-fields/multi-select.css";
-import { useState } from "react";
-import Image from "next/image";
+import { MultiSelect } from "primereact/multiselect";
 
-type MultiSelectProps = {
-    value: string[] | undefined;
+type MultiSelectElementProps = {
+    value: string[];
     placeholder: string;
+    options: { label: string; value: string }[];
     onChange: (value: string[]) => void;
 };
 
-export default function MultiSelect({ value, placeholder, onChange }: MultiSelectProps) {
-    const [selectedValues, setSelectedValues] = useState<string[] | undefined>(undefined);
+export default function MultiSelectElement({
+    value = [],
+    options,
+    placeholder,
+    onChange,
+}: MultiSelectElementProps) {
 
     const handleChipsChange = (e: any) => {
-        setSelectedValues(e.value);
-        onChange(e.value); 
+        onChange(e.value || []);
     };
 
     return (
         <div className="custom_multiselect_wrapper">
-            <Chips
-                value={selectedValues}
+            <MultiSelect
+                value={value}
                 onChange={handleChipsChange}
                 placeholder={placeholder}
-                className="custom_multi_select_field"
+                options={options}
+                display="chip"
+                className="custom_multiselect"
+                panelClassName="custom_multiselect_panel"
             />
         </div>
     );

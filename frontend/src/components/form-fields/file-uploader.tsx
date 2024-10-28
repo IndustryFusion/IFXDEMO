@@ -35,9 +35,9 @@ export default function FileUploaderSmall({ onFileSelect, accept }: FileUploader
         <div className="file_uploader_small">
             <div>
                 {file && (
-                    <div className="uploaded_file_chip" onClick={handleDelete}>
+                    <div className="uploaded_file_chip">
                         <div>{file.name}</div>
-                        <Image src="/form_icons/close_icon.svg" width={16} height={16} alt='cancel_icon' />
+                        <Image src="/form_icons/close_icon.svg" width={16} height={16} alt='cancel_icon' onClick={handleDelete}/>
                     </div>
                 )}
             </div>

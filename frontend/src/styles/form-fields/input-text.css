@@ -1,0 +1,53 @@
+.custom_input_wrapper {
+    height: 36px;
+    background-color: #F3F3F5;
+    position: relative;
+    border-radius: 8px;
+    font-family: inherit;
+    width: 100%;
+}
+
+.translation_field_wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.custom_input {
+    height: 100%;
+    width: 100%;
+    background-color: white;
+    padding: 0px 68px 0px 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    font-family: "League Spartan";
+    color: #2b2b2b;
+}
+
+.custom_input:focus {
+    background-color: transparent;
+}
+
+.custom_input_reset,
+.custom_input_save {
+    padding: 4px;
+    background-color: White;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+}
+
+.custom_input_actions {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
