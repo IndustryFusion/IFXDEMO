@@ -32,8 +32,11 @@ export class BindingService {
 
       const checkResponse = await this.bindingModel.find({asset_ifric_id: data.asset_ifric_id, contract_id: contractData[0]._id})
       if(checkResponse.length) {
-        throw new Error("Binding for selected asset already exist for the selected contract");
-      }
+        return {
+          status: 409,
+          message: "Binding for selected asset already exist for the selected contract"
+        }
+      } 
       
       const bindingData = new this.bindingModel({
         contract_id: contractData[0]._id,
