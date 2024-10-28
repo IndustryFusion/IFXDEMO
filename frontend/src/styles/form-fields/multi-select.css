@@ -1,12 +1,18 @@
-.custom_multi_select_field, .custom_multi_select_field .p-inputtext, .custom_multi_select_field input{
-    font-family: inherit;
+.custom_multiselect_wrapper {
+    width: 100%;
+    font-family: "League Spartan"
 }
-.custom_multi_select_field .p-focus, .custom_multi_select_field, .custom_multi_select_field .p-inputtext{
-    box-shadow: none;
+
+.custom_multiselect.p-multiselect {
     border: none;
+    box-shadow: none;
     outline: none;
+    font-family: inherit;
+    width: 100%;
+
 }
-.custom_multi_select_field .p-chips-token.p-highlight{
+
+.custom_multiselect .p-multiselect-token {
     background-color: rgba(56, 116, 201, 0.2);
     color: #2b2b2b;
     border-radius: 6px;
@@ -14,8 +20,67 @@
     font-size: 16px;
     font-weight: 500;
 }
-.custom_multi_select_field .p-chips-token.p-highlight svg{
+
+.custom_multiselect .p-multiselect-token svg {
     width: 14.5px;
     height: 14.5px;
     color: #5F5F5F;
+}
+
+.custom_multiselect .p-multiselect-trigger {
+    display: none;
+}
+
+.custom_multiselect .p-multiselect-label {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+}
+
+.custom_multiselect_panel {
+    box-shadow: 0px 2px 6px 0px #00000020;
+    border: none;
+    border-radius: 12px;
+    font-family: "League Spartan";
+}
+
+.custom_multiselect_panel .p-multiselect-header {
+    background-color: white;
+    padding: 8px 16px;
+}
+
+.custom_multiselect_panel ul {
+    font-family: inherit;
+}
+
+.custom_multiselect_panel.p-multiselect-panel .p-multiselect-items .p-multiselect-item {
+    box-shadow: none;
+}
+
+.custom_multiselect_panel.p-multiselect-panel .p-multiselect-items .p-multiselect-item.p-highlight {
+    background-color: rgba(56, 116, 201, 0.2);
+    color: #2b2b2b;
+}
+
+.custom_multiselect_panel .p-dropdown-item {
+    border-radius: 6px;
+    color: #2b2b2b;
+}
+
+.custom_multiselect_panel.p-multiselect-panel .p-checkbox-box.p-highlight {
+    border-color: #3874C9;
+    background-color: #3874C9;
+    box-shadow: none;
+
+}
+.custom_multiselect_panel.p-multiselect-panel .p-checkbox-box.p-focus{
+    box-shadow: none;
+}
+
+.custom_multiselect_panel.p-multiselect-panel .p-checkbox-box.p-highlight svg {
+    color: white;
+}
+
+.custom_multiselect_panel.p-multiselect-panel .p-multiselect-items .p-multiselect-item:not(.p-highlight):not(.p-disabled):hover {
+    background-color: #f3f3f5;
 }

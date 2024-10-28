@@ -1,0 +1,21 @@
+.custom_button_primary{
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: "League Spartan";
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    box-shadow: none;
+}
+.custom_button_primary svg{
+    margin-top: -3px;
+    width: 16px;
+    height: 16px;
+    color: inherit;
+}
+.custom_button_primary:hover, .custom_button_primary:focus{
+    filter: brightness(93%)
+}

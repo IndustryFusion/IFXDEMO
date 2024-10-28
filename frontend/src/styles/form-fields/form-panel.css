@@ -1,7 +1,7 @@
 .form_group_panel {
     font-family: "League Spartan";
 }
-.form_group_panel .p-panel-content{
+.form_group_panel.p-panel .p-panel-content{
     padding: 12px 0px 0px 0px;
     margin: 0;
     border: none;
@@ -12,7 +12,7 @@
     gap: 16px;
 }
 
-.form_group_panel .panel_content{
+.form_group_panel  .panel_content{
     border: 1px solid #E6E6E6;
     border-radius: 12px;
     padding: 14px 16px;

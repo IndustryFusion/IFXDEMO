@@ -3,12 +3,9 @@ import { useState } from "react";
 import "../../styles/form-fields/custom-switch.css";
 
 export default function SwitchElement() {
-    // State to manage switch value
     const [checked, setChecked] = useState(false);
-
-    // Function to handle switch change
     const handleSwitchChange = (e: any) => {
-        setChecked(e.value); // Update the state with the switch value
+        setChecked(e.value);
     };
 
     return (

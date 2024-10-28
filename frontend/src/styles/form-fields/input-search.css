@@ -1,0 +1,88 @@
+.custom_input_wrapper{
+    height: 36px;
+    background-color: #F3F3F5;
+    position: relative;
+    border-radius: 8px;
+    font-family: inherit;
+}
+.custom_input_wrapper.fit_content{
+    width: fit-content;
+}
+.search_dropdown{
+    height: 100%;
+    width: 100%;
+    background-color: white;
+    padding: 3px 65px 3px 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+}
+.search_dropdown .p-placeholder{
+    color: #6c757d;
+}
+.search_dropdown .p-dropdown-label.p-inputtext:not(.p-placeholder){
+    color: #2b2b2b;
+}
+.search_dropdown svg{
+    height: 24px;
+    width: 24px;
+    background-color: white;
+    padding: 6px;
+    font-size: 16px;
+    border-radius: 4px;
+    top: 14px;
+    right: 42px;
+    color: #2b2b2b;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+}
+.search_dropdown.p-focus, .search_dropdown.p-inputwrapper-focus{
+    outline: none;
+    box-shadow: none;
+    background-color: transparent;
+}
+.custom_search_button{
+    height: 24px;
+    width: 24px;
+    background-color: white;
+    padding: 4px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: none;
+    font-family: inherit;
+    color: #2b2b2b;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.custom_search_panel {
+    box-shadow: 0px 2px 6px 0px #00000020;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.custom_search_panel .p-dropdown-item{
+    border-radius: 6px;
+    color: #2b2b2b;
+}
+.custom_search_panel .p-dropdown-item.p-highlight{
+    background-color: rgba(56, 116, 201, 0.2);
+    color: #2b2b2b;
+}
+.custom_search_panel .p-dropdown-header{
+    padding: 8px 10px 8px 10px;
+    background-color: transparent;
+}
+
+.custom_search_panel .p-dropdown-header input{
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    box-shadow: none;
+}
+.custom_search_panel .p-dropdown-header input:focus{
+    box-shadow: 0px 0px 0px 1px #00000015;
+}
