@@ -33,6 +33,7 @@ import RenderField from '@/components/render-field/render-asset-fields';
 import { FileLoadingState, Property, Schema } from '@/interfaces/assetTypes';
 import { ListBox } from 'primereact/listbox';
 import '@/styles/create-form.css'; 
+import DraftDialog from '@/components/draft-dialog';
 dotenv.config();
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
@@ -52,6 +53,8 @@ const CreateAssetForm: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [currentTemplateType, setCurrentTemplateType] = useState<string | null>(null);
   const { t } = useTranslation(['button', 'asset']);
+  const [draftDialog, setDraftDialog] = useState(false);
+  const [draftData, setDraftData] = useState({});
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
 
   useEffect(() => {
@@ -67,6 +70,25 @@ const CreateAssetForm: React.FC = () => {
       }
     }
   }, [templates]);
+
+  useEffect(() => {
+    const handleRouteChange = (url) => {
+      // Check if formData has non-empty values and the target route is different
+      const hasFormData = Object.values(formData).some(value => value != null && value !== "");
+      if (hasFormData && url !== router.asPath) {
+        setDraftDialog(true);
+        router.events.emit('routeChangeError');
+        throw 'Route change aborted due to unsaved changes';
+      }
+    };
+
+    // Listen to route changes
+    router.events.on('routeChangeStart', handleRouteChange);
+    // Cleanup the event listener on component unmount
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChange);
+    };
+  }, [formData, router]);
 
   const setTemplateData = (template: any) => {
     if (template.parsedData) {
@@ -110,6 +132,8 @@ const CreateAssetForm: React.FC = () => {
 
     setFilterOptions(newFilterOptions);
   };
+
+
 
   if (!schema) return <div>Loading...</div>;
 
@@ -239,7 +263,6 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                           currentTemplateType,
                           assetCategory,
                           selectedNode.data.id
-                          
                         )
                       }
                     >
@@ -294,6 +317,16 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
             </div>
           </div>
         </div>
+        {
+          <DraftDialog 
+          draftDialog={draftDialog}
+          setDraftDialog={setDraftDialog}
+          draftValue = {draftData}
+          formValues ={formData}
+          setDraftData={setDraftData}
+          currentTemplateType={currentTemplateType}
+          />
+        }
       </div>
       <Footer />
     </BlockUI>
