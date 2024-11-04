@@ -295,7 +295,7 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                           outlined
                           className='mr-2'
                           type='button'
-                          onClick={(e) => handleReset(e, formData, setFormData, schema, uploadedFileKeys, setFileUploadKey, toast)}
+                          onClick={(e) => router.push("/asset-overview")}
                         />
                         <Button
                           severity='secondary'
