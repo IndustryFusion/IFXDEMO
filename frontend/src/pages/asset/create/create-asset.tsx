@@ -76,24 +76,21 @@ const CreateAssetForm: React.FC = () => {
   console.log("formData here", formData);
 
   useEffect(() => {
-    const handleRouteChange = (url) => {
-      // Check if formData has non-empty values and the target route is different
-      const hasFormData = Object.values(formData).some(value => value != null && value !== "");
-   
+
+    const handleRouteChange = (url:string) => {    
+      const hasFormData = Object.values(formData).some(value => value != null && value !== "");  
+      
       if (hasFormData && !draftCreated &&  url !== router.asPath && !submitFlag && templateSelected) {
         setDraftDialog(true);
         router.events.emit('routeChangeError');
         throw 'Route change aborted due to unsaved changes';
       }
     };
-
     // Listen to route changes
-    router.events.on('routeChangeStart', handleRouteChange);
-  
+    router.events.on('routeChangeStart', handleRouteChange); 
     // Cleanup the event listener on component unmount
     return () => {
       router.events.off('routeChangeStart', handleRouteChange);
- 
     };
   }, [formData, router, draftCreated, templateSelected]);
 
