@@ -194,7 +194,7 @@ export class AssetService {
       });
 
       const result = [];
-      for (let i = 0; i < filteredIds.length; i++) {
+      for (let i = filteredIds.length - 1; i >= 0; i--) {
         try {
           const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${filteredIds[i]}`, { headers });
           result.push(response.data);

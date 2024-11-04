@@ -53,7 +53,7 @@ export class ContractService {
 
   async findAll(company_ifric_id: string) {
     try {
-      return await this.contractModel.find({data_consumer_company_ifric_id: company_ifric_id});
+      return await this.contractModel.find({data_consumer_company_ifric_id: company_ifric_id}).sort({"meta_data.created_at": -1});
     } catch(err) {
       throw new NotFoundException(`Failed to fetch all contracts: ${err.message}`);
     }
