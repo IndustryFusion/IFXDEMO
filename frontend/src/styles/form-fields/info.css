@@ -33,4 +33,5 @@
 .custom_tooltip{
     filter: drop-shadow(0px 2px 6px #00000025);
     max-width: 250px;
+    font-size: 14px;
 }

@@ -36,7 +36,8 @@ export default function FileUploaderTagged({ onFileSelect, accept }: FileUploade
         }
     };
 
-    const handleTagClick = (file: File) => {
+    const handleTagClick = (file: File, event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+        event.preventDefault();
         setShowTagInput((prev) => ({
             ...prev,
             [file.name]: !prev[file.name],
@@ -70,7 +71,7 @@ export default function FileUploaderTagged({ onFileSelect, accept }: FileUploade
                                         placeholder="Enter metadata"
                                     />
                                 )}
-                                <button className="icon_button" onClick={() => handleTagClick(file)}>
+                                <button className="icon_button" onClick={(e) => handleTagClick(file, e)}>
                                     {showTagInput[file.name] ? (
                                         <Image src="/form_icons/save_icon.svg" width={16} height={16} alt="save_icon" />
                                     ) : (
