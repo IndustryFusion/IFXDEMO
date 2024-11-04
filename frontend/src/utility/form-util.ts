@@ -73,17 +73,16 @@ export const handleUpload = async (
 
 
 export const handleDraftSave =async(
-  draftData :any,
   API_URL: string | undefined,
   toast: RefObject<Toast>,
   setDraftDialog:Dispatch<SetStateAction<boolean>>,
   formData:any,
-  setDraftData:any,
+  setDraftCreated:Dispatch<SetStateAction<boolean>>,
   currentTemplateType:string | null
 )=>{
 
   console.log("formData here",formData);
-  
+  let draftData ;
   const nonEmptyValues = Object.fromEntries(
     Object.entries(formData).filter(([key, value]) => value != null && value !== "")
    );
@@ -94,12 +93,12 @@ export const handleDraftSave =async(
 
   if(hasNonEmptyValue(formData)){
     console.log("nonEmptyValues", nonEmptyValues);
-    const draftData = {
+    draftData = {
       type: currentTemplateType, 
       company_ifric_id:  await getCompanyIfricId(),
       properties: { ...nonEmptyValues}
     }
-    setDraftData(draftData)
+   
     setDraftDialog(true);
   }
 try{
@@ -113,7 +112,8 @@ try{
         console.log("response here for draft", response?.data);
         if(response?.data){
           showToast(toast, "success", "Success", "Draft created successfully");
-          setDraftDialog(false)
+          setDraftDialog(false);
+          setDraftCreated(true);
         }else{
           showToast(toast, "error", "Error",response?.data?.message );
         }     

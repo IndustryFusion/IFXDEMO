@@ -54,7 +54,7 @@ const CreateAssetForm: React.FC = () => {
   const [currentTemplateType, setCurrentTemplateType] = useState<string | null>(null);
   const { t } = useTranslation(['button', 'asset']);
   const [draftDialog, setDraftDialog] = useState(false);
-  const [draftData, setDraftData] = useState({});
+  const [draftCreated, setDraftCreated] = useState(false);
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
 
   useEffect(() => {
@@ -75,20 +75,20 @@ const CreateAssetForm: React.FC = () => {
     const handleRouteChange = (url) => {
       // Check if formData has non-empty values and the target route is different
       const hasFormData = Object.values(formData).some(value => value != null && value !== "");
-      if (hasFormData && url !== router.asPath) {
+      if (hasFormData && !draftCreated &&  url !== router.asPath) {
         setDraftDialog(true);
         router.events.emit('routeChangeError');
         throw 'Route change aborted due to unsaved changes';
       }
     };
-
     // Listen to route changes
     router.events.on('routeChangeStart', handleRouteChange);
     // Cleanup the event listener on component unmount
     return () => {
       router.events.off('routeChangeStart', handleRouteChange);
     };
-  }, [formData, router]);
+  }, [formData, router, draftCreated]);
+
 
   const setTemplateData = (template: any) => {
     if (template.parsedData) {
@@ -321,9 +321,8 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
           <DraftDialog 
           draftDialog={draftDialog}
           setDraftDialog={setDraftDialog}
-          draftValue = {draftData}
           formValues ={formData}
-          setDraftData={setDraftData}
+          setDraftCreated={setDraftCreated}
           currentTemplateType={currentTemplateType}
           />
         }

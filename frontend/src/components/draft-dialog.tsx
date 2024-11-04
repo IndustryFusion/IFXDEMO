@@ -7,14 +7,13 @@ import React,{Dispatch,SetStateAction, useRef } from 'react';
 interface draftDialogProps {
     draftDialog: boolean;
     setDraftDialog: Dispatch<SetStateAction<boolean>>;
-    draftValue : any;
     formValues:any;
-    setDraftData:any;
+    setDraftCreated:Dispatch<SetStateAction<boolean>>;
     currentTemplateType:string | null;
   }
 
-const DraftDialog:React.FC<draftDialogProps>  = ({draftDialog, setDraftDialog, draftValue,
-    formValues, setDraftData,currentTemplateType })=> {
+const DraftDialog:React.FC<draftDialogProps>  = ({draftDialog, setDraftDialog, 
+    formValues,setDraftCreated, currentTemplateType })=> {
     const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
     const toast = useRef<Toast>(null);
     const header = () => <h4 className="m-0">Confirm Draft</h4>;
@@ -28,7 +27,7 @@ const DraftDialog:React.FC<draftDialogProps>  = ({draftDialog, setDraftDialog, d
         />
         <Button
         className="action-btn-save"
-        label="Save" onClick={() => handleDraftSave(draftValue,API_URL,toast,setDraftDialog ,formValues,setDraftData,currentTemplateType)} autoFocus />
+        label="Save" onClick={() => handleDraftSave(API_URL,toast,setDraftDialog ,formValues,setDraftCreated,currentTemplateType)} autoFocus />
       </div>
     );
 
@@ -42,7 +41,7 @@ const DraftDialog:React.FC<draftDialogProps>  = ({draftDialog, setDraftDialog, d
             header={header}
             footer={footerContent}   
           >
-            <div className="mb-4 mt-5">
+            <div className="mb-4 mt-5 draft-text">
             Do you want to save it in the drafts.
             </div>
           </Dialog>

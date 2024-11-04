@@ -170,6 +170,9 @@
   height: calc(100vh - 75px);
   /* overflow: auto; */
 }
+.draft-text{
+  font-family: "League Spartan", sans-serif;
+}
 
 .form-container {
   width: 80%;
