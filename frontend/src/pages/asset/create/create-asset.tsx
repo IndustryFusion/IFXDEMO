@@ -56,6 +56,7 @@ const CreateAssetForm: React.FC = () => {
   const [draftDialog, setDraftDialog] = useState(false);
   const [draftCreated, setDraftCreated] = useState(false);
   const [selectedNode, setSelectedNode] = useState<{ type: 'template' | 'modelObject'; data: any } | null>(null);
+  const [submitFlag, setSubmitFlag] = useState(false);
 
   useEffect(() => {
     dispatch(fetchTemplates());
@@ -71,21 +72,40 @@ const CreateAssetForm: React.FC = () => {
     }
   }, [templates]);
 
+  console.log("formData here", formData);
+
   useEffect(() => {
     const handleRouteChange = (url) => {
       // Check if formData has non-empty values and the target route is different
+      console.log("formData here", formData);
+      
       const hasFormData = Object.values(formData).some(value => value != null && value !== "");
-      if (hasFormData && !draftCreated &&  url !== router.asPath) {
+      console.log("hasFormData", hasFormData);
+      
+      if (hasFormData && !draftCreated &&  url !== router.asPath && !submitFlag) {
+        console.log("is coming here in this router");
         setDraftDialog(true);
         router.events.emit('routeChangeError');
         throw 'Route change aborted due to unsaved changes';
       }
     };
+
+    const beforeUnloadHandler = (event) => {
+      event.preventDefault();
+      const hasFormData = Object.values(formData).some(value => value != null && value !== "");
+      if (hasFormData && !draftCreated) {
+        setDraftDialog(true);    
+      }
+    };
+
     // Listen to route changes
     router.events.on('routeChangeStart', handleRouteChange);
+    window.addEventListener('beforeunload', beforeUnloadHandler);
+
     // Cleanup the event listener on component unmount
     return () => {
       router.events.off('routeChangeStart', handleRouteChange);
+      window.removeEventListener('beforeunload', beforeUnloadHandler);
     };
   }, [formData, router, draftCreated]);
 
@@ -254,6 +274,8 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                   <div className='mb-5'>
                     <form
                       onSubmit={(e) =>
+                      {
+                        setSubmitFlag(true)
                         handleSubmit(
                           e,
                           formData,
@@ -264,6 +286,8 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                           assetCategory,
                           selectedNode.data.id
                         )
+                      }
+                       
                       }
                     >
                       <div>
