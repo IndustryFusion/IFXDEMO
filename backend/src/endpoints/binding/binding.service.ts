@@ -62,7 +62,7 @@ export class BindingService {
 
   async findAll(company_ifric_id: string) {
     try {
-      return await this.bindingModel.find({data_provider_company_ifric_id: company_ifric_id});
+      return await this.bindingModel.find({data_provider_company_ifric_id: company_ifric_id}).sort({"meta_data.created_at": -1});
     } catch(err) {
       throw new InternalServerErrorException(`Failed to find all binding: ${err.message}`);
     }
