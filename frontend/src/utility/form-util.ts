@@ -1,7 +1,7 @@
 import moment from "moment";
 import axios from "axios";
 import { Schema } from "@/interfaces/assetTypes";
-import { RefObject } from "react";
+import { Dispatch, RefObject, SetStateAction } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
 import {getCompanyIfricId} from "@/utility/asset";
@@ -71,6 +71,67 @@ export const handleUpload = async (
   }
 };
 
+
+export const handleDraftSave =async(
+  API_URL: string | undefined,
+  toast: RefObject<Toast>,
+  setDraftDialog:Dispatch<SetStateAction<boolean>>,
+  formData:any,
+  setDraftCreated:Dispatch<SetStateAction<boolean>>,
+  currentTemplateType:string | null
+)=>{
+
+  console.log("formData here",formData);
+  let draftData ;
+  const nonEmptyValues = Object.fromEntries(
+    Object.entries(formData).filter(([key, value]) => value != null && value !== "")
+   );
+   function hasNonEmptyValue(obj) {
+    return Object.values(obj).some(value => value !== "");
+    }
+  
+
+  if(hasNonEmptyValue(formData)){
+    console.log("nonEmptyValues", nonEmptyValues);
+    draftData = {
+      type: currentTemplateType, 
+      company_ifric_id:  await getCompanyIfricId(),
+      properties: { ...nonEmptyValues}
+    }
+   
+    setDraftDialog(true);
+  }
+try{
+  const response = await api.post(`${API_URL}/asset-draft`, draftData, {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          withCredentials: true,
+        })
+        console.log("response here for draft", response?.data);
+        if(response?.data){
+          showToast(toast, "success", "Success", "Draft created successfully");
+          setDraftDialog(false);
+          setDraftCreated(true);
+        }else{
+          showToast(toast, "error", "Error",response?.data?.message );
+        }     
+}catch (error: any) {
+      if (axios.isAxiosError(error)) {
+        console.error("Error response:", error.response?.data);
+        if (error?.response && error?.response?.status === 401) {
+          updatePopupVisible(true);
+        } else {
+          showToast(toast, "error", "Error", error.response?.data.message);
+        }
+      } else {
+        console.error("Error:", error);
+        showToast(toast, "error", "Error", error.toString());
+      }
+    }
+}
+
 export const handleSubmit = async (
   event: React.FormEvent,
   formData: any,
@@ -79,10 +140,9 @@ export const handleSubmit = async (
   API_URL: string | undefined,
   currentTemplateType: string | null,
   assetCategory: string,
-  template_mongo_id: string // Added mongo template id parameter
+  template_mongo_id: string ,// Added mongo template id parameter
 ) => {
   event.preventDefault();
-
   if (!API_URL) {
     showToast(toast, "error", "Configuration Error", "API URL is not defined.");
     return;
@@ -90,12 +150,6 @@ export const handleSubmit = async (
 
   const productName = formData.product_name?.value || formData.product_name;
   const serialNumber = formData.asset_serial_number?.value || formData.asset_serial_number;
-
-  if (!productName || !serialNumber) {
-    showToast(toast, "error", "Validation Error", "Product Name and Serial Number are required.");
-    return;
-  }
-  
   const submissionData = {
     type: currentTemplateType, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
     company_ifric_id:  await getCompanyIfricId(),
@@ -107,6 +161,13 @@ export const handleSubmit = async (
   submissionData.properties.asset_category = assetCategory;
   submissionData.properties.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
 
+ 
+  console.log("formData in submit here", formData );
+  if (!productName || !serialNumber) {
+    showToast(toast, "error", "Validation Error", "Product Name and Serial Number are required.");
+    return;
+  }
+  
   if (currentTemplateType) {
     try {
       const response = await api.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {

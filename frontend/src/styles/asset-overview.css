@@ -792,7 +792,7 @@ svg.p-icon {
 .p-dialog-header {
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
-  border-bottom: 1px solid #e6e6e6;
+  border-bottom: 0;
 }
 .p-dialog{
   overflow: hidden;
@@ -802,6 +802,7 @@ svg.p-icon {
 .p-dialog .p-dialog-footer {
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
+  border-top: 0;
 }
 .clone-dialog .p-dialog-content {
   padding-top: 17px;

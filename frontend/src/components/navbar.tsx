@@ -168,7 +168,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
     ) {
       items.push({
         label: "PDT Overview",
-        url: "/asset-overview",
+        command: () => router.push('/asset-overview'),
       });
       if (pathParts.length === 1) {
         items[0].className = "current-page";

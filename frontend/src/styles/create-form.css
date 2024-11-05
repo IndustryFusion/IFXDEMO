@@ -168,7 +168,10 @@
   flex-direction: row;
   width: 100%;
   height: calc(100vh - 75px);
-  overflow: auto;
+  /* overflow: auto; */
+}
+.draft-text{
+  font-family: "League Spartan", sans-serif;
 }
 
 .form-container {
