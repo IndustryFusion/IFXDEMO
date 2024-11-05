@@ -239,3 +239,28 @@
   font-size: 0.8rem;
   margin-top: 0.2rem;
 }
+
+.custom-form-layout {
+  display: flex;
+  gap: 2rem;
+}
+.custom-images-sidebar {
+  flex: 0 0 25%;
+}
+.custom-cards-container {
+  flex: 1; 
+  display: flex;
+  flex-direction: column;
+  width: 100%; 
+}
+
+.custom-cards-container.full-width {
+  flex: none;
+  width: 100%; 
+}
+.p-inputtext{
+  border: none;
+}
+.create-asset-list-box.p-listbox{
+  width: 50rem;
+}
