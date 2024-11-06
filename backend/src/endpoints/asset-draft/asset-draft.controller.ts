@@ -11,6 +11,11 @@ export class AssetDraftController {
     return this.assetDraftService.create(data);
   }
 
+  @Get('get-all-draft/:company_ifric_id')
+  findAllByCompanyIfricId(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.assetDraftService.findAllByCompanyIfricId(company_ifric_id);
+  }
+
   @Get('get-draft-by-id/:id')
   findById(@Param('id') id: string) {
     return this.assetDraftService.findById(id);
