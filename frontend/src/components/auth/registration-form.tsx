@@ -224,9 +224,9 @@ function RegisterForm() {
         <div className="form_wrapper">
         <Image
             src="/sidebar/logo_expanded.svg"
-            alt="Ifric logo"
-            height={35}
-            width={160}
+            alt="IFX logo"
+            height={41}
+            width={221}
           ></Image>
           <div className="spacer-small"></div>
           <h1 className="auth_title">Get Started!</h1>

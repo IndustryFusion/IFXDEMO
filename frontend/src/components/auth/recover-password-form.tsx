@@ -167,9 +167,9 @@ function RecoverPasswordForm() {
             <div className="logo_wrapper">
             <Image
             src="/sidebar/logo_expanded.svg"
-            alt="Ifric logo"
-            height={35}
-            width={160}
+            alt="IFX logo"
+            height={41}
+            width={221}
           ></Image>
             </div>
             <div className="text-align-center">
