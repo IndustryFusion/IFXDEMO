@@ -39,6 +39,7 @@
     margin-top: 12px;
     font-size: 16px;
     cursor: pointer;
+    width: fit-content;
 }
 
 .add_translation_button img {
@@ -80,6 +81,7 @@
 .translation_dropdown {
     padding: 14px;
     box-shadow: none;
+    border-radius: 0px;
 }
 
 .translation_dropdown.p-dropdown .p-dropdown-label {

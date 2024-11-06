@@ -156,15 +156,15 @@
 }
 .switch_wrapper .p-inputswitch-slider:before {
   border-radius: 20px;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   top: 12.5px;
   left: 3px;
 }
-.switch_wrapper .p-inputswitch.p-highlight .p-inputswitch-slider {
+.switch_wrapper .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider {
   background: #138ab6 !important;
 }
-.switch_wrapper .p-inputswitch.p-highlight .p-inputswitch-slider:before {
+.switch_wrapper .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider:before{
   transform: translateX(11px);
 }
 .form_wrapper .p-inline-message {
