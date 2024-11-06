@@ -34,6 +34,9 @@ import { FileLoadingState, Property, Schema } from '@/interfaces/assetTypes';
 import { ListBox } from 'primereact/listbox';
 import '@/styles/create-form.css'; 
 import DraftDialog from '@/components/draft-dialog';
+import RenderCard from '@/components/render-field/render-card';
+import SwitchElement from '@/components/form-fields/custom-switch';
+import ContextMenuElement from '@/components/form-fields/context-menu';
 dotenv.config();
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
@@ -92,7 +95,7 @@ const CreateAssetForm: React.FC = () => {
     return () => {
       router.events.off('routeChangeStart', handleRouteChange);
     };
-  }, [formData, router, draftCreated, templateSelected]);
+  }, [formData, router, draftCreated, templateSelected, submitFlag]);
 
 
   const setTemplateData = (template: any) => {
@@ -138,17 +141,67 @@ const CreateAssetForm: React.FC = () => {
     setFilterOptions(newFilterOptions);
   };
 
+  const filterOutImageFields = (keys: string[]) => {
+    return keys.filter(key => {
+      const property = schema?.properties[key];
+      // Only filter out Product Image/Icon from regular fields
+      return !(
+        property?.type === 'object' && 
+        property?.contentMediaType?.startsWith('image/') &&
+        (property.title === 'Product Image' || 
+         property.title === 'Product Icon' ||
+         key === 'productImage' ||
+         key === 'productIcon')
+      );
+    });
+  };
 
 
   if (!schema) return <div>Loading...</div>;
 
+  // const renderCard = (title: string, keys: string[]) => {
+  //   const renderedFields = keys
+  //     .map((key) => (
+  //        <RenderField
+  //         key={key}
+  //         fieldKey={key}
+  //         property={schema?.properties[key] as Property}
+  //         formData={formData}
+  //         setFormData={setFormData}
+  //         focusedFields={focusedFields}
+  //         setFocusedFields={setFocusedFields}
+  //         fileUploadKey={fileUploadKey}
+  //         setFileLoading={setFileLoading}
+  //         fileLoading={fileLoading}
+  //         API_URL={API_URL}
+  //         toast={toast}
+  //         schema={schema}
+  //         assetCategory={assetCategory}
+  //       />
+  //     ))
+  //     .filter(Boolean);
+  //   return (
+  //     <Card title={title} className='mb-4'>
+  //       <div className='flex p-fluid grid shadow-lg'>
+  //         {renderedFields.length > 0 ? (
+  //           renderedFields
+  //         ) : (
+  //           <div className='col-12 text-center p-4'>
+  //             <p className='text-gray-500 font-italic no-data-text'>No Data Found !!</p>
+  //           </div>
+  //         )}
+  //       </div>
+  //     </Card>
+  //   );
+  // };
+
   const renderCard = (title: string, keys: string[]) => {
-    const renderedFields = keys
-      .map((key) => (
-         <RenderField
-          key={key}
-          fieldKey={key}
-          property={schema?.properties[key] as Property}
+    const filteredKeys = filterOutImageFields(keys);
+    return (
+        <RenderCard
+          title={title}
+          keys={filteredKeys}
+          schema={schema}
           formData={formData}
           setFormData={setFormData}
           focusedFields={focusedFields}
@@ -158,25 +211,11 @@ const CreateAssetForm: React.FC = () => {
           fileLoading={fileLoading}
           API_URL={API_URL}
           toast={toast}
-          schema={schema}
           assetCategory={assetCategory}
         />
-      ))
-      .filter(Boolean);
-    return (
-      <Card title={title} className='mb-4'>
-        <div className='flex p-fluid grid shadow-lg'>
-          {renderedFields.length > 0 ? (
-            renderedFields
-          ) : (
-            <div className='col-12 text-center p-4'>
-              <p className='text-gray-500 font-italic no-data-text'>No Data Found !!</p>
-            </div>
-          )}
-        </div>
-      </Card>
     );
   };
+
 
   const iffIdentifications = Object.keys(schema.properties).filter(
     (key) =>
@@ -214,11 +253,41 @@ const CreateAssetForm: React.FC = () => {
             label: `${schema.properties[key].title}: ${formData[key] || 'N/A'} ${schema.properties[key].unit || ''}`,
             value: key,
           }))}
-          className='mt-2 p-inputtext-lg'
+          className='mt-2 p-inputtext-lg create-asset-list-box'
         />
       </div>
     );
   };
+
+  const getAllImageFields = () => {
+    const allImageFields: Array<{key: string, section: string}> = [];
+    
+    if (schema?.properties) {
+      [
+        { keys: iffIdentifications, section: 'IFF Identifications' },
+        { keys: iffDocumentations, section: 'IFF Documentations' },
+        { keys: parameterKeys, section: 'IFF Parameter Fields' },
+        { keys: eclassKeys, section: 'ECLASS Fields' }
+      ].forEach(({ keys, section }) => {
+        keys.forEach(key => {
+          if (
+            schema.properties[key]?.type === 'object' && 
+            schema.properties[key]?.contentMediaType?.startsWith('image/') &&
+            (schema.properties[key].title === 'Product Image' || 
+             schema.properties[key].title === 'Product Icon' ||
+             key === 'productImage' ||
+             key === 'productIcon')
+          ) {
+            allImageFields.push({ key, section });
+          }
+        });
+      });
+    }
+    return allImageFields;
+  };
+    
+   const imageFields = getAllImageFields();
+
 
 const handleTemplateSelect = (nodeType: 'template', data: any) => {
   setSelectedNode({ type: nodeType, data });
@@ -250,12 +319,19 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
             <div className='form-container col-9'>
               {selectedNode ? (
                 <>
-                  <div>
+                  <div className="form-header-wrapper">
                     <h5 className='template-form-heading' >
                       {selectedNode?.type === 'template'
                         ? `${assetCategory} Template`
                         : `${assetCategory} Template - Model Object: ${formData.product_name || ''}`}
                     </h5>
+                    <div className="product_actions_wrapper">
+                      <div className="product_switch_group">
+                        <SwitchElement />
+                        <div className='mt-2'>Draft</div>
+                      </div>
+                      <ContextMenuElement />
+                    </div>
                   </div>
                   <div className='mb-5'>
                     <form
@@ -276,13 +352,39 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                        
                       }
                     >
-                      <div>
+                     <div className="custom-form-layout">
+                        {/* Left Side - Image Fields */}
+                        {imageFields.length > 0 && (
+                          <div className="custom-images-sidebar">
+                            {imageFields.map(({ key }) => (
+                              <div key={key} className="custom-image-container">
+                                <RenderField
+                                  fieldKey={key}
+                                  property={schema.properties[key]}
+                                  formData={formData}
+                                  setFormData={setFormData}
+                                  focusedFields={focusedFields}
+                                  setFocusedFields={setFocusedFields}
+                                  fileUploadKey={fileUploadKey}
+                                  setFileLoading={setFileLoading}
+                                  fileLoading={fileLoading}
+                                  API_URL={API_URL}
+                                  toast={toast}
+                                  schema={schema}
+                                  assetCategory={assetCategory}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Right Side - Input Fields */}
+                        <div className={`custom-cards-container ${!imageFields.length ? 'full-width' : ''}`}>
                         {renderCard('IFF Identifications', iffIdentifications)}
                         {renderCard('IFF Documentations', iffDocumentations)}
                         {renderCard('IFF Parameter Fields', parameterKeys)}
                         {renderCard('EClass Fields', eclassKeys)}
-                      </div>
-                      <div className='flex'>
+
                         <div className='p-field col-8 mt-3 flex flex-column'>
                           <label className='create-relation-label'>{t('asset:relations')}</label>
                           {filterOptions.length === 0 ? (
@@ -294,10 +396,16 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
                               {t('asset:addRelation')}
                             </label>
                           )}
-                          <ListBox options={filterOptions} optionLabel='label' className='mt-2 p-inputtext-lg' />
+                          <ListBox options={filterOptions} optionLabel='label' className='mt-2 p-inputtext-lg create-asset-list-box' />
                         </div>
+                   
+                      <div >{renderRealtimeData()}</div>
                       </div>
-                      <div className='flex'>{renderRealtimeData()}</div>
+                      </div>
+
+
+                    
+                       
                       <div className='form-btn-container mb-6 flex justify-content-end align-items-center'>
                         <Button
                           label={t('button:cancel')}
