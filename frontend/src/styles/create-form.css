@@ -134,6 +134,48 @@
   margin-left: 23px;
   font-size: 24px;
 }
+.form-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+.product_actions_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.product_switch_group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "League Spartan";
+  font-size: 14px;
+  color: #2b2b2b;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+}
+
+.product_switch_group div {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #2b2b2b;
+  font-family: "League Spartan";
+}
+.product_switch_group .p-inputswitch {
+  width: 36px !important;
+  height: 20px !important;
+}
+
+.product_switch_group:hover {
+  cursor: pointer;
+}
+.product_switch_group .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider {
+  background-color: #007bff !important;
+}
 .template-form-heading{
     font-weight: normal;
     font-size: 20px;
@@ -258,9 +300,9 @@
   flex: none;
   width: 100%; 
 }
-.p-inputtext{
+/* .p-inputtext{
   border: none;
-}
+} */
 .create-asset-list-box.p-listbox{
   width: 50rem;
 }

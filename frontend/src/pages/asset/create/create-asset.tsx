@@ -35,6 +35,8 @@ import { ListBox } from 'primereact/listbox';
 import '@/styles/create-form.css'; 
 import DraftDialog from '@/components/draft-dialog';
 import RenderCard from '@/components/render-field/render-card';
+import SwitchElement from '@/components/form-fields/custom-switch';
+import ContextMenuElement from '@/components/form-fields/context-menu';
 dotenv.config();
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
@@ -317,12 +319,19 @@ const handleTemplateSelect = (nodeType: 'template', data: any) => {
             <div className='form-container col-9'>
               {selectedNode ? (
                 <>
-                  <div>
+                  <div className="form-header-wrapper">
                     <h5 className='template-form-heading' >
                       {selectedNode?.type === 'template'
                         ? `${assetCategory} Template`
                         : `${assetCategory} Template - Model Object: ${formData.product_name || ''}`}
                     </h5>
+                    <div className="product_actions_wrapper">
+                      <div className="product_switch_group">
+                        <SwitchElement />
+                        <div className='mt-2'>Draft</div>
+                      </div>
+                      <ContextMenuElement />
+                    </div>
                   </div>
                   <div className='mb-5'>
                     <form
