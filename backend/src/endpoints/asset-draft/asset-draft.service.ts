@@ -27,6 +27,14 @@ export class AssetDraftService {
     }
   }
 
+  async findAllByCompanyIfricId(company_ifric_id: string) {
+    try {
+      return await this.assetDraftModel.find({company_ifric_id});
+    } catch(err) {
+      throw new NotFoundException(`falied to fetch asset draft by company_ifric_id: ${err.message}`);
+    }
+  }
+
   async findById(id: string) {
     try {
       return await this.assetDraftModel.findById(id);
