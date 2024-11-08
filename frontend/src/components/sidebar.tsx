@@ -42,8 +42,8 @@ function Sidebar() {
           <Image
             src="/sidebar/logo_expanded.svg"
             alt="IFRIC logo"
-            width={221}
-            height={41}
+            width={205}
+            height={38}
             onClick={() => handleRoute("dashboard")}
             style={{ cursor: "pointer",height:"auto" }}
           ></Image>

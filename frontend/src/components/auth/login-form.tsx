@@ -174,8 +174,8 @@ function LoginForm() {
           <Image
             src="/sidebar/logo_expanded.svg"
             alt="IFX logo"
-            height={41}
-            width={221}
+            width={205}
+            height={38}
           ></Image>
           <div className="spacer-small"></div>
           <h1 className="auth_title">Welcome Back!</h1>
