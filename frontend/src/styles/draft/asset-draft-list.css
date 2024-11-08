@@ -1,0 +1,255 @@
+:root {
+  --primary-color: #2196f3;
+  --primary-light: #2196f3;
+  --primary-bg: #eef2ff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --border-radius: 8px;
+  --border-focus-color: #2196f3;
+}
+
+
+.draft-list-container {
+  font-family: "League Spartan", sans-serif;
+  height: calc(100vh - 210px);
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: var(--border-radius);
+}
+
+
+.search-filter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  top: 0;
+  z-index: 1;
+}
+
+.search-box {
+  width: 100%;
+}
+
+.search-box .p-input-icon-left {
+  width: 100%;
+}
+
+.search-box .p-inputtext {
+  width: 100%;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  padding: 8px 8px 8px 32px;
+  font-size: 14px;
+  border-radius: 6px;
+  height: 36px;
+}
+
+.search-box .p-input-icon-left i {
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+}
+
+.search-box .p-inputtext:focus {
+  border-color: var(--border-focus-color);
+  box-shadow: 0 0 0 1px var(--primary-color);
+}
+
+.search-box .p-inputtext::placeholder {
+  color: var(--gray-400);
+}
+
+.category-dropdown {
+  width: 100%;
+}
+
+.category-dropdown .p-dropdown {
+  width: 100%;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  height: 36px;
+}
+
+.category-dropdown .p-dropdown-label {
+  padding: 8px;
+  font-size: 14px;
+  color: var(--gray-700);
+  margin-left: 10px;
+  margin-top: 2px;
+}
+
+.drafts-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  border-radius: 28px;
+}
+
+/* Scrollbar Styles */
+.drafts-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.drafts-list::-webkit-scrollbar-track {
+  background: var(--gray-50);
+  border-radius: 4px;
+}
+
+.drafts-list::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 4px;
+}
+
+.drafts-list::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+
+/* Firefox scrollbar */
+.drafts-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) var(--gray-50);
+}
+
+.draft-item {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--border-radius);
+  background: white;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  min-height: 80px;
+}
+
+.draft-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px -1px rgb(0 0 0 / 0.06);
+}
+
+.draft-item.selected {
+  background: var(--primary-bg);
+}
+
+.draft-header {
+  padding: 12px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.draft-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.draft-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--gray-50);
+  border-bottom-left-radius: 7px;
+  border-bottom-right-radius: 7px;
+}
+
+.type-badge {
+  background: var(--primary-bg);
+  color: var(--primary-color);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.date-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.date-label {
+  color: var(--gray-500);
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.date-text {
+  color: var(--gray-600);
+  font-size: 12px;
+}
+
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  color: var(--gray-500);
+  min-height: 200px;
+}
+
+.no-results i {
+  font-size: 24px;
+  color: var(--gray-400);
+  margin-bottom: 8px;
+}
+
+.no-results p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gray-500);
+}
+
+
+@media (max-width: 768px) {
+  .draft-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .date-info {
+    align-items: flex-start;
+    margin-top: 4px;
+  }
+
+  .search-filter-container {
+    padding: 8px;
+  }
+
+  .drafts-list {
+    padding: 8px;
+  }
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.draft-item {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.search-icon {
+  margin-top: 1px;
+}

@@ -74,7 +74,10 @@ export class AssetDraftService {
       if(checkNameResponse) {
         return await this.assetDraftModel.findByIdAndUpdate(
           id,
-          { properties: data.properties },
+          { properties: data.properties,
+            draft_name: data.draft_name,
+            created_at: new Date() 
+           },
           { new : true }
         );
       } else {
