@@ -5,4 +5,5 @@ export class CreateAssetDraftDto {
     properties: {
         product_name: string;
     }
+    draft_name:string;
 }

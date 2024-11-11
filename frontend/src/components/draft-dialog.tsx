@@ -1,52 +1,105 @@
-import { handleDraftSave } from '@/utility/form-util';
+import React, { Dispatch, SetStateAction, useRef } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Toast } from 'primereact/toast';
-import React,{Dispatch,SetStateAction, useRef } from 'react';
+import { updateDraftById } from '@/utility/form-util';
 
-interface draftDialogProps {
-    draftDialog: boolean;
-    setDraftDialog: Dispatch<SetStateAction<boolean>>;
-    formValues:any;
-    setDraftCreated:Dispatch<SetStateAction<boolean>>;
-    currentTemplateType:string | null;
-  }
-
-const DraftDialog:React.FC<draftDialogProps>  = ({draftDialog, setDraftDialog, 
-    formValues,setDraftCreated, currentTemplateType })=> {
-    const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
-    const toast = useRef<Toast>(null);
-    const header = () => <h4 className="m-0">Confirm Draft</h4>;
-  
-    const footerContent =(
-      <div>
-        <Button
-          className="cancel-btn"
-          label="Cancel"
-          onClick={() => setDraftDialog(false)}
-        />
-        <Button
-        className="action-btn-save"
-        label="Save" onClick={() => handleDraftSave(API_URL,toast,setDraftDialog ,formValues,setDraftCreated,currentTemplateType)} autoFocus />
-      </div>
-    );
-
-    return (
-        <>
-         <Toast ref={toast} />
-          <Dialog
-            style={{ width: "600px" }}
-            visible={draftDialog}
-            onHide={() => setDraftDialog(false)}
-            header={header}
-            footer={footerContent}   
-          >
-            <div className="mb-4 mt-5 draft-text">
-            Do you want to save it in the drafts.
-            </div>
-          </Dialog>
-        </>
-      );
+interface DraftDialogProps {
+  draftDialog: boolean;
+  setDraftDialog: Dispatch<SetStateAction<boolean>>;
+  formValues: Record<string, any>;
+  setDraftCreated: Dispatch<SetStateAction<boolean>>;
+  currentTemplateType: string | null;
+  selectedDraftId?: string;
+  onCancel?: () => void;
+  onSave?: () => void;
 }
+
+const DraftDialog: React.FC<DraftDialogProps> = ({
+  draftDialog,
+  setDraftDialog,
+  formValues,
+  setDraftCreated,
+  selectedDraftId,
+  onCancel,
+  onSave
+}) => {
+  const toast = useRef<Toast>(null);
+
+  const handleUpdate = async () => {
+    if (!selectedDraftId) return;
+
+    try {
+      const updatedData = {
+        properties: formValues,
+        created_at: new Date().toISOString(),
+      };
+
+      await updateDraftById(selectedDraftId, updatedData, toast);
+      
+      if (toast.current) {
+        toast.current.show({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Draft updated successfully'
+        });
+      }
+      
+      setDraftCreated(true);
+      setDraftDialog(false);
+      onSave?.();
+    } catch (error) {
+      console.error('Error updating draft:', error);
+      if (toast.current) {
+        toast.current.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update draft'
+        });
+      }
+    }
+  };
+
+  const handleCancel = () => {
+    setDraftDialog(false);
+    onCancel?.();
+  };
+
+  const footerContent = (
+    <div>
+      <Button
+        label="Cancel"
+        className="cancel-btn"
+        onClick={handleCancel}
+      />
+      <Button
+        label="Update the Draft"
+        className="action-btn-save"
+        onClick={handleUpdate}
+        autoFocus
+      />
+    </div>
+  );
+
+  return (
+    <>
+      <Toast ref={toast} />
+      <Dialog
+        className="draft-dialog"
+        style={{ width: "600px" }}
+        visible={draftDialog}
+        onHide={handleCancel}
+        header="Update Draft"
+        footer={footerContent}
+        dismissableMask
+        closeOnEscape
+      >
+        <div className="mb-4 mt-5 draft-text">
+          Do you want to update this draft with your changes?
+        </div>
+      </Dialog>
+    </>
+  );
+};
 
 export default DraftDialog;

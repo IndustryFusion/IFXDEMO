@@ -231,7 +231,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
       <div className="custom-number-input-container">
         <InputNumber
           id={fieldKey}
-          value={parseFloat(tempValue) || 0.0}
+          value={value !== null && value !== undefined ? parseFloat(value) : 0.0}
           onChange={handleNumberChange}
           onFocus={handleNumberFocus}
           onBlur={handleNumberBlur}

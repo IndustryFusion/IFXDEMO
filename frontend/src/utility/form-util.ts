@@ -7,7 +7,7 @@ import { showToast } from "@/utility/toast";
 import {getCompanyIfricId} from "@/utility/asset";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
-
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
 };
@@ -75,7 +75,6 @@ export const handleUpload = async (
 export const handleDraftSave =async(
   API_URL: string | undefined,
   toast: RefObject<Toast>,
-  setDraftDialog:Dispatch<SetStateAction<boolean>>,
   formData:any,
   setDraftCreated:Dispatch<SetStateAction<boolean>>,
   currentTemplateType:string | null
@@ -99,7 +98,6 @@ export const handleDraftSave =async(
       properties: { ...nonEmptyValues}
     }
    
-    setDraftDialog(true);
   }
 try{
   const response = await api.post(`${API_URL}/asset-draft`, draftData, {
@@ -112,7 +110,6 @@ try{
         console.log("response here for draft", response?.data);
         if(response?.data){
           showToast(toast, "success", "Success", "Draft created successfully");
-          setDraftDialog(false);
           setDraftCreated(true);
         }else{
           showToast(toast, "error", "Error",response?.data?.message );
@@ -224,4 +221,90 @@ export const handleReset = (event: React.MouseEvent, formData: any, setFormData:
   });
   setFormData(newFormData);
   showToast(toast, "success", "Reset Success", "Form resetted successfully");
+};
+
+
+
+export const updateDraftById = async (draftId: string, updatedData: any, toast: RefObject<Toast>) => {
+  console.log("updatedData",updatedData)
+  try {
+    const response = await axios.patch(`${API_URL}/asset-draft/update-draft-by-id/${draftId}`, updatedData);
+    console.log("response",response)
+    return response.data;
+  } catch (error) {
+    console.error("Error updating draft:", error);
+    showToast(toast, "error", "Error", "Failed to update draft");
+    throw error;
+  }
+};
+
+export const deleteDraftById = async (draftId: string, toast: RefObject<Toast>) => {
+  console.log("draftId",draftId)
+  try {
+    await axios.delete(`${API_URL}/asset-draft/delete-draft-by-id/${draftId}`);
+    showToast(toast, "success", "Success", "Draft deleted successfully");
+  } catch (error) {
+    console.error("Error deleting draft:", error);
+    showToast(toast, "error", "Error", "Failed to delete draft");
+    throw error;
+  }
+};
+export function getUniqueCategories(drafts:{}) {
+  const uniqueCategories = [...new Set(drafts.map(draft => getAssetTypeDisplay(draft.type)))];
+  return uniqueCategories.map(category => ({ label: category, value: category }));
+}
+
+export function getAssetTypeDisplay(type: string): string {
+  if (!type) return 'Unknown';
+  const rawType = type.split('/').pop()?.replace(/([A-Z])/g, ' $1').trim() || '';
+  return rawType
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+export function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+}
+
+export function formatDateFull(dateString: string): string {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+
+export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: RefObject<Toast>) => {
+  try {
+    const companyIfricId = await getCompanyIfricId(); 
+    if (!companyIfricId) {
+      throw new Error('Company IFRIC ID is missing');
+    }
+
+    const response = await axios.get(`${API_URL}/asset-draft/get-all-draft/${companyIfricId}`, {
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      withCredentials: true
+    });
+    console.log("response",response)
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error('Failed to fetch asset drafts');
+    }
+  } catch (error: any) {
+    console.error('Error fetching asset drafts:', error);
+    toast.current?.show({
+      severity: 'error',
+      summary: 'Fetch Error',
+      detail: error.response?.data?.message || 'Failed to fetch asset drafts'
+    });
+    throw error;
+  }
 };

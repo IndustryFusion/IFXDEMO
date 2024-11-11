@@ -1,0 +1,53 @@
+.draft-name-editor {
+  margin-left: auto;
+  padding-right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--text-primary);
+}
+
+.draft-name-editor h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.draft-name-input {
+  background: var(--gray-100);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 14px;
+  color: var(--text-primary);
+  min-width: 250px;
+  transition: all 0.3s ease;
+}
+
+.draft-name-input::placeholder {
+  color: var(--gray-500);
+  opacity: 0.8;
+}
+
+.draft-name-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+  background-color: var(--white);
+}
+
+.product_actions_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+}
+
+.product_actions_wrapper:hover .draft-name-input {
+  background: var(--gray-200);
+}
+
+.product_actions_wrapper .draft-name-input:hover {
+  border-color: var(--gray-400);
+}

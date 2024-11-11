@@ -82,7 +82,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full template-search"
         />
-        <i className="pi pi-search search-icon" />
+        <i className="pi pi-search search-icon -mt-2" />
       </div>
       <Tree
         value={treeData}
