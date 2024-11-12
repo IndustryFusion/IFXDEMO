@@ -324,40 +324,43 @@ export class AssetService {
               result[key] = obj;
               continue;
             } else {
+              result[key] = {
+                type: "Property",
+                segment: { type: 'Property', value: templateProperties[key].segment },
+                model: { type: 'Property', value: templateProperties[key].model },
+                owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
+              };
+
               if (key.includes('template')) {
-                result[key] = {
-                  type: "Property",
-                  value: templateProperties[key]['default'],
-                  segment: { type: 'Property', value: templateProperties[key].segment },
-                  readOnly: { type: 'Property', value: templateProperties[key].readOnly },
-                  model: { type: 'Property', value: templateProperties[key].model },
-                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                };
+                result[key].value = templateProperties[key]['default'];
+              } else if(templateProperties[key].translation) {
+                const translationData = [];
+                Object.keys(data.properties[key]).forEach(translationKey => {
+                  const translationValue = data.properties[key][translationKey];
+                  // set the default value
+                  if(translationValue.default) {
+                    result[key].value = translationValue.value
+                  }
+                  const obj = {
+                    "default": translationValue.default,
+                    "language": translationKey,
+                    "value": translationValue.value
+                  }
+                  translationData.push(obj);
+                })
+                result[key].translation = {type: 'Property', value: translationData}
               } else {
-                if (key.includes('asset_status')) {
-                  statusKey = key;
-                }
-                if (templateProperties[key].unit !== undefined) {
-                  result[key] = {
-                    type: "Property",
-                    value: data.properties[key],
-                    segment: { type: 'Property', value: templateProperties[key].segment },
-                    model: { type: 'Property', value: templateProperties[key].model },
-                    unit: { type: 'Property', value: templateProperties[key].unit },
-                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  };
-                }
-                else {
-                  result[key] = {
-                    type: "Property",
-                    value: data.properties[key],
-                    segment: { type: 'Property', value: templateProperties[key].segment },
-                    model: { type: 'Property', value: templateProperties[key].model },
-                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  };
-                }
-                
+                result[key].value = data.properties[key];
               }
+              
+              if (key.includes('asset_status')) {
+                statusKey = key;
+              }
+
+              if (templateProperties[key].unit !== undefined) {
+                result[key].unit = { type: 'Property', value: templateProperties[key].unit };
+              }
+
               statusCount++;
               totalCount++;
             }
