@@ -13,6 +13,7 @@ import { Button } from "primereact/button";
 import { getCompanyDetailsById } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { getUserDetails } from "@/utility/setting";
+import ProfileMenu from "./profile-menu";
 
 type NavbarProps = {
   navHeader?: string;
@@ -325,13 +326,14 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
           >
             <img src="/app-icon.svg" alt="app-icon" />
           </button>
-          <div className="nav_avatar" onClick={() => setProfileDetail(true)}>
+          {/* <div className="nav_avatar" onClick={() => setProfileDetail(true)}>
             {(userData?.user_image && userData?.user_image.length > 0) ?
               <img src={userData.user_image} alt="Image" style={{borderRadius: "100px"}} width="55" height="55" />
               :
               userData?.user_name.charAt(0).toUpperCase()
             }
-          </div>
+          </div> */}
+          <ProfileMenu />
         </div>
       </div>
       {profileDetail && (
