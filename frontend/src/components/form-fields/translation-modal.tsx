@@ -13,7 +13,7 @@ type Translation = {
 
 type TranslationModalProps = {
     name: string;
-    onSave: (translations: Translation[]) => void;
+    onSave: (result: Record<string, { value: string; default: boolean }>) => void;
 };
 
 export default function TranslationModal({name, onSave }: TranslationModalProps) {
@@ -43,9 +43,28 @@ export default function TranslationModal({name, onSave }: TranslationModalProps)
         event.preventDefault();
         setVisible(true);
     };
+
     const handleSave = () => {
-        onSave(translations);
+        console.log("translations ",translations);
+        const result: Record<string, { value: string; default: boolean }> = {};
+        translations.forEach(value => {
+            result[value.language] = {
+                value: value.text,
+                default: value.default
+            }
+        })
+        onSave(result);
     };
+
+    const handleDefault = (translation: Translation) => {
+        translations.map(value => {
+            if(value.language === translation.language) {
+                value.default = true;
+            } else {
+                value.default = false;
+            }
+        })
+    }
 
     const footerContent = (
         <div className="language_dialog_footer">
@@ -68,7 +87,7 @@ export default function TranslationModal({name, onSave }: TranslationModalProps)
                         <div key={index} className="translation_row">
                             <Dropdown options={languageOptions} value={translation.language}
                                 onChange={(e) => handleTranslationChange(index, "language", e.target.value)} placeholder="Language" className="translation_dropdown" panelClassName="translation_dropdown_panel"/>
-                            <label htmlFor={`check-${index}`} className="translation_default_button"><input type="radio" hidden name="default" id={`check-${index}`}/>Default</label>
+                            <label htmlFor={`check-${index}`} className="translation_default_button"><input type="radio" hidden name="default" id={`check-${index}`} onClick={() => handleDefault(translation)}/>Default</label>
                             <input className="translation_text_area"
                                 value={translation.text}
                                 onChange={(e) => handleTranslationChange(index, "text", e.target.value)}
