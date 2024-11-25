@@ -44,7 +44,8 @@ export default function InputElement({ id, value, name, placeholder, showTransla
       e.preventDefault();
     }
   };
-  const saveTranslations = () =>{
+  const saveTranslations = (result: any) =>{
+    console.log("result ", result);
     return
   }
 
