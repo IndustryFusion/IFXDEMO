@@ -77,8 +77,12 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
       if (response && response.data.length > 0) {
         setUsersCount(response.data.length);
       }
-    } catch (err) {
-      showToast(toast, "error", "Error", "Failed to fetch Company Users");
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Company Users");
+      }
     }
   };
 
@@ -89,13 +93,13 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
         setGroupData(response.data);
         setGroupsCount(response.data.length);
       }
-    } catch (err) {
-      showToast(
-        toast,
-        "error",
-        "Error",
-        "Failed to fetch Company Access group"
-      );
+    } catch (error) {
+      console.log("error ",error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Company Access group");
+      }
     }
   };
 

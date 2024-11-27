@@ -96,7 +96,11 @@ const AssetOverView: React.FC = () => {
       setAccessgroupIndexedDb(data);
     } catch (error) {
       console.error("Failed to fetch access group:", error);
-      showToast("error", "Error", "Failed to fetch access group data");
+      if (axios.isAxiosError(error)) {
+        showToast("error", "Error", error.response?.data.message);
+      } else {
+        showToast("error", "Error", "Failed to fetch access group data");
+      }
     }
   };
   const dataTableStyle: CSSProperties = {
@@ -216,12 +220,11 @@ const AssetOverView: React.FC = () => {
       setAssets(response || []);
       console.log("all assets here", response);
     } catch (error: any) {
+      console.error("Error response:", error);
       if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data.message);
-        showToast("error", "Error", "Fetching assets");
+        showToast("error", "Error", error.response?.data.message);
       } else {
-        console.error("Error:", error);
-        showToast("error", "Error", error);
+        showToast("error", "Error", "Failed to fetch assets");
       }
     }
   };
@@ -321,12 +324,11 @@ const AssetOverView: React.FC = () => {
         }
       }
     } catch (error: any) {
+      console.error("Error response:", error);
       if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data.message);
-        showToast("error", "Error", "Deleting asset");
+        showToast("error", "Error", error.response?.data.message);
       } else {
-        console.error("Error:", error);
-        showToast("error", "Error", error);
+        showToast("error", "Error", "Failed to delete asset");
       }
     }
   };

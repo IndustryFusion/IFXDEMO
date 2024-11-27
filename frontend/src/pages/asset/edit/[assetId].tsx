@@ -141,12 +141,11 @@ const AssetEdit = () => {
         showToast("error", "Error", "Cannot able to get asset Id");
       }
     } catch (error: any) {
-      if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data.message);
-        showToast("error", "Error", "Error fetching template");
+      console.error("Error:", error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message);
       } else {
-        console.error("Error:", error);
-        showToast("error", "Error", error);
+        showToast("error", "Error", "Error fetching template");
       }
     }
   };
@@ -179,7 +178,11 @@ const AssetEdit = () => {
       }
     } catch (error) {
       console.error("Error fetching access group:", error);
-      showToast("error", "Error", "Failed to verify access permissions");
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message);
+      } else {
+        showToast("error", "Error", "Failed to verify access permissions");
+      }
     }
   };
 
@@ -229,7 +232,11 @@ const AssetEdit = () => {
       }
     } catch (error: any) {
       console.error("Error updating asset:", error);
-      showToast("error", "Error", error.toString());
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message);
+      } else {
+        showToast("error", "Error", "Failed to update asset");
+      }
     }
   };
 
@@ -273,10 +280,6 @@ const AssetEdit = () => {
         body: formData,
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
       const contentType = response.headers.get("content-type");
       if (contentType && contentType.includes("application/json")) {
         const result = await response.json();
@@ -293,7 +296,11 @@ const AssetEdit = () => {
       }
     } catch (error: any) {
       console.error("Error uploading file:", error);
-      showToast("error", "Error", error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message);
+      } else {
+        showToast("error", "Error", "Failed to upload file");
+      }
     } finally {
       setFileLoading((prevLoading: any) => ({ ...prevLoading, [key]: false }));
     }

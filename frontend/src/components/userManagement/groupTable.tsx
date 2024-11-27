@@ -10,8 +10,7 @@ import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { RiDeleteBinLine } from "react-icons/ri";
 import "../../styles/asset-overview.css";
-
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
+import { updateAccessGroup, createAccessGroup, deleteAccessGroup, fetchCompanyAccessGroup } from "@/utility/setting";
 
 const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,accessgroupIndexDb }) => {
   const toast = useRef<Toast>(null);
@@ -53,30 +52,22 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
   const handleUpdate = async(value) => {
     try {
       if('_id' in value) {
-        const response = await axios.patch(`${REGISTRY_API_URL}/auth/update-access-group/${value['_id']}`,
-          value,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-        })
-        if(response.data) {
+        const response = await updateAccessGroup(value['_id'], value);
+        if(response && response.data) {
           return true;
         }
       } else {
-        const response = await axios.post(`${REGISTRY_API_URL}/auth/create-access-group/${companyIfricId}`,
-          value,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-        })
-        if(response.data) {
+        const response = await createAccessGroup(companyIfricId, value);
+        if(response && response.data) {
           return true;
         }
       }
-    } catch(err) {
-      showToast(toast, "error", "Error", "Failed to update Access group");
+    } catch(error) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to update Access group");
+      }
       return false;
     }
   }
@@ -198,16 +189,17 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
 
   const fetchCompanyAccess = async() => {
     try {
-      const response = await axios.get(`${REGISTRY_API_URL}/auth/get-company-access-group/${companyIfricId}`,{
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if(response.data.length > 0) {
+      const response = await fetchCompanyAccessGroup(companyIfricId);
+
+      if(response && response.data.length > 0) {
         setGroups(response.data);
       }
-    } catch(err) {
-      showToast(toast, "error", "Error", "Failed to fetch Company Access group");
+    } catch(error) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Company Access group");
+      }
     }
   }
 
@@ -224,11 +216,8 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
       showToast(toast, "success", "Success", "Deleted Company Access group");
     } else {
         try{
-          const response = await axios.delete(`${REGISTRY_API_URL}/auth/delete-access-group/${id}`,{
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
+          const response = await deleteAccessGroup(id);
+
           if(response?.data?.acknowledged && response?.status === 200){
             const updatedGroups = groups.filter((group:({string:string}) )=>group?._id !== id);
             setGroups(updatedGroups);
@@ -236,8 +225,12 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
             showToast(toast, "success", "Success", "Deleted Company Access group");
           }
       } catch(error) {
-          console.error(error)
+        console.error(error)
+        if (axios.isAxiosError(error) && error.response) {
+          showToast(toast, "error", "Error", error.response?.data.message);
+        } else {
           showToast(toast, "error", "Error", "Failed to delete Company Access group");
+        }
       }
     }
   }

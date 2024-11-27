@@ -184,5 +184,6 @@ export const clearIndexedDbOnLogout = async () => {
         db.close();
     } catch (error) {
         console.error("Error clearing IndexedDB:", error);
+        throw error;
     }
 };

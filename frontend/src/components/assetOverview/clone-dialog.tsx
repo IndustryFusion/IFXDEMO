@@ -28,8 +28,6 @@ interface SelectedProduct {
   properties: Record<string, any>;
 }
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
-
 const CloneDialog: React.FC<cloneDialogProps> = ({
   cloneDialog,
   setCloneDialog,
@@ -81,7 +79,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
       if (axios.isAxiosError(error)) {
         showToast(toast, "error", "Error", error.response?.data.message);
       } else {
-        showToast(toast, "error", "Error", error);
+        showToast(toast, "error", "Error", "An unexpected error occurred");
       }
     }
   };

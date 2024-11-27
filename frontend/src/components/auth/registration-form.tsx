@@ -29,6 +29,7 @@ import {
 import Image from "next/image";
 import "../../app/globals.css";
 import "../../styles/registration-form.css";
+import axios from "axios";
 
 function RegisterForm() {
   type FormDataKeys = keyof typeof formData;
@@ -189,8 +190,8 @@ function RegisterForm() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (error) {
-      if (error instanceof Error) {
-        showMessage("error", "Registration Failed" + error.message);
+      if (axios.isAxiosError(error) && error.response) {
+        showMessage("error", "Registration Failed: " + error.response.data.message);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         showMessage(

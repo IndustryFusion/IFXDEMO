@@ -17,6 +17,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 import * as dotenv from 'dotenv';
+import { HttpException, HttpStatus } from '@nestjs/common';
 dotenv.config();
 const templateSandboxUrl = process.env.TEMPLATE_SANDBOX_BACKEND_URL;
 
@@ -30,7 +31,13 @@ export class MongodbTemplatesService {
       console.log("template",response.data );
       return response.data;
     } catch (error) {
-      throw new NotFoundException('Failed to fetch templates');
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -39,7 +46,13 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/${id}`);
       return response.data;
     } catch (error) {
-      throw new NotFoundException(`Template with ID ${id} not found` +  error);
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -48,7 +61,13 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/mongo/${id}`);
       return response.data;
     } catch (error) {
-      throw new NotFoundException(`Template with ID ${id} not found` +  error);
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -57,7 +76,13 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/type/${btoa(type)}`);
       return response.data;
     } catch (error) {
-      throw new NotFoundException(`Template with ID ${type} not found` +  error);
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -66,7 +91,13 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/type/${type}`);
       return response.data;
     } catch (error) {
-      throw new NotFoundException(`Template with ID ${type} not found` +  error);
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 }

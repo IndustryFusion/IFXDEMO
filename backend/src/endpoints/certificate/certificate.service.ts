@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Certificate } from '../schemas/certificate.schema';
 import { Request } from 'express';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class CertificateService {
@@ -44,7 +45,13 @@ export class CertificateService {
       }
       
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to generate asset certificate: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -62,11 +69,7 @@ export class CertificateService {
         // check whether the company id is the owner or manufacturer of the asset
         const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
         if(!getCompanyTwinData.data.length && getCompanyTwinData.data.owner_company_id !== company_ifric_id) {
-          return {
-            "success": false,
-            "status": 422,
-            "message": "Company Id is not the owner or manufacturer, of the given asset id"
-          }
+          throw new HttpException("Company Id is not the owner or manufacturer, of the given asset id", HttpStatus.UNPROCESSABLE_ENTITY);
         }
       }
       // check whether the last created certificate is valid or expired or not
@@ -83,24 +86,19 @@ export class CertificateService {
           const certAssetReponse = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
           return certAssetReponse;
         } else {
-          return {
-            success: false,
-            status: 400,
-            message: 'The Company certificate is expired. Please certify to access asset'
-          };
+          throw new HttpException('The Company certificate is expired. Please certify to access asset', HttpStatus.BAD_REQUEST);
         }
       } else { 
-        return {
-          success: false,
-          status: 400,
-          message: 'No Company Certificate found. Please create one'
-        };
+        throw new HttpException('No Company Certificate found. Please create one', HttpStatus.BAD_REQUEST);
       }
     } catch(err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
       }
-      throw new NotFoundException(`Failed to fetch asset certificate: ${err.message}`);
     }
   }
 
@@ -115,7 +113,13 @@ export class CertificateService {
         }
       });
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to verify asset certificate: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 }

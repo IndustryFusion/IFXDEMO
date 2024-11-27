@@ -17,6 +17,7 @@
 import { Injectable, OnModuleInit, NotFoundException } from '@nestjs/common';
 import { S3 } from 'aws-sdk';
 import { extname } from 'path';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class FileService implements OnModuleInit{
@@ -61,7 +62,11 @@ export class FileService implements OnModuleInit{
             const response = await this.s3.upload(s3UploadParams).promise();
             return response.Location;
         } catch (err) {
-            throw new Error(`Error uploading file to IONOS S3: ${err}`);
+          if(err.response) {
+            throw new HttpException(err.response.data.message, err.response.status);
+          } else {
+            throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+          }
         }
     }
 }

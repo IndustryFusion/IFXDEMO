@@ -78,12 +78,11 @@ const GetListTemplate: React.FC = () => {
         localStorage.setItem("templates", JSON.stringify(response.data));
         setLoading(false);
       } catch (error: any) {
+        console.error("Error response:", error);
         if (axios.isAxiosError(error)) {
-          console.error("Error response:", error.response?.data.message);
-          showToast('error', 'Error', 'Error fetching template');
+          showToast('error', 'Error', error.response?.data.message);
         } else {
-          console.error("Error:", error);
-          showToast('error', 'Error', error);
+          showToast('error', 'Error', "Failed to fetch templates");
         }
       }
     };

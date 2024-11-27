@@ -141,7 +141,6 @@ const ERPSettingsForm: React.FC<ERPSettingsFormProps> = ({
       } catch (error) {
         console.error("Error fetching ERP fields:", error);
         onErpFieldsChange({}); // Clear the ERP fields on error
-        showToast(toast, "error", "Error", "Failed to fetch ERP fields");
         handleError(error);
       } finally {
         setLoading(false);
@@ -194,17 +193,8 @@ const ERPSettingsForm: React.FC<ERPSettingsFormProps> = ({
   const handleError = (error: unknown) => {
     let errorMessage = "An unknown error occurred";
     if (axios.isAxiosError(error) && error.response) {
-      errorMessage =
-        error.response.data?.message || "Failed to perform the operation";
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
-    } else if (
-      typeof error === "object" &&
-      error !== null &&
-      "message" in error
-    ) {
-      errorMessage = (error as any).message as string;
-    }
+      errorMessage = error.response.data?.message;
+    } 
     showToast(toast, "error", "Error", errorMessage);
   };
 

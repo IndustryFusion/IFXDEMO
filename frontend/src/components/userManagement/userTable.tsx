@@ -14,6 +14,7 @@ import { Toast } from "primereact/toast";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { CgProfile } from "react-icons/cg";
 import { IoSettingsOutline } from "react-icons/io5";
+import { deleteCompanyUser, getUserProductAccessGroup, getAccessGroupById, getCompanyUser } from "@/utility/setting";
 
 interface UserTableProps {
   filters: FilterState;
@@ -38,8 +39,6 @@ interface User {
   id: string;
   email: string;
 }
-
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUsersCount}) => {
   const cm = useRef(null);
@@ -74,11 +73,7 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
 
   const handleDelete = async(id:string)=>{
     try{
-      const response = await axios.delete(`${REGISTRY_API_URL}/auth/delete-company-user/${id}`,{
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await deleteCompanyUser(id);
       if(response?.data?.acknowledged && response?.status === 200){
         const updatedUsers = usersData.filter((user:any )=> user?.id !== id);
         setUsersData(updatedUsers)
@@ -87,7 +82,11 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       }
     }catch(error){
       console.error(error)
-      showToast(toast, "error", "Error", "Failed to delete Company Users");
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to delete Company Users");
+      }
     }
    }
 
@@ -196,13 +195,9 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
 
   const fetchUsers = async() => {
     try{
-      const response = await axios.get(`${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,{
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await getCompanyUser(companyIfricId);
       
-      if(response.data.length > 0) {
+      if(response && response.data.length > 0) {
         const userData: User[] = [];
         for(let i = 0; i < response.data.length; i++) {
           let user: User = {
@@ -216,20 +211,12 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
             email: response.data[i].user_email
           };
           user.name = response.data[i].user_name;
-          const productAccessResponse = await axios.get(`${REGISTRY_API_URL}/auth/get-user-product-access/${response.data[i]['_id']}`,{
-            headers: {
-              "Content-Type": "application/json",
-            },
-          })
+          const productAccessResponse = await getUserProductAccessGroup(response.data[i]['_id']);
           user.access = [];
-          if(productAccessResponse.data.length > 0) {
+          if(productAccessResponse && productAccessResponse.data.length > 0) {
             for(let j = 0; j < productAccessResponse.data.length; j++) {
-              let accessGroupData = await axios.get(`${REGISTRY_API_URL}/auth/get-access-group/${productAccessResponse.data[j].access_group_id}`,{
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              });
-              if(Object.keys(accessGroupData.data).length > 0) {
+              let accessGroupData = await getAccessGroupById(productAccessResponse.data[j].access_group_id);
+              if(accessGroupData && Object.keys(accessGroupData.data).length > 0) {
                 accessGroupData = accessGroupData.data;
                 for (const key in accessGroupData) {
                   if(user.access.length == 3 || (user.access.length > 0 && user.access[0] == 'admin')) {
@@ -253,8 +240,12 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
         }
         setUsersData(userData);
       }
-    } catch(err) {
-      showToast(toast, "error", "Error", "Failed to fetch Company Users");
+    } catch(error) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Company Users");
+      }
     }
   }
   

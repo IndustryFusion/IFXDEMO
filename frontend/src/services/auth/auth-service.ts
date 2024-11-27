@@ -27,11 +27,7 @@ export const login = async (email: string, password: string) => {
         });
         return response;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw error.response?.data;
-        } else {
-            throw new Error("An unknown error occurred.");
-        }
+        throw error;
     }
 };
 
@@ -40,11 +36,7 @@ export const register = async (data: any) => {
         const response = await axios.post(`${API_URL}/auth/create-company`, data);
         return response;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw error.response?.data;
-        } else {
-            throw new Error("An unknown error occurred.");
-        }
+        throw error;
     }
 };
 
@@ -63,11 +55,7 @@ export const verifyTemporaryCredentials = async (
         console.log("response", response);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw error.response?.data;
-        } else {
-            throw new Error("An unknown error occurred.");
-        }
+        throw error;
     }
 };
 
@@ -78,11 +66,7 @@ export const logout = async (email:string) => {
         });
         return response;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw error.response?.data;
-        } else {
-            throw new Error("An unknown error occurred.");
-        }
+        throw error;
     }
 };
 
@@ -106,10 +90,6 @@ export const recoverPassword = async (email: string, temporaryPassword: string, 
         console.log("response",response)
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw error.response?.data || error.message;
-        } else {
-            throw new Error("An unknown error occurred.");
-        }
+        throw error;
     }
 };

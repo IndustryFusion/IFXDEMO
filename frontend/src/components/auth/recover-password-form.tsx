@@ -27,6 +27,7 @@ import Link from "next/link";
 import { MdLockReset } from "react-icons/md";
 import "../../app/globals.css";
 import { recoverPassword } from "@/services/auth/auth-service";
+import axios from "axios";
 
 function RecoverPasswordForm() {
   const router = useRouter();
@@ -153,9 +154,11 @@ function RecoverPasswordForm() {
       }
     } catch (error) {
       console.error("Error updating password:", error);
-      setError(
-        "An error occurred while updating the password. Please try again."
-      );
+      if (axios.isAxiosError(error) && error.response) {
+        setError(error.response.data.message);
+      } else {
+        setError("An error occurred while updating the password. Please try again.");
+      }
     }
   };
 

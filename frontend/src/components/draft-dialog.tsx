@@ -50,13 +50,6 @@ const DraftDialog: React.FC<DraftDialogProps> = ({
       onSave?.();
     } catch (error) {
       console.error('Error updating draft:', error);
-      if (toast.current) {
-        toast.current.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to update draft'
-        });
-      }
     }
   };
 

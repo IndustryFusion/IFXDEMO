@@ -39,6 +39,9 @@ import SwitchElement from '@/components/form-fields/custom-switch';
 import ContextMenuElement from '@/components/form-fields/context-menu';
 import DraftNameEditor from '@/components/form-fields/draft-name-editor';
 import ToggleSidebar from '@/components/toggle-side-bar-asset';
+import { showToast } from '@/utility/toast';
+import axios from 'axios';
+
 dotenv.config();
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
@@ -71,7 +74,16 @@ const CreateAssetForm: React.FC = () => {
   const [selectedDraft, setSelectedDraft] = useState<any>(null);
 
   useEffect(() => {
-    dispatch(fetchTemplates());
+    try{
+      dispatch(fetchTemplates());
+    } catch(error: any) {
+      console.error(error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response.data.message );
+      } else {
+        showToast(toast, "error", "Error", error.message || "Failed to fetch templates" );
+      }
+    }
   }, [dispatch]);
 
   useEffect(() => {
@@ -175,14 +187,12 @@ const handleDraftUpdate = async () => {
         proceedWithNavigation(pendingNavigation);
       }
     } catch (error) {
-      console.error('Error updating draft:', error);
-      if (toast.current) {
-        toast.current.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to update draft'
-        });
-      }
+        console.error("Error updating draft:", error);
+        if (axios.isAxiosError(error)) {
+          showToast(toast, 'error','Error', error.response?.data.message);
+        } else {
+          showToast(toast, 'error', 'Error', 'Error fetching template');
+        }
     }
   }
 };

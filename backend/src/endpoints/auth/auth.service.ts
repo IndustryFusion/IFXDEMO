@@ -19,6 +19,7 @@ import { RegisterAuthDto } from './dto/register-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { FindOneAuthDto } from './dto/find-auth-dto';
 import axios from 'axios';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 /**
  * Retrieves tokens from the keylock service.
@@ -47,20 +48,15 @@ export class AuthService {
 
       if (registryResponse.data.status == '201') {
         return registryResponse.data;
-      } else {
-        return {
-          success: false,
-          status: registryResponse.data.status,
-          message: registryResponse.data.message,
-        };
       }
     } catch (err) {
-      return {
-        success: false,
-        status: 500,
-        message: 'Error creating company',
-        error: err.message,
-      };
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -79,22 +75,17 @@ export class AuthService {
           },
         },
       );
-      if (registryResponse.data.status == '200') {
+      if (registryResponse.data) {
         return registryResponse.data;
-      } else {
-        return {
-          success: false,
-          status: registryResponse.data.status,
-          message: registryResponse.data.message,
-        };
       }
     } catch (err) {
-      return {
-        success: false,
-        status: 500,
-        message: 'Error Fetching User',
-        error: err.message,
-      };
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -111,22 +102,17 @@ export class AuthService {
         },
       );
       console.log('registryResponse', registryResponse);
-      if (registryResponse.data.status == '204') {
+      if (registryResponse.data) {
         return registryResponse.data;
-      } else {
-        return {
-          success: false,
-          status: registryResponse.data.status,
-          message: registryResponse.data.message,
-        };
       }
     } catch (err) {
-      return {
-        success: false,
-        status: 500,
-        message: 'Error Updating Password',
-        error: err.message,
-      };
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 

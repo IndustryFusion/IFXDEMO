@@ -51,8 +51,7 @@ export class AuthController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAuthDto: UpdateAuthDto) {
-    const res = this.authService.update(id, updateAuthDto);
-    return res;
+    return this.authService.update(id, updateAuthDto);
   }
 
   @Delete(':id')

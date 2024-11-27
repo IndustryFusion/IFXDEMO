@@ -8,8 +8,7 @@ import { AppDispatch } from '@/redux/store';
 import { fetchAssetsRedux } from '@/redux/asset/assetsSlice';
 import { Button } from 'primereact/button';
 import { getCompanyIfricId, createAssetPdt } from '../../utility/asset';
-
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
+import axios from "axios";
 
 interface Asset {
   product_icon: string | null;
@@ -97,8 +96,11 @@ const AssetCards: React.FC<AssetCardsProps> = ({
       }
     } catch (error) {
       console.error('Error creating twins:', error);
-      showToast('error', 'Error', 'Failed to create twins');
-      throw error;
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message );
+      } else {
+        showToast("error", "Error", "Error creating twins");
+      }
     }
   };
 

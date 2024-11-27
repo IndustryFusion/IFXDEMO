@@ -32,8 +32,6 @@ import { getAssetById, fetchQrCodeById } from "@/utility/asset";
 import "../../styles/digital-pass-generator.css";
 import "../../styles/edit-asset.css";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
-
 interface QrCodeCreatorProps {
   responseId: string | null;
 }

@@ -27,6 +27,7 @@ import "../../styles/asset-view.css";
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { fetchAssetById } from "@/utility/asset";
+import axios from "axios";
 
 interface AssetDetailsCardProps {
   asset: string | undefined;
@@ -36,8 +37,6 @@ interface AssetDetailsCardProps {
 type ExpandValue = {
   [key: string]: boolean;
 };
-
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
 export default function AssetDetailsCard({
   asset,
@@ -151,6 +150,11 @@ export default function AssetDetailsCard({
     } catch (error: any) {
       console.error(error);
       showToast("error", "Error", "Fetching template schema");
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message );
+      } else {
+        showToast("error", "Error", "Error Fetching template schema");
+      }
     }
   }
   useEffect(() => {

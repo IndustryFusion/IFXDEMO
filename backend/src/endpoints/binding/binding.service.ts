@@ -5,6 +5,7 @@ import { Model } from 'mongoose';
 import { Binding } from '../schemas/binding.schema';
 import axios from 'axios';
 import { Contract } from '../schemas/contract.schema';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class BindingService {
@@ -27,15 +28,12 @@ export class BindingService {
 
       const contractData = await this.contractModel.find({contract_ifric_id: data.contract_ifric_id});
       if(!contractData.length) {
-        throw new Error("No contract found with the provided consumer company ifric id");
+        throw new HttpException("No contract found with the provided consumer company ifric id", HttpStatus.NOT_FOUND);
       }
 
       const checkResponse = await this.bindingModel.find({asset_ifric_id: data.asset_ifric_id, contract_id: contractData[0]._id})
       if(checkResponse.length) {
-        return {
-          status: 409,
-          message: "Binding for selected asset already exist for the selected contract"
-        }
+        throw new HttpException("Binding for selected asset already exist for the selected contract", HttpStatus.CONFLICT);
       } 
       
       const bindingData = new this.bindingModel({
@@ -56,7 +54,13 @@ export class BindingService {
       await bindingData.save();
       return { status: 201, message: 'binding created successfully', binding_ifric_id };
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to create contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -64,7 +68,13 @@ export class BindingService {
     try {
       return await this.bindingModel.find({data_provider_company_ifric_id: company_ifric_id}).sort({"meta_data.created_at": -1});
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to find all binding: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -72,7 +82,13 @@ export class BindingService {
     try {
       return await this.bindingModel.find({contract_binding_ifric_id})
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to fetch ${contract_binding_ifric_id} binding: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -86,7 +102,13 @@ export class BindingService {
         return [];
       }
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to fetch ${contract_binding_ifric_id} binding: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -94,7 +116,13 @@ export class BindingService {
     try {
       return await this.bindingModel.findOneAndUpdate({contract_binding_ifric_id}, data, { new: true });
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to update binding: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -102,7 +130,13 @@ export class BindingService {
     try {
       return await this.bindingModel.deleteOne({contract_binding_ifric_id});
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to delete contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -110,7 +144,13 @@ export class BindingService {
     try {
       return await this.bindingModel.deleteMany({data_provider_company_ifric_id: company_ifric_id});
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to delete contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 }
