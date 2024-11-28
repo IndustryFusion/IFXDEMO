@@ -25,6 +25,7 @@ import Image from "next/image";
 import { validateEmail, validatePassword } from "../../utility/validationUtils";
 import "../../app/globals.css";
 import "../../styles/reset-password-form.css";
+import axios from "axios";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -113,8 +114,8 @@ function ResetPasswordForm() {
         showMessage("error", response.message);
       }
     } catch (error) {
-      if (error instanceof Error) {
-        showMessage("error", "Password reset failed: " + error.message);
+      if (axios.isAxiosError(error) && error.response) {
+        showMessage("error", "Password reset failed: " + error.response.data.message);
       } else {
         showMessage(
           "error",

@@ -11,6 +11,7 @@ import { getCompiledTemplate } from "../../utils/email-templates";
 import { Configuration, ConfidentialClientApplication } from '@azure/msal-node';
 import { EmailService } from './email.service';
 import * as moment from 'moment';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class HelpcenterService {
@@ -98,7 +99,11 @@ export class HelpcenterService {
               ticket_id: helpCenterResponse.ticket_key
             });
           } catch (error) {
-            console.error("Error compiling email template:", error);
+            if(error.response) {
+              throw new HttpException(error.response.data.message, error.response.status);
+            } else {
+              throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
           }
           const subject = "Created Token For Your Issue";
           const authResult = await this.msalClient.acquireTokenByClientCredential({
@@ -142,13 +147,23 @@ export class HelpcenterService {
             message: "Jira issue created successfully"
           }
         } catch(err) {
-          console.log('err ',err.response?.data);
-          throw new InternalServerErrorException('Failed to Save the issue');
+          if (err instanceof HttpException) {
+            throw err;
+          } else if(err.response) {
+            throw new HttpException(err.response.data.message, err.response.status);
+          } else {
+            throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+          }
         }
       }
     } catch(err) {
-      console.log('inside catch err ',err.response?.data?.errors);
-      throw new InternalServerErrorException('Failed to Save the issue');
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -172,8 +187,13 @@ export class HelpcenterService {
         value: response.data
       }
     } catch(err) {
-      console.log('inside catch err ',err.response?.data?.errors);
-      throw new InternalServerErrorException('Failed to Save the issue');
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -203,8 +223,13 @@ export class HelpcenterService {
       );
       return detailedTickets;
     } catch (err) {
-      console.error('Error in findAll:', err);
-      throw new InternalServerErrorException('Failed to fetch issues');
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -220,7 +245,13 @@ export class HelpcenterService {
       });
       return response.data;
     } catch(err) {
-      throw new InternalServerErrorException('Failed to fetch specific issue');
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -252,11 +283,16 @@ export class HelpcenterService {
           data: updatedIssue,
         };
       } else {
-        throw new Error('Unexpected response from Jira API');
+        throw new HttpException('Unexpected response from Jira API',  HttpStatus.INTERNAL_SERVER_ERROR);
       }
     } catch (err) {
-      console.error('Error updating Jira issue:', err.response?.data || err.message);
-      throw new InternalServerErrorException('Failed to update the issue description');
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 

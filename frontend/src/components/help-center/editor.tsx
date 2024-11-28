@@ -15,6 +15,7 @@ import { Toast } from "primereact/toast";
 import { Button } from "primereact/button";
 import "@/styles/help-center.css";
 import { Message } from "primereact/message";
+import axios from "axios";
 
 const containerStyle = css({
   ".css-85slrt .js-text-format-wrap .assistive": {
@@ -109,9 +110,7 @@ const HelpCenterEditor: React.FC<any> = ({ setOutput }) => {
         body: formFileData,
       });
       console.log("after response ", response);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      
       let newContent;
       const contentType = response.headers.get("content-type");
       if (contentType && contentType.includes("application/json")) {
@@ -177,7 +176,11 @@ const HelpCenterEditor: React.FC<any> = ({ setOutput }) => {
       showToast(toast, "success", "File Upload", "File uploaded successfully");
     } catch (error: any) {
       console.error("Error uploading file:", error);
-      showToast(toast, "error", "Error uploading file", error.toString());
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Error uploading file");
+      }
     }
   };
 

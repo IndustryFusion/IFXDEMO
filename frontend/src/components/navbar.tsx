@@ -14,6 +14,8 @@ import { getCompanyDetailsById } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { getUserDetails } from "@/utility/setting";
 import ProfileMenu from "./profile-menu";
+import axios from "axios";
+import { showToast } from "@/utility/toast";
 
 type NavbarProps = {
   navHeader?: string;
@@ -45,17 +47,12 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
   const [previousPageRoute, setPreviousPageRoute] = useState<string | null>(
     null
   );
-  const toastRef = useRef(null);
+  const toast = useRef<Toast>(null);
 
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toastRef.current?.show({
-        severity: "success",
-        summary: "Copied",
-        detail: "IFRIC ID copied to clipboard",
-        life: 3000,
-      });
+      showToast(toast, "success", "Copied", "IFRIC ID copied to clipboard");
     } catch (err) {
       console.error("Failed to copy text: ", err);
     }
@@ -79,6 +76,11 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
       }
     } catch (error) {
       console.error("Failed to fetch company details:", error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch company details");
+      }
       return {};
     }
   };
@@ -122,6 +124,11 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
       }
     } catch (error) {
       console.error("Failed to fetch user data:", error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch user data");
+      }
     }
   };
 
@@ -263,7 +270,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
   };
   return (
     <>
-      <Toast ref={toastRef} />
+      <Toast ref={toast} />
       <div className="flex gap-3 align-items-center asset-overview-header justify-content-between">
         <div className="flex justify-content-between">
           <div className="flex align-items-center">

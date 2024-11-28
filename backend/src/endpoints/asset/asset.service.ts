@@ -21,6 +21,7 @@ import { TemplateDescriptionDto } from '../mongodb-templates/templateDescription
 import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.service';
 import { Request } from 'express';
 import { getCountryCode, countries } from 'countries-list';
+import { HttpException, HttpStatus } from '@nestjs/common';
 @Injectable()
 export class AssetService {
   constructor(private readonly mongoTemplatesService: MongodbTemplatesService) { }
@@ -45,10 +46,7 @@ export class AssetService {
       
       const companyData = await axios.get(`${this.registryUrl}/auth/get-company-details/${company_ifric_id}`,{headers: registryHeaders});
       if(!(companyData.data.length)) {
-        return {
-          status: 404,
-          message: 'No company found with the provided ID'
-        };
+        throw new HttpException("No company found with the provided ID", HttpStatus.NOT_FOUND);
       }
       
       const response = await axios.get(`${this.registryUrl}/auth/get-owner-asset/${companyData.data[0]['_id']}`,{headers: registryHeaders});
@@ -66,7 +64,13 @@ export class AssetService {
         }
         return result;
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch repository data: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -92,20 +96,25 @@ export class AssetService {
               assetData.push(response);
             }
           } catch (err) {
-            if (err.response && err.response.statusCode === 404) {
+            if (err.status === 404) {
               continue;
+            } else if (err.response) {
+              throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
             } else {
-              throw new NotFoundException(`Failed to fetch asset data: ${err.message}`);
+              throw new HttpException(err.message, HttpStatus.NOT_FOUND);
             }
           }
         }
       }
       return assetData;
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
       }
-      throw new NotFoundException(`Failed to fetch asset data: ${err.message}`);
     }
   }
 
@@ -120,13 +129,16 @@ export class AssetService {
       if (response.data) {
         return response.data;
       } else {
-        throw new NotFoundException('asset not found');
+        throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
       }
-      throw new NotFoundException(`Failed to fetch asset data by id: ${err.message}`);
     }
   }
 
@@ -141,10 +153,16 @@ export class AssetService {
       if (response.data) {
         return response.data;
       } else {
-        throw new NotFoundException('asset not found');
+        throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch key values by id: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -159,10 +177,16 @@ export class AssetService {
       if (response.data) {
         return response.data;
       } else {
-        throw new NotFoundException('asset not found');
+        throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
     } catch (err) {
-      throw new NotFoundException(`Failed to fetch asset data by type: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -204,10 +228,13 @@ export class AssetService {
       }
       return result;
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
       }
-      throw new NotFoundException(`Failed to fetch filtered data: ${err.message}`);
     }
   }
 
@@ -268,14 +295,6 @@ export class AssetService {
               }
             });
 
-            if (ifricResponse.data.status !== '201' && ifricResponse.data.status !== 201) {
-              return {
-                "success": false,
-                "status": ifricResponse.data.status,
-                "message": ifricResponse.data.message || "Failed to generate asset ID"
-              };
-            }
-
             result = {
               "@context": this.context,
               "id": ifricResponse.data.urn_id,
@@ -283,11 +302,11 @@ export class AssetService {
             }
 
           } catch (error) {
-            return {
-              "success": false,
-              "status": error.response?.status || 500,
-              "message": error.message || "An error occurred while processing the request"
-            };
+            if(error.response) {
+              throw new HttpException(error.response.data.message, error.response.status);
+            } else {
+              throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
           }
         }
         
@@ -300,11 +319,7 @@ export class AssetService {
         }
 
         if (!templateData || templateData.length === 0) {
-          return {
-            "success": false,
-            "status": 404,
-            "message": "Template not found"
-          };
+          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
         }
 
         let statusCount = -1, totalCount = -2, statusKey = '';
@@ -489,18 +504,17 @@ export class AssetService {
           data: scorpioResponse.data
         };
       } else {
-        return {
-          "success": false,
-          "status": 409,
-          "message": "Product Name Already Exists"
-        };
+        throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
 
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
-      throw new InternalServerErrorException(`Failed to create asset: ${err.message}`);
     }
   }
 
@@ -526,7 +540,7 @@ export class AssetService {
             console.log("IFX post scorpio:", reponsePDT);
 
             if (reponsePDT.status == 201) {
-              let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+              await axios.post(`${this.registryUrl}/auth/create-company-twin`,
                 {
                   owner_company_ifric_id: company_ifric_id,
                   manufacturer_ifric_id: company_ifric_id,
@@ -534,15 +548,15 @@ export class AssetService {
                 },
                 {headers: registryHeaders}
               );
-
-              console.log("ComoanyTwin:", registryResponse);
-              if (!registryResponse.data) {
-                console.log("Failed company twin mapping:", i);
-                throw new Error(`Failed company twin mapping ${i}`);
-              }
             }
           } catch (error) {
-            console.log("IFX post scorpio:", error);
+            if (error instanceof HttpException) {
+              throw error;
+            } else if(error.response) {
+              throw new HttpException(error.response.data.title || error.response.data.message, error.response.status);
+            } else {
+              throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
           }
         }
       }
@@ -552,10 +566,13 @@ export class AssetService {
         message: "Assets Created Successfully"
       }
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
-      throw new InternalServerErrorException(`Failed to create asset in PDT: ${err.message}`);
     }
   }
 
@@ -598,14 +615,16 @@ export class AssetService {
           data: response.data
         }
       } else {
-        return {
-          "success": false,
-          "status": 409,
-          "message": "Product Name Already Exists"
-        }
+        throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
     } catch (err) {
-      throw new InternalServerErrorException(`Failed to update asset by id: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -636,10 +655,13 @@ export class AssetService {
         data: response.data
       }
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
-      throw new InternalServerErrorException(`Failed to delete asset by id: ${err.message}`);
     }
 
   }
@@ -658,10 +680,13 @@ export class AssetService {
         return recreatedAsset;
       }
     } catch (err) {
-      if(err.response.status == 401) {
-        throw new UnauthorizedException();
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
-      throw new InternalServerErrorException(`Failed to delete and recreate asset: ${err.message}`);
     }
   }
 }

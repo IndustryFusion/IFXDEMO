@@ -28,6 +28,7 @@ import "../../app/globals.css";
 import "../../styles/login-form.css";
 import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
 import { jwtDecode } from 'jwt-decode'; 
+import axios from "axios";
 
 interface DecodedToken {
   exp: number; 
@@ -123,10 +124,8 @@ function LoginForm() {
     } catch (error) {
       console.error("Recover password error:", error);
       let errorMessage = "An unknown error occurred. Please try again";
-      if (error instanceof Error) {
-        errorMessage = error.message;
-      } else if (typeof error === "object" && error !== null) {
-        errorMessage = JSON.stringify(error);
+      if (axios.isAxiosError(error) && error.response) {
+        errorMessage = error.response.data.message;
       }
       showMessage("error", errorMessage);
     }
@@ -157,10 +156,8 @@ function LoginForm() {
     } catch (error) {
       let errorMessage =
         "An unknown error occurred. Raise the issue in the contact form of IFRIC website";
-      if (error instanceof Error) {
-        errorMessage = error.message;
-      } else if (typeof error === "object" && error !== null) {
-        errorMessage = JSON.stringify(error);
+      if (axios.isAxiosError(error) && error.response) {
+        errorMessage = error.response.data.message;
       }
       setLoading(false);
       showMessage("error", errorMessage);

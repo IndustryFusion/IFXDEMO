@@ -18,6 +18,7 @@ import HelpCenterEditor from "../components/help-center/editor";
 import { Toast } from "primereact/toast";
 import { useRouter } from "next/router";
 import { createHelpCenterTicket } from "@/utility/help-center";
+import axios from "axios";
 
 const HelpCenter = () => {
   const [accessgroupIndexDb, setAccessgroupIndexedDb] = useState<Record<
@@ -76,7 +77,11 @@ const HelpCenter = () => {
       }
     } catch (error) {
       console.error("Failed to fetch access group:", error);
-      showToast(toast, "error", "Error", "Failed to create issue ticket");
+      if (axios.isAxiosError(error)) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to create issue ticket");
+      }
     }
   };
 
@@ -88,7 +93,11 @@ const HelpCenter = () => {
           setAccessgroupIndexedDb(data);
         } catch (error) {
           console.error("Failed to fetch access group:", error);
-          //showToast(toast, "error", "Error", "Failed to fetch access group data");
+          if (axios.isAxiosError(error)) {
+            showToast(toast, "error", "Error", error.response?.data.message);
+          } else {
+            showToast(toast, "error", "Error", "Failed to fetch access group data");
+          }
         }
       };
 

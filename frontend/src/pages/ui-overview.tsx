@@ -34,6 +34,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
+import axios from "axios";
 
 const UiOverView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -69,7 +70,11 @@ const UiOverView: React.FC = () => {
       setAccessgroupIndexedDb(data);
     } catch (error) {
       console.error("Failed to fetch access group:", error);
-      showToast("error", "Error", "Failed to fetch access group data");
+      if (axios.isAxiosError(error)) {
+        showToast('error', 'Error', error.response?.data.message);
+      } else {
+        showToast("error", "Error", "Failed to fetch access group data");
+      }
     }
   };
   

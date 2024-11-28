@@ -51,9 +51,7 @@ export const handleUpload = async (
       method: "POST",
       body: formFileData,
     });
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.includes("application/json")) {
       const result = await response.json();
@@ -65,7 +63,13 @@ export const handleUpload = async (
     showToast(toast, "success", "File Upload", "File uploaded successfully");
   } catch (error: any) {
     console.error("Error uploading file:", error);
-    showToast(toast, "error", "Error uploading file", error.toString());
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else if (axios.isAxiosError(error) && error.response) {
+      showToast(toast, "error", "Error uploading file", error.response.data.message );
+    } else {
+      showToast(toast, "error", "Error uploading file", error.toString());
+    }
   } finally {
     setFileLoading((prevLoading: any) => ({ ...prevLoading, [key]: false }));
   }
@@ -99,34 +103,31 @@ export const handleDraftSave =async(
     }
    
   }
-try{
-  const response = await api.post(`${API_URL}/asset-draft`, draftData, {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          withCredentials: true,
-        })
-        console.log("response here for draft", response?.data);
-        if(response?.data){
-          showToast(toast, "success", "Success", "Draft created successfully");
-          setDraftCreated(true);
-        }else{
-          showToast(toast, "error", "Error",response?.data?.message );
-        }     
-}catch (error: any) {
-      if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data);
-        if (error?.response && error?.response?.status === 401) {
-          updatePopupVisible(true);
-        } else {
-          showToast(toast, "error", "Error", error.response?.data.message);
-        }
-      } else {
-        console.error("Error:", error);
-        showToast(toast, "error", "Error", error.toString());
-      }
+  try{
+    const response = await api.post(`${API_URL}/asset-draft`, draftData, {
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            withCredentials: true,
+          })
+          console.log("response here for draft", response?.data);
+          if(response?.data){
+            showToast(toast, "success", "Success", "Draft created successfully");
+            setDraftCreated(true);
+          }else{
+            showToast(toast, "error", "Error",response?.data?.message );
+          }     
+  }catch (error: any) {
+    console.error("Error saving draft:", error);
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else if (axios.isAxiosError(error) && error.response) {
+      showToast(toast, "error", "Error uploading file", error.response.data.message );
+    } else {
+      showToast(toast, "error", "Error uploading file", error.toString());
     }
+  }
 }
 
 export const handleSubmit = async (
@@ -184,12 +185,12 @@ export const handleSubmit = async (
         showToast(toast, "error", "Error", response.data.message);
       }
     } catch (error: any) {
+      console.error("Error response:", error);
       if (axios.isAxiosError(error)) {
-        console.error("Error response:", error.response?.data);
         if (error?.response && error?.response?.status === 401) {
           updatePopupVisible(true);
         } else {
-          showToast(toast, "error", "Error", error.response?.data.message);
+          showToast(toast, "error", "Error", error?.response?.data.message );
         }
       } else {
         console.error("Error:", error);
@@ -233,7 +234,11 @@ export const updateDraftById = async (draftId: string, updatedData: any, toast: 
     return response.data;
   } catch (error) {
     console.error("Error updating draft:", error);
-    showToast(toast, "error", "Error", "Failed to update draft");
+    if (axios.isAxiosError(error) && error.response) {
+      showToast(toast, "error", "Error", error.response.data.message );
+    } else {
+      showToast(toast, "error", "Error", "Failed to update draft");
+    }
     throw error;
   }
 };
@@ -245,7 +250,16 @@ export const deleteDraftById = async (draftId: string, toast: RefObject<Toast>) 
     showToast(toast, "success", "Success", "Draft deleted successfully");
   } catch (error) {
     console.error("Error deleting draft:", error);
-    showToast(toast, "error", "Error", "Failed to delete draft");
+    if (axios.isAxiosError(error)) {
+      console.error("Error response:", error.response?.data);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      }
+    } else {
+      showToast(toast, "error", "Error", "Failed to delete draft");
+    }
     throw error;
   }
 };
@@ -295,16 +309,19 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
     console.log("response",response)
     if (response.status === 200) {
       return response.data;
-    } else {
-      throw new Error('Failed to fetch asset drafts');
-    }
+    } 
   } catch (error: any) {
     console.error('Error fetching asset drafts:', error);
-    toast.current?.show({
-      severity: 'error',
-      summary: 'Fetch Error',
-      detail: error.response?.data?.message || 'Failed to fetch asset drafts'
-    });
+    if (axios.isAxiosError(error)) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Fetch Error", error.response?.data.message);
+      }
+    } else {
+      showToast(toast, "error", "Error", error.message || "Failed to fetch asset drafts");
+    }
+    
     throw error;
   }
 };

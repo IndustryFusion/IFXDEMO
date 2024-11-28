@@ -86,7 +86,11 @@ const MappedFieldsTable: React.FC<MappedFieldsTableProps> = ({
       }
     } catch (error) {
       console.error("Error fetching Common template:", error);
-      showToast(toast, "error", "Error", "Failed to fetch Common template");
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Common template");
+      }
     } finally {
       setLoading(false);
     }
@@ -276,12 +280,11 @@ const MappedFieldsTable: React.FC<MappedFieldsTableProps> = ({
       }
     } catch (error) {
       console.error("Error during sync:", error);
-      showToast(
-        toast,
-        "error",
-        "Error",
-        "Failed to sync and update template model tree"
-      );
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to sync and update template model tree");
+      }
     }
   };
   const rowEditorTemplate = (rowData: MappedField) => {

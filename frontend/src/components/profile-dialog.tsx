@@ -25,6 +25,7 @@ import { clearIndexedDbOnLogout, getAccessGroup } from "@/utility/indexed-db";
 import { showToast } from "@/utility/toast";
 import router from "next/router";
 import { Toast } from "primereact/toast";
+import axios from "axios";
 
 interface ProfileDialogProps {
     profileDetailProp: boolean;
@@ -71,7 +72,6 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({
     const handleLogout = async () => {
         try {
             if (userData && userData.user_email) {
-                await logout(userData.user_email);
                 await clearIndexedDbOnLogout();
                 showToast(toast, 'success', 'Logout Successful', 'You have been logged out');
                 setTimeout(() => {
@@ -82,7 +82,11 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({
             }
         } catch (error) {
             console.error("Logout failed:", error);
-            showToast(toast, 'error', 'Logout Failed', 'An error occurred during logout');
+            if (axios.isAxiosError(error) && error.response) {
+                showToast(toast, "error", "Logout Failed", error.response?.data.message);
+            } else {
+                showToast(toast, "error", "Logout Failed", "An error occurred during logout");
+            }
         }
     };
 

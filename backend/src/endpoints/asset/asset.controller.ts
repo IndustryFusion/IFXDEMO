@@ -72,7 +72,7 @@ export class AssetController {
     try {
       return await this.assetService.getOwnerAssets(company_ifric_id, req);
     } catch(err) {
-      throw new NotFoundException();
+      throw err;
     }
   }
 

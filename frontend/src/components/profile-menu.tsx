@@ -26,6 +26,7 @@ import { logout } from '@/services/auth/auth-service';
 import { showToast } from '@/utility/toast';
 import { Toast } from 'primereact/toast';
 import router from "next/router";
+import axios from 'axios';
 
 interface Product {
     _id: string;
@@ -75,13 +76,16 @@ export default function ProfileMenu() {
             });
         } catch (error) {
             console.error('Error fetching user data:', error);
-            showToast(toast, 'error', 'Error', 'Error fetching user data');
+            if (axios.isAxiosError(error) && error.response) {
+                showToast(toast, "error", "Error", error.response?.data.message);
+            } else {
+                showToast(toast, "error", "Error", "Error fetching user data");
+            }
         }
     };
     const handleLogout = async () => {
         try {
             if (userData && userData.user_email) {
-                await logout(userData.user_email);
                 await clearIndexedDbOnLogout();
                 showToast(toast, 'success', 'Logout Successful', 'You have been logged out');
                 setTimeout(() => {
@@ -92,7 +96,11 @@ export default function ProfileMenu() {
             }
         } catch (error) {
             console.error("Logout failed:", error);
-            showToast(toast, 'error', 'Logout Failed', 'An error occurred during logout');
+            if (axios.isAxiosError(error) && error.response) {
+                showToast(toast, "error", "Logout Failed", error.response?.data.message);
+            } else {
+                showToast(toast, "error", "Logout Failed", "An error occurred during logout");
+            }
         }
     };
 

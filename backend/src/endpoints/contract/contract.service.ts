@@ -4,6 +4,7 @@ import axios from 'axios';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Contract } from '../schemas/contract.schema';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class ContractService {
@@ -17,7 +18,7 @@ export class ContractService {
     try {
       const checkAvailableContract = await this.contractModel.find({ contract_name: data.contract_name })
       if(checkAvailableContract.length) {
-        throw new Error("Contract Name already exist");
+        throw new HttpException("Contract Name already exist", HttpStatus.CONFLICT);
       }
       const response = await axios.post(`${this.icidUrl}/contract`, {
         data_consumer_company_ifric_id: data.data_consumer_company_ifric_id,
@@ -47,7 +48,13 @@ export class ContractService {
       await contractData.save();
       return { status: 201, message: 'contract created successfully', contract_ifric_id };
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to create contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -55,7 +62,13 @@ export class ContractService {
     try {
       return await this.contractModel.find({data_consumer_company_ifric_id: company_ifric_id}).sort({"meta_data.created_at": -1});
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch all contracts: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -63,7 +76,13 @@ export class ContractService {
     try {
       return await this.contractModel.find({contract_ifric_id});
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch ${contract_ifric_id} contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -71,7 +90,13 @@ export class ContractService {
     try {
       return await this.contractModel.find({_id});
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch ${_id} contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -79,7 +104,13 @@ export class ContractService {
     try {
       return await this.contractModel.find({contract_type});
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch contract by type ${contract_type}: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -87,7 +118,13 @@ export class ContractService {
     try {
       return await this.contractModel.find({asset_type});
     } catch(err) {
-      throw new NotFoundException(`Failed to fetch contract by type ${asset_type}: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -96,13 +133,19 @@ export class ContractService {
       if(data.contract_name) {
         const checkAvailableContract = await this.contractModel.find({ contract_name: data.contract_name })
         if(checkAvailableContract.length) {
-          throw new Error("Contract Name already exist");
+          throw new HttpException("Contract Name already exist", HttpStatus.CONFLICT);
         }
       }
       
       return await this.contractModel.findOneAndUpdate({contract_ifric_id}, data, { new: true });
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to update contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -110,7 +153,13 @@ export class ContractService {
     try {
       return await this.contractModel.deleteOne({contract_ifric_id});
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to delete contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -118,7 +167,13 @@ export class ContractService {
     try {
       return await this.contractModel.deleteMany({data_consumer_company_ifric_id: company_ifric_id});
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to delete contract: ${err.message}`);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 }

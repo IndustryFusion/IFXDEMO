@@ -22,6 +22,7 @@ import { useDispatch, useSelector } from "react-redux";
 import RichContentRenderer from "./render-dialog-content";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { postFile, updateHelpCenterTicket } from "@/utility/help-center";
+import axios from "axios";
 
 interface Ticket {
   _id: string;
@@ -210,11 +211,19 @@ const IssueTickets: React.FC = () => {
         });
       } catch (error) {
         console.error("Error updating ticket:", error);
-        toast.current?.show({
-          severity: "error",
-          summary: "Error",
-          detail: "Failed to update ticket description",
-        });
+        if (axios.isAxiosError(error) && error.response) {
+          toast.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: error.response?.data.message,
+          });
+        } else {
+          toast.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Failed to update ticket description",
+          });
+        }
       }
     }
   };
@@ -240,11 +249,19 @@ const IssueTickets: React.FC = () => {
         });
       } catch (error) {
         console.error("Error uploading file:", error);
-        toast.current?.show({
-          severity: "error",
-          summary: "Error",
-          detail: "Failed to upload file",
-        });
+        if (axios.isAxiosError(error) && error.response) {
+          toast.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: error.response?.data.message,
+          });
+        } else {
+          toast.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Failed to upload file",
+          });
+        }
       }
     }
   };

@@ -95,8 +95,12 @@ const AddUser = () => {
         }
       }
       setNewUserData(products);
-    } catch(err) {
-      showToast(toast, "error", "Error", "Failed to fetch Company Product Access group");
+    } catch(error) {
+      if (axios.isAxiosError(error)) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch Company Product Access group");
+      }
     }
    }
 

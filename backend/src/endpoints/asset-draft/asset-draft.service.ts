@@ -3,6 +3,7 @@ import { CreateAssetDraftDto } from './dto/asset-draft.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { AssetDraft } from '../schemas/asset-draft.schema';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class AssetDraftService {
@@ -23,7 +24,11 @@ export class AssetDraftService {
       })
       return await modelDraftData.save();
     } catch(err) {
-      throw new InternalServerErrorException(`Failed to create asset draft: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -31,7 +36,11 @@ export class AssetDraftService {
     try {
       return await this.assetDraftModel.find({company_ifric_id});
     } catch(err) {
-      throw new NotFoundException(`falied to fetch asset draft by company_ifric_id: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -39,7 +48,11 @@ export class AssetDraftService {
     try {
       return await this.assetDraftModel.findById(id);
     } catch(err) {
-      throw new NotFoundException(`falied to fetch asset draft by id: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -47,7 +60,11 @@ export class AssetDraftService {
     try {
       return await this.assetDraftModel.find({draft_name});
     } catch(err) {
-      throw new NotFoundException(`falied to fetch asset draft by name: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
     }
   }
 
@@ -64,7 +81,11 @@ export class AssetDraftService {
         return await this.create(data);
       }
     } catch(err) {
-      throw new NotFoundException(`falied to update asset draft by name: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -84,7 +105,11 @@ export class AssetDraftService {
         return await this.create(data);
       }
     } catch(err) {
-      throw new NotFoundException(`falied to update asset draft by id: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 
@@ -92,14 +117,22 @@ export class AssetDraftService {
     try {
       return await this.assetDraftModel.deleteOne({_id});
     } catch(err) {
-      throw new InternalServerErrorException(`falied to delete asset draft by id: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
   async deleteByName(draft_name: string) {
     try {
       return await this.assetDraftModel.deleteOne({draft_name});
     } catch(err) {
-      throw new InternalServerErrorException(`falied to delete asset draft by name: ${err.message}`);
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
     }
   }
 }
