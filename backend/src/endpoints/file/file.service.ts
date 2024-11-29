@@ -62,10 +62,12 @@ export class FileService implements OnModuleInit{
             const response = await this.s3.upload(s3UploadParams).promise();
             return response.Location;
         } catch (err) {
-          if(err.response) {
+          if (err instanceof HttpException) {
+            throw err;
+          } else if(err.response) {
             throw new HttpException(err.response.data.message, err.response.status);
           } else {
-            throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new HttpException(err.message || err.code, HttpStatus.NOT_FOUND);
           }
         }
     }

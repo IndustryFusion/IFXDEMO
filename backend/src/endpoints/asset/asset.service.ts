@@ -288,7 +288,8 @@ export class AssetService {
               region_code: regionCode,
               object_type_code: assetCodeArr[2],
               object_sub_type_code: assetCodeArr[3],
-              machine_serial_number: data.properties["asset_serial_number"]
+              machine_serial_number: data.properties["asset_serial_number"],
+              registration_number: companyDetails.data[0].registration_number
             }, {
               headers: {
                 'Content-Type': 'application/json'
@@ -478,31 +479,43 @@ export class AssetService {
           model: { type: 'Property', value: templateProperties[statusKey].model },
         };
 
-        delete result.required;
-        result = JSON.stringify(result);
-        const scorpioResponse = await axios.post(this.scorpioUrl, result, { headers });
-        result = JSON.parse(result);
-        if (scorpioResponse.status == 201) {
-          let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
-            {
-              owner_company_ifric_id: data.company_ifric_id,
-              manufacturer_ifric_id: data.company_ifric_id,
-              asset_ifric_id:  result.id,
-            },
-            {headers: registryHeaders}
-          );
-          if (!registryResponse.data.success) {
-            return registryResponse.data;
+        try {
+          delete result.required;
+          result = JSON.stringify(result);
+          const scorpioResponse = await axios.post(this.scorpioUrl, result, { headers });
+          result = JSON.parse(result);
+          if (scorpioResponse.status == 201) {
+            let registryResponse = await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+              {
+                owner_company_ifric_id: data.company_ifric_id,
+                manufacturer_ifric_id: data.company_ifric_id,
+                asset_ifric_id:  result.id,
+              },
+              {headers: registryHeaders}
+            );
+            if (!registryResponse.data.success) {
+              return registryResponse.data;
+            }
+            await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
           }
-          await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
+          return {
+            id: result.id,
+            result: result,
+            status: scorpioResponse.status,
+            statusText: scorpioResponse.statusText,
+            data: scorpioResponse.data
+          };
+        } catch(err) {
+          // delete unique urn id is created in icid service if scorpio fails
+          await axios.delete(`${this.icidUrl}/asset/${id}`);
+          if (err instanceof HttpException) {
+            throw err;
+          } else if(err.response) {
+            throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+          } else {
+            throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+          }
         }
-        return {
-          id: result.id,
-          result: result,
-          status: scorpioResponse.status,
-          statusText: scorpioResponse.statusText,
-          data: scorpioResponse.data
-        };
       } else {
         throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
@@ -646,6 +659,9 @@ export class AssetService {
       // Delete assetId in company twin mongo
       await axios.delete(`${this.registryUrl}/auth/delete-company-twin/${id}`, {headers: registryHeaders});
 
+      // Delete assetId in icid service
+      await axios.delete(`${this.icidUrl}/asset/${id}`);
+
       // Delete asset in IFRIC Platform
       // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
       // await axios.delete(ifricPlatformUrl, { headers });
@@ -673,8 +689,18 @@ export class AssetService {
         'Accept': 'application/ld+json'
       };
 
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
       if (data.assetId) {
-        await this.deleteAssetById(data.assetId, data.company_ifric_id, req);
+        const url = this.scorpioUrl + '/' + data.assetId;
+        // delete asset in scorpio and company asset
+        await axios.delete(url, { headers });
+        await axios.delete(`${this.registryUrl}/auth/delete-company-asset/${data.assetId}`, {headers: registryHeaders});
+        
         // Pass templateId as the first argument to setAssetData
         const recreatedAsset = await this.setAssetData(templateId, data, req);
         return recreatedAsset;
