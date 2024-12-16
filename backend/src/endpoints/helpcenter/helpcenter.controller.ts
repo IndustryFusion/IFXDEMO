@@ -3,7 +3,7 @@ import { HelpcenterService } from './helpcenter.service';
 import { CreateHelpcenterDto, GetUserIssuesDto } from './dto/create-helpcenter.dto';
 import { UpdateHelpcenterDto } from './dto/update-helpcenter.dto';
 import { AuthGuard } from '../auth/auth.guard';
-
+import { ApiBody } from '@nestjs/swagger';
 @Controller('helpcenter')
 export class HelpcenterController {
   constructor(private readonly helpcenterService: HelpcenterService) {}
@@ -16,6 +16,22 @@ export class HelpcenterController {
 
   @UseGuards(AuthGuard)
   @Post()
+  @ApiBody({
+    description: 'Create a new helpcenter issue',
+    schema: {
+      type: 'object',
+      properties: {
+        company_id: { type: 'string' },
+        user_email: { type: 'string' },
+        user_name: { type: 'string' },
+        email: { type: 'string' },
+        summary: { type: 'string' },
+        description: { type: 'string' },
+        ticket_status: { type: 'string' },
+      },
+      required: ['company_id', 'user_email', 'user_name', 'email', 'summary', 'description', 'ticket_status'],
+    },
+  })    
   create(@Body() createHelpcenterDto: CreateHelpcenterDto) {
     return this.helpcenterService.create(createHelpcenterDto);
   }
@@ -36,6 +52,22 @@ export class HelpcenterController {
 
   @UseGuards(AuthGuard)
   @Patch(':id')
+  @ApiBody({
+    description: 'Update a helpcenter issue',
+    schema: {
+      type: 'object',
+      properties: {
+        company_id: { type: 'string' },
+        user_email: { type: 'string' },
+        user_name: { type: 'string' },
+        email: { type: 'string' },
+        summary: { type: 'string' },
+        description: { type: 'string' },
+        ticket_status: { type: 'string' },
+      },
+      required: ['company_id', 'user_email', 'user_name', 'email', 'summary', 'description', 'ticket_status'],
+    },
+  })  
   update(@Param('id') id: string, @Body() updateHelpcenterDto: UpdateHelpcenterDto) {
     return this.helpcenterService.update(id, updateHelpcenterDto);
   }

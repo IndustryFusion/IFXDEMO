@@ -22,3 +22,4 @@ export class UpdateBindingDto {
     provider_company_certificate_data?: string;
     meta_data?: Record<string,any>;
 }
+
