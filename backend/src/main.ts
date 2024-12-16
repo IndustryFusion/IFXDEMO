@@ -19,7 +19,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as cors from 'cors';
 import * as cookieParser from 'cookie-parser';
-
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 dotenv.config();
 
 async function bootstrap() {
@@ -35,6 +35,15 @@ async function bootstrap() {
   }));
 
   app.use(cookieParser());
+  const config = new DocumentBuilder()
+    .setTitle('IFX Platform')
+    .setDescription('The platform for IFX user registration, account and user access management for IFX, IFX applications and home of Digital Product Passport creator')
+    .setVersion('v0.2.0')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api-docs', app, document);
   await app.listen(4008);
 }
 bootstrap();
