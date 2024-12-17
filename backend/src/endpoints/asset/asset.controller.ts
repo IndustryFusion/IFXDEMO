@@ -18,6 +18,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException, Req, Res, Session, Query } from '@nestjs/common';
 import { AssetService } from './asset.service';
 import { Request } from 'express';
+import { ApiBody } from '@nestjs/swagger';
 @Controller('asset')
 export class AssetController {
   constructor(private readonly assetService: AssetService) {}
@@ -97,6 +98,24 @@ export class AssetController {
   }
 
   @Post(':id')
+  @ApiBody({
+    description: 'Data to update the template',
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'TypeA' },
+        title: { type: 'string', example: 'Template A' },
+        description: { type: 'string', example: 'This is a template for product A' },
+        company_ifric_id: { type: 'string', example: '12345' },
+        assetId: { type: 'string', example: 'asset123' },
+        templateId: { type: 'string', example: 'template123' },
+        properties: {
+          type: 'object',
+          additionalProperties: true, // Allows flexibility if `IcsField` has a complex structure
+        },
+      },
+    },
+  })  
   async setAssetData(@Param('id') id: string, @Body() data, @Req() req: Request) {
     try {
       const response = await this.assetService.setAssetData(id, data, req);
@@ -116,6 +135,24 @@ export class AssetController {
   }
 
   @Patch(':id')
+  @ApiBody({
+    description: 'Data to update the template',
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'TypeA' },
+        title: { type: 'string', example: 'Template A' },
+        description: { type: 'string', example: 'This is a template for product A' },
+        company_ifric_id: { type: 'string', example: '12345' },
+        assetId: { type: 'string', example: 'asset123' },
+        templateId: { type: 'string', example: 'template123' },
+        properties: {
+          type: 'object',
+          additionalProperties: true, // Allows flexibility if `IcsField` has a complex structure
+        },
+      },
+    },
+  })  
   async updateAssetById(@Param('id') id: string, @Body() data) {
     try {
       const response = await this.assetService.updateAssetById(id, data);

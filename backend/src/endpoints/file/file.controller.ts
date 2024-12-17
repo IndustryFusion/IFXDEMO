@@ -19,13 +19,28 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { FileService } from './file.service';
 import { extname } from 'path';
 import { Response } from 'express';  
-
+import { ApiConsumes, ApiBody } from '@nestjs/swagger';
 @Controller('file')
 export class FileController {
   private logger = new Logger(FileController.name);
   constructor(private readonly fileService: FileService) {}
 
     @Post()
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+      description: 'File upload endpoint',
+      required: true,
+      schema: {
+        type: 'object',
+        properties: {
+          file: {
+            type: 'string',
+            format: 'binary',
+            description: 'Upload a file (images or PDF only)',
+          },
+        },
+      },
+    })        
     @UseInterceptors(
       FileInterceptor('file', {
         fileFilter: (req, file, cb) => {

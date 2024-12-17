@@ -3,12 +3,31 @@ import { CertificateService } from './certificate.service';
 import { CreateAssetCertificateDto, GetAssetCertificateDto } from './dto/create-certificate.dto';
 import { AssetService } from '../asset/asset.service';
 import { Request } from 'express';
-
+import { ApiBody } from '@nestjs/swagger';
 @Controller('certificate')
 export class CertificateController {
   constructor(private readonly certificateService: CertificateService) {}
 
   @Post('create-asset-certificate')
+  @ApiBody({
+    description: 'Create Asset Certificate details',
+    required: true,
+    schema: {
+      type: 'object',
+      properties: {
+        asset_ifric_id: {
+          type: 'string',
+          example: 'A123456789',
+        },
+        expiry: {
+          type: 'string',
+          format: 'date-time',
+          example: '2025-12-31T23:59:59.999Z',
+        },
+      },
+      required: ['asset_ifric_id', 'expiry'],
+    },
+  })  
   async generateAssetCertificate(@Body() data: CreateAssetCertificateDto) {
     try {
       return await this.certificateService.generateAssetCertificate(data.asset_ifric_id, new Date(data.expiry));
@@ -18,6 +37,24 @@ export class CertificateController {
   }
 
   @Post('verify-asset-certificate')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        asset_ifric_id: { 
+          type: 'string', 
+          description: 'Unique identifier for the asset',
+          example: 'IFRIC12345'
+        },
+        certificate_data: { 
+          type: 'string', 
+          description: 'Certificate data to be verified',
+          example: 'base64encodedcertificatestring'
+        }
+      },
+      required: ['asset_ifric_id', 'certificate_data']
+    }
+  })    
   async verifyAssetCertificate(@Body() data: {asset_ifric_id: string; certificate_data: string;}) {
     try {
       const response = await this.certificateService.verifyAssetCertificate(data.asset_ifric_id, data.certificate_data);
