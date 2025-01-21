@@ -1,0 +1,156 @@
+name: PR Tests
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: private-2
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      DOCKER_PREFIX: ${{ secrets.DOCKER_PREFIX }}
+      IONOS_ACCESS_KEY: ${{ secrets.IONOS_ACCESS_KEY }}
+      IONOS_SECRET_KEY: ${{ secrets.IONOS_SECRET_KEY }}
+      IONOS_BUCKET: iff-env
+      IONOS_FILE_KEY: ifx-platform/dev/.env.development
+      IONOS_ENDPOINT: https://s3-eu-central-1.ionoscloud.com
+    outputs:
+      PR_DOCKER_TAG: ${{ steps.build.outputs.PR_DOCKER_TAG }}
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install boto3
+        run: pip install boto3
+
+      - name: Fetch .env.development from IONOS S3
+        run: python utils/fetch_env.py
+
+      - name: Install JMeter
+        run: |
+          curl -O https://downloads.apache.org/jmeter/binaries/apache-jmeter-5.6.3.tgz
+          tar -xzf apache-jmeter-5.6.3.tgz
+          # Check if the directory exists and remove it
+          if [ -d "/opt/jmeter/apache-jmeter-5.6.3" ]; then
+            sudo rm -rf /opt/jmeter/apache-jmeter-5.6.3
+          fi
+          sudo mv apache-jmeter-5.6.3 /opt/jmeter
+          echo "export PATH=$PATH:/opt/jmeter/bin" >> $GITHUB_ENV
+      
+      - name: Set executable permissions
+        run: chmod +x /opt/jmeter/bin/*
+      
+      - name: Install MongoDB Libraries
+        run: |
+          # Create lib directory if it doesn't exist
+          sudo mkdir -p /opt/jmeter/lib
+          
+          # First, remove any existing MongoDB libraries to avoid conflicts
+          sudo rm -f /opt/jmeter/lib/mongo*.jar
+          sudo rm -f /opt/jmeter/lib/bson-*.jar
+          
+          # Download MongoDB libraries with specific compatible versions
+          sudo wget https://repo1.maven.org/maven2/org/mongodb/mongodb-driver-core/4.4.0/mongodb-driver-core-4.4.0.jar -P /opt/jmeter/lib/
+          sudo wget https://repo1.maven.org/maven2/org/mongodb/mongodb-driver-sync/4.4.0/mongodb-driver-sync-4.4.0.jar -P /opt/jmeter/lib/
+          sudo wget https://repo1.maven.org/maven2/org/mongodb/bson/4.4.0/bson-4.4.0.jar -P /opt/jmeter/lib/
+          
+          # Set permissions
+          sudo chmod 644 /opt/jmeter/lib/*.jar
+          
+          # List installed files to verify
+          ls -l /opt/jmeter/lib/mongo*.jar /opt/jmeter/lib/bson*.jar
+
+      - id: build
+        name: Build & Push PR Image
+        shell: bash
+        run: |
+          PR_DOCKER_TAG="pr-${{ github.event.pull_request.number }}"
+          docker login -u "${DOCKER_USERNAME}" -p "${DOCKER_PASSWORD}"
+          docker compose build
+          docker tag ${DOCKER_PREFIX}/ifx-platform-backend:latest ${DOCKER_PREFIX}/ifx-platform-backend:${PR_DOCKER_TAG}
+          docker tag ${DOCKER_PREFIX}/ifx-platform-frontend:latest ${DOCKER_PREFIX}/ifx-platform-frontend:${PR_DOCKER_TAG}
+          docker push ${DOCKER_PREFIX}/ifx-platform-backend:${PR_DOCKER_TAG}
+          docker push ${DOCKER_PREFIX}/ifx-platform-frontend:${PR_DOCKER_TAG}
+          echo "PR_DOCKER_TAG=${PR_DOCKER_TAG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Cleanup .env.development
+        run: |
+          rm frontend/.env.development
+
+  deploy-pr:
+    needs: build
+    uses: IndustryFusion/GitOpsRepo/.github/workflows/deploy.yaml@main
+    with:
+      APPS: ifx-platform
+      NAMESPACE: ifx-platform
+      DOCKER_TAG: ${{ needs.build.outputs.PR_DOCKER_TAG }}
+      CLUSTER: IFF-DEV-DPP-IFRIC
+      DOCKER_REGISTRY: ifx40
+    secrets:
+      PRIVATE_GITHUB_TOKEN: ${{ secrets.PRIVATE_GITHUB_TOKEN }}
+      S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+      S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+      HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+      IFX_MONGO_URL_DEV: ${{ secrets.IFX_MONGO_URL_DEV }}
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+      TENANT_ID: ${{ secrets.TENANT_ID }}
+      JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+      EMAIL_URL: ${{ secrets.EMAIL_URL }}
+      JIRA_URL: ${{ secrets.JIRA_URL }}
+
+  test:
+    needs: deploy-pr
+    runs-on: private-2
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Wait for Deployment
+        run: |
+          sleep 60
+
+      - name: Run JMeter Tests
+        id: jmeter
+        continue-on-error: true
+        run: |
+          /opt/jmeter/bin/jmeter -n -t backend/test/jmeter/*.jmx -l test-results.jtl -e -o test-report
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-test-results
+          path: |
+            test-results.jtl
+            test-report/
+
+      - name: Check Test Results for Errors
+        if: always()
+        continue-on-error: true
+        run: |
+          cat test-results.jtl
+
+          # Check if there are any tests where "success" is "false" (column 8)
+          if grep -E ',false,.*' test-results.jtl > /dev/null; then
+            echo "JMeter tests failed. This PR cannot be merged."
+            exit 1
+          else
+            echo "All JMeter tests passed."
+          fi
+
+  rollback:
+    needs: [test, deploy-pr]
+    if: always()
+    uses: ./.github/workflows/nightly.yaml
+    secrets: inherit
