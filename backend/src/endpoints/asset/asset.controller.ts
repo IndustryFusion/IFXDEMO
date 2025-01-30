@@ -77,6 +77,15 @@ export class AssetController {
     }
   }
 
+  @Get('/get-ifx-ready-asset/:company_ifric_id')
+  async getIFXReadyAssets(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    try {
+      return await this.assetService.getIFXReadyAssets(company_ifric_id, req);
+    } catch(err) {
+      throw err;
+    }
+  }
+
   @Post('delete-recreate')
   async deleteAndRecreateAsset(@Body() data, @Req() req: Request) {
     try {
