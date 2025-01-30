@@ -238,6 +238,67 @@ export class AssetService {
     }
   }
 
+  async getIFXReadyAssets(company_ifric_id: string, req: Request) {
+    try {
+      let assetData = [];
+      const mongoTemplateIds = await this.mongoTemplatesService.getTemplates();
+      if(mongoTemplateIds.length) {
+        // Fetch template data and corresponding assets 
+        let templateIds = await Promise.all(
+          mongoTemplateIds.map(async (template) => {
+            try {
+              const response = await this.mongoTemplatesService.getTemplateById(template.title);
+              if(response.length) {
+                const templateData = JSON.parse(response[0].template_data);
+                if (templateData.properties?.ifx_ready) {
+                  return template.id;
+                }
+              } else {
+                return [];
+              }
+            } catch {
+              return [];
+            }
+            return [];
+          })
+        );
+
+        // Flatten the array of arrays into a single template array
+        templateIds = [...templateIds.flat()];
+
+        const registryHeaders = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': req.headers['authorization']
+        };
+        const companyTwinData = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers: registryHeaders });
+        
+        // filter assets which are created from ifx_ready templates
+        if(companyTwinData.data.length > 0) {
+          assetData = await Promise.all(companyTwinData.data.map(async (asset) => {
+            try {
+              const response = await this.getAssetDataById(asset.asset_ifric_id);
+              if(templateIds.includes(response.type)) {
+                return [response];
+              }
+            } catch(err) {
+              return [];
+            }
+          }))
+        }
+      }
+      return [...assetData.flat()];
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async setAssetData(id: string, data: TemplateDescriptionDto, req: Request) {
     try {
       const headers = {
