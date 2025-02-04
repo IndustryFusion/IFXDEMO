@@ -84,7 +84,7 @@ const MappedFieldsTable: React.FC<MappedFieldsTableProps> = ({
         console.error("No template data received");
         showToast(toast, "error", "Error", "No template data received");
       }
-    } catch (error) {
+    } catch (error:any) {
       console.error("Error fetching Common template:", error);
       if (axios.isAxiosError(error) && error.response) {
         showToast(toast, "error", "Error", error.response?.data.message);
@@ -278,7 +278,7 @@ const MappedFieldsTable: React.FC<MappedFieldsTableProps> = ({
       } else {
         showToast(toast, "error", "Error", "Failed to sync and update");
       }
-    } catch (error) {
+    } catch (error:any) {
       console.error("Error during sync:", error);
       if (axios.isAxiosError(error) && error.response) {
         showToast(toast, "error", "Error", error.response?.data.message);

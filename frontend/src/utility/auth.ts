@@ -33,7 +33,7 @@ export const fetchUserDetailsForRecoverPassword = async(email: string) => {
     return response.data;
     } catch(error: any) {
         console.log('err from update user details by email ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -55,7 +55,7 @@ export const fetchUserDetails = async(email: string) => {
     return response.data;
     } catch(error: any) {
         console.log('err from update user details by email ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -75,7 +75,7 @@ export const updateUserAccessGroup = async(userId: string | string[] | undefined
 
     } catch(error: any) {
         console.log('err from update access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -93,7 +93,7 @@ export const getUserDetails = async(userId: string | string[] | undefined) => {
     
     } catch(error: any) {
         console.log('err from fetch user details by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -111,7 +111,7 @@ export const getUserProductAccess = async(userId: string | string[] | undefined)
 
     } catch(error: any) {
         console.log('err from fetch user details by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -129,7 +129,7 @@ export const getCompanyAccessGroup = async(company_ifric_id: string) => {
     
     } catch(error: any) {
         console.log('err from fetch user company access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -147,7 +147,7 @@ export const getAccessGroupById = async(access_group_id: string) => {
     
     } catch(error: any) {
         console.log('err from fetch access group by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -165,7 +165,7 @@ export const getCompanyDetailsById = async(company_id: string) => {
     
     } catch(error: any) {
         console.log('err from fetch company details by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -183,7 +183,7 @@ export const getCompanyDetailsByRecordId = async(company_id: string) => {
     
     } catch(error: any) {
         console.log('err from fetch company details by record id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -201,7 +201,7 @@ export const getCompanyDetailsByIfricId = async(company_ifric_id: string) => {
     
     } catch(error: any) {
         console.log('err from fetch company details by ifric id',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -222,7 +222,7 @@ export const updateCompanyDetails = async(company_ifric_id: string, dataToSend: 
         );
     } catch(error: any) {
         console.log('err from fetch company details by ifric id',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
         } else {
         throw error;

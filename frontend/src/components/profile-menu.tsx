@@ -141,7 +141,7 @@ export default function ProfileMenu() {
                         <div className="profile_menu_divider"></div>
                         <div className='menu_title'>Products</div>
                         <div className="profile_menu_products">
-                            {userData?.products.map(product => (
+                            {userData?.products?.map(product => (
                                 <div className='profile_menu_product_chip' key={product.product_id}>{product.product_name}</div>
                             ))}
                         </div>

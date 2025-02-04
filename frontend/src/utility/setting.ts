@@ -15,7 +15,7 @@ export const createUser = async (value: Record<string,any>) => {
         })
     } catch (error: any) {
         console.log('err from create user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -33,7 +33,7 @@ export const fetchCompanyProduct = async (dataCompanyIfricId: string) => {
     
     } catch (error: any) {
         console.log('err from fetch company product ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -51,7 +51,7 @@ export const fetchCompanyAccessGroup = async (dataCompanyIfricId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch company access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -69,7 +69,7 @@ export const getProductName = async (productId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch product name ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -91,7 +91,7 @@ export const updateCompanyUser = async (dataToSend: Record<string, any>) => {
 
     } catch (error: any) {
         console.log('err from updating company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -110,7 +110,7 @@ export const getUserDetails = async (dataToSend: Record<string, string>) => {
 
     } catch (error: any) {
         console.log('err from updating company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -131,7 +131,7 @@ export const getUserProductAccessGroup = async (userId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch product access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -152,7 +152,7 @@ export const getAccessGroupById = async (accessGroupId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch access group by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -174,7 +174,7 @@ export const updateUserAccessGroup = async (userId: string, tableData: Record<st
 
     } catch (error: any) {
         console.log('err from update user access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -195,7 +195,7 @@ export const getCompanyUser = async (companyIfricId: string) => {
 
     } catch (error: any) {
         console.log('err from get company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -215,7 +215,7 @@ export const updateAccessGroup = async (accessGroupId: string, value: Record<str
 
     } catch (error: any) {
         console.log('err from update access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -235,7 +235,7 @@ export const createAccessGroup = async (companyIfricId: string, value: Record<st
 
     } catch (error: any) {
         console.log('err from create access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -253,7 +253,7 @@ export const deleteAccessGroup = async (accessGroupId: string) => {
 
     } catch (error: any) {
         console.log('err from delete access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -271,7 +271,7 @@ export const deleteCompanyUser = async (companyUserId: string) => {
 
     } catch (error: any) {
         console.log('err from delete access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
