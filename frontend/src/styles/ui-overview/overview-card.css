@@ -3,3 +3,7 @@ border-radius: 10px;
 border: 2px solid var(--Grey-Box, #F3F3F5);
 background: var(--White, #FFF);
 }
+.overview-card-container{
+ display: flex;
+ gap: 2rem;
+}
