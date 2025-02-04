@@ -35,6 +35,8 @@ import "../styles/asset-overview.css";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
 import axios from "axios";
+import OverviewCards from "@/components/uiOverview/overview-cards";
+import OverviewTable from "@/components/uiOverview/overview-table";
 
 const UiOverView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -214,13 +216,16 @@ const UiOverView: React.FC = () => {
             tableData={activeTab === "Assets" ? assets : []}
             activeTab={activeTab}
           />
+          <OverviewCards />
+          <OverviewTable />
+
           <div style={{
             paddingLeft: "24px",
             position: "relative",
             display: "flex",
             height: "calc(70vh - 14px)",
           }}>
-            <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
+            {/* <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
               <AssetCards
                 assetsData={filterAssetsData}
                 selectedRowsPerPage={selectedRowsPerPage}
@@ -231,7 +236,7 @@ const UiOverView: React.FC = () => {
                 selectedFilters={selectedFilters}
                 globalFilterValue={globalFilterValue}
               />
-            </div>
+            </div> */}
             {showExtraCard && (
               <div style={{ width: "30%" }}>
                 <AssetDetailsCard
