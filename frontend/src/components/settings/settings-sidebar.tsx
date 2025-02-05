@@ -99,7 +99,7 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
           <div className="second-item">
             <h4 className="settings_nav_title">Admin settings</h4>
             <ul className="nav-list">
-              <button className={`settings_sidebar_button ${currentTab === "Company Verification" ? 'active' : ''}`} onClick={() => {
+              {/* <button className={`settings_sidebar_button ${currentTab === "Company Verification" ? 'active' : ''}`} onClick={() => {
                 handleTabChange("Company Verification");
                 setSettingsBreadCrumbs({
                   home: { label: "Admin Settings" },
@@ -108,7 +108,7 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
               }}>
                 <img src="/settings/file-validation.svg" alt="docs-icon" className="mr-2" />
                 <div>Company Verification</div>
-              </button>
+              </button> */}
               <button className={`settings_sidebar_button ${currentTab === "User Management" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("User Management");
@@ -134,13 +134,7 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
                 <div>Access Groups</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Integrations" ? 'active' : ''}`}
-                onClick={() => {
-                  handleTabChange("Integrations");
-                  setSettingsBreadCrumbs({
-                    home: { label: "Admin Settings" },
-                    items: [{ label: "Integrations" }]
-                  })
-                }}>
+                disabled>
                 <img src="/settings/integration.svg" alt="docs-icon" className="mr-2" />
                 <div>Integrations</div>
               </button>
@@ -160,16 +154,16 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
               >
                 <div>ERP Settings</div>
               </button> */}
-              <button className={`settings_sidebar_button ${currentTab === "SyncHistory" ? 'active' : ''}`}
+              <button className={`settings_sidebar_button ${currentTab === "Event Logs" ? 'active' : ''}`}
                 onClick={() => {
-                  handleTabChange("Sync History");
+                  handleTabChange("Event Logs");
                   setSettingsBreadCrumbs({
                     home: { label: "PDT Creator Settings" },
-                    items: [{ label: "Sync History" }]
+                    items: [{ label: "Event Logs" }]
                   })
                 }}
               >
-                <div>Sync History</div>
+                <div>Event Logs</div>
               </button>
             </ul>
           </div>

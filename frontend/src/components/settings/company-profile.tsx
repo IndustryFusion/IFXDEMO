@@ -210,15 +210,15 @@ export default function CompanyProfile () {
               {companyDetails?.company_name.charAt(0)}
             </div>
           </div>
-          <div className="button_group">
-            {/* <Tooltip
+          {/* <div className="button_group">
+            <Tooltip
               target={editButtonRef}
               position="left"
               mouseTrack
               mouseTrackTop={10}
             >
               Company details can't be edited before company verification
-            </Tooltip> */}
+            </Tooltip>
             <button
               ref={editButtonRef}
               className="profile_btn company-edit-btn"
@@ -243,7 +243,7 @@ export default function CompanyProfile () {
                 <div>Save</div>
               </button>
             )}
-          </div>
+          </div> */}
         </div>
         <form action="" className="profile_form">
           <div className="profile_title">Company Profile</div>

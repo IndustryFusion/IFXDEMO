@@ -330,3 +330,28 @@ export const updateZohoSubscription = async (subscription_data: any) => {
         }
     }
 }
+
+export const fetchZohoSubscriptionsByCustomerId = async (zohoCustomerId: string) => {
+    try {
+        const response = await api.get(
+            `${REGISTRY_API_URL}/auth/get-customer-subscription/${zohoCustomerId}`,
+            {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                withCredentials: true,
+            }
+        );
+        if (response.status ===200) {
+            return response.data;    
+        } else {
+            throw new Error(response.data.message || 'Failed to fetch subscriptions');
+        }
+    } catch (error: any) {
+        if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+            updatePopupVisible(true); 
+        } else {
+            throw error;
+        }
+    }
+};

@@ -6,7 +6,6 @@ import { FilterState } from "@/interfaces/userTypes";
 import { ContextMenu } from "primereact/contextmenu";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import axios from "axios";
 import { RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { showToast } from "@/utility/toast";
@@ -14,7 +13,11 @@ import { Toast } from "primereact/toast";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { CgProfile } from "react-icons/cg";
 import { IoSettingsOutline } from "react-icons/io5";
+import UserDetailsDialog from './user-details-dialog';
 import { deleteCompanyUser, getUserProductAccessGroup, getAccessGroupById, getCompanyUser } from "@/utility/setting";
+import axios from "axios";
+import moment from "moment";
+import { getAccessGroup } from "@/utility/indexed-db";
 
 interface UserTableProps {
   filters: FilterState;
@@ -33,8 +36,9 @@ interface User {
   name: string;
   access: string[];
   img: string;
-  last_active: string;
+  add_by: string;
   date_added: string;
+  date_updated: string;
   status: string;
   id: string;
   email: string;
@@ -44,32 +48,39 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
   const cm = useRef(null);
   const router = useRouter();
   const toast = useRef<Toast>(null);
-  const companyIfricId = useSelector((state: RootState) => state.auth.companyIfricId);
   const [usersData, setUsersData] = useState<Record<string, any>[]>([]);
   const [selectedUser, setSelectedUser] = useState<{ id: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showContextMenu, setShowContextMenu] = useState(true);
+  const [showUserDetailsDialog, setShowUserDetailsDialog] = useState(false);
 
   const menuModel = [
-    {
-      label: "Settings",
-      icon:  <IoSettingsOutline  />
-    },
+    // {
+    //   label: "Settings",
+    //   icon:  <IoSettingsOutline  />
+    // },
     {
       label: "View Profile",
-      icon:<CgProfile />
+      icon:<CgProfile />,
+      command: () => setShowUserDetailsDialog(true)
     },
     {
       label: "Delete",
-      disabled: !accessgroupIndexDb || !accessgroupIndexDb.delete,
+      disabled: !accessgroupIndexDb?.access_group_Ifric_Dashboard || !accessgroupIndexDb?.access_group_Ifric_Dashboard.delete,
       icon:  <RiDeleteBinLine />,
       command:()=>{
         if (selectedUser) {
           handleDelete(selectedUser.id);
-        } else {
-          console.error('No user selected');
         }
       }
     },
   ]
+  useEffect(() => {
+    const companyIfricId = accessgroupIndexDb?.company_ifric_id;
+    if (companyIfricId) {
+      fetchUsers(companyIfricId);
+    }
+  }, [accessgroupIndexDb]);
 
   const handleDelete = async(id:string)=>{
     try{
@@ -81,7 +92,6 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
         showToast(toast, "success", "Success", "Deleted Company Users");
       }
     }catch(error){
-      console.error(error)
       if (axios.isAxiosError(error) && error.response) {
         showToast(toast, "error", "Error", error.response?.data.message);
       } else {
@@ -89,15 +99,18 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       }
     }
    }
+   const handleClick = (event: any, rowData:User) => {
 
-  const handleUserSelect = async(data: any) => {
-    router.push({
-      pathname: "/user-details",
-      query: { 
-        userId: data.id 
-      }
-    });
-  }
+    event.preventDefault();
+    setSelectedUser(rowData)
+    cm.current.show(event);
+  };
+
+   const handleUserSelect = (data:User) => {
+
+    setSelectedUser(data);
+    setShowUserDetailsDialog(true);
+  };
 
 
   const userColumnConfig = [
@@ -122,7 +135,7 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
                 className="profile-picture"
               />
             ) : (
-              <span>No Image</span>
+              <div className="no-product-img">{rowData.name[0].toUpperCase()}</div>
             )}
             <div>
               <p className="m-0 profile-name">{rowData.name}</p>
@@ -138,13 +151,13 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       field: "access",
       header: "Access",
       body: (rowData: any) => {
-        return rowData.access.map((item: string) => {
+        return rowData.access.map((item: string, index: number) => {
           if (item === "admin") {
-            return <span  className="admin mr-2  ">{item} </span>;
+            return <span  key={`${item}-${index}`} className="admin mr-2  ">{item} </span>;
           } else if (item === "update") {
-            return <span className="update mr-2">{item} </span>;
+            return <span key={`${item}-${index}`}  className="update mr-2">{item} </span>;
           } else {
-            return <span key="item" className=" access-grp mr-2">{item}</span>;
+            return <span key={`${item}-${index}`}  className=" access-grp mr-2">{item}</span>;
           }
         });
       },
@@ -153,11 +166,11 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
     {
       field: "last_active",
       header: <div className="flex gap-1 align-items-center">
-      <p className="m-0">Last active </p>
+      <p className="m-0">Add By</p>
       <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>,
-      body: (rowData: any) => <span>{rowData.last_active}</span>,
-      columnKey: "LastActive",
+      body: (rowData: any) => <span>{rowData.add_by}</span>,
+      columnKey: "AddBy",
       sortable:true
     },
     {
@@ -168,6 +181,16 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       </div>,
       body: (rowData: any) => <span>{rowData.date_added}</span>,
       columnKey: "DateAdded",
+      sortable:true
+    },
+    {
+      field: "date_updated",
+      header: <div className="flex gap-1 align-items-center">
+      <p className="m-0">Updated</p>
+      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+      </div>,
+      body: (rowData: any) => <span>{rowData.date_updated}</span>,
+      columnKey: "DateUpdated",
       sortable:true
     },
     {
@@ -188,25 +211,35 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
     },
     {
         header:"",
-        body: (rowData:any)=> <i className="pi pi-ellipsis-v context-menu-icon" style={{fontSize:"12px"}}></i>
-
+        body: (rowData:any)=>{
+          return(
+            <button
+            className="transparent-btn"
+            onClick={(e)=>handleClick(e, rowData)}
+            >
+          <i className="pi pi-ellipsis-v context-menu-icon" style={{fontSize:"12px"}}></i>
+            </button>
+          )
+        } ,
+        columnKey: "actions" 
     }
   ];
 
-  const fetchUsers = async() => {
+  const fetchUsers = async(companyIfricId :string) => {
+    setLoading(true);
     try{
       const response = await getCompanyUser(companyIfricId);
-      
       if(response && response.data.length > 0) {
         const userData: User[] = [];
         for(let i = 0; i < response.data.length; i++) {
           let user: User = {
-            name: '',
+            name: response.data[i].user_name,
             access: [],
             img: '',
-            last_active: '',
-            date_added: '',
-            status: '',
+            date_added: (response.data[i].meta_data && response.data[i].meta_data.created_at) ? moment(response.data[i].meta_data.created_at).format("DD-MM-YYYY HH:mm") : "",
+            date_updated: (response.data[i].meta_data && response.data[i].meta_data.updated_at) ? moment(response.data[i].meta_data.updated_at).format("DD-MM-YYYY HH:mm") : "",
+            add_by: response.data[i].meta_data ? response.data[i].meta_data.add_by : "",
+            status: "active",
             id: response.data[i]['_id'],
             email: response.data[i].user_email
           };
@@ -232,10 +265,6 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
               }
             }
           }
-          user.img = "/profile-1.jpg";
-          user.last_active = "Mar 4, 2021";
-          user.date_added = "July 4, 2020";
-          user.status ="active";
           userData.push(user);
         }
         setUsersData(userData);
@@ -247,26 +276,30 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
         showToast(toast, "error", "Error", "Failed to fetch Company Users");
       }
     }
+    finally {
+      setLoading(false);
+    }
   }
   
-  useEffect(() => {
-    fetchUsers();
-  },[])
+  
 
   return (
     <>
      <Toast ref={toast} />
-     <ContextMenu
-      model={menuModel}
-      ref={cm}
-      />
+    {showContextMenu && 
+    <ContextMenu
+    model={menuModel}
+    ref={cm}
+    />
+    } 
       <DataTable
+        key={`user-table-${usersData.length}`} 
         value={usersData}
         className="userdata-table"
         tableStyle={{
           width: "100%",
           overflow: "auto",
-          padding: "10px 10px 10px 24px",
+          padding: "10px 0px 10px 24px",
         }}
         selectionMode="multiple"
         filters={filters}
@@ -279,6 +312,11 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
         ))}
         
       </DataTable>
+       <UserDetailsDialog 
+        visible={showUserDetailsDialog}
+        onHide={() => setShowUserDetailsDialog(false)}
+        userId={selectedUser?.id}
+      />
     </>
   );
 };

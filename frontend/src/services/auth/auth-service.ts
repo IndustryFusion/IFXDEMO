@@ -27,7 +27,7 @@ export const login = async (email: string, password: string,toast:any) => {
         const response = await axios.post(`${API_URL}/auth/login`, {
             email,
             password,
-            product_name:"IFRIC Dashboard"
+            product_name:"IFX Platform"
         });
         return response;
     } catch (error: any) {

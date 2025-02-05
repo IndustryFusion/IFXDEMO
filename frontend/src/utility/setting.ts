@@ -183,15 +183,15 @@ export const updateUserAccessGroup = async (userId: string, tableData: Record<st
 };
 
 export const getCompanyUser = async (companyIfricId: string) => {
-    try {
-        return await api.get(
-            `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
-            {
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-        );
+  try {
+      return await api.get(
+          `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+      );
 
     } catch (error: any) {
         console.log('err from get company user ',error);
@@ -313,6 +313,63 @@ export const reactivateZohoSubscriptionBySubscriptionID = async (subscription_id
     }
   }
 }
+
+export const findAllLogs = async (company_ifric_id: string, count: number) => {
+  try {
+    return await api.get(`${BACKEND_API_URL}/log`, {
+      params: {
+        company_ifric_id,
+        count
+      },
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const getCustomerAllInvoice = async (customer_id: string) => {
+  try {
+    const response = await api.get(`${REGISTRY_API_URL}/auth/get-customer-all-invoices/${customer_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const getCustomerLiveSubscription = async (customer_id: string) => {
+  try {
+    return await api.get(`${REGISTRY_API_URL}/auth/get-customer-live-subscription/${customer_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
 
 export const formatDate = (dateString: string) => {
   if (!dateString || dateString === "--") return "--";

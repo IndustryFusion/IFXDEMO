@@ -181,7 +181,7 @@
 }
 .custom-plans-container {
   background-color: #fff;
-  padding: 20px 0px 120px;
+  padding: 30px 0px 120px;
 }
 .bold-text {
   color: #2b2b2b;
@@ -489,7 +489,7 @@
     gap: 8px;
     width: fit-content;
     margin-left: auto;
-    margin-block: 50px;
+    padding: 50px 24px;
 }
 
 .time_switch_wrapper label {
@@ -562,13 +562,6 @@
   background-color: #3f3f3f;
   transform: translateY(-1px);
   transition: all 0.2s ease;
-}
-
-.settings_main_content :is(.custom-plans-container, .subscribe-card-container, .pricing-card-container, .add-on-container){
-  padding: 0px;
-}
-.settings_main_content .plan_limits_card_grid{
-  margin-inline: 0px;
 }
 
 

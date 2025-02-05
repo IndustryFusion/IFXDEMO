@@ -383,7 +383,7 @@ const ProfileContent: React.FC<any> = () => {
                 onChange={(e) => handleFileUpload(e)} 
               />
             </div>
-            <div className="button_group">
+            {/* <div className="button_group">
               <button className="profile_btn profile-edit-btn" onClick={() => setEditMode(true)}>
                 <img
                   alt="edit_icon"
@@ -404,7 +404,7 @@ const ProfileContent: React.FC<any> = () => {
                   <div>Save</div>
                 </button>
               )}
-            </div>
+            </div> */}
           </div>
           <form action="" className="profile_form">
             <div className="profile_title">Full Name</div>

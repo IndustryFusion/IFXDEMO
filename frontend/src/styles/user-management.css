@@ -1,10 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
 
-.user-manage-header {
+/* .user-manage-header {
   padding-bottom: 18px;
   border-top: 1px solid #e6e6e6;
   border-bottom: 1px solid #e6e6e6;
+} */
+
+.user-manage-header .asset-tabs .p-tabview-nav-container{
+  padding: 0px;
 }
+
 .user-table-header {
   padding: 18px 0 18px 24px;
 }

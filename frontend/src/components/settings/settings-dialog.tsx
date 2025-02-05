@@ -4,12 +4,14 @@ import "../../styles/settings/settings.css"
 import ProfileContent from "./profile-content";
 import UserManagement from "./user-management";
 import { useState } from "react";
-import SyncHistory from "./sync-history";
 import ErpSettings from "./erp-settings";
 import { BreadCrumb } from "primereact/breadcrumb";
 import CompanyProfile from "./company-profile";
 import PlansSettings from "./plans-settings";
 import { DialogRefreshProvider } from "@/utility/dialog-refresh-provider";
+import BillingSettings from "./billing-settings";
+import Certificates from "./certificates";
+import SyncHistory from "./sync-history";
 
 const SettingsDialog: React.FC<any> = ({ visible, setVisible }) => {
 
@@ -63,6 +65,12 @@ const SettingsDialog: React.FC<any> = ({ visible, setVisible }) => {
             {showContent === "Plans" &&
             <PlansSettings />
             }
+            {showContent === "Billing" &&
+            <BillingSettings />
+            }
+            {showContent === "Certificates" &&
+            <Certificates />
+            }
             {showContent === "User Management" && <UserManagement
               tabActive="Users"
               setVisible={setVisible}
@@ -73,10 +81,7 @@ const SettingsDialog: React.FC<any> = ({ visible, setVisible }) => {
               setVisible={setVisible}
               settingsBreadcrumbs={settingsBreadcrumbs}
             />}
-            {showContent === "Sync History" && <SyncHistory
-              setVisible={setVisible}
-              settingsBreadcrumbs={settingsBreadcrumbs}
-            />}
+            {showContent === "Event Logs" && <SyncHistory />}
             {showContent === "ERP Settings" && <ErpSettings
               setVisible={setVisible}
               settingsBreadcrumbs={settingsBreadcrumbs}
