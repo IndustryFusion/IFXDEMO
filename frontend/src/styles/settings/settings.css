@@ -1,0 +1,225 @@
+:root {
+  --black-primary: #2b2b2b;
+  --blue-new: #478fb7;
+  --blue: #138ab6;
+  --white: #fff;
+  --grey-primary: #5f5f5f;
+  --grey-secondary: #95989a;
+  --grey-box: #f3f3f5;
+}
+
+.settings-dialog .p-dialog-header {
+  display: none;
+}
+
+.settings-dialog .p-dialog .p-dialog-content:last-of-type {
+  border-radius: 8px;
+  background: var(--White, #fff);
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
+}
+
+.settings-left-content {
+  width: 280px;
+  border-right: 1px solid #e6e6e6;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+
+.settings-right-content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.heading {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.label-text {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin-bottom: 8px;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.p-dialog-mask:has(.settings-dialog) {
+  padding: 20px;
+}
+
+.settings-dialog.p-dialog .p-dialog-content {
+  padding: 0px;
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
+  font-family: "League Spartan", sans-serif;
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.settings-dialog.p-dialog {
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.settings-dialog.p-dialog .p-dialog-content>div:first-child {
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.profile-container {
+  font-family: "League Spartan", sans-serif;
+  padding: 0px 24px 0 32px;
+}
+
+.product-access-header {
+  width: 100%;
+}
+
+.profile-navbar {
+  padding: 8px 24px 0 32px;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+/* New additions */
+.settings_title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0px;
+  padding: 20px;
+}
+
+.settings_nav_wrapper {
+  height: 100%;
+  overflow: hidden;
+}
+
+.settings_nav_header {
+  height: 64px;
+  position: sticky;
+  top: 0px;
+}
+
+.settings_nav_content {
+  height: calc(100% - 54px);
+  padding: 10px 20px 60px;
+  overflow: auto;
+}
+
+.settings_nav_title {
+  font-size: 14px;
+  color: #95989A;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-top: 30px;
+  margin-bottom: 8px;
+}
+
+.settings_nav_title.no_margin {
+  margin-top: 0px;
+}
+
+.settings_nav_content::-webkit-scrollbar {
+  width: 4px;
+  border-radius: 50px;
+  background-color: white;
+}
+
+.settings_nav_content::-webkit-scrollbar-thumb {
+  background-color: #b3b3b3;
+  border-radius: 50px;
+}
+
+.settings_sidebar_button {
+  padding: 11px;
+  outline: 0px;
+  background-color: transparent;
+  border-radius: 8px;
+  color: var(--black-primary);
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 18px;
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+}
+
+.settings_sidebar_button>img {
+  margin-right: 0px !important;
+  -webkit-user-drag: none;
+}
+
+.settings_sidebar_button>div {
+  margin-bottom: -4px;
+}
+
+.settings_sidebar_button:is(:hover, :focus, .active) {
+  background-color: var(--grey-box);
+}
+
+.settings_sidebar_button:disabled {
+  opacity: 50%;
+  cursor: not-allowed;
+}
+
+.settings_sidebar_button:not(:last-child) {
+  margin-bottom: 3px;
+}
+
+.settings_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 10px 22px;
+  border-bottom: 1px solid #E6E6E6;
+}
+.settings_close_btn{
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.settings_close_btn:is(:focus, :hover){
+  background-color: var(--grey-box);
+}
+.settings_main_content{
+  height: calc(100% - 57px);
+  overflow: auto;
+  padding: 26px 32px 40px 26px;
+}
+.settings_tab_content{
+  animation: section_tab_fade 0.5s ease forwards;
+}
+
+@keyframes section_tab_fade {
+  from{
+    opacity: 0;
+  }
+  to{
+    opacity: 1;
+  }
+}

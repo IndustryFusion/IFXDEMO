@@ -278,3 +278,52 @@ export const deleteCompanyUser = async (companyUserId: string) => {
         }
     }
 };
+
+export const cancelZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
+  try {
+    return await api.post(`${REGISTRY_API_URL}/auth/cancel-subscription-by-subscription-id/${subscription_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+
+export const reactivateZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
+  try {
+    return await api.post(`${REGISTRY_API_URL}/auth/reactivate-subscription-by-subscription-id/${subscription_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const formatDate = (dateString: string) => {
+  if (!dateString || dateString === "--") return "--";
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "--";
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}.${month}.${year}`;
+  } catch (error) {
+    return "--";
+  }
+};

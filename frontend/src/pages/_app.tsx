@@ -27,6 +27,7 @@ import withAuth from "@/app/withAuth";
 import Head from "next/head";
 import "../app/globals.css";
 import { UnauthorizedPopup } from '../utility/jwt';
+import { RefreshProvider } from "@/utility/refresh-provider";
 
 function MyApp({ Component, pageProps, router }: AppProps) {
   const AuthComponent =
@@ -35,11 +36,13 @@ function MyApp({ Component, pageProps, router }: AppProps) {
         : withAuth(Component);
   return (
     <Provider store={store}>
+      <RefreshProvider>
       <Head>
         <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
       </Head>
       <AuthComponent {...pageProps} />
         <UnauthorizedPopup />
+      </RefreshProvider>
     </Provider>
   );
 }

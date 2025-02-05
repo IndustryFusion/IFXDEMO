@@ -1,0 +1,228 @@
+.add-on-checkbox.p-checkbox {
+  width: 24px !important;
+  height: 24px !important;
+  box-shadow: none !important;
+}
+.add-on-checkbox.p-checkbox .p-checkbox-box {
+  box-shadow: none !important;
+}
+
+.information-circle-img {
+  width: 16px;
+  height: auto;
+}
+
+.add-on-checkbox .p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover).p-highlight .p-checkbox-box,
+.add-on-checkbox.p-checkbox .p-checkbox-box.p-highlight {
+  border-color: #3874C9;
+  background: #3874C9;
+  color: #ffffff;
+  background-image: url('/add_on_plus.svg') !important;
+  background-position: 4px center;
+  background-repeat: no-repeat;
+  object-fit: contain;
+  background-size: 13px 13px;
+  box-shadow: none;
+}
+.time_switch_wrapper-addon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: fit-content;
+    margin-left: auto;
+    padding: 50px 24px;
+}
+.add-on-dropdown .p-dropdown .p-dropdown-label {
+  color: #2b2b2b;
+  font-weight: 500;
+}
+
+.add-on-checkbox .p-checkbox-box>svg {
+  display: none;
+}
+
+.add-on-checkbox.p-checkbox .p-checkbox-box {
+  border-radius: 8px;
+  width: 24px !important;
+  height: 24px !important;
+  max-width: none;
+  border: 2px solid #ccc;
+}
+
+/***** new add-on :started**/
+/* .add-on-container {
+  padding: 0 20px;
+  margin: 42px 0 50px;
+}
+.add-on-cards {
+  justify-content: space-evenly;
+  background: #f9f9f9a8;
+} */
+.add-on-container {
+  padding: 0 24px;
+  max-width: 1140px;
+  margin-inline: auto;
+}
+
+.add-on-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  background: transparent;
+}
+@media screen and (max-width: 900px){
+  .add-on-cards{
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media screen and (max-width: 500px){
+  .add-on-cards{
+    grid-template-columns: 1fr;
+  }
+}
+
+.add-on-card {
+  border-radius: 12px;
+  padding: 24px 20px;
+  background-color: #fff;
+  border: 2px solid #F3F3F5;
+  transition: all 200ms ease;
+}
+
+.add-on-card:has(input:checked) {
+  border: 2px solid #3874C9;
+  box-shadow: 0px 0px 0px 1px #3874C9;
+}
+
+.add-on-card-title {
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 16px !important;
+  margin-top: 8px !important;
+}
+
+.add-on-card-para {
+  color: #5f5f5f;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  min-height: 78px;
+  margin-bottom: 20px;
+  margin-top: 0px;
+}
+
+.add-on-card-content:has(img) .add-on-card-para{
+  margin: 0px;
+  min-height: auto;
+}
+
+.add-on-subtext {
+  color: #475467;
+  font-family: "League Spartan";
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 11px;
+}
+
+.add-on-text {
+  color: #3874c9;
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.add-on-dropdown {
+  margin-top: 32px;
+  margin-bottom: 8px;
+}
+
+.add-on-title {
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 28px;
+  /* 140% */
+  letter-spacing: -0.2px;
+  margin: 32px 0px 20px 0px;
+}
+
+.add-on-card-value {
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-right: 8px;
+}
+
+.add-on-card-text {
+  color: #95989a;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.addon-dropdown {
+  background: #fff;
+  padding: 2px 10px;
+  border-radius: 14px;
+  border: 2px solid #ced4da;
+  margin-top: -10px;
+}
+
+.addon-dropdown .p-dropdown {
+  width: 100%;
+}
+
+.add-on-img {
+  width: 50px;
+  height: 50px;
+}
+
+.add-on-pricing-card-content {
+  margin-left: 10rem !important;
+}
+
+.add-on-pricing-title {
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 28px;
+  /* 140% */
+  letter-spacing: -0.2px;
+  margin-left: 10rem;
+  margin-top: 32px;
+  margin-bottom: 19px;
+}
+
+@media (min-width: 2040px) {
+  .add-on-pricing-title {
+    margin-left: 16rem;
+  }
+}
+
+.add_on_reset{
+  color: #3874C9;
+  text-decoration: underline;
+  font-weight: 500;
+  width: fit-content;
+  margin-left: auto;
+  cursor: pointer;
+}

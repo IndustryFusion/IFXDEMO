@@ -1,0 +1,23 @@
+.loading_circle_wrapper{
+    padding: 20px;
+    display: grid;
+    place-items: center;
+    min-height: 250px;
+}
+.loading_circle_element {
+    width: 35px;
+    height: 35px;
+    margin: 0px auto;
+    background-image: url("/loading_circle_blue.svg");
+    animation: loading_circle_blue 0.7s linear infinite;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 35px;
+    transform-origin: center;
+  }
+  
+  @keyframes loading_circle_blue {
+    to {
+      transform: rotate(360deg);
+    }
+  }
