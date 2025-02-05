@@ -14,7 +14,7 @@
 // limitations under the License.
 //
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { verifyTemporaryCredentials } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
@@ -26,9 +26,11 @@ import { validateEmail, validatePassword } from "../../utility/validationUtils";
 import "../../app/globals.css";
 import "../../styles/reset-password-form.css";
 import axios from "axios";
+import { Toast } from "primereact/toast";
 
 function ResetPasswordForm() {
   const router = useRouter();
+  const toast = useRef<Toast>(null);
   const [formValues, setFormValues] = useState({
     email: "",
     currentPassword: "",
@@ -102,7 +104,8 @@ function ResetPasswordForm() {
       const response = await verifyTemporaryCredentials(
         email,
         currentPassword,
-        newPassword
+        newPassword,
+        toast
       );
 
       if (response.status === 204) {
@@ -131,6 +134,7 @@ function ResetPasswordForm() {
 
   return (
     <section className="section_update_password">
+      <Toast ref={toast} />
       <div className="form_content">
         <div className="form_wrapper">
         <Image

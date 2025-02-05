@@ -9,7 +9,7 @@ export const getErpSettings = async (companyId: string) => {
     const response = await api.get(`${BACKEND_API_URL}/erp/${companyId}`);
     return response.data;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -22,7 +22,7 @@ export const createErpSettings = async (erpSettings: any) => {
     const response = await api.post(`${BACKEND_API_URL}/erp`, erpSettings);
     return response.data;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -41,7 +41,7 @@ export const updateErpSettings = async (
     );
     return response.data;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -59,7 +59,7 @@ export const getErpFields = async (erpName: string) => {
     console.log("response", response);
     return response.data;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
