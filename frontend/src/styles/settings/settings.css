@@ -1,0 +1,545 @@
+:root {
+  --black-primary: #2b2b2b;
+  --blue-new: #478fb7;
+  --blue: #138ab6;
+  --white: #fff;
+  --grey-primary: #5f5f5f;
+  --grey-secondary: #95989a;
+  --grey-box: #f3f3f5;
+}
+
+.settings-dialog .p-dialog-header {
+  display: none;
+}
+
+.settings-dialog .p-dialog .p-dialog-content:last-of-type {
+  border-radius: 8px;
+  background: var(--White, #fff);
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
+}
+
+.settings-left-content {
+  width: 280px;
+  border-right: 1px solid #e6e6e6;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+
+.settings-right-content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.heading {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.label-text {
+  color: var(--black-primary);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin-bottom: 8px;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.p-dialog-mask:has(.settings-dialog) {
+  padding: 20px;
+}
+
+.settings-dialog.p-dialog .p-dialog-content {
+  padding: 0px;
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
+  font-family: "League Spartan", sans-serif;
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.settings-dialog.p-dialog {
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.settings-dialog.p-dialog .p-dialog-content>div:first-child {
+  height: 90vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+.profile-container {
+  font-family: "League Spartan", sans-serif;
+  padding: 0px 24px 0 32px;
+}
+
+.product-access-header {
+  width: 100%;
+}
+
+.profile-navbar {
+  padding: 8px 24px 0 32px;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+/* billing setting page styles starts*/
+.billing_settings_wrapper {
+  padding: 0px 0px;
+}
+
+.billing_settings_wrapper h3 {
+  font-size: 18px;
+  color: var(--black-primary);
+  font-weight: 600;
+  margin: 10px 0px;
+}
+
+.billing_settings_wrapper.margin {
+  margin: 40px 0px;
+}
+
+
+.billing_settings_wrapper.margin_top {
+  margin: 40px 0px 0px 0px;
+}
+
+.total_value_grid {
+  max-width: 42%;
+  margin-left: auto;
+  padding: 0px 20px;
+}
+
+.total_value_grid>div {
+  display: grid;
+  grid-template-columns: 1fr 70px;
+  padding: 16px 2vw 16px 0px;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+@media screen and (min-width: 1920px){
+  .total_value_grid{
+    max-width: 41.5%;
+  }
+  .total_value_grid>div{
+    padding-right: 4vw;
+  }
+}
+@media screen and (min-width: 2560px){
+  .total_value_grid{
+    max-width: 41%;
+  }
+  .total_value_grid>div{
+    padding-right: 5.5vw;
+  }
+}
+
+.total_value_grid>div:last-child {
+  border: none;
+}
+
+.total_value_grid>div:last-child>div:last-child {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.billing_title_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.billing_refresh_button {
+  box-shadow: none;
+  border: 1px solid #e6e6e6;
+  background-color: #f3f3f5;
+  color: #2b2b2b;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.billing_refresh_button:hover,
+.billing_refresh_button:focus {
+  background-color: #e9e9e9;
+}
+
+.billing_refresh_icon {
+  display: block;
+  margin-top: -2px;
+  width: 19px;
+  height: 19px;
+
+}
+
+.subscription_actions_wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.subscription_actions_wrapper>div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.billing_refresh_icon.active {
+  animation: billing_refresh 1s linear infinite;
+}
+
+.subscription_action_button {
+  box-shadow: none;
+  border: 1px solid #2b2b2b;
+  background-color: #2b2b2b;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 200ms ease;
+  width: fit-content;
+  text-decoration: none
+}
+
+.subscription_action_button.cancel {
+  background-color: #f3f3f5;
+  color: #2b2b2b;
+  border: 1px solid #e6e6e6;
+}
+
+.subscription_action_button:hover,
+.subscription_action_button:focus {
+  background-color: #3f3f3f;
+}
+
+.subscription_action_button.cancel:hover,
+.subscription_action_button.cancel:focus {
+  background-color: #e9e9e9;
+}
+
+.subscription_status_pill {
+  padding: 6px 24px 5px 10px;
+  border: 1px solid #e6e6e6;
+  border-radius: 50px;
+  text-transform: capitalize;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative
+}
+
+.subscription_status_pill:before {
+  content: "";
+  position: absolute;
+  inset: 7px 7px auto auto;
+  border-radius: 50%;
+  background-color: #ffd155;
+  width: 10px;
+  height: 10px;
+}
+
+.subscription_status_pill.active:before {
+  background-color: #3ab55f;
+}
+
+.subscription_status_pill.cancelled:before {
+  background-color: #D71714;
+}
+
+.billing_note_text {
+  margin-top: 10px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.billing_details_column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0px;
+  padding: 20px 0px;
+}
+
+.billing_details_column h3 {
+  font-size: 18px;
+  color: var(--black-primary);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.subscription_action_button:disabled {
+  opacity: 50%;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+
+@keyframes billing_refresh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* billing setting page styles ends*/
+/* fixes for the dialog contents */
+.certificate-container.settings-page{
+  padding: 24px;
+}
+.settings_generate_cert_btn_wrapper .generate-cert-btn-setting{
+  margin: 0px;
+  min-height: 40px;
+}
+
+
+
+.billing_refresh_button:active {
+  box-shadow: -3px 3px 0 #d1d1d1,
+              -2px 2px 0 #d1d1d1,
+              -1px 1px 0 #d1d1d1 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+.subscription_action_button.cancel:active {
+  box-shadow: -3px 3px 0 #d1d1d1,
+              -2px 2px 0 #d1d1d1,
+              -1px 1px 0 #d1d1d1 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+.subscription_action_button.update-plan:active {
+  box-shadow: -3px 3px 0 #d1d1d1,
+              -2px 2px 0 #d1d1d1,
+              -1px 1px 0 #d1d1d1 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+.subscription_action_button.cancel:active {
+  box-shadow: -3px 3px 0 #d1d1d1,
+              -2px 2px 0 #d1d1d1,
+              -1px 1px 0 #d1d1d1 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+
+.subscription_action_button:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+
+.subscription_action_button:hover:not(:disabled),
+.subscription_action_button:focus:not(:disabled) {
+  background-color: #3f3f3f;
+  transform: translateY(-1px);
+}
+
+.subscription_action_button.cancel:hover:not(:disabled),
+.subscription_action_button.cancel:focus:not(:disabled),
+.billing_refresh_button:hover:not(:disabled),
+.billing_refresh_button:focus:not(:disabled) {
+  background-color: #e9e9e9;
+  transform: translateY(-1px);
+}
+
+
+.subscription_action_button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* billing-settings style ends */
+
+/* New additions */
+.settings_title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0px;
+  padding: 20px;
+}
+
+.settings_nav_wrapper {
+  height: 100%;
+  overflow: hidden;
+}
+
+.settings_nav_header {
+  height: 64px;
+  position: sticky;
+  top: 0px;
+}
+
+.settings_nav_content {
+  height: calc(100% - 54px);
+  padding: 10px 20px 60px;
+  overflow: auto;
+}
+
+.settings_nav_title {
+  font-size: 14px;
+  color: #95989A;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-top: 30px;
+  margin-bottom: 8px;
+}
+
+.settings_nav_title.no_margin {
+  margin-top: 0px;
+}
+
+.settings_nav_content::-webkit-scrollbar {
+  width: 4px;
+  border-radius: 50px;
+  background-color: white;
+}
+
+.settings_nav_content::-webkit-scrollbar-thumb {
+  background-color: #b3b3b3;
+  border-radius: 50px;
+}
+
+.settings_sidebar_button {
+  padding: 11px;
+  outline: 0px;
+  background-color: transparent;
+  border-radius: 8px;
+  color: var(--black-primary);
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 18px;
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+  min-height: 40px;
+}
+
+.settings_sidebar_button>img {
+  margin-right: 0px !important;
+  -webkit-user-drag: none;
+}
+
+.settings_sidebar_button>div {
+  margin-bottom: -4px;
+}
+
+.settings_sidebar_button:is(:hover, :focus, .active) {
+  background-color: var(--grey-box);
+}
+
+.settings_sidebar_button:disabled {
+  opacity: 50%;
+  cursor: not-allowed;
+}
+
+.settings_sidebar_button:not(:last-child) {
+  margin-bottom: 3px;
+}
+
+.settings_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 10px 22px;
+  border-bottom: 1px solid #E6E6E6;
+}
+.settings_close_btn{
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.settings_close_btn:is(:focus, :hover){
+  background-color: var(--grey-box);
+}
+.settings_main_content{
+  height: calc(100% - 57px);
+  overflow: auto;
+  padding: 26px 32px 40px 26px;
+}
+.settings_tab_content{
+  animation: section_tab_fade 0.5s ease forwards;
+}
+
+@keyframes section_tab_fade {
+  from{
+    opacity: 0;
+  }
+  to{
+    opacity: 1;
+  }
+}
+
+.settings_main_content :is(.user-table-header, .table-subheader, .p-datatable-table){
+  padding-inline: 0px !important;
+}
+.settings_main_content .certificate-container.settings-page{
+  padding: 0px !important;
+}
+
+.certificate_card_tooltip{
+  box-shadow: none !important;
+  outline: none;
+}
+.certificate_card_tooltip>*{
+  box-shadow: none;
+}
+.settings_main_content .search-container img{
+  top: 8px !important;
+}
+.no-product-img {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  width: 36px;
+  height: 36px;
+  border-radius: 70px;
+  color: white;
+  background-color: #2b2b2b;
+}
+
+.settings_main_content :is(.custom-plans-container, .subscribe-card-container, .pricing-card-container, .add-on-container){
+  padding: 0px;
+}
+.settings_main_content .plan_limits_card_grid{
+  margin-inline: 0px;
+}
+
+.settings_main_content .time_switch_wrapper{
+  padding: 0px;
+  margin-block: 40px
+}

@@ -1,18 +1,14 @@
-import { BreadCrumb } from "primereact/breadcrumb"
 import { Dropdown } from "primereact/dropdown";
 import { InputText } from "primereact/inputtext";
 import SyncHistoryTable from "../sync-history/sync-history-table";
-import DetailsDialog from "../sync-history/details-dialog";
 import { useState } from "react";
 
-const SyncHistory: React.FC<any> =({ setVisible, settingsBreadcrumbs })=>{
-  const [showDetails, setShowDetails] = useState(false);
+export default function SyncHistory() {
   const [filterOptions, setFilterOptions] = useState([
     { label: "User name", value: "user_name" },
     { label: "Action", value: "action" },
     { label: "Date", value: "" },
   ]);
-  
 
   const CustomOptions = (option: any) => {
     return (
@@ -25,37 +21,19 @@ const SyncHistory: React.FC<any> =({ setVisible, settingsBreadcrumbs })=>{
     );
   };
 
-    const home = settingsBreadcrumbs.home;
-    const items = settingsBreadcrumbs.items;
-
-    return(
-        <>
-         <div className="flex justify-content-between align-items-center profile-navbar">
-        <BreadCrumb model={items} home={home} />
+  return (
+    <div className="settings_tab_content">
         <div>
-          <img
-            className="close-icon"
-            onClick={() => setVisible(false)}
-            src="/close-icon.png"
-            alt="close-icon"
-          />
-        </div>
-        </div>
-        <div>
-          <div>
-      	<div className="flex justify-content-between align-items-center sync-history-header mt-4 ml-3">
+          <div className="flex justify-content-between align-items-center sync-history-header" style={{padding: '0px 0px 5px'}}>
             <div className="search-container">
-              <img src="/search_icon.jpg" alt="search-icon" />
-              <InputText
-                className="search-input"
-                placeholder="Search"
-              />
+              <img src="/search_icon.svg" alt="search-icon" />
+              <InputText className="search-input" placeholder="Search" />
             </div>
-            <div className="flex gap-1 align-items-center">
+            <div className="flex gap-1 align-items-center hover_state_group">
               <img
-                src="/filter_icon.jpg"
+                src="/filter_icon.svg"
                 alt="group-icon"
-                style={{ marginRight: "8px" }}
+                style={{ marginRight: "8px", marginBottom: "-1px" }}
               />
               <Dropdown
                 optionLabel="label"
@@ -65,14 +43,8 @@ const SyncHistory: React.FC<any> =({ setVisible, settingsBreadcrumbs })=>{
               />
             </div>
           </div>
-          <SyncHistoryTable setShowDetails={setShowDetails} />
-          {showDetails && (
-            <DetailsDialog visible={showDetails} setVisible={setShowDetails} />
-          )}
-	     </div>
-       </div>
-       
-        </>
-    )
-}
-export default SyncHistory;
+          <SyncHistoryTable />
+        </div>
+    </div>
+  );
+};

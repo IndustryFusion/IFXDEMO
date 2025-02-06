@@ -3,31 +3,36 @@ import { Column } from "primereact/column";
 import { InputText } from "primereact/inputtext";
 import { TriStateCheckbox } from "primereact/tristatecheckbox";
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { RiDeleteBinLine } from "react-icons/ri";
 import "../../styles/asset-overview.css";
+import { getCompanyIfricId } from "@/utility/asset";
 import { updateAccessGroup, createAccessGroup, deleteAccessGroup, fetchCompanyAccessGroup } from "@/utility/setting";
+import axios from "axios";
+
+const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,accessgroupIndexDb }) => {
   const toast = useRef<Toast>(null);
-  const companyIfricId = useSelector((state: RootState) => state.auth.companyIfricId);
-
-  const textEditor = (options:any) => {
+   const [loading, setLoading] = useState(true);
+    const textEditor = (options:any) => {
     const { rowData, field, value, editorCallback } = options;
     let disableValue = false;
     const isProtectedGroup = rowData.group_name === 'admin' || rowData.group_name === 'read_only';
-
     if(isProtectedGroup){
       disableValue = true;
     }
+     
+  
     const handleTriStateChange = () => {
       const newValue = value === true ? false : true;
       editorCallback(newValue);
     };  
+
+
     return (
       <>
         {field === "group_name" ? (
@@ -48,8 +53,22 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
       </>
     );
   };
+  
+  useEffect(() => {
+    const companyIfricId = accessgroupIndexDb?.company_ifric_id;
+    if (companyIfricId) {
+      fetchCompanyAccess(companyIfricId);
+    }
+  }, [accessgroupIndexDb]);
+
 
   const handleUpdate = async(value) => {
+    const companyIfricId = accessgroupIndexDb?.company_ifric_id;
+
+    if (!companyIfricId) {
+      showToast(toast, "error", "Error", "companyIfricId is not defined");
+      return;
+    }
     try {
       if('_id' in value) {
         const response = await updateAccessGroup(value['_id'], value);
@@ -74,6 +93,12 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
 
   const onRowEditComplete = async(e) => {
     let { newData, index } = e;
+
+    if (!accessgroupIndexDb?.access_group_Ifric_Dashboard?.create || !accessgroupIndexDb?.access_group_Ifric_Dashboard?.update) {
+      showToast(toast, "error", "Error", "You don't have access to update");
+      return;
+     }
+
     if (newData.group_name !== 'admin' && newData.group_name !== 'read_only') {
       let group = [...groups];
       group[index] = newData;
@@ -82,7 +107,10 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
         setGroups(group);
       }
         if(response && (newData?.group_name === groups[groups.length-1]?.group_name)) { 
-          fetchCompanyAccess()   
+          const companyIfricId = accessgroupIndexDb?.company_ifric_id;
+          if (companyIfricId) {
+            fetchCompanyAccess(companyIfricId);
+          }
         }
       } else {
           showToast(toast, "error", "Error", "Modification of admin and read-only groups is not allowed.");
@@ -165,10 +193,14 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
       columnKey: "delete",
       editor: (options:any) => textEditor(options),
     },
-    {
-      rowEditor: true,
-      width:"100px"
-
+    { 
+      rowEditor: (rowData: any) => {
+        if( rowData?.group_name === "admin" || rowData?.group_name === "read_only"){
+          return false
+        }
+        return true
+      },
+      width:"100px",
     },
     {
       field:"",
@@ -187,7 +219,8 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     }
   ];
 
-  const fetchCompanyAccess = async() => {
+  const fetchCompanyAccess = async (companyIfricId: string) => {
+    setLoading(true);
     try {
       const response = await fetchCompanyAccessGroup(companyIfricId);
 
@@ -201,9 +234,17 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
         showToast(toast, "error", "Error", "Failed to fetch Company Access group");
       }
     }
+    finally{
+      setLoading(false)
+    }
   }
 
   const handleDelete = async(id:string, name:string)=>{
+    if(!accessgroupIndexDb?.access_group_Ifric_Dashboard?.delete){
+      showToast(toast, "error", "Error", "You don't have access to delete");
+      return;
+    }
+
     if (name === 'admin' || name === 'read_only') {
       showToast(toast, "error", "Error", "Cannot delete the admin or read-only group");
       return;
@@ -217,7 +258,7 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     } else {
         try{
           const response = await deleteAccessGroup(id);
-
+          
           if(response?.data?.acknowledged && response?.status === 200){
             const updatedGroups = groups.filter((group:({string:string}) )=>group?._id !== id);
             setGroups(updatedGroups);
@@ -225,7 +266,6 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
             showToast(toast, "success", "Success", "Deleted Company Access group");
           }
       } catch(error) {
-        console.error(error)
         if (axios.isAxiosError(error) && error.response) {
           showToast(toast, "error", "Error", error.response?.data.message);
         } else {
@@ -235,28 +275,26 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     }
   }
 
-  useEffect(() => {
-    fetchCompanyAccess();
-  },[])
 
   return (
     <>
       <Toast ref={toast} />
       <DataTable
+        key={`group-table-${groups.length}`} 
         value={groups}
         className="groups-table"
         tableStyle={{
           width: "100%",
           overflow: "auto",
-          padding: "10px 10px 10px 24px",
+          padding: "10px 0px 10px 24px",
         }}
         editMode="row"
         onRowEditComplete={onRowEditComplete}
         filters={filters}
         globalFilterFields={['group_name']}
       >
-        {groupsColumnConfig.map((col) => (
-          <Column key={col.columnKey} {...col} />
+        {groupsColumnConfig.map((col,index) => (
+          <Column key={col.columnKey || `col-${index}`} {...col} />
         ))}
       </DataTable>
     </>

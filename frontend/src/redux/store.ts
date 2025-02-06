@@ -19,6 +19,7 @@ import authReducer from "./auth/authSlice";
 import templatesReducer from './templates/templatesSlice';
 import assetsSliceReducer from "./asset/assetsSlice";
 import issueTicketsReducer from "./issue-tickets/issueTicketsSlice";
+import customerInvoicesReducer from "./billing-zoho/getCustomerData"
 
 export const store = configureStore({
     reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
         templates: templatesReducer,
         assetsSlice:assetsSliceReducer,
         issueTickets: issueTicketsReducer,
+        customerInvoices: customerInvoicesReducer,
     }
 });
 
