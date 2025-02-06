@@ -1,0 +1,592 @@
+
+.custom-dialog {
+  width: 90vw;
+  max-width: 65rem;
+  margin: 1rem;
+}
+
+.dialog-content {
+  background-color: #ffffff;
+  padding: 0;
+}
+
+.custom-dialog .p-dialog-content {
+  background-color: #fff !important;
+  padding: 0;
+  border-radius: 24px;
+  border: none;
+}
+
+.dialog-container {
+  display: flex;
+  width: 100%;
+  background: #fff;
+  border: none;
+  min-height: 60vh;
+}
+
+
+.left-side {
+  width: 45%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+
+.left-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  padding: clamp(0.1rem, 1vw, 0.5rem);
+  border-radius: 34px;
+}
+
+
+.right-side {
+  width: 65%;
+  padding: clamp(1rem, 3vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: clamp(3rem, 5vw, 5rem);
+}
+
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: clamp(1.5rem, 2.5vw, 2.5rem);
+  width: 100%;
+}
+
+.logo {
+  height: clamp(1.5rem, 2vw, 2rem);
+  width: auto;
+}
+
+
+.logo-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #E6E6E6;
+    background: #FFF;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.logo-group:hover {
+    background: #F9FAFB;
+    border-color: #D0D5DD;
+}
+
+.globe-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.arrow-icon {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+}
+
+.title {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 600;
+  font-family: "League Spartan";
+  font-style: normal;
+  line-height: 95.077%;
+  color: #10182B;
+  margin-bottom: clamp(1rem, 2vw, 2rem);
+  margin-top: -2%;
+}
+
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 1.5vw, 1.5rem);
+}
+
+.user-info-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.circle-initial {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(36px, 5vw, 48px);
+  height: clamp(36px, 5vw, 48px);
+  background-color: #D3E0F3;
+  color: #10182B;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(18px, 3vw, 24px);
+  border-radius: 50%;
+  border: none;
+  font-family: "League Spartan";
+}
+
+.admin-name {
+  font-weight: 600;
+  color: #111827;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  margin: 0;
+}
+
+.admin-email {
+  font-size: clamp(0.75rem, 1vw, 0.875rem);
+  color: #6b7280;
+  margin: 0;
+}
+
+
+.company-info {
+  margin-bottom: clamp(2rem, 4vw, 4.5rem);
+  margin-top: -4%;
+}
+
+.horizontal-separator {
+  width: 100%;
+  height: 1px;
+  background-color: #E4E7EC;
+  margin-top: -3%;
+}
+
+.company-name-label {
+  color: #475467;
+  font-family: "League Spartan";
+  font-size: clamp(14px, 1.5vw, 16px);
+  font-style: normal;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.company-name-value {
+  margin-top: -6px;
+  color: #10182B;
+  font-family: "League Spartan";
+  font-size: clamp(16px, 2vw, 20px);
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+
+.checkbox-container1 {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkbox-wrapper {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.checkbox-wrapper .p-checkbox {
+  margin-top: 0.2rem !important;
+  align-self: flex-start;
+}
+
+.checkbox-wrapper .p-checkbox .p-component {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid #E6E6E6;
+}
+
+.checkbox-text {
+  font-size: clamp(14px, 1.5vw, 16px);
+  color: #475467;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0;
+  flex: 1;
+}
+
+.checkbox-text a {
+  color: #3874C9;
+  font-family: "League Spartan";
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 600;
+  line-height: inherit;
+  text-decoration-line: underline;
+}
+
+.checkbox-text a:hover {
+  text-decoration: underline;
+}
+
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding: clamp(1rem, 1.5vw, 1.5rem);
+  border-top: none;
+  margin-top: auto;
+  position: absolute;
+  bottom: 0;
+  right: clamp(1rem, 3vw, 30px);
+}
+
+.button-cancel{
+  background: #FFF;
+  color: #10182B;
+  border: 1px solid #D0D5DD;
+  border-radius: 12px !important;
+  cursor: pointer;
+  padding: clamp(8px, 1.5vw, 10px) clamp(16px, 2vw, 24px);
+  height: clamp(36px, 5vw, 44px);
+  width: clamp(120px, 20vw, 230px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: clamp(0.875rem, 1vw,1rem );
+  transition: all 0.2s ease;
+  font-family: "League Spartan";
+}
+
+.button-cancel:hover {
+  background-color: #F9FAFB;
+  border-color: #D0D5DD;
+}
+.checkbox-wrapper .p-checkbox .p-checkbox-box.p-highlight {
+  border-color: #3874C9 !important;
+  background: #3874C9 !important;
+}
+.button-submit{
+  background-color: #3874C9;
+  color: #FFF;
+  border: none;
+  border-radius: 12px !important;
+  cursor: pointer;
+  padding: clamp(8px, 1.5vw, 10px) clamp(16px, 2vw, 24px);
+  height: clamp(36px, 5vw, 44px);
+  width: clamp(120px, 20vw, 240px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: clamp(0.875rem, 1vw, 1.1rem);
+  transition: all 0.2s ease;
+  font-family: "League Spartan";
+}
+
+.button-submit:hover {
+  background-color: #2E5EAA;
+}
+
+.button-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+
+.p-dialog .p-dialog-header {
+  display: none;
+}
+
+.p-dialog .p-dialog-footer {
+  padding: 0;
+  border-top: none;
+}
+
+
+@media (max-width: 1024px) {
+  .dialog-container {
+    min-height: auto;
+  }
+  
+  .left-side {
+    width: 40%;
+  }
+  
+  .right-side {
+    width: 60%;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .custom-dialog {
+    width: 100vw;
+    margin: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .dialog-container {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .left-side {
+    width: 100%;
+    height: 180px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .left-side img {
+    position: absolute;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .right-side {
+    width: 100%;
+    padding: 2rem 1.5rem;
+    padding-bottom: 8rem;
+    flex: 1;
+  }
+
+  .dialog-header {
+    margin-bottom: 2rem;
+  }
+
+  .title {
+    font-size: 28px;
+    margin-bottom: 1.5rem;
+  }
+
+  .user-info-header {
+    gap: 1rem;
+  }
+
+  .circle-initial {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
+
+  .company-info {
+    margin-bottom: 2rem;
+  }
+
+  .checkbox-container1 {
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .checkbox-text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .dialog-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background: #fff;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin: 0;
+    z-index: 2;
+  }
+
+  .button-cancel,
+  .button-submit {
+    width: 48%;
+    height: 48px;
+    font-size: 16px;
+    padding: 0 1rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .custom-dialog {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .left-side {
+    height: 140px;
+  }
+
+  .right-side {
+    padding: 1.5rem 1rem;
+    padding-bottom: 7rem;
+  }
+
+  .dialog-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .logo {
+    height: 1.75rem;
+  }
+
+  .title {
+    font-size: 24px;
+    margin-bottom: 1.25rem;
+  }
+
+  .user-info-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .circle-initial {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .admin-name {
+    font-size: 0.9rem;
+  }
+
+  .admin-email {
+    font-size: 0.8rem;
+  }
+
+  .company-name-label {
+    font-size: 14px;
+  }
+
+  .company-name-value {
+    font-size: 16px;
+  }
+
+  .checkbox-wrapper {
+    gap: 0.75rem;
+  }
+
+  .checkbox-text {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .dialog-footer {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .button-cancel,
+  .button-submit {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+
+  .checkbox-wrapper .p-checkbox {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+
+  .dialog-footer {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .left-side {
+    height: 120px;
+  }
+
+  .dialog-container {
+    min-height: auto;
+  }
+
+  .right-side {
+    padding-bottom: 6rem;
+  }
+
+  .dialog-footer {
+    flex-direction: row;
+  }
+
+  .button-cancel,
+  .button-submit {
+    width: 48%;
+  }
+}
+
+
+.language-selector {
+    position: relative;
+}
+
+
+.arrow-icon.rotated {
+    transform: rotate(180deg);
+}
+
+
+.language-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 30px;
+    width: 85px;
+    background: #FFFFFF;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px -2px rgba(16, 24, 40, 0.03), 
+                0px 12px 16px -4px rgba(16, 24, 40, 0.08);
+    z-index: 1000;
+    animation: slideDown 0.2s ease-out;
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.language-option:hover {
+    background: #F9FAFB;
+}
+
+.language-option.selected {
+    background: #F0F7FF;
+}
+
+
+.language-name {
+    color: #10182B;
+    font-family: "League Spartan";
+    font-size: 5px;
+    font-weight: 100;
+}
+
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

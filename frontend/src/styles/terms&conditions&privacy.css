@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+
+.privacy-policy,
+.terms-and-conditions {
+    font-family: "League Spartan", sans-serif;
+    color: #2b2b2b;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.privacy-policy h1.auth_title,
+.terms-and-conditions h1.auth_title {
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.form_field {
+    margin-bottom: 15px;
+}
+
+.text_link {
+    text-decoration: none;
+    color: #138ab6;
+}
+
+.privacy-policy .p-panel,
+.terms-and-conditions .p-panel {
+    margin-bottom: 15px;
+}
+
+.privacy-policy .p-panel .p-panel-header,
+.terms-and-conditions .p-panel .p-panel-header {
+    background: #f8f9fa;
+    color: #495057;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    font-weight: 600;
+}
+
+.privacy-policy .p-panel .p-panel-content,
+.terms-and-conditions .p-panel .p-panel-content {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    padding: 1rem;
+    font-family: inherit;
+}
+
+.privacy-policy .p-panel .p-panel-header .p-panel-title,
+.terms-and-conditions .p-panel .p-panel-header .p-panel-title {
+    font-family: inherit;
+}
+
+.privacy-policy .p-panel .p-panel-icons .p-panel-header-icon,
+.terms-and-conditions .p-panel .p-panel-icons .p-panel-header-icon {
+    color: #495057;
+}
+
+.privacy-policy .p-panel .p-panel-icons .p-panel-header-icon:focus,
+.terms-and-conditions .p-panel .p-panel-icons .p-panel-header-icon:focus {
+    box-shadow: 0 0 0 0.2rem #138ab640;
+}
+
+.privacy-policy p,
+.terms-and-conditions p,
+.privacy-policy ul,
+.terms-and-conditions ul {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.privacy-policy ul,
+.terms-and-conditions ul {
+    padding-left: 20px;
+}
+
+.privacy-policy a,
+.terms-and-conditions a {
+    color: #138ab6;
+    text-decoration: none;
+}
+
+.privacy-policy a:hover,
+.terms-and-conditions a:hover {
+    text-decoration: underline;
+}
