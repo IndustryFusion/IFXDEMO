@@ -1,0 +1,259 @@
+.profile_content_wrapper {
+  font-family: "League Spartan", sans-serif;
+  width: 100%;
+  /* max-width: 550px; */
+}
+
+.profile_picture_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.user_avatar {
+  width: 55px;
+  height: 55px;
+  border-radius: 100px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: 600;
+  padding-top: 5px;
+  text-transform: uppercase;
+}
+.user_avatar img {
+  border-radius: 100px !important;
+}
+.user_avatar_image {
+  border-radius: 100px;
+}
+.button_group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.button_group.align_right {
+  justify-content: flex-end;
+}
+.error_message {
+  display: block;
+  font-size: 13px;
+  margin: 5px 0px 0px 5px;
+  color: red;
+}
+.profile_btn {
+  border: none;
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  min-height: 36px;
+  gap: 8px;
+  padding: 8px 15px 8px 12px;
+  font-size: 16px;
+  font-weight: 400;
+  border-radius: 8px;
+  font-family: inherit;
+  background-color: #2b2b2b;
+  color: white;
+  cursor: pointer;
+}
+.profile_btn:hover {
+  background-color: #3c3c3c;
+}
+.profile_btn.is_save {
+  background-color: #3cc049;
+  color: white;
+}
+.profile_btn.is_save:hover {
+  background-color: #4ccb59;
+}
+.profile_form {
+  margin: 30px 0px 15px 0px;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+}
+.form_field {
+  margin-bottom: 15px;
+}
+.p-component {
+  font-family: inherit;
+}
+.profile_form .form_field .p-inputtext {
+  width: 100%;
+  /* height: 40px; */
+  padding-left: 15px;
+  border-radius: 8px;
+  border-width: 2px;
+  font-family: inherit;
+}
+
+.profile_form .form_field .p-inputtext:focus {
+  border-color: #138ab6;
+  box-shadow: 0 0 0 1px #138ab6 !important;
+}
+.profile_form .p-inputtext:enabled:hover {
+  border-color: #138ab6;
+}
+.profile_form .form_field .p-inputtext:disabled {
+  background-color: #ededed;
+}
+.spacer-xsmall {
+  padding-top: 10px;
+}
+.spacer-small {
+  padding-top: 20px;
+}
+.profile_title {
+  font-size: 18px;
+  color: black;
+  font-weight: 500;
+}
+.profile_description {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #848484;
+}
+.profile_label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+.profile_container .divider {
+  height: 1px;
+  width: 100%;
+  background-color: rgb(227, 227, 227);
+  margin: 10px 0px 20px 0px;
+}
+.password_wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.product_access_wrapper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 20px 0px 25px 0px;
+}
+.product_access_table_wrapper {
+  margin: 0px -10px;
+}
+.profile_password_field {
+  width: 100%;
+}
+/* company profile styles */
+.company_profile_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+}
+.country_address_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+}
+.company_profile_grid .p-inputtext:enabled:hover {
+  border-color: #138ab6;
+}
+.company_details_checkbox_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 5px;
+}
+.company_details_checkbox_wrapper .p-checkbox-input {
+  border-color: #138ab6;
+}
+.company_details_checkbox_wrapper .p-checkbox-box {
+  width: 16px;
+  height: 16px;
+}
+.company_details_checkbox_wrapper input {
+  height: 16px;
+  width: 16px;
+}
+.company_profile_dropdown {
+  width: 100%;
+  border-radius: 8px;
+  border-width: 2px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #495057;
+  background: #ffffff;
+  border: 2px solid #ced4da;
+  outline-color: transparent;
+}
+.company_profile_dropdown.p-disabled {
+  background-color: #ededed;
+}
+
+.company_profile_dropdown .p-dropdown-label.p-inputtext {
+  color: #495057;
+  padding-left: 15px !important;
+  border-radius: 8px;
+}
+/* theme overrides */
+.profile_password_field .p-icon-field {
+  width: 100%;
+}
+.form_field .p-float-label > label {
+  left: 15px;
+}
+.form_field .p-float-label label {
+  top: 18px;
+}
+.form_field .p-float-label input:focus ~ label,
+.form_field .p-float-label input:-webkit-autofill ~ label,
+.form_field .p-float-label input.p-filled ~ label,
+.form_field .p-float-label textarea:focus ~ label,
+.form_field .p-float-label textarea.p-filled ~ label,
+.form_field .p-float-label .p-inputwrapper-focus ~ label,
+.form_field .p-float-label .p-inputwrapper-filled ~ label,
+.form_field .p-float-label .p-tooltip-target-wrapper ~ label {
+  top: 2px;
+  left: 10px;
+  background: white;
+  padding: 0px 5px;
+}
+.profile_btn.profile-edit-btn:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+
+.profile_btn.is_save:active {
+  box-shadow: -3px 3px 0 #2a9636,
+              -2px 2px 0 #2a9636,
+              -1px 1px 0 #2a9636 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+
+.profile_btn.verify-email-btn:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+
+.profile_btn.update-access-btn:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}

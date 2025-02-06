@@ -187,3 +187,45 @@ export const clearIndexedDbOnLogout = async () => {
         throw error;
     }
 };
+
+export async function updateAccessGroupField(fieldName: string, fieldValue: any) : Promise<void> {
+    try {
+        const db = await openDatabase();
+        const transaction = db.transaction(["accessGroupStore"], "readwrite");
+        const objectStore = transaction.objectStore("accessGroupStore");
+
+        // Get the existing object
+        const request = objectStore.get("accessGroup");
+
+        return new Promise<void>((resolve, reject) => {
+            request.onsuccess = function (event) {
+                const data = request.result;
+
+                if (!data) {
+                    reject(new Error("No data found to update"));
+                    return;
+                }
+
+                // Update the specific field
+                data[fieldName] = fieldValue;
+
+                // Save the updated object back to IndexedDB
+                const updateRequest = objectStore.put(data);
+
+                updateRequest.onsuccess = function () {
+                    resolve();
+                };
+
+                updateRequest.onerror = function (event) {
+                    reject(new Error("Failed to update access group data"));
+                };
+            };
+
+            request.onerror = function (event) {
+                reject(new Error("Failed to retrieve access group data"));
+            };
+        });
+    } catch (error) {
+        throw error;
+    }
+}
