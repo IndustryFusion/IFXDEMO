@@ -34,7 +34,7 @@ export const getMongoTemplates = async() => {
 
     } catch(error: any) {
         console.log('err from fetch mongo templates ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
             updatePopupVisible(true);
         } else {
             throw error;
@@ -55,7 +55,7 @@ export const getMongoTemplateByTtile = async(title: string) => {
 
     } catch(error: any) {
         console.log('err from fetch user details by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
             updatePopupVisible(true);
         } else {
             throw error;
@@ -74,7 +74,7 @@ export const getMongoTemplateByType = async(templateId: string) => {
         );
     } catch(error: any) {
         console.log('err from fetch user details by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
             updatePopupVisible(true);
         } else {
             throw error;

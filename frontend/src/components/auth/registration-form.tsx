@@ -13,7 +13,7 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { register as registerUser } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
@@ -30,6 +30,7 @@ import Image from "next/image";
 import "../../app/globals.css";
 import "../../styles/registration-form.css";
 import axios from "axios";
+import { Toast } from "primereact/toast";
 
 function RegisterForm() {
   type FormDataKeys = keyof typeof formData;
@@ -102,6 +103,7 @@ function RegisterForm() {
   >({});
   const [emailError, setEmailError] = useState<string>("");
   const [registrationNumError, setRegistrationNumError] = useState<string>("");
+  const toast = useRef<Toast>(null);
 
   const handleEmailBlur = () => {
     if (formData.email) {
@@ -161,7 +163,7 @@ function RegisterForm() {
 
     try {
       setLoading(true);
-      const response = await registerUser(formData);
+      const response = await registerUser(formData,toast);
       console.log(response.data);
       const email = formData.email;
       if (response.data.success === true) {
@@ -221,6 +223,7 @@ function RegisterForm() {
 
   return (
     <section className="section_login">
+       <Toast ref={toast} />
       <div className="form_content">
         <div className="form_wrapper">
         <Image
