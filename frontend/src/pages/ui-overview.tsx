@@ -203,6 +203,8 @@ const UiOverView: React.FC = () => {
             setActiveTab={setActiveTab}
             accessgroupIndexDb={accessgroupIndexDb}
           />
+          <OverviewCards />
+          <div>
           <TableHeader
             enableReordering={enableReordering}
             setEnableReordering={setEnableReordering}
@@ -216,16 +218,19 @@ const UiOverView: React.FC = () => {
             tableData={activeTab === "Assets" ? assets : []}
             activeTab={activeTab}
           />
-          <OverviewCards />
-          <OverviewTable />
+          <OverviewTable 
+          
+          />
+          </div>
+          
 
-          <div style={{
+          {/* <div style={{
             paddingLeft: "24px",
             position: "relative",
             display: "flex",
             height: "calc(70vh - 14px)",
           }}>
-            {/* <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
+            <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
               <AssetCards
                 assetsData={filterAssetsData}
                 selectedRowsPerPage={selectedRowsPerPage}
@@ -236,7 +241,7 @@ const UiOverView: React.FC = () => {
                 selectedFilters={selectedFilters}
                 globalFilterValue={globalFilterValue}
               />
-            </div> */}
+            </div>
             {showExtraCard && (
               <div style={{ width: "30%" }}>
                 <AssetDetailsCard
@@ -245,7 +250,7 @@ const UiOverView: React.FC = () => {
                 />
               </div>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
       <Footer />
