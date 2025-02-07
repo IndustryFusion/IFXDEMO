@@ -489,6 +489,9 @@
   height: calc(100% - 57px);
   overflow: auto;
   padding: 26px 32px 40px 26px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 .settings_tab_content{
   animation: section_tab_fade 0.5s ease forwards;

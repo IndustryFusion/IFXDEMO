@@ -6,7 +6,6 @@ import UserManagement from "./user-management";
 import { useState } from "react";
 import ErpSettings from "./erp-settings";
 import { BreadCrumb } from "primereact/breadcrumb";
-import CompanyProfile from "./company-profile";
 import PlansSettings from "./plans-settings";
 import { DialogRefreshProvider } from "@/utility/dialog-refresh-provider";
 import BillingSettings from "./billing-settings";
@@ -58,9 +57,6 @@ const SettingsDialog: React.FC<any> = ({ visible, setVisible }) => {
             <div className="settings_main_content">
             {showContent === "Profile" &&
               <ProfileContent />
-            }
-            {showContent === "Company" &&
-              <CompanyProfile />
             }
             {showContent === "Plans" &&
             <PlansSettings />
