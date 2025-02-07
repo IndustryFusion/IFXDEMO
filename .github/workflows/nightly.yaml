@@ -87,3 +87,4 @@ jobs:
       JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
       EMAIL_URL: ${{ secrets.EMAIL_URL }}
       JIRA_URL: ${{ secrets.JIRA_URL }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
