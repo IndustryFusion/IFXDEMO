@@ -25,7 +25,7 @@ import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import Sidebar from "@/components/sidebar";
 import Navbar from "@/components/navbar";
-import OverviewHeader from "@/components/assetOverview/overview-header";
+import OverviewHeader from "@/components/uiOverview/overview-header";
 import { filterAssets } from "@/utility/assetTable";
 import AssetCards from "@/components/assetOverview/asset-cards";
 import TableHeader from "@/components/assetOverview/table-header";
@@ -34,16 +34,18 @@ import { useDispatch, useSelector } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
+import "@/styles/asset-overview.css"
 import axios from "axios";
 import OverviewCards from "@/components/uiOverview/overview-cards";
 import OverviewTable from "@/components/uiOverview/overview-table";
+import OverviewTableHeader from "@/components/uiOverview/overview-table-header";
 
 const UiOverView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const assets = useSelector((state: RootState) => state.assetsSlice.assets);
   const status = useSelector((state: RootState) => state.assetsSlice.status);
   const error = useSelector((state: RootState) => state.assetsSlice.error);
-
+  const cm = useRef<any>(null);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Asset | null>(null);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
@@ -51,10 +53,12 @@ const UiOverView: React.FC = () => {
   const [assetCount, setAssetCount] = useState(0);
   const [showExtraCard, setShowExtraCard] = useState<boolean>(false);
   const [globalFilterValue, setGlobalFilterValue] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(0);
   const dataTableCardWidth = showExtraCard ? "70%" : "100%";
   const { t } = useTranslation(["overview", "placeholder"]);
   const [selectedFilters, setSelectedFilters] = useState({});
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
+  const [selectedAssets, setSelectedAssets] = useState<Asset[]>([]);
   const [groupOptions] = useState([
     { label: "Product Type", value: "type" },
     { label: "Manufacturer", value: "asset_manufacturer_name" },
@@ -65,6 +69,20 @@ const UiOverView: React.FC = () => {
   const { query } = router;
   const [activeTab, setActiveTab] = useState(Array.isArray(query.tab) ? query.tab[0] : (query.tab || "Assets"));
   const [enableReordering, setEnableReordering] = useState(false);
+  const [expandValue, setExpandValue] = useState({});
+  const [isBlue, setIsBlue] = useState(false);
+
+
+  const toggleExpansion = (key: string) => {
+    setExpandValue((prevState) => ({
+      ...prevState,
+      [key]: !prevState[key],
+    }));
+  };
+  const toggleColor = () => {
+    setIsBlue(!isBlue);
+  };
+
 
   const fetchAccessGroup = async () => {
     try {
@@ -78,6 +96,68 @@ const UiOverView: React.FC = () => {
         showToast("error", "Error", "Failed to fetch access group data");
       }
     }
+  };
+
+  const assetIdBodyTemplate = (rowData: any) => {
+    const key = expandValue[rowData?.id] || false;
+    const formatId = (id:string) => {
+      if (!id) return '';
+      if (key) return id; 
+      
+      const prefix = 'urn:ifric';
+      const lastNine = id.slice(-9);
+      return (
+        <span className="formatted-id">
+          <span className="id-prefix">{prefix}</span>
+          <span className="id-dots">...</span>
+          <span className="id-suffix">{lastNine}</span>
+        </span>
+      );
+    };
+    
+    return (
+      <div style={{ width: "220px" }}>
+        <div
+          className="flex gap-1 justify-content-left align-items-center tr-text"
+          style={{ width: "271px" }}
+        >
+          <p className={key ? "expand-id-text" : "id-text1"}>{formatId(rowData.id)}</p>
+          <button className="transparent-btn">
+            <img src="/id-copy.svg" alt="copy-icon" />
+          </button>
+
+          {/* <button
+            onClick={() => toggleExpansion(rowData?.id)}
+            className="transparent-btn"
+          >
+            <i className="pi pi-angle-down"></i>
+          </button> */}
+        </div>
+      </div>
+    );
+  };
+
+  const qrCodeTemplate = (rowData: Asset) => {
+    return (
+      <button  className="transparent-btn">
+        <img src="/qr-code-2.svg" alt="qr-icon" style={{ cursor: "pointer" }} />
+      </button>
+    );
+  };
+
+  const actionItemsTemplate = (rowData: Asset) => {
+    return (
+      <button
+        className="context-menu-icon-btn"
+        // onClick={(e) => handleClick(e, rowData)}
+      >
+        <img
+          src="/context-menu.svg"
+          alt="context-menu-icon"
+          className="context-menu-icon"
+        />
+      </button>
+    );
   };
   
   useEffect(() => {
@@ -128,7 +208,7 @@ const UiOverView: React.FC = () => {
         selectElement.onchange = handleRowsPerPageChange;
         selectElement.classList.add("paginator-dropdown-row");
 
-        const options = ["12", "18", "24"].map((value) => {
+        const options = ["6", "10", "24"].map((value) => {
           const option = document.createElement("option");
           option.value = value;
           option.textContent = value;
@@ -186,9 +266,13 @@ const UiOverView: React.FC = () => {
     activeTab
   );
 
+
   // if (status === 'loading') {
   //   return <div>Loading...</div>;
   // }
+
+  console.log("filteredAssets here",filteredAssets);
+  
 
   return (
     <div className="container">
@@ -204,8 +288,13 @@ const UiOverView: React.FC = () => {
             accessgroupIndexDb={accessgroupIndexDb}
           />
           <OverviewCards />
+          <div className="flex gap-2 hide-text-container">
+          <p className="hide-text">Hide DPP Monitor</p>
+          <img src="/blue-arrow-down.svg" alt="blue-arrow-down" />
+          </div>
+          
           <div>
-          <TableHeader
+          <OverviewTableHeader
             enableReordering={enableReordering}
             setEnableReordering={setEnableReordering}
             selectedGroupOption={selectedGroupOption}
@@ -219,7 +308,25 @@ const UiOverView: React.FC = () => {
             activeTab={activeTab}
           />
           <OverviewTable 
-          
+            currentPage={currentPage}
+            selectedRowsPerPage={selectedRowsPerPage}
+            enableReordering={enableReordering}
+            selectedAssets={selectedAssets}
+            setSelectedAssets={setSelectedAssets}
+            handleSelect={handleSelect}
+            setShowSelectedAsset={setShowSelectedAsset}
+            setSelectedProduct={setSelectedProduct}
+            selectedProduct={selectedProduct}
+            cm={cm}
+            selectedGroupOption={selectedGroupOption}
+            t={t}
+            toggleColor={toggleColor}
+            isBlue={isBlue}
+            assetIdBodyTemplate={assetIdBodyTemplate}
+            assetsData={filterAssetsData}
+            activeTab={activeTab}
+            actionItemsTemplate={actionItemsTemplate}
+            qrCodeTemplate={qrCodeTemplate}
           />
           </div>
           

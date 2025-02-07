@@ -4,7 +4,7 @@ const OverviewCards = () => {
   return (
     <div className="overview-card-wrapper">
     <div className="overview-card-container">
-      <div className='overview-card'>
+      <div className='overview-card-active'>
         <div className="flex justify-content-between">
             <img src="/ui-overview-cards/all-products.svg" alt="all-products" />
             <p></p>

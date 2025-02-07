@@ -241,6 +241,17 @@ padding-bottom: 0 !important;
   cursor: pointer;
   font-family: inherit;
 }
+.grey-asset-btn {
+  background-color: #E6E6E6;
+  color: #2b2b2b;
+  border-radius: 8px;
+  padding: 7px 16px 7px 16px;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 10px 0;
+  cursor: pointer;
+  font-family: inherit;
+}
 .import-dropdown {
   color: var(--white);
   border-radius: 8px;
@@ -269,6 +280,14 @@ padding-bottom: 0 !important;
 .search-container img {
   position: absolute;
   top: 0.7rem;
+  left: 0.6rem;
+}
+.overview-search-container {
+  position: relative;
+}
+.overview-search-container img {
+  position: absolute;
+  top: 0.5rem;
   left: 0.6rem;
 }
 
@@ -539,6 +558,10 @@ svg.p-icon {
   background: var(--grey-box);
   border-radius: 2px;
 }
+.p-datatable .p-datatable-tbody > tr.p-highlight {
+  background: var(--grey-box);
+  color: #ffffff;
+}
 
 .custom-row-padding
   .p-datatable
@@ -570,6 +593,10 @@ svg.p-icon {
   margin-top: 16px;
 }
 .search-container .pi.pi-search {
+  position: absolute;
+  left: 3rem;
+}
+.overview-search-container .pi.pi-search {
   position: absolute;
   left: 3rem;
 }
@@ -768,7 +795,7 @@ svg.p-icon {
 /* Style for screens smaller than 1440px */
 .pagination-range-display {
   position: absolute;
-  bottom: 2rem;
+  bottom: -8rem;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
