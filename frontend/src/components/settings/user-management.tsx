@@ -2,7 +2,6 @@ import { FilterState } from "@/interfaces/userTypes";
 import { RootState } from "@/redux/store";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { showToast } from "@/utility/toast";
-import axios from "axios";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { TabPanel, TabView } from "primereact/tabview";
@@ -13,7 +12,8 @@ import UserTable from "../userManagement/userTable";
 import GroupTable from "../userManagement/groupTable";
 import { useRouter } from "next/router";
 import { BreadCrumb } from "primereact/breadcrumb";
-import { getCompanyUser, fetchCompanyAccessGroup } from "@/utility/setting";
+import { fetchCompanyAccessGroup, getCompanyUser } from "@/utility/setting";
+import axios from "axios";
 
 enum FilterMatchMode {
   CONTAINS = "contains",
@@ -22,7 +22,12 @@ enum FilterMatchMode {
 }
 const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
-const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabActive }) => {
+const UserManagement: React.FC<any> = ({
+  setVisible,
+  setShowContent,
+  settingsBreadcrumbs,
+  tabActive,
+}) => {
   const [usersCount, setUsersCount] = useState(0);
   const [groupsCount, setGroupsCount] = useState(0);
   const [globalFilterValue, setGlobalFilterValue] = useState("");
@@ -59,10 +64,7 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
   const router = useRouter();
   //   const { query } = router;
   const [activeTab, setActiveTab] = useState(tabActive || "Users");
-  const companyIfricId = useSelector(
-    (state: RootState) => state.auth.companyIfricId
-  );
-  const dispatch = useDispatch();
+  const [companyIfricId, setCompanyIfricId] = useState<string | null>(null);
   const toast = useRef<Toast>(null);
   const [groupData, setGroupData] = useState<Record<string, any>[]>([]);
   const [groupNameCount, setGroupNameCount] = useState<number>(1);
@@ -71,9 +73,37 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
   const home = settingsBreadcrumbs.home;
   const items = settingsBreadcrumbs.items;
 
+  useEffect(() => {
+    const fetchAccessGroupAndCompanyId = async () => {
+      try {
+        const data = await getAccessGroup();
+        setAccessgroupIndexedDb(data);
+        setCompanyIfricId(data?.company_ifric_id || null);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+          showToast(toast, "error", "Error", error.response?.data.message);
+        } else {
+          showToast(toast, "error", "Error", "Failed to fetch access group data");
+        }
+      }
+    };
+
+    fetchAccessGroupAndCompanyId();
+  }, []);
+
+  useEffect(() => {
+    if (companyIfricId) {
+      fetchUserCount();
+      fetchCompanyAccess();
+    }
+  }, [companyIfricId]);
   const fetchUserCount = async () => {
+    if (!companyIfricId) {
+      showToast(toast, "error", "Error", "Company ID is missing");
+      return;
+    }
     try {
-      const response = await getCompanyUser(companyIfricId); 
+      const response = await getCompanyUser(companyIfricId);
       if (response && response.data.length > 0) {
         setUsersCount(response.data.length);
       }
@@ -87,6 +117,7 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
   };
 
   const fetchCompanyAccess = async () => {
+    if (!companyIfricId) return;
     try {
       const response = await fetchCompanyAccessGroup(companyIfricId);
       if (response && response.data.length > 0) {
@@ -94,7 +125,7 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
         setGroupsCount(response.data.length);
       }
     } catch (error) {
-      console.log("error ",error);
+
       if (axios.isAxiosError(error) && error.response) {
         showToast(toast, "error", "Error", error.response?.data.message);
       } else {
@@ -103,16 +134,14 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
     }
   };
 
-  useEffect(() => {
-    fetchUserCount();
-    fetchCompanyAccess();
-  }, []);
-
-  useEffect(() => {
-    getAccessGroup((data) => {
-      setAccessgroupIndexedDb(data);
-    });
-  }, []);
+  const hasCreatePermission =
+    accessgroupIndexDb?.access_group_Ifric_Dashboard?.create;
+  const hasReadPermission =
+    accessgroupIndexDb?.access_group_Ifric_Dashboard?.read;
+  const hasUpdatePermission =
+    accessgroupIndexDb?.access_group_Ifric_Dashboard?.update;
+  const hasDeletePermission =
+    accessgroupIndexDb?.access_group_Ifric_Dashboard?.delete;
 
   const onGlobalFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -139,18 +168,7 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
   const tooltipContent = "You don't have access !";
 
   return (
-    <>
-      <div className="flex justify-content-between align-items-center profile-navbar">
-        <BreadCrumb model={items} home={home} />
-        <div>
-          <img
-            className="close-icon"
-            onClick={() => setVisible(false)}
-            src="/close-icon.png"
-            alt="close-icon"
-          />
-        </div>
-      </div>
+    <div className="settings_tab_content">
       <div className="user-manage-header">
         <TabView
           className="asset-tabs"
@@ -161,66 +179,37 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
           <TabPanel header="Groups"></TabPanel>
         </TabView>
       </div>
-      {activeTab === "Users" && (
-        <div>
-          <div className="flex justify-content-between user-table-header ">
-            <div>
-              <p className="total-users-text">
-                <span className="asset-count mr-1">{usersCount}</span>
-                <span className="asset-text">Users</span>
-              </p>
+      <div>
+        {activeTab === "Users" && (
+          <div>
+            <div className="flex justify-content-between user-table-header ">
+              <div>
+                <p className="total-users-text">
+                  <span className="asset-count mr-1">{usersCount}</span>
+                  <span className="asset-text">Users</span>
+                </p>
+              </div>
+              <div className="flex gap-5 align-items-center ">
+                <Button
+                  className="add-user-btn  flex justify-content-center align-items-center border-none black_button_hover"
+                  onClick={() => setShowContent("Add User")}
+                  disabled={!hasCreatePermission}
+                  tooltip={!hasCreatePermission ? tooltipContent : undefined}
+                  tooltipOptions={{ position: "bottom", showOnDisabled: true }}
+                >
+                  Add User
+                  <img
+                    src="/add.svg"
+                    width="15"
+                    style={{ marginLeft: "8px" }}
+                    alt="plus icon"
+                  />
+                </Button>
+              </div>
             </div>
-            <div className="flex gap-5 align-items-center ">
-              <Button
-                className="add-user-btn  flex justify-content-center align-items-center border-none"
-                onClick={() => router.push("/add-user")}
-                disabled={!accessgroupIndexDb || !accessgroupIndexDb.create}
-                tooltip={
-                  !accessgroupIndexDb?.create ? tooltipContent : undefined
-                }
-                tooltipOptions={{ position: "bottom", showOnDisabled: true }}
-              >
-                Add User
-                <img src="/plus-icon.png" alt="plus icon" />
-              </Button>
-            </div>
-          </div>
-          <div className="flex justify-content-between table-subheader">
-            <div className="search-container">
-              <img src="/search_icon.jpg" alt="search-icon" />
-              <InputText
-                className="search-input"
-                value={globalFilterValue}
-                onChange={onGlobalFilterChange}
-                placeholder="Search"
-              />
-            </div>
-            <div>
-              <img
-                src="/filter_icon.jpg"
-                alt="group-icon"
-                style={{ marginRight: "8px" }}
-              />
-              <span className="filter-text">Filter</span>
-            </div>
-          </div>
-          <UserTable
-            filters={filters}
-            setUsersCount={setUsersCount}
-            accessgroupIndexDb={accessgroupIndexDb}
-          />
-        </div>
-      )}
-      {activeTab === "Groups" && (
-        <>
-          <div className="flex justify-content-between align-items-center user-table-header ">
-            <div>
-              <p className="total-users-text">
-                <span className="asset-count mr-1">{groupsCount}</span>
-                <span className="asset-text">Access Groups</span>
-              </p>
-              <div className="search-container mt-16">
-                <img src="/search_icon.jpg" alt="search-icon" />
+            <div className="flex justify-content-between table-subheader">
+              <div className="search-container">
+                <img src="/search_icon.svg" alt="search-icon" />
                 <InputText
                   className="search-input"
                   value={globalFilterValue}
@@ -228,28 +217,70 @@ const UserManagement: React.FC<any> = ({ setVisible, settingsBreadcrumbs, tabAct
                   placeholder="Search"
                 />
               </div>
+              <div
+                className="hover_state_group"
+                style={{ paddingTop: "7px", paddingRight: "14px" }}
+              >
+                <img
+                  src="/filter_icon.svg"
+                  alt="group-icon"
+                  style={{ marginRight: "8px", marginBottom: "-1px" }}
+                />
+                <span className="filter-text">Filter</span>
+              </div>
             </div>
-            <Button
-              onClick={addGroup}
-              className="add-user-btn  flex justify-content-center align-items-center border-none"
-              disabled={!accessgroupIndexDb || !accessgroupIndexDb.create}
-              tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
-              tooltipOptions={{ position: "bottom", showOnDisabled: true }}
-            >
-              Create User Group
-              <img src="/plus-icon.png" alt="plus icon" />
-            </Button>
+            <UserTable
+              filters={filters}
+              setUsersCount={setUsersCount}
+              accessgroupIndexDb={accessgroupIndexDb}
+            />
           </div>
-          <GroupTable
-            groups={groupData}
-            setGroups={setGroupData}
-            filters={filters}
-            setGroupsCount={setGroupsCount}
-            accessgroupIndexDb={accessgroupIndexDb}
-          />
-        </>
-      )}
-    </>
+        )}
+        {activeTab === "Groups" && (
+          <>
+            <div className="flex justify-content-between align-items-center user-table-header ">
+              <div>
+                <p className="total-users-text">
+                  <span className="asset-count mr-1">{groupsCount}</span>
+                  <span className="asset-text">Access Groups</span>
+                </p>
+                <div className="search-container mt-16">
+                  <img src="/search_icon.svg" alt="search-icon" />
+                  <InputText
+                    className="search-input"
+                    value={globalFilterValue}
+                    onChange={onGlobalFilterChange}
+                    placeholder="Search"
+                  />
+                </div>
+              </div>
+              <Button
+                onClick={addGroup}
+                className="add-user-btn  flex justify-content-center align-items-center border-none black_button_hover"
+                disabled={!hasCreatePermission}
+                tooltip={!hasCreatePermission ? tooltipContent : undefined}
+                tooltipOptions={{ position: "bottom", showOnDisabled: true }}
+              >
+                Create User Group
+                <img
+                  src="/add.svg"
+                  width="15"
+                  alt="plus icon"
+                  style={{ marginLeft: "8px" }}
+                />
+              </Button>
+            </div>
+            <GroupTable
+              groups={groupData}
+              setGroups={setGroupData}
+              filters={filters}
+              setGroupsCount={setGroupsCount}
+              accessgroupIndexDb={accessgroupIndexDb}
+            />
+          </>
+        )}
+      </div>
+    </div>
   );
 };
 

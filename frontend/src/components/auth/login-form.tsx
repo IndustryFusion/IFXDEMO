@@ -14,7 +14,7 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { login, recoverPasswordEmail } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
@@ -29,6 +29,7 @@ import "../../styles/login-form.css";
 import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
 import { jwtDecode } from 'jwt-decode'; 
 import axios from "axios";
+import { Toast } from "primereact/toast";
 
 interface DecodedToken {
   exp: number; 
@@ -38,6 +39,7 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const toast = useRef<Toast>(null);
 
   //backend form validation starts
   const [messageInfo, setMessageInfo] = useState<{
@@ -105,7 +107,7 @@ function LoginForm() {
     }
 
     try {
-      const response = await recoverPasswordEmail(email);
+      const response = await recoverPasswordEmail(email,toast);
       if (response.data && response.data.success) {
         showMessage(
           "success",
@@ -141,7 +143,7 @@ function LoginForm() {
 
     try {
       setLoading(true);
-      const response = await login(email, password);
+      const response = await login(email, password,toast);
       if (response.data && response.data.status === 200 && response.data.data) {
         const loginData = response.data.data;
         await storeAccessGroup(loginData);
@@ -166,6 +168,7 @@ function LoginForm() {
 
   return (
     <section className="section_login">
+      <Toast ref={toast} />
       <div className="form_content">
         <div className="form_wrapper">
           <Image

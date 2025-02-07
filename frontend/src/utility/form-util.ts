@@ -63,7 +63,7 @@ export const handleUpload = async (
     showToast(toast, "success", "File Upload", "File uploaded successfully");
   } catch (error: any) {
     console.error("Error uploading file:", error);
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else if (axios.isAxiosError(error) && error.response) {
       showToast(toast, "error", "Error uploading file", error.response.data.message );
@@ -74,7 +74,6 @@ export const handleUpload = async (
     setFileLoading((prevLoading: any) => ({ ...prevLoading, [key]: false }));
   }
 };
-
 
 export const handleDraftSave =async(
   API_URL: string | undefined,
@@ -120,7 +119,7 @@ export const handleDraftSave =async(
           }     
   }catch (error: any) {
     console.error("Error saving draft:", error);
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else if (axios.isAxiosError(error) && error.response) {
       showToast(toast, "error", "Error uploading file", error.response.data.message );
@@ -187,7 +186,7 @@ export const handleSubmit = async (
     } catch (error: any) {
       console.error("Error response:", error);
       if (axios.isAxiosError(error)) {
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           showToast(toast, "error", "Error", error?.response?.data.message );
@@ -224,23 +223,23 @@ export const handleReset = (event: React.MouseEvent, formData: any, setFormData:
   showToast(toast, "success", "Reset Success", "Form resetted successfully");
 };
 
-
-
 export const updateDraftById = async (draftId: string, updatedData: any, toast: RefObject<Toast>) => {
   console.log("updatedData",updatedData)
   try {
     const response = await axios.patch(`${API_URL}/asset-draft/update-draft-by-id/${draftId}`, updatedData);
     console.log("response",response)
     return response.data;
-  } catch (error) {
+  } catch (error:any) {
     console.error("Error updating draft:", error);
-    if (axios.isAxiosError(error) && error.response) {
-      showToast(toast, "error", "Error", error.response.data.message );
+	  if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+      updatePopupVisible(true);
+    }else if (axios.isAxiosError(error) && error.response) {
+	  showToast(toast, "error", "Error", error.response.data.message );
     } else {
       showToast(toast, "error", "Error", "Failed to update draft");
     }
     throw error;
-  }
+   }
 };
 
 export const deleteDraftById = async (draftId: string, toast: RefObject<Toast>) => {
@@ -252,7 +251,7 @@ export const deleteDraftById = async (draftId: string, toast: RefObject<Toast>) 
     console.error("Error deleting draft:", error);
     if (axios.isAxiosError(error)) {
       console.error("Error response:", error.response?.data);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         showToast(toast, "error", "Error", error.response?.data.message);
@@ -313,15 +312,14 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
   } catch (error: any) {
     console.error('Error fetching asset drafts:', error);
     if (axios.isAxiosError(error)) {
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         showToast(toast, "error", "Fetch Error", error.response?.data.message);
       }
     } else {
       showToast(toast, "error", "Error", error.message || "Failed to fetch asset drafts");
-    }
-    
+    } 
     throw error;
   }
 };

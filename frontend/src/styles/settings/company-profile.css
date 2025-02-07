@@ -1,0 +1,16 @@
+
+.profile_btn.company-edit-btn:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+.profile_btn.company-save-btn:active {
+  box-shadow: -3px 3px 0 #2a9636,
+              -2px 2px 0 #2a9636,
+              -1px 1px 0 #2a9636 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}

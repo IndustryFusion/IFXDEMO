@@ -258,10 +258,10 @@ function Sidebar() {
             </div>
           </Button>
           <Button
-            tooltip={!sidebarOpen ? "Settings (Coming Soon)" : "Coming Soon"}
+            tooltip={!sidebarOpen ? "Settings" : undefined}
             tooltipOptions={{ position: "right", event: "both" , className: sidebarOpen ? "-ml-7" : ""}}
             className="sidebar_navlink"
-            // onClick={() => setVisible(true)}
+            onClick={() => setVisible(true)}
           >
             <Image
               src="/sidebar/settings_icon.svg"

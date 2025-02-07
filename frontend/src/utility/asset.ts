@@ -74,7 +74,7 @@ export const fetchAssets = async () => {
     const mappedData = mapBackendDataToAsset(responseData);
     return mappedData;
     } catch (error:any) {
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -93,7 +93,7 @@ export const deleteAsset = async (assetId: string, companyIfricId: string) => {
       withCredentials: true,
     });
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -114,7 +114,7 @@ export  const fetchCompanySpecificAssets = async () => {
     const mappedData = mapBackendDataToAsset(responseData);
     return mappedData;
     } catch (error:any) {
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -139,7 +139,7 @@ export const getEClassData = async (assetId: string): Promise<FilteredEClassData
     }
     return filteredData;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
       return {};
     } else {
@@ -166,7 +166,7 @@ export const getGeneralDataSchema = async (assetId: string): Promise<FilteredGen
     }
     return filteredData;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
       return {};
     } else {
@@ -187,7 +187,7 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
     const mappedData = mapBackendDataToAsset([responseData]);
     return mappedData.length > 0 ? mappedData[0] : null;
   } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
       return null;
     } else {
@@ -206,7 +206,7 @@ export const fetchAssetById = async (asset: string | undefined) => {
       })
   } catch (error: any) {
       console.log('err from fetch asset ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -228,7 +228,7 @@ export const createAssetPdt = async (companyIfricId: string, assetIds: string[])
     );
   } catch (error: any) {
     console.log('err from get company model object ',error);
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -249,7 +249,7 @@ export const gettemplatesByName = async (asset_category: string | undefined) => 
     })
   } catch (error: any) {
     console.log('err from get company model object ',error);
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;
@@ -266,7 +266,7 @@ export const postModelObject = async (selectedProduct: Asset) => {
       });
   } catch (error: any) {
       console.log('err from post model object ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -289,7 +289,7 @@ export const postAsset = async (base64TemplateID: string, obj: Record<string,any
       );
   } catch (error: any) {
       console.log('err from post model object ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -304,7 +304,7 @@ export const fetchQrCodeById = async (assetId: string) => {
     });
   } catch (error: any) {
       console.log('err from fetch qr code by id ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -327,7 +327,7 @@ export const updateQrCodeById = async (assetId: string, formData: Record<string,
     );
   } catch (error: any) {
       console.log('err from update qr code by id ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -350,7 +350,7 @@ export const createQrCode = async (formData: Record<string,any>) => {
     );
   } catch (error: any) {
       console.log('err from creating qr code ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;
@@ -373,7 +373,7 @@ export const updateAssetById = async (assetId: string, submissionData: {updatedD
     )
   } catch (error: any) {
     console.log('err from update asset bt id ',error);
-    if (error?.response && error?.response?.status === 401) {
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
       updatePopupVisible(true);
     } else {
       throw error;

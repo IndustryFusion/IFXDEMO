@@ -13,7 +13,7 @@ export const postFile = async (formData: FormData) => {
         });
     } catch (error: any) {
         console.log('err from fetch asset ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -28,7 +28,7 @@ export const updateHelpCenterTicket = async (ticket_key: string, descriptionJson
         });
     } catch (error: any) {
         console.log('err from fetch asset ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -46,7 +46,7 @@ export const createHelpCenterTicket = async (data: Record<string,any>) => {
         });
     } catch (error: any) {
         console.log('err from fetch asset ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -62,7 +62,7 @@ export const getHelpCenterTicket = async (company_ifric_id: string) => {
       });
   } catch (error: any) {
       console.log('err from fetch asset ',error);
-      if (error?.response && error?.response?.status === 401) {
+      if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
         updatePopupVisible(true);
       } else {
         throw error;

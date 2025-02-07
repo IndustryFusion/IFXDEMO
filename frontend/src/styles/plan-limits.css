@@ -1,0 +1,132 @@
+.plan_limits_wrapper {
+    background-color: white;
+}
+
+.plan_limits_dialog {
+    min-width: 80vw;
+    max-width: 1000px;
+}
+
+.plan_limits_dialog .p-dialog-header{
+    padding-left: 26px;
+    padding-block: 20px;
+}
+
+.plan_limits_title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2b2b2b;
+}
+
+.plan_limits_title_sub {
+    color: #95989A;
+    font-size: 16px;
+    margin-top: 6px;
+    font-weight: 400;
+}
+
+.plan_limits_card_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 14px 10px;
+    gap: 16px;
+}
+
+.plan_limits_card {
+    padding: 16px;
+    border: 1px solid #f3f3f5;
+    border-radius: 16px;
+}
+
+.plan_limits_card_title_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #2b2b2b;
+    margin-bottom: 20px;
+}
+
+.plan_limits_card_content_wrapper {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.plan_limits_card_content {
+    color: #5F5F5F;
+    font-size: 14px;
+}
+
+.plan_limit_attention_group {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 14px;
+    color: #A73737;
+}
+.plan_limit_attention_group.is_blue{
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 14px;
+    color: #3874C9;
+}
+
+.plan_limits_card_content>span {
+    font-weight: 500;
+    font-size: 18px;
+    color: #2b2b2b;
+}
+
+.plan_limits_card_progress {
+    height: 8px;
+    border-radius: 3px;
+    background-color: #f3f3f5;
+    overflow: hidden;
+}
+
+.plan_limits_card_progress.attention{
+    background-color: #ffb4b4;
+}
+
+.plan_limits_card_progress.attention .plan_limits_card_progress_bar{
+    background-color: #A73737;
+}
+
+.plan_limits_card_progress_bar {
+    height: 100%;
+    width: 0%;
+    background-color: #3874C9;
+}
+
+.addon_title {
+    font-size: 14px;
+    font-weight: 400;
+    color: #2b2b2b;
+    margin-bottom: 8px;
+}
+
+.addon_limit_wrapper {
+    margin-bottom: 20px;
+}
+
+.plan_limits_card_certification_wrapper{
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+.plan_limits_card_certification_wrapper>div>div:first-child{
+    font-weight: 500;
+    color: #3874C9;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.plan_card_company_not_certified_wrapper .plan_limits_card_certification_wrapper>div>div:first-child{
+    color: #A73737;
+    margin-bottom: 0px;
+}

@@ -15,7 +15,7 @@ export const createUser = async (value: Record<string,any>) => {
         })
     } catch (error: any) {
         console.log('err from create user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -33,7 +33,7 @@ export const fetchCompanyProduct = async (dataCompanyIfricId: string) => {
     
     } catch (error: any) {
         console.log('err from fetch company product ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -51,7 +51,7 @@ export const fetchCompanyAccessGroup = async (dataCompanyIfricId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch company access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -69,7 +69,7 @@ export const getProductName = async (productId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch product name ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -91,7 +91,7 @@ export const updateCompanyUser = async (dataToSend: Record<string, any>) => {
 
     } catch (error: any) {
         console.log('err from updating company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -110,7 +110,7 @@ export const getUserDetails = async (dataToSend: Record<string, string>) => {
 
     } catch (error: any) {
         console.log('err from updating company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -131,7 +131,7 @@ export const getUserProductAccessGroup = async (userId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch product access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -152,7 +152,7 @@ export const getAccessGroupById = async (accessGroupId: string) => {
 
     } catch (error: any) {
         console.log('err from fetch access group by id ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -174,7 +174,7 @@ export const updateUserAccessGroup = async (userId: string, tableData: Record<st
 
     } catch (error: any) {
         console.log('err from update user access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -183,19 +183,19 @@ export const updateUserAccessGroup = async (userId: string, tableData: Record<st
 };
 
 export const getCompanyUser = async (companyIfricId: string) => {
-    try {
-        return await api.get(
-            `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
-            {
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-        );
+  try {
+      return await api.get(
+          `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+      );
 
     } catch (error: any) {
         console.log('err from get company user ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -215,7 +215,7 @@ export const updateAccessGroup = async (accessGroupId: string, value: Record<str
 
     } catch (error: any) {
         console.log('err from update access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -235,7 +235,7 @@ export const createAccessGroup = async (companyIfricId: string, value: Record<st
 
     } catch (error: any) {
         console.log('err from create access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -253,7 +253,7 @@ export const deleteAccessGroup = async (accessGroupId: string) => {
 
     } catch (error: any) {
         console.log('err from delete access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
@@ -271,10 +271,116 @@ export const deleteCompanyUser = async (companyUserId: string) => {
 
     } catch (error: any) {
         console.log('err from delete access group ',error);
-        if (error?.response && error?.response?.status === 401) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
           updatePopupVisible(true);
         } else {
           throw error;
         }
     }
+};
+
+export const cancelZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
+  try {
+    return await api.post(`${REGISTRY_API_URL}/auth/cancel-subscription-by-subscription-id/${subscription_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+
+export const reactivateZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
+  try {
+    return await api.post(`${REGISTRY_API_URL}/auth/reactivate-subscription-by-subscription-id/${subscription_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const findAllLogs = async (company_ifric_id: string, count: number) => {
+  try {
+    return await api.get(`${BACKEND_API_URL}/log`, {
+      params: {
+        company_ifric_id,
+        count
+      },
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const getCustomerAllInvoice = async (customer_id: string) => {
+  try {
+    const response = await api.get(`${REGISTRY_API_URL}/auth/get-customer-all-invoices/${customer_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const getCustomerLiveSubscription = async (customer_id: string) => {
+  try {
+    return await api.get(`${REGISTRY_API_URL}/auth/get-customer-live-subscription/${customer_id}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+  catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+
+export const formatDate = (dateString: string) => {
+  if (!dateString || dateString === "--") return "--";
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "--";
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}.${month}.${year}`;
+  } catch (error) {
+    return "--";
+  }
 };

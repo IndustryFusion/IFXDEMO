@@ -14,7 +14,7 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import "../../styles/recover-password.css";
@@ -28,6 +28,7 @@ import { MdLockReset } from "react-icons/md";
 import "../../app/globals.css";
 import { recoverPassword } from "@/services/auth/auth-service";
 import axios from "axios";
+import { Toast } from "primereact/toast";
 
 function RecoverPasswordForm() {
   const router = useRouter();
@@ -54,6 +55,7 @@ function RecoverPasswordForm() {
   const [passwordError, setPasswordError] = useState<string>("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
+  const toast = useRef<Toast>(null);
 
   useEffect(() => {
     const { email } = router.query;
@@ -131,7 +133,8 @@ function RecoverPasswordForm() {
       const result = await recoverPassword(
         formValues.email,
         formValues.currentPassword,
-        formValues.newPassword
+        formValues.newPassword,
+        toast
       );
 
       if (result.success && result.status === 200) {
@@ -164,6 +167,7 @@ function RecoverPasswordForm() {
 
   return (
     <section className="section_reset_password">
+      <Toast ref={toast} />
       <div className="page-wrapper">
         <div className="padding-global">
           <div className="form_cover">
