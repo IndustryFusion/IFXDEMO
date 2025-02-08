@@ -20,11 +20,12 @@
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 export const fetchUserDetailsForRecoverPassword = async(email: string) => {
     try {
-    const url = `${REGISTRY_API_URL}/auth/get-user-details-by-email-recover-password/${email}`;
+    const url = `${BACKEND_API_URL}/auth/get-user-details-by-email-recover-password/${email}`;
     // Fetch user data
     const response = await api.get(url, {
     headers: {
@@ -44,7 +45,7 @@ export const fetchUserDetailsForRecoverPassword = async(email: string) => {
 export const fetchUserDetails = async(email: string) => {
     try {
     
-    const url = `${REGISTRY_API_URL}/auth/get-user-details-by-email/${email}`;
+    const url = `${BACKEND_API_URL}/auth/get-user-details-by-email/${email}`;
 
     // Fetch user data
     const response = await api.get(url, {
@@ -65,7 +66,7 @@ export const fetchUserDetails = async(email: string) => {
 
 export const updateUserAccessGroup = async(userId: string | string[] | undefined, userData: Record<string, any>) => {
     try {
-    return await api.patch(`${REGISTRY_API_URL}/auth/update-user-access-group/${userId}`,
+    return await api.patch(`${BACKEND_API_URL}/auth/update-user-access-group/${userId}`,
         userData,
         {
           headers: {
@@ -75,7 +76,7 @@ export const updateUserAccessGroup = async(userId: string | string[] | undefined
 
     } catch(error: any) {
         console.log('err from update access group ',error);
-        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+        if (error?.response && error?.response?.status === 401) {
         updatePopupVisible(true);
         } else {
         throw error;
@@ -83,9 +84,12 @@ export const updateUserAccessGroup = async(userId: string | string[] | undefined
     }
 }
 
-export const getUserDetails = async(userId: string | string[] | undefined) => {
+export const getUserDetails = async(userId: string | string[] | undefined, company_ifric_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-user-details/${userId}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-user-details/${userId}`,{
+            params: {
+                company_ifric_id
+            },
             headers: {
             "Content-Type": "application/json",
             },
@@ -103,7 +107,7 @@ export const getUserDetails = async(userId: string | string[] | undefined) => {
 
 export const getUserProductAccess = async(userId: string | string[] | undefined) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-user-product-access/${userId}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-user-product-access/${userId}`,{
             headers: {
               "Content-Type": "application/json",
             },
@@ -121,7 +125,7 @@ export const getUserProductAccess = async(userId: string | string[] | undefined)
 
 export const getCompanyAccessGroup = async(company_ifric_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-company-access-group/${company_ifric_id}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-company-access-group/${company_ifric_id}`,{
             headers: {
               "Content-Type": "application/json",
             },
@@ -139,7 +143,7 @@ export const getCompanyAccessGroup = async(company_ifric_id: string) => {
 
 export const getAccessGroupById = async(access_group_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-access-group/${access_group_id}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-access-group/${access_group_id}`,{
             headers: {
               "Content-Type": "application/json",
             },
@@ -157,7 +161,7 @@ export const getAccessGroupById = async(access_group_id: string) => {
 
 export const getCompanyDetailsById = async(company_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-company-details/${company_id}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-company-details/${company_id}`,{
             headers: {
               "Content-Type": "application/json",
             }         
@@ -175,7 +179,7 @@ export const getCompanyDetailsById = async(company_id: string) => {
 
 export const getCompanyDetailsByRecordId = async(company_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-company-details-id/${company_id}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-company-details-id/${company_id}`,{
             headers: {
               "Content-Type": "application/json",
             }         
@@ -193,7 +197,7 @@ export const getCompanyDetailsByRecordId = async(company_id: string) => {
 
 export const getCompanyDetailsByIfricId = async(company_ifric_id: string) => {
     try {
-        return await api.get(`${REGISTRY_API_URL}/auth/get-company-details/${company_ifric_id}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-company-details/${company_ifric_id}`,{
             headers: {
               "Content-Type": "application/json",
             }         
@@ -212,7 +216,7 @@ export const getCompanyDetailsByIfricId = async(company_ifric_id: string) => {
 export const updateCompanyDetails = async(company_ifric_id: string, dataToSend: Record<string, any>) => {
     try {
         return await api.patch(
-            `${REGISTRY_API_URL}/auth/update-company/${company_ifric_id}`,
+            `${BACKEND_API_URL}/auth/update-company/${company_ifric_id}`,
             dataToSend,
             {
               headers: {

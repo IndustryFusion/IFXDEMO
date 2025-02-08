@@ -13,8 +13,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateUserAccessGroup, getUserDetails, getCompanyAccessGroup, getAccessGroupById, getUserProductAccess } from "@/utility/auth";
 import { getProductName } from "@/utility/setting";
 
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 interface Product {
   product: string;
   product_roles: string[];
@@ -55,7 +53,7 @@ const UserDetails = () => {
 
   const fetchUserDetails = async() => {
     try {
-      const response = await getUserDetails(userId);
+      const response = await getUserDetails(userId, companyIfricId);
       
       if(response?.data) {
         let obj = {
