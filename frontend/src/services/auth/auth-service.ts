@@ -17,14 +17,11 @@
 import { showToast } from "@/utility/toast";
 import { updatePopupVisible } from "@/utility/update-popup";
 import axios from "axios";
-
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 export const login = async (email: string, password: string,toast:any) => {
     try {
-        console.log('API_URL ',API_URL);
-        const response = await axios.post(`${API_URL}/auth/login`, {
+        const response = await axios.post(`${BACKEND_API_URL}/auth/login`, {
             email,
             password,
             product_name:"IFX Platform"
@@ -45,7 +42,7 @@ export const login = async (email: string, password: string,toast:any) => {
 
 export const register = async (data: any,toast:any) => {
     try {
-        const response = await axios.post(`${API_URL}/auth/create-company`, data);
+        const response = await axios.post(`${BACKEND_API_URL}/auth/create-company`, data);
         return response;
     } catch (error: any) {
         console.error("Error while register", error);
@@ -72,7 +69,7 @@ export const verifyTemporaryCredentials = async (
             oldPassword: tempPassword,
             newPassword: newPassword,
         };
-        const response = await axios.patch(`${API_URL}/auth/update-password`, payLoad);
+        const response = await axios.patch(`${BACKEND_API_URL}/auth/update-password`, payLoad);
         console.log("response", response);
         return response.data;
     }catch (error: any) {
@@ -90,7 +87,7 @@ export const verifyTemporaryCredentials = async (
 
 export const logout = async (email:string,toast:any) => {
     try {
-        const response = await axios.post(`${API_URL}/auth/login`, {
+        const response = await axios.post(`${BACKEND_API_URL}/auth/login`, {
             email
         });
         return response;
@@ -109,7 +106,7 @@ export const logout = async (email:string,toast:any) => {
 
 export const recoverPasswordEmail = async (email: string,toast:any) => {
     try {
-        const response = await axios.post(`${API_URL}/auth/recover-password-email`, { email });
+        const response = await axios.post(`${BACKEND_API_URL}/auth/recover-password-email`, { email });
         return response;
     } catch (error: any) {
         console.error("Error in recoverPasswordEmail:", error);
@@ -126,7 +123,7 @@ export const recoverPasswordEmail = async (email: string,toast:any) => {
 
 export const recoverPassword = async (email: string, temporaryPassword: string, newPassword: string,toast:any) => {
     try {
-        const response = await axios.post(`${API_URL}/auth/recover-password`, {
+        const response = await axios.post(`${BACKEND_API_URL}/auth/recover-password`, {
             email,
             temporaryPassword,
             newPassword
