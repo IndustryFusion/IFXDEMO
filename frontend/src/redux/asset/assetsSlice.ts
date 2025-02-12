@@ -8,6 +8,7 @@ interface AssetsState {
   twinAssets: Asset[],
   status: string;
   error: string | null;
+  loaded: boolean;
 }
 
 const initialState: AssetsState = {
@@ -15,6 +16,7 @@ const initialState: AssetsState = {
   twinAssets: [],
   status: "idle",
   error: null,
+  loaded:false
 };
 
 export const fetchAssetsRedux = createAsyncThunk(
@@ -80,20 +82,24 @@ const assetsSlice = createSlice({
 
     builder
       .addCase(fetchAssetsRedux.pending, (state) => {
+        state.loaded = false;
         state.status = "loading";
       })
       .addCase(
         fetchAssetsRedux.fulfilled,
         (state, action: PayloadAction<Asset[]>) => {
+          state.loaded = true;
           state.status = "succeeded";
           state.assets = action.payload;
         }
       )
       .addCase(fetchAssetsRedux.rejected, (state, action) => {
+        state.loaded = true;
         state.status = "failed";
         state.error = action.error.message || "Something went wrong";
       });
   },
 });
 
+export const assetsLoading = (state: { assets: Asset[] }) => state.loaded;
 export default assetsSlice.reducer;

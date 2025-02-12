@@ -34,6 +34,11 @@ body {
   font-family: inherit;
   cursor: pointer;
 }
+.model-table-loader{
+  position: absolute;
+  top: 40rem;
+  width: 100%;
+}
 /** qrcode style:starts**/
 .qr-code-dialog-header{
   margin-right: 3rem;

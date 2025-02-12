@@ -27,24 +27,23 @@ import Sidebar from "@/components/sidebar";
 import Navbar from "@/components/navbar";
 import OverviewHeader from "@/components/uiOverview/overview-header";
 import { filterAssets } from "@/utility/assetTable";
-import AssetCards from "@/components/assetOverview/asset-cards";
-import TableHeader from "@/components/assetOverview/table-header";
 import { AppDispatch, RootState } from '@/redux/store';
 import { useDispatch, useSelector } from 'react-redux';
 import "../styles/asset-overview.css";
 import { getAccessGroup } from "@/utility/indexed-db";
-import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
-import "@/styles/asset-overview.css"
+import { assetsLoading, fetchAssetsRedux } from "@/redux/asset/assetsSlice";
 import axios from "axios";
 import OverviewCards from "@/components/uiOverview/overview-cards";
 import OverviewTable from "@/components/uiOverview/overview-table";
 import OverviewTableHeader from "@/components/uiOverview/overview-table-header";
+import LoadingScreen from "@/components/loader/block-ui-loader";
 
 const UiOverView: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const assets = useSelector((state: RootState) => state.assetsSlice.assets);
   const status = useSelector((state: RootState) => state.assetsSlice.status);
   const error = useSelector((state: RootState) => state.assetsSlice.error);
+  const loaded = useSelector((state: RootState) => state.assetsSlice.loaded);
   const cm = useRef<any>(null);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Asset | null>(null);
@@ -307,6 +306,18 @@ const UiOverView: React.FC = () => {
             tableData={activeTab === "Assets" ? assets : []}
             activeTab={activeTab}
           />
+           <div
+              style={{
+                marginBottom: "30px",
+                position:"relative"
+              }}
+            >
+          <div>
+          {!loaded ? (
+                <div className="model-table-loader">
+                  <LoadingScreen/>
+                  </div>
+              ) : filterAssetsData.length >= 0 && (
           <OverviewTable 
             currentPage={currentPage}
             selectedRowsPerPage={selectedRowsPerPage}
@@ -328,6 +339,9 @@ const UiOverView: React.FC = () => {
             actionItemsTemplate={actionItemsTemplate}
             qrCodeTemplate={qrCodeTemplate}
           />
+              )}
+          </div>
+          </div>
           </div>
           
 
