@@ -221,7 +221,7 @@ const UiOverView: React.FC = () => {
         selectElement.value = selectedRowsPerPage;
       }
     }
-  }, [selectedRowsPerPage]);
+  }, [selectedRowsPerPage,  handleRowsPerPageChange]);
 
   const handleSelect = (rowData: Asset) => {
     setShowExtraCard(true);

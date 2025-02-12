@@ -799,12 +799,13 @@ svg.p-icon {
 }
 /* Style for screens smaller than 1440px */
 .pagination-range-display {
-  position: absolute;
-  bottom: -8rem;
+  position: relative;
+  bottom: 7rem;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
   color: var(--grey-secondary);
+  margin-left: 36px;
 }
 .clone-label {
   margin-bottom: 5px;
@@ -847,6 +848,6 @@ svg.p-icon {
 /* Style for screens 1440px */
 @media (min-width: 2250px) {
   .pagination-range-display {
-    bottom: 12rem;
+    bottom: 7rem;
   }
 }
