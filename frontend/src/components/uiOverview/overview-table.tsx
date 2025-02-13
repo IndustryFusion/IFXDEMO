@@ -6,6 +6,13 @@ import { DataTable } from 'primereact/datatable';
 import React, { useEffect, useState } from 'react';
 import "@/styles/asset-overview.css"
 import "@/styles/ui-overview/overview-table.css"
+import { ContextMenu } from 'primereact/contextmenu';
+import axios from 'axios';
+import { createAssetPdt, getCompanyIfricId } from '@/utility/asset';
+import { fetchAssetsRedux } from '@/redux/asset/assetsSlice';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '@/redux/store';
+import { showToast } from '@/utility/toast';
 
 const OverviewTable:React.FC<any> = ({
   currentPage,
@@ -26,17 +33,47 @@ const OverviewTable:React.FC<any> = ({
   assetIdBodyTemplate,
   assetsData,
   activeTab,
-  actionItemsTemplate
+  actionItemsTemplate,
+  toast,
+  onPage
 }) => {
 
   const [rangeDisplay, setRangeDisplay] = useState('');
+  const [showContextMenu, setShowContextMenu] = useState(true);
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    // Calculate the range of rows for the current page
     const startRow = currentPage * selectedRowsPerPage + 1;
-    const endRow = Math.min(startRow + selectedRowsPerPage - 1, assetsData.length);
+    const endRow =  selectedRowsPerPage *(currentPage +1 );
     setRangeDisplay(`${startRow}-${endRow}`);
-  }, [currentPage, selectedRowsPerPage, assetsData]);
+}, [currentPage, selectedRowsPerPage, assetsData]);
+
+
+  const createTwin = async (assetIds: string[]) => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      const response = await createAssetPdt(companyIfricId, assetIds);
+      if (response?.status === 201 || response?.status === 204) {
+        showToast(toast,'success', 'Success', 'Twins created successfully');
+        dispatch(fetchAssetsRedux());
+        return response.data;
+      } else {
+        showToast(toast,'warn', 'Warning', 'Unexpected response status: ' + response?.status);
+        return null;
+      }
+    } catch (error) {
+      console.error('Error creating twins:', error);
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast,"error", "Error", error.response.data.message );
+      } else {
+        showToast(toast,"error", "Error", "Error creating twins");
+      }
+    }
+  };
+
+  const handleCreateTwin = (assetId: string) => {
+    createTwin([assetId]);
+  };
  
   const columnConfig = [
     {
@@ -142,8 +179,27 @@ const OverviewTable:React.FC<any> = ({
    
   ];
 
+  const menuModel =[
+    {
+      label:"Create PDT",
+      icon: <img
+      src="/ui-overview-cards/create-data-twin-icon.svg"
+      alt="Create Data Twin Icon"
+      className="mr-2"
+    />,
+    command:()=> handleCreateTwin(selectedProduct && selectedProduct?.id)
+    }
+  ]
+
   return (
    <>
+      {showContextMenu && (
+                <ContextMenu
+                  model={menuModel}
+                  ref={cm}
+                  //onHide={() => setSelectedProduct(null)}
+                />
+        )}
       <DataTable
         emptyMessage="No Asset Available"
         value={[...assetsData].reverse()} // Use the fetched assets as the data source
@@ -151,7 +207,8 @@ const OverviewTable:React.FC<any> = ({
         paginator
         reorderableColumns={enableReordering}
         selectionMode="checkbox" 
-        rows={Number(selectedRowsPerPage)}     
+        rows={Number(selectedRowsPerPage)}
+        onPage={onPage}     
         className="custom-row-padding asset-dynamic-table"
         tableStyle={{
           width: "100%",

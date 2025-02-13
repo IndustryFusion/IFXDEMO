@@ -71,7 +71,7 @@ const UiOverView: React.FC = () => {
   const [expandValue, setExpandValue] = useState({});
   const [isBlue, setIsBlue] = useState(false);
 
-
+ 
   const toggleExpansion = (key: string) => {
     setExpandValue((prevState) => ({
       ...prevState,
@@ -94,6 +94,14 @@ const UiOverView: React.FC = () => {
       } else {
         showToast("error", "Error", "Failed to fetch access group data");
       }
+    }
+  };
+
+  const handleClick = (event: React.MouseEvent, rowData: Asset) => {
+    event.preventDefault();
+    setSelectedProduct(rowData);
+    if (cm.current) {
+      cm.current.show(event);
     }
   };
 
@@ -148,7 +156,7 @@ const UiOverView: React.FC = () => {
     return (
       <button
         className="context-menu-icon-btn"
-        // onClick={(e) => handleClick(e, rowData)}
+         onClick={(e) => handleClick(e, rowData)}
       >
         <img
           src="/context-menu.svg"
@@ -172,10 +180,15 @@ const UiOverView: React.FC = () => {
     overflow: "auto",
   };
 
-
-  const handleRowsPerPageChange = (event: any) => {
-    setSelectedRowsPerPage(event.target.value);
+  const onPage = (event: any) => {
+    setCurrentPage(event.first / event.rows);
   };
+  
+  const handleRowsPerPageChange = (event: Event) => {
+    const target = event.target as HTMLSelectElement;
+    setSelectedRowsPerPage(parseInt(target.value));
+    setCurrentPage(0); // Reset to first page when changing rows per page
+};
 
   useEffect(() => {
     const storedValue = localStorage.getItem("selectedRowsPerPage");
@@ -338,6 +351,8 @@ const UiOverView: React.FC = () => {
             activeTab={activeTab}
             actionItemsTemplate={actionItemsTemplate}
             qrCodeTemplate={qrCodeTemplate}
+            toast={toast}
+            onPage={onPage} 
           />
               )}
           </div>
