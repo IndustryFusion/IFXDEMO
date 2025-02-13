@@ -44,7 +44,7 @@ const OverviewTable:React.FC<any> = ({
 
   useEffect(() => {
     const startRow = currentPage * selectedRowsPerPage + 1;
-    const endRow =  selectedRowsPerPage *(currentPage +1 );
+    const endRow =  selectedRowsPerPage *(currentPage + 1 );
     setRangeDisplay(`${startRow}-${endRow}`);
 }, [currentPage, selectedRowsPerPage, assetsData]);
 
