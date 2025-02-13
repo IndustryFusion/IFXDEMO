@@ -11,6 +11,10 @@ services:
       context: ./backend
     ports:
     - "4008:4008"
+    env_file:
+      - .env
+    environment:
+      - ENV=dev
     networks:
       - shared-network
   pp-frontend:
