@@ -16,28 +16,27 @@ jobs:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
       DOCKER_PREFIX: ${{ secrets.DOCKER_PREFIX }}
-      IONOS_ACCESS_KEY: ${{ secrets.IONOS_ACCESS_KEY }}
-      IONOS_SECRET_KEY: ${{ secrets.IONOS_SECRET_KEY }}
-      IONOS_BUCKET: iff-env
-      IONOS_FILE_KEY: ifx-platform/dev/.env.development
-      IONOS_ENDPOINT: https://s3-eu-central-1.ionoscloud.com
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_USER: ${{ secrets.VAULT_USER }}
+      VAULT_PASS: ${{ secrets.VAULT_PASS }}
+      VAULT_PATH: "apps/data/dev/IFXPlatform/frontend"
     outputs:
       DOCKER_TAG: ${{ steps.build.outputs.NIGHTLY_DOCKER_TAG }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
         with:
-          python-version: '3.9'
+          ref: ${{ github.ref }}
 
-      - name: Install boto3
-        run: pip install boto3
+      - name: Install jq
+        run: sudo apt-get install jq -y
 
-      - name: Fetch .env.development from IONOS S3
-        run: python utils/fetch_env.py
-
+      - name: Authenticate and Fetch .env.development from Vault
+        run: |
+          # Authenticate with Vault
+          VAULT_TOKEN=$(curl -s --request POST --data '{"password": "'"${VAULT_PASS}"'"}' "${VAULT_ADDR}/v1/auth/userpass/login/${VAULT_USER}" | jq -r .auth.client_token)
+          # Fetch secrets from Vault
+          curl -s --header "X-Vault-Token: ${VAULT_TOKEN}" "${VAULT_ADDR}/v1/${VAULT_PATH}" | jq -r '.data.data | to_entries | map("\(.key)=\(.value|tostring)") | .[]' > frontend/.env.development
       - name: Verify .env.development
         run: |
           cat frontend/.env.development
@@ -49,7 +48,7 @@ jobs:
           export DOCKER_TAG="latest"
           NIGHTLY_DOCKER_TAG=nightly-`date -I`-`date +%s`
           docker login -u "${DOCKER_USERNAME}" -p "${DOCKER_PASSWORD}"
-          docker compose build
+          docker compose build --build-arg ENV_FILE=.env
           docker tag ${DOCKER_PREFIX}/ifx-platform-backend:${DOCKER_TAG} ${DOCKER_PREFIX}/ifx-platform-backend:${NIGHTLY_DOCKER_TAG}
           docker tag ${DOCKER_PREFIX}/ifx-platform-frontend:${DOCKER_TAG} ${DOCKER_PREFIX}/ifx-platform-frontend:${NIGHTLY_DOCKER_TAG}
           docker push ${DOCKER_PREFIX}/ifx-platform-backend:${DOCKER_TAG}
@@ -87,3 +86,4 @@ jobs:
       JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
       EMAIL_URL: ${{ secrets.EMAIL_URL }}
       JIRA_URL: ${{ secrets.JIRA_URL }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}

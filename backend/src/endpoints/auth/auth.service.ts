@@ -16,10 +16,11 @@
 
 import { Injectable } from '@nestjs/common';
 import { RegisterAuthDto } from './dto/register-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
-import { FindOneAuthDto } from './dto/find-auth-dto';
+import { UpdateAuthDto, UpdateUserDetails } from './dto/update-auth.dto';
+import { FindOneAuthDto, UserAccessDto, AccessGroupDto, AddProductDto } from './dto/find-auth-dto';
 import axios from 'axios';
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { Request } from 'express';
 
 /**
  * Retrieves tokens from the keylock service.
@@ -42,11 +43,11 @@ export class AuthService {
         {
           headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
           },
         },
       );
-
-      if (registryResponse.data.status == '201') {
+      if (registryResponse.data) {
         return registryResponse.data;
       }
     } catch (err) {
@@ -60,9 +61,144 @@ export class AuthService {
     }
   }
 
-  findAll() {
-    return `This action returns all auth`;
+  async createCompanyUser(admin_mail: string, data: UserAccessDto, req: Request) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/create-user/${admin_mail}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
   }
+
+  async createAccessGroup(company_ifric_id: string, data: AccessGroupDto, req: Request) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/create-access-group/${company_ifric_id}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async addNewUserCompanyProduct(data: AddProductDto, req: Request) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/add-company-product`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async recoverPasswordEmail(data: { email: string }) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/recover-password-email`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async recoverPassword(data : { email: string, temporaryPassword: string, newPassword: string }) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/recover-password`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async logIn(data: FindOneAuthDto) {
     try {
       // Find User From IFRIC Registry
@@ -72,6 +208,7 @@ export class AuthService {
         {
           headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
           },
         },
       );
@@ -89,19 +226,310 @@ export class AuthService {
     }
   }
 
-  async update(id: string, data: UpdateAuthDto) {
+  async getUserDetailsForRecoverPassword(email: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-user-details-by-email-recover-password/${email}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getUserDetailsByEmail(email: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-user-details-by-email-recover-password/${email}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getUserDetails(user_email: string, company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-user-details`,
+        {
+          params: {
+            user_email,
+            company_ifric_id
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      console.log("err ",err);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getUserProductAccess(userId: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-user-product-access/${userId}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCompanyAccessGroup(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/get-company-access-group/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getAccessGroup(id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-access-group/${id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCompanyDetails(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-details/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCompanyDetailsbyRecord(id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-details-id/${id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCompanyProducts(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-products/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getProductName(id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-product-name/${id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCompanyUsers(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-users/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updatePassword(data: UpdateAuthDto) {
     try {
       // Find User From IFRIC Registry
       let registryResponse = await axios.patch(
-        `${this.registryUrl}/auth/update-password/`,
+        `${this.registryUrl}/auth/update-password`,
         data,
         {
           headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
           },
         },
       );
-      console.log('registryResponse', registryResponse);
       if (registryResponse.data) {
         return registryResponse.data;
       }
@@ -116,7 +544,163 @@ export class AuthService {
     }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
+  async updateUserAccessGroup(id: string, data: UpdateAuthDto[], req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/update-user-access-group/${id}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateCompany(company_ifric_id: string, data: RegisterAuthDto, req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/update-company/${company_ifric_id}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateCompanyUser(data: UpdateUserDetails, req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/update-company-user`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateAccessGroup(id: string, data: UpdateAuthDto, req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/update-access-group/${id}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async deleteAccessgroup(id: string, req: Request) {
+    try {
+      let registryResponse = await axios.delete(
+        `${this.registryUrl}/auth/delete-access-group/${id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async deleteCompanyUser(id: string, req: Request) {
+    try {
+      let registryResponse = await axios.delete(
+        `${this.registryUrl}/auth/delete-company-user/${id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
   }
 }

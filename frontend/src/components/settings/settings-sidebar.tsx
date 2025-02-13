@@ -44,16 +44,6 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
           <div className="second-item">
             <h4 className="settings_nav_title">Company settings</h4>
             <ul className="nav-list">
-              <button className={`settings_sidebar_button ${currentTab === "Company" ? 'active' : ''}`} onClick={() => {
-                handleTabChange("Company");
-                setSettingsBreadCrumbs({
-                  home: { label: "Company Settings" },
-                  items: [{ label: "Company" }]
-                })
-              }}>
-                <img src="/settings/company.svg" alt="docs-icon" className="mr-2" />
-                <div>Company</div>
-              </button>
               <button className={`settings_sidebar_button ${currentTab === "Plans" ? 'active' : ''}`} onClick={() => {
                 handleTabChange("Plans");
                 setSettingsBreadCrumbs({
@@ -84,31 +74,11 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
                 <img src="/settings/certificate_icon.svg" alt="docs-icon" className="mr-2" />
                 <div>Certificates</div>
               </button>
-              {/* <button className={`settings_sidebar_button ${currentTab === "Verification" ? 'active' : ''}`} onClick={() => {
-                handleTabChange("Verification");
-                setSettingsBreadCrumbs({
-                  home: { label: "Company Settings" },
-                  items: [{ label: "Verification" }]
-                })
-              }}>
-                <img src="/settings/verified_icon.svg" alt="docs-icon" className="mr-2" />
-                <div>Verification</div>
-              </button> */}
             </ul>
           </div>
           <div className="second-item">
             <h4 className="settings_nav_title">Admin settings</h4>
             <ul className="nav-list">
-              {/* <button className={`settings_sidebar_button ${currentTab === "Company Verification" ? 'active' : ''}`} onClick={() => {
-                handleTabChange("Company Verification");
-                setSettingsBreadCrumbs({
-                  home: { label: "Admin Settings" },
-                  items: [{ label: "Company Verification" }]
-                })
-              }}>
-                <img src="/settings/file-validation.svg" alt="docs-icon" className="mr-2" />
-                <div>Company Verification</div>
-              </button> */}
               <button className={`settings_sidebar_button ${currentTab === "User Management" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("User Management");
@@ -143,17 +113,6 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent
           <div className="second-item">
             <h4 className="settings_nav_title">PDT Creator settings</h4>
             <ul className="nav-list">
-              {/* <button className={`settings_sidebar_button ${currentTab === "ERPSettings" ? 'active' : ''}`}
-                onClick={() => {
-                  handleTabChange("ERP Settings");
-                  setSettingsBreadCrumbs({
-                    home: { label: "DPP Creator Settings" },
-                    items: [{ label: "ERP Settings" }]
-                  })
-                }}
-              >
-                <div>ERP Settings</div>
-              </button> */}
               <button className={`settings_sidebar_button ${currentTab === "Event Logs" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("Event Logs");
