@@ -5,6 +5,12 @@ import { Asset } from "@/interfaces/assetTypes";
 import "../styles/asset-overview.css"
 import { Checkbox } from "primereact/checkbox";
 
+export const formatString =(str:string)=>{
+  return str
+  .replace(/([A-Z])/g, ' $1')  
+  .replace(/^\s*/, '')         
+  .replace(/^./, char => char.toUpperCase()); 
+}
 export const ifricIdHeader = (t: (key: string) => string): React.ReactNode => {
   return (
     <div className="flex gap-1 align-items-center ml-4">

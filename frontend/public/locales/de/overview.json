@@ -23,5 +23,10 @@
     "actions":"Aktionen",
     "assetCategory":"Anlagenklasse",
     "createDataTwin":"Erstellen eines Datenzwillings",
-    "ifricId":"IFRIC-Kennung"
+    "ifricId":"IFRIC-Kennung",
+    "batch": "Batch",
+    "brand": "Marke",
+    "certificate": "Zertifikat",
+    "created": "Erstellt",
+    "status": "Status"
 }

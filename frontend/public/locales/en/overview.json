@@ -23,5 +23,10 @@
     "actions": "Actions",
     "ifricId":"IFRIC ID",
     "assetCategory":"Asset Category",
-    "createDataTwin":"Create Data Twin"
+    "createDataTwin":"Create Data Twin",
+    "batch": "Batch",
+    "created": "Created",
+    "brand": "Brand",
+    "certificate": "Certificate",
+    "status": "Status"
 }

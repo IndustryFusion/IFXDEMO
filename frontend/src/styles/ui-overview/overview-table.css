@@ -1,0 +1,52 @@
+.overview-cert{
+    border-radius: 8px;
+    padding: 8px 8px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: "League Spartan";
+    align-items: center;
+    border: none;
+    box-shadow: none;
+    text-align: center;
+  }
+  .overview-black-text {
+    color: #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: -0.07px;
+}
+.asset-dynamic-table .tr-text{
+  color: var(--Grey-Primary, #5F5F5F);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.07px;
+}
+.asset-dynamic-table{
+  margin-bottom: 5rem;
+}	
+.asset-dynamic-table .p-datatable-wrapper {
+  height: 357px;
+}
+.p-paginator-pages{
+  display: flex;
+  gap: 0.5rem;
+}
+.p-paginator .p-paginator-first, .p-paginator .p-paginator-prev, 
+.p-paginator .p-paginator-next, .p-paginator .p-paginator-last {
+  background-color: #ffffff;
+  color: #95989a;
+  min-width: 2.357rem;
+  height: 2.357rem;
+  margin: 0 0 0 9px;
+  transition: box-shadow 0.15s;
+  border-radius: 10px;
+  border: 2px solid var(--Grey-Box, #E6E6E6);
+  margin-right: 9px
+}
+   

@@ -1,0 +1,54 @@
+.overview-card{
+    border-radius: 10px;
+    border: 2px solid var(--Grey-Box, #F3F3F5);
+    background: var(--White, #FFF);
+    width: 473px;
+    padding: 16px 17px;
+    margin-bottom: 2rem;
+}
+.overview-card-active{
+    border-radius: 10px;
+    border: 3px solid var(--Fusion-Blue, #3874C9);
+    background: var(--White, #FFF);
+    width: 473px;
+    padding: 16px 17px;
+    margin-bottom: 2rem;
+}
+.overview-card-container{
+    display: flex;
+    gap: 4rem;
+}
+.overview-card-wrapper{
+    padding: 32px;
+}
+.overview-card-heading,
+.overview-card-value{
+    color:  #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    margin-bottom: 9px;
+}
+.overview-card-sub-heading{
+    color:  #5F5F5F;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+ }
+ .hide-text{
+    color:  #3874C9;
+    text-align: right;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 20px;
+ }
+ .hide-text-container{
+    padding: 0 32px;
+    margin-bottom: 2rem;
+ }
