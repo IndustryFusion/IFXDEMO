@@ -363,7 +363,7 @@ export const fetchZohoSubscriptionsByCustomerId = async (zohoCustomerId: string)
 
 export const getCompanyDetailsByIdForFirstTimeUser  = async (company_ifric_id: string, jwt: string) => {
     try {
-        return await axios.get(`${REGISTRY_API_URL}/auth/get-company-details/${company_ifric_id}`, {
+        return await axios.get(`${BACKEND_API_URL}/auth/new-user-get-company-details/${company_ifric_id}`, {
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${jwt}`
@@ -377,7 +377,7 @@ export const getCompanyDetailsByIdForFirstTimeUser  = async (company_ifric_id: s
 export const addCompanyProductByCompanyIfricId = async (data:any, jwt: string) => {
     try {
         const res =  await axios.post(
-            `${REGISTRY_API_URL}/auth/add-company-product`,
+            `${BACKEND_API_URL}/auth/new-user-add-company-product`,
             {
                 company_ifric_id: data.company_ifric_id,
                 product_name: data.product_name,
