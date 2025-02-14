@@ -17,6 +17,7 @@
 
 
 
+import axios from "axios";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 
@@ -357,5 +358,41 @@ export const fetchZohoSubscriptionsByCustomerId = async (zohoCustomerId: string)
         } else {
             throw error;
         }
+    }
+};
+
+export const getCompanyDetailsByIdForFirstTimeUser  = async (company_ifric_id: string, jwt: string) => {
+    try {
+        return await axios.get(`${BACKEND_API_URL}/auth/new-user-get-company-details/${company_ifric_id}`, {
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${jwt}`
+            }
+        });
+    } catch (error: any) {
+        console.log('err from fetch company details by id ', error);
+    }
+};
+
+export const addCompanyProductByCompanyIfricId = async (data:any, jwt: string) => {
+    try {
+        const res =  await axios.post(
+            `${BACKEND_API_URL}/auth/new-user-add-company-product`,
+            {
+                company_ifric_id: data.company_ifric_id,
+                product_name: data.product_name,
+                billing_id: data.billing_id
+            },
+            {
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${jwt}`
+                }
+            }
+        );
+        return res;
+    } catch (error: any) {
+        console.error('Error adding company product:', error);
+        throw error; 
     }
 };
