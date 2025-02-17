@@ -14,32 +14,30 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { login, recoverPasswordEmail } from "@/services/auth/auth-service";
+import { login } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
-import { InputSwitch } from "primereact/inputswitch";
 import Link from "next/link";
 import { Message } from "primereact/message";
-import { validateEmail } from "@/utility/validationUtils";
-import Image from "next/image";
-import "../../app/globals.css";
-import "../../styles/login-form.css";
+import { validateEmail } from "../../utility/validationUtils";
 import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
-import { jwtDecode } from 'jwt-decode'; 
+import { jwtDecode } from 'jwt-decode';
 import axios from "axios";
-import { Toast } from "primereact/toast";
+import { useTranslation } from "next-i18next";
+import { Checkbox } from "primereact/checkbox";
 
 interface DecodedToken {
-  exp: number; 
+  exp: number;
 }
 
 function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const toast = useRef<Toast>(null);
+  const [remember, setRemember] = useState<boolean>(false);
+  const { t } = useTranslation("auth");
 
   //backend form validation starts
   const [messageInfo, setMessageInfo] = useState<{
@@ -57,7 +55,6 @@ function LoginForm() {
   }, [messageInfo.text]); 
 
   // backend form validation ends
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   // frontend form validation starts
@@ -67,46 +64,11 @@ function LoginForm() {
   };
   const handleEmailBlur = () => {
     if (email) {
-      setEmailError(validateEmail(email));
+      setEmailError(validateEmail(email, t));
     }
   };
   // frontend form validation ends
 
-  const handleRecoverPassword = async (
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    event.preventDefault();
-    if (!email) {
-      showMessage("error", "Please enter your email address.");
-      return;
-    }
-
-    try {
-      const response = await recoverPasswordEmail(email,toast);
-      if (response.data && response.data.success) {
-        showMessage(
-          "success",
-          "Password recovery email sent. Please check your inbox."
-        );
-        setTimeout(() => {
-          router.push(`/recover-password?email=${encodeURIComponent(email)}`);
-        }, 500);
-      } else {
-        showMessage(
-          "error",
-          response.data.message ||
-            "Failed to send recovery email. Please try again."
-        );
-      }
-    } catch (error) {
-      console.error("Recover password error:", error);
-      let errorMessage = "An unknown error occurred. Please try again";
-      if (axios.isAxiosError(error) && error.response) {
-        errorMessage = error.response.data.message;
-      }
-      showMessage("error", errorMessage);
-    }
-  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -118,14 +80,15 @@ function LoginForm() {
 
     try {
       setLoading(true);
-      const response = await login(email, password,toast);
-      if (response.data && response.data.status === 200 && response.data.data) {
+      const response = await login(email, password);
+      if (response.data && response.data.status === 200) {
         const loginData = response.data.data;
         await storeAccessGroup(loginData);
+        // await storeInvoiceAndBilling(loginData);
         showMessage("success", "Login successful!");
         setTimeout(() => {
-          router.push(`/asset-overview`);
-        }, 500);
+          router.push(`/dashboard`);
+        }, 1000);
       } else {
         setLoading(false);
         showMessage("error", response.data.message);
@@ -136,46 +99,66 @@ function LoginForm() {
       if (axios.isAxiosError(error) && error.response) {
         errorMessage = error.response.data.message;
       }
-      setLoading(false);
       showMessage("error", errorMessage);
+    }
+    finally {
+      setLoading(false);
     }
   };
 
+  const EmailIcon = () => {
+    return (
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1.33337 4L5.94205 6.61131C7.64111 7.574 8.35897 7.574 10.058 6.61131L14.6667 4" stroke="currentColor" strokeLinejoin="round" />
+        <path d="M1.34389 8.9839C1.38747 11.0276 1.40926 12.0494 2.16335 12.8064C2.91743 13.5634 3.96693 13.5897 6.06593 13.6424C7.35957 13.675 8.64051 13.675 9.93417 13.6424C12.0332 13.5897 13.0826 13.5634 13.8368 12.8064C14.5908 12.0494 14.6126 11.0276 14.6562 8.9839C14.6702 8.32676 14.6702 7.67356 14.6562 7.01643C14.6126 4.97274 14.5908 3.95089 13.8368 3.19394C13.0826 2.43698 12.0332 2.41062 9.93417 2.35788C8.64051 2.32537 7.35957 2.32537 6.06592 2.35787C3.96693 2.4106 2.91743 2.43697 2.16334 3.19393C1.40925 3.95088 1.38747 4.97273 1.34388 7.01643C1.32987 7.67356 1.32987 8.32676 1.34389 8.9839Z" stroke="currentColor" strokeLinejoin="round" />
+      </svg>
+
+    )
+  }
+  const PasswordIcon = () => {
+    return (
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.66663 7.3335L6.33329 8.00016M6.33329 8.00016L6.99996 8.66683M6.33329 8.00016L6.99996 7.3335M6.33329 8.00016L5.66663 8.66683" stroke="currentColor" strokeLinecap="round" />
+        <path d="M2.33337 7.3335L3.00004 8.00016M3.00004 8.00016L3.66671 8.66683M3.00004 8.00016L3.66671 7.3335M3.00004 8.00016L2.33337 8.66683" stroke="currentColor" strokeLinecap="round" />
+        <path d="M9 7.3335L9.66667 8.00016M9.66667 8.00016L10.3333 8.66683M9.66667 8.00016L10.3333 7.3335M9.66667 8.00016L9 8.66683" stroke="currentColor" strokeLinecap="round" />
+        <path d="M12.3334 7.3335L13 8.00016M13 8.00016L13.6667 8.66683M13 8.00016L13.6667 7.3335M13 8.00016L12.3334 8.66683" stroke="currentColor" strokeLinecap="round" />
+        <path d="M13.0893 10.6668C11.9674 12.5357 10.0713 13.748 8.9374 14.3464C8.53267 14.56 8.33034 14.6668 8.00007 14.6668C7.6698 14.6668 7.46747 14.56 7.06274 14.3464C5.92878 13.748 4.03275 12.5357 2.91088 10.6668M14 5.3335C13.9991 4.36353 13.9843 3.85943 13.7307 3.52369C13.4613 3.16702 12.8521 2.99387 11.6339 2.64756C10.8015 2.41096 10.0678 2.12592 9.4816 1.86569C8.68234 1.5109 8.28274 1.3335 8.00007 1.3335C7.7174 1.3335 7.3178 1.5109 6.51854 1.86569C5.93233 2.12592 5.19863 2.41096 4.36629 2.64756C3.14802 2.99387 2.53888 3.16702 2.26948 3.52369C2.01588 3.85943 2.001 4.36353 2.00012 5.3335" stroke="currentColor" strokeLinecap="round" />
+      </svg>
+
+    )
+  }
+
   return (
-    <section className="section_login">
-      <Toast ref={toast} />
-      <div className="form_content">
-        <div className="form_wrapper">
-          <Image
-            src="/sidebar/logo_expanded.svg"
-            alt="IFX logo"
-            width={205}
-            height={38}
-          ></Image>
-          <div className="spacer-small"></div>
-          <h1 className="auth_title">Welcome Back!</h1>
-          <div className="spacer-xsmall"></div>
-          <div className="subtext">Login to your account.</div>
-          <div className="spacer-medium"></div>
-          <form onSubmit={handleSubmit} className="form_fluid_container">
+    <>
+      <div className="auth_form_wrapper">
+        <div className="auth_form_padding">
+          <div className="text-align-center">
+            <h1 className="auth_title">{t("welcome_back")}</h1>
+            <div className="spacer-xsmall"></div>
+            <div className="auth_sub">{t("login_subheader")}</div>
+            <div className="spacer-medium"></div>
+          </div>
+          <form onSubmit={handleSubmit} className="auth_form_container">
             {messageInfo.text && (
               <Message
                 severity={messageInfo.severity}
                 text={messageInfo.text}
               />
             )}
-            <div className="form_field">
-              <div className="p-field p-float-label">
+            <div className="auth_form_field">
+              <label htmlFor="email">{t("email")}</label>
+              <div className="auth_form_icon_wrapper">
+                {EmailIcon()}
                 <InputText
-                  className="input-field"
+                  className="form_input_field"
                   id="email"
                   type="email"
                   value={email}
                   onChange={handleEmailChange}
                   onBlur={handleEmailBlur}
                   required
+                  placeholder={t("enter_your_email")}
                 />
-                <label htmlFor="email">Email</label>
               </div>
               {emailError && (
                 <label htmlFor="email" className="error_message">
@@ -184,59 +167,65 @@ function LoginForm() {
               )}
             </div>
 
-            <div className="form_field">
-              <div className="p-field p-float-label ">
+            <div className="auth_form_field">
+              <label htmlFor="password">{t("password")}</label>
+              <div className="auth_form_icon_wrapper">
+                {PasswordIcon()}
                 <Password
-                  className="input-field password-container"
-                  id="password"
+                  className="auth_password_field"
+                  inputId="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   toggleMask
                   feedback={false}
-                  inputClassName="password-input"
+                  inputClassName="form_input_field"
                   required
+                  placeholder={t("enter_your_password")}
                 />
-                <label htmlFor="password">Password</label>
               </div>
             </div>
             <div className="form_field">
-              <div className="flex_spacebetween">
-                <div className="switch_wrapper">
-                  <InputSwitch
+              <div className="auth_flex_space_between mobile_text_small">
+                <div className="checkbox_wrapper">
+                  <Checkbox
                     checked={remember}
-                    onChange={(e) => setRemember(e.value)}
-                    aria-label="Remember me"
+                    onChange={(e) => setRemember(e.checked || false)}
                     inputId="remember-checkbox"
                   />
-                  <label htmlFor="remember-checkbox">Remember me</label>
+                  <label htmlFor="remember-checkbox">{t("remember_me")}</label>
                 </div>
 
                 <Link
                   className="text_link"
-                  onClick={handleRecoverPassword}
-                  href="/recover-password"
+                  href="https://platform.ifric.org/forgot-password"
                 >
-                  Recover Password
+                  {t("forgotten_password")}
                 </Link>
               </div>
             </div>
-            <button className="action_button" type="submit" disabled={loading}>
-              {loading && <div className="spinner"></div>}
-              {!loading && "Log in"}
-            </button>
+            <div className="auth_submit_wrapper">
+              <button className="auth_submit_button" type="submit" disabled={loading}>
+                {loading && <div className="spinner"></div>}
+                {!loading && t("login")}
+              </button>
+            </div>
           </form>
+
+        </div>
+        <div className="auth_form_footer">
           <p className="text-align-center">
-            Don't have an account?{" "}
-            <Link className="text_link" href="/auth/register">
-              Sign up!
+            {t("new_to_ifric")}{" "}
+            <Link className="text_link" href="https://platform.ifric.org/auth/register">
+              {t("create_account")}
             </Link>
           </p>
         </div>
       </div>
-      <div className="image_content">
-        <div className="sticky_image"></div>
+      <div className="auth_safety_text">
+        {PasswordIcon()}
+        <div>{t("safety_text")}</div>
       </div>
-    </section>
+    </>
   );
 }
 
