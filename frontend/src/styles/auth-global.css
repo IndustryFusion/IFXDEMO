@@ -367,6 +367,15 @@
     background: var(--auth-blue);
     color: #ffffff;
   }
+  .checkbox_wrapper .p-checkbox .p-checkbox-box.p-highlight {
+    border-color: var(--auth-blue);
+    background: var(--auth-blue);
+    color: #ffffff;
+  }
+  
+  .checkbox_wrapper .p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box.p-focus {
+    box-shadow: none;
+  }
   
   .checkbox_wrapper .p-checkbox.p-component {
     margin-top: -3px;

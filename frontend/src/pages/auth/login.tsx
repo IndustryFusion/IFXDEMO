@@ -22,7 +22,7 @@ import { useTranslation } from "next-i18next";
 import "../../styles/auth-global.css";
 
 function LoginPage() {
-  const { t } = useTranslation("auth");
+  const { t } = useTranslation("login");
 
   const headerText =(
       <div>{t("new_to_ifric")}{" "}<Link href="https://platform.ifric.org/auth/register">{t("create_account")}</Link></div>
@@ -38,7 +38,7 @@ function LoginPage() {
 export async function getStaticProps({ locale }: { locale: string }) {
   return {
     props: {
-      ...(await serverSideTranslations(locale, ["auth"])),
+      ...(await serverSideTranslations(locale, ["login"])),
     },
   };
 }
