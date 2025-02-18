@@ -21,8 +21,6 @@ interface Product {
   user_role: string;
 }
 
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 const AddUser = () => {
   const [isSidebarExpand, setSidebarExpand] = useState(true); 
   const [newUserData, setNewUserData] = useState<Record<string, any>[]>([]);

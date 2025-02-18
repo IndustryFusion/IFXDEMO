@@ -13,10 +13,6 @@ import { fetchCompanyCertificates, generateCompanyCertificate } from "@/utility/
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
-const BACKEND_REGISTRY_API_URL =
-  process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 export default function Certificates() {
   const [date, setDate] = useState(
     moment("11.09.2024 19:06", "DD.MM.YYYY HH:mm")

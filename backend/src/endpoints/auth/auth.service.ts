@@ -15,8 +15,8 @@
 //
 
 import { Injectable } from '@nestjs/common';
-import { RegisterAuthDto } from './dto/register-auth.dto';
-import { UpdateAuthDto, UpdateUserDetails } from './dto/update-auth.dto';
+import { RegisterAuthDto, CreateSubscriptionDto } from './dto/register-auth.dto';
+import { UpdateAuthDto, UpdateUserDetails, UpdateSubscriptionDto } from './dto/update-auth.dto';
 import { FindOneAuthDto, UserAccessDto, AccessGroupDto, AddProductDto } from './dto/find-auth-dto';
 import axios from 'axios';
 import { HttpException, HttpStatus } from '@nestjs/common';
@@ -145,6 +145,61 @@ export class AuthService {
     }
   }
 
+  async createFreeSubscription(customer_id: string, plan_code: string, req: Request) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/create-free-subscription/${customer_id}/${plan_code}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async createZohoSubscription(data: CreateSubscriptionDto, req: Request) {
+    try {
+      // Register Company in IFRIC Registry
+      let registryResponse = await axios.post(
+        `${this.registryUrl}/auth/create-zoho-subscription`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async recoverPasswordEmail(data: { email: string }) {
     try {
       // Register Company in IFRIC Registry
@@ -199,6 +254,12 @@ export class AuthService {
     }
   }
 
+  mask(input: string, key: string): string {
+    return input.split('').map((char, i) =>
+      (char.charCodeAt(0) ^ key.charCodeAt(i % key.length)).toString(16).padStart(2, '0')
+    ).join('');
+  }
+
   async logIn(data: FindOneAuthDto) {
     try {
       // Find User From IFRIC Registry
@@ -213,6 +274,8 @@ export class AuthService {
         },
       );
       if (registryResponse.data) {
+        registryResponse.data.data.ifricdi = this.mask(registryResponse.data.data.jwt_token, process.env.MASK_SECRET);
+        delete registryResponse.data.data.jwt_token;
         return registryResponse.data;
       }
     } catch (err) {
@@ -517,6 +580,110 @@ export class AuthService {
     }
   }
 
+  async getCustomerSubscriptionStatusByCustomerId(customer_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-customer-subscription/${customer_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getCustomerAllInvoice(customer_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-customer-all-invoices/${customer_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async cancelSubscriptionBySubscriptionId(subscription_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/cancel-subscription-by-subscription-id/${subscription_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async findCompanySubscriptionAndSubscriptionDppAccess(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-subscription-and-subscription-dpp-access/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async updatePassword(data: UpdateAuthDto) {
     try {
       // Find User From IFRIC Registry
@@ -629,6 +796,59 @@ export class AuthService {
     try {
       let registryResponse = await axios.patch(
         `${this.registryUrl}/auth/update-access-group/${id}`,
+        data,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateFreeSubscription(customer_id: string, plan_code: string, req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/update-free-subscription/${customer_id}/${plan_code}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateZohoSubscription(data: UpdateSubscriptionDto, req: Request) {
+    try {
+      let registryResponse = await axios.patch(
+        `${this.registryUrl}/auth/auth/update-zoho-subscription`,
         data,
         {
           headers: {

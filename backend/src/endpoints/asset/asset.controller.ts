@@ -15,14 +15,16 @@
 // 
 
 
-import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException, Req, Res, Session, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException, Req, Res, Session, Query, UseGuards } from '@nestjs/common';
 import { AssetService } from './asset.service';
 import { Request } from 'express';
 import { ApiBody } from '@nestjs/swagger';
+import { AuthGuard } from '../auth/auth.guard';
 @Controller('asset')
 export class AssetController {
   constructor(private readonly assetService: AssetService) {}
 
+  @UseGuards(AuthGuard)
   @Get('get-filter-data/:id')
   async getFilteredData(@Param('id') id: string, @Req() req: Request) {
     try {
@@ -32,6 +34,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Get('/company-specific-asset/:id')
   async getAssetData(@Param('id') id: string, @Req() req: Request) {
     try {
@@ -68,6 +71,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Get('/get-owner-asset/:company_ifric_id')
   async getOwnerAssets(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
@@ -77,6 +81,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Get('/get-ifx-ready-asset/:company_ifric_id')
   async getIFXReadyAssets(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
@@ -86,6 +91,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Post('delete-recreate')
   async deleteAndRecreateAsset(@Body() data, @Req() req: Request) {
     try {
@@ -96,6 +102,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Post('create-asset-pdt/:id')
   async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[], @Req() req: Request) {
     try {
@@ -106,6 +113,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Post(':id')
   @ApiBody({
     description: 'Data to update the template',
@@ -179,6 +187,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Delete(':id')
   async deleteAssetById(@Param('id') id: string, @Body('companyIfricId') companyIfricId: string, @Req() req: Request) {
     try {

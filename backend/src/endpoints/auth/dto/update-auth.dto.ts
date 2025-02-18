@@ -14,3 +14,9 @@ export interface UpdateUserDetails {
   new_password?: string;
   jwt_token?: string;
 }
+
+export class UpdateSubscriptionDto {
+  subscription_id: string;
+  plan: Record<string, any>;
+  addons: Record<string, any>[];
+}

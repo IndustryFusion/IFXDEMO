@@ -3,7 +3,6 @@ import { updatePopupVisible } from './update-popup';
 
 const IFX_PLATFORM_BACKEND_URL = process.env.NEXT_PUBLIC_IFX_PLATFORM_BACKEND_URL;
 const IFRIC_PLATFORM_BACKEND_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
-const IFRIC_REGISTRY_BACKEND_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 export const generateAssetCertificate = async (assetData: {
   asset_ifric_id: string;
@@ -56,7 +55,7 @@ export const fetchAssetCertificates = async (assetIfricId: string, companyIfricI
 
 export const fetchCompanyCertificates = async (companyId: string) => {
   try {
-    return await api.get(`${IFRIC_REGISTRY_BACKEND_URL}/certificate/get-company-certificate/${companyId}`);
+    return await api.get(`${IFX_PLATFORM_BACKEND_URL}/certificate/get-company-certificate/${companyId}`);
   } catch (error:any) {
     if (error?.response && error?.response?.status === 401) {
       updatePopupVisible(true);

@@ -9,8 +9,6 @@ import { getUserDetails, getCompanyDetailsByRecordId } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
 
-const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 const CertificateCard:React.FC<any> =({certificate})=>{
     const [createdUser, setCreatedUser]= useState("");
     const toast = useRef<Toast>(null);

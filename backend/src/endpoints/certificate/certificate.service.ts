@@ -102,6 +102,32 @@ export class CertificateService {
     }
   }
 
+  async getCompanyCertificate(company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.ifricRegistryUrl}/certificate/get-company-certificate/${company_ifric_id}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async verifyAssetCertificate(asset_ifric_id: string, certificate_data: string) {
     try {
       return await axios.post(`${this.icidUrl}/certificate/verify-company-certificate`,{

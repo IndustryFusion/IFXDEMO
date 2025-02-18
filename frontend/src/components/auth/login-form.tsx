@@ -54,32 +54,7 @@ function LoginForm() {
     if (messageInfo.text) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }, [messageInfo.text]);
-
-  const validateToken = async () => {
-    try {
-      const response = await getAccessGroup();
-      if (response && response.jwt_token) {
-        const token = response.jwt_token;
-        try {
-          const decoded: DecodedToken = jwtDecode(token);
-          const currentTime = Math.floor(Date.now() / 1000);
-          if (decoded.exp > currentTime) {
-            // Token is not expired yet
-            router.push("/dashboard");
-          }
-        } catch (error) {
-          console.error('Failed to decode token:', error);
-        }
-      }
-    } catch(err) {
-      console.log("no access group data available");
-    }
-  }
-
-  useEffect(() => {
-    validateToken();
-  }, [])
+  }, [messageInfo.text]); 
 
   // backend form validation ends
   const router = useRouter();

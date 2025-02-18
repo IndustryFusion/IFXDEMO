@@ -20,7 +20,6 @@ enum FilterMatchMode {
   STARTS_WITH = "startsWith",
   ENDS_WITH = "endsWith",
 }
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 const UserManagement: React.FC<any> = ({
   setVisible,
