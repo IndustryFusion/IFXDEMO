@@ -10,8 +10,6 @@ import { Button } from 'primereact/button';
 import { updateUserAccessGroup, getUserDetails, getUserProductAccess, getCompanyAccessGroup, getAccessGroupById } from '@/utility/auth';
 import { getProductName } from '@/utility/setting';
 
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 interface Product {
   product: string;
   product_roles: string[];

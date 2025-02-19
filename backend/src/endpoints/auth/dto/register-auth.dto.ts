@@ -14,3 +14,9 @@ export interface RegisterAuthDto {
   company_category_id: number;
   company_category: string;
 }
+
+export class CreateSubscriptionDto {
+  zoho_customer_id: string;
+  plan: Record<string, any>;
+  addons: Record<string, any>[];
+}

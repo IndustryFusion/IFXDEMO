@@ -13,8 +13,6 @@ import { getCompanyIfricId } from "@/utility/asset";
 import { updateAccessGroup, createAccessGroup, deleteAccessGroup, fetchCompanyAccessGroup } from "@/utility/setting";
 import axios from "axios";
 
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-
 const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,accessgroupIndexDb }) => {
   const toast = useRef<Toast>(null);
    const [loading, setLoading] = useState(true);

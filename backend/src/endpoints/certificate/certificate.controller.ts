@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Req, UseGuards } from '@nestjs/common';
 import { CertificateService } from './certificate.service';
 import { CreateAssetCertificateDto, GetAssetCertificateDto } from './dto/create-certificate.dto';
 import { AssetService } from '../asset/asset.service';
 import { Request } from 'express';
 import { ApiBody } from '@nestjs/swagger';
+import { AuthGuard } from '../auth/auth.guard';
+
 @Controller('certificate')
 export class CertificateController {
   constructor(private readonly certificateService: CertificateService) {}
@@ -64,10 +66,21 @@ export class CertificateController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Get('get-asset-certificate') 
   async getAssetCertificate(@Query('asset_ifric_id') asset_ifric_id: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
       return await this.certificateService.getAssetCertificate(asset_ifric_id, company_ifric_id, req);
+    } catch(err) {
+      throw err;
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('get-company-certificate/:company_ifric_id')
+  async getCompanyCertificate(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    try {
+      return await this.certificateService.getCompanyCertificate(company_ifric_id, req);
     } catch(err) {
       throw err;
     }

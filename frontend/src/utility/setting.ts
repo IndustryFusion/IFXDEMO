@@ -2,7 +2,6 @@ import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
-const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 export const createUser = async (value: Record<string,any>) => {
     try {
@@ -185,7 +184,7 @@ export const updateUserAccessGroup = async (userId: string, tableData: Record<st
 export const getCompanyUser = async (companyIfricId: string) => {
   try {
       return await api.get(
-          `${REGISTRY_API_URL}/auth/get-company-users/${companyIfricId}`,
+          `${BACKEND_API_URL}/auth/get-company-users/${companyIfricId}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -281,7 +280,7 @@ export const deleteCompanyUser = async (companyUserId: string) => {
 
 export const cancelZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
   try {
-    return await api.post(`${REGISTRY_API_URL}/auth/cancel-subscription-by-subscription-id/${subscription_id}`, {
+    return await api.post(`${BACKEND_API_URL}/auth/cancel-subscription-by-subscription-id/${subscription_id}`, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -299,7 +298,7 @@ export const cancelZohoSubscriptionBySubscriptionID = async (subscription_id: st
 
 export const reactivateZohoSubscriptionBySubscriptionID = async (subscription_id: string) => {
   try {
-    return await api.post(`${REGISTRY_API_URL}/auth/reactivate-subscription-by-subscription-id/${subscription_id}`, {
+    return await api.post(`${BACKEND_API_URL}/auth/reactivate-subscription-by-subscription-id/${subscription_id}`, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -337,7 +336,7 @@ export const findAllLogs = async (company_ifric_id: string, count: number) => {
 
 export const getCustomerAllInvoice = async (customer_id: string) => {
   try {
-    const response = await api.get(`${REGISTRY_API_URL}/auth/get-customer-all-invoices/${customer_id}`, {
+    const response = await api.get(`${BACKEND_API_URL}/auth/get-customer-all-invoices/${customer_id}`, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -352,24 +351,6 @@ export const getCustomerAllInvoice = async (customer_id: string) => {
     }
   }
 }
-
-export const getCustomerLiveSubscription = async (customer_id: string) => {
-  try {
-    return await api.get(`${REGISTRY_API_URL}/auth/get-customer-live-subscription/${customer_id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-  }
-  catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
-      updatePopupVisible(true);
-    } else {
-      throw error;
-    }
-  }
-}
-
 
 export const formatDate = (dateString: string) => {
   if (!dateString || dateString === "--") return "--";

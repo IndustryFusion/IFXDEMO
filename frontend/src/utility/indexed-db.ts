@@ -13,48 +13,18 @@
 // limitations under the License.
 //
 
-import axios from "axios";
-import { CompactEncrypt, compactDecrypt } from 'jose';
-import { createHash } from 'crypto';
-
-//get a consistent 256-bit key
-function deriveKey(secret: string): Uint8Array {
-    const hash = createHash('sha256');
-    hash.update(secret);
-    return new Uint8Array(hash.digest());
-}
-const ENCRYPTION_KEY: Uint8Array =deriveKey(process.env.NEXT_PUBLIC_JWT_SECRET);
-
-if (!process.env.NEXT_PUBLIC_JWT_SECRET) {
-    console.warn('WARNING: JWT_SECRET is not set. This is a security risk.');
-}
-
 interface LoginData {
     company_ifric_id: string;
     user_name: string;
-    jwt_token: string;
+    ifricdi: string;
     user_role: string;
     access_group: string;
     access_group_Ifric_Dashboard: string;
     user_email: string;
 }
 
-interface AccessGroupData extends Omit<LoginData, 'jwt_token'> {
+interface AccessGroupData extends LoginData {
     id: string;
-    jwt_token: string; 
-}
-
-async function encryptJWT(jwt: string) {
-    const encoder = new TextEncoder();
-    const jwe = await new CompactEncrypt(encoder.encode(jwt))
-        .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
-        .encrypt(ENCRYPTION_KEY);
-    return jwe;
-}
-
-async function decryptJWT(encryptedJWT: string) {
-    const { plaintext } = await compactDecrypt(encryptedJWT, ENCRYPTION_KEY);
-    return new TextDecoder().decode(plaintext);
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -104,7 +74,6 @@ async function ensureObjectStore(db: IDBDatabase, storeName: string): Promise<vo
 
 export async function storeAccessGroup(loginData: LoginData) : Promise<void> {
     try {
-        const encryptedJWT = await encryptJWT(loginData.jwt_token);
         const db = await openDatabase();
         const transaction = db.transaction(["accessGroupStore"], "readwrite");
         const objectStore = transaction.objectStore("accessGroupStore");
@@ -113,7 +82,7 @@ export async function storeAccessGroup(loginData: LoginData) : Promise<void> {
             id: "accessGroup",
             company_ifric_id: loginData.company_ifric_id,
             user_name: loginData.user_name,
-            jwt_token: encryptedJWT,
+            ifricdi: loginData.ifricdi,
             user_role: loginData.user_role,
             access_group: loginData.access_group,
             access_group_Ifric_Dashboard: loginData.access_group_Ifric_Dashboard,
@@ -151,11 +120,7 @@ export async function getAccessGroup(): Promise<AccessGroupData> {
             request.onsuccess = async () => {
                 const result = request.result as AccessGroupData;
                 if (result) {
-                    result.jwt_token = await decryptJWT(result.jwt_token)
                     resolve(result);
-                } else {
-                    console.error("No access group data found");
-                    reject(new Error("No access group data found"));
                 }
             };
             request.onerror = function (event) {

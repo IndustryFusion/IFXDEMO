@@ -27,8 +27,8 @@ import {
   Query
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { RegisterAuthDto } from './dto/register-auth.dto';
-import { UpdateAuthDto, UpdateUserDetails } from './dto/update-auth.dto';
+import { RegisterAuthDto, CreateSubscriptionDto } from './dto/register-auth.dto';
+import { UpdateAuthDto, UpdateUserDetails, UpdateSubscriptionDto } from './dto/update-auth.dto';
 import { AuthGuard } from './auth.guard';
 import { ApiBody } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -125,6 +125,7 @@ export class AuthController {
     return this.authService.recoverPassword(data);
   }
 
+  @UseGuards(AuthGuard)
   @Post('create-user/:admin_mail')
   @ApiBody({
     description: 'Details for creating a company user',
@@ -176,6 +177,7 @@ export class AuthController {
     return this.authService.createCompanyUser(admin_mail, data, req);
   }
 
+  @UseGuards(AuthGuard)
   @Post('create-access-group/:company_ifric_id')
   @ApiBody({
     description: 'Details for creating an access group',
@@ -246,31 +248,84 @@ export class AuthController {
     return this.authService.addNewUserCompanyProduct(data, req);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('create-free-subscription/:customer_id/:plan_code')
+  createFreeSubscription(@Param('customer_id') customer_id: string, @Param('plan_code') plan_code: string, @Req() req: Request) {
+    return this.authService.createFreeSubscription(customer_id, plan_code, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('/create-zoho-subscription')
+  @ApiBody({
+    description: 'Details for creation of subscription',
+    required: true,
+    schema: {
+      type: 'object',
+      properties: {
+        company_id: {
+          type: 'string',
+          example: '665250000000318049'
+        },
+        plan: {
+          type: 'object',
+          example: { 
+            "plan_code": "2Y", 
+            "quantity": 1
+          }
+        },
+        addons: {
+          type: 'array',
+          example: [ 
+            { 
+              "addon_code": "A1", 
+              "quantity": 500
+            }
+          ]
+        }
+      },
+      required: ['subscription_id'],
+    },
+  })
+  createZohoSubscription(@Body() data: CreateSubscriptionDto, @Req() req: Request) {
+    return this.authService.createZohoSubscription(data, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('cancel-subscription-by-subscription-id/:subscription_id')
+  async cancelSubscription(@Param('subscription_id') subscription_id: string, @Req() req: Request) {
+    return this.authService.cancelSubscriptionBySubscriptionId(subscription_id, req);
+  }
+
   @Get('/get-user-details-by-email-recover-password/:email')
   getUserDetailsForRecoverPassword(@Param('email') email: string, @Req() req: Request) {
     return this.authService.getUserDetailsForRecoverPassword(email, req);
   }
 
+  @UseGuards(AuthGuard)
   @Get('/get-user-details-by-email/:email')
   getUserDetailsByEmail(@Param('email') email: string, @Req() req: Request) {
     return this.authService.getUserDetailsByEmail(email, req);
   }
 
+  @UseGuards(AuthGuard)
   @Get('/get-user-details')
   getUserDetails(@Query('user_email') user_email: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.authService.getUserDetails(user_email, company_ifric_id, req);
   }
 
+  @UseGuards(AuthGuard)
   @Get('/get-user-product-access/:userId')
   getUserProductAccess(@Param('userId') userId: string, @Req() req: Request) {
     return this.authService.getUserProductAccess(userId, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-company-access-group/:company_ifric_id')
   getCompanyAccessGroup(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.authService.getCompanyAccessGroup(company_ifric_id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-access-group/:id')
   getAccessGroup(@Param('id') id: string, @Req() req: Request) {
     return this.authService.getAccessGroup(id, req);
@@ -282,29 +337,52 @@ export class AuthController {
     return this.authService.getCompanyDetails(company_ifric_id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-company-details/:company_ifric_id')
   getCompanyDetails(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.authService.getCompanyDetails(company_ifric_id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-company-details-id/:id')
   getCompanyDetailsByID(@Param('id') id: string, @Req() req: Request) {
     return this.authService.getCompanyDetailsbyRecord(id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-company-products/:company_ifric_id')
   getCompanyProducts(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.authService.getCompanyProducts(company_ifric_id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-product-name/:id')
   getProductName(@Param('id') id: string, @Req() req: Request) {
     return this.authService.getProductName(id, req);
   }
   
+  @UseGuards(AuthGuard)
   @Get('/get-company-users/:company_ifric_id')
   getCompanyUsers(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.authService.getCompanyUsers(company_ifric_id, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('get-company-subscription-and-subscription-dpp-access/:company_ifric_id')
+  findCompanySubscriptionAndSubscriptionDppAccess(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    return this.authService.findCompanySubscriptionAndSubscriptionDppAccess(company_ifric_id, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/get-customer-subscription/:customer_id')
+  async getSubscriptionsByCustomerId(@Param('customer_id') customerId: string, @Req() req: Request) {
+    return await this.authService.getCustomerSubscriptionStatusByCustomerId(customerId, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/get-customer-all-invoices/:customer_id')
+  getCustomerAllInvoice(@Param('customer_id') customer_id: string, @Req() req: Request) {
+    return this.authService.getCustomerAllInvoice(customer_id, req);
   }
 
   @Patch('update-password')
@@ -323,6 +401,7 @@ export class AuthController {
     return this.authService.updatePassword(updateAuthDto);
   }
 
+  @UseGuards(AuthGuard)
   @Patch('/update-user-access-group/:id')
   @ApiBody({
     description: 'Update user access group information',
@@ -358,6 +437,7 @@ export class AuthController {
     return this.authService.updateUserAccessGroup(id, data, req);
   }
   
+  @UseGuards(AuthGuard)
   @Patch('/update-company/:id')
   @ApiBody({
     description: 'Details for creating a company',
@@ -454,6 +534,7 @@ export class AuthController {
     return this.authService.updateCompany(company_ifric_id, data, req);
   }
   
+  @UseGuards(AuthGuard)
   @Patch('/update-company-user')
   @ApiBody({
     description: 'Update user details with optional fields for user information and password changes',
@@ -477,6 +558,7 @@ export class AuthController {
     return this.authService.updateCompanyUser(data, req);
   }
 
+  @UseGuards(AuthGuard)
   @Patch('/update-access-group/:id')
   @ApiBody({
     description: 'Update authentication or authorization-related details',
@@ -509,11 +591,55 @@ export class AuthController {
     return this.authService.updateAccessGroup(id, data, req);
   }
 
+  @UseGuards(AuthGuard)
+  @Patch('/update-zoho-subscription')
+  @ApiBody({
+    description: 'Details for updating subscription',
+    required: true,
+    schema: {
+      type: 'object',
+      properties: {
+        subscription_id: {
+          type: 'string',
+          example: '665250000000318049'
+        },      
+        plan: {
+          type: 'object',
+          example: { 
+            "plan_code": "2Y", 
+            "quantity": 1
+          }          
+        },
+        addons: {
+          type: 'array',
+          example: [ 
+            { 
+              "addon_code": "A1", 
+              "quantity": 500
+            }
+          ]
+        }
+      },
+      required: ['subscription_id'],
+    },
+  })
+  updateZohoSubscription(@Body() data: UpdateSubscriptionDto, @Req() req: Request) {
+    return this.authService.updateZohoSubscription(data, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('update-free-subscription/:customer_id/:plan_code')
+  updateFreeSubscription(@Param('customer_id') customer_id: string, @Param('plan_code') plan_code: string, @Req() req: Request) {
+    return this.authService.updateFreeSubscription(customer_id, plan_code, req);
+  }
+
+  @UseGuards(AuthGuard)
   @Delete('/delete-access-group/:id')
   deleteAccessgroup(@Param('id') id: string, @Req() req: Request) {
     return this.authService.deleteAccessgroup(id, req);
   }
 
+  @UseGuards(AuthGuard)
   @Delete('/delete-company-user/:id')
   deleteCompanyUser(@Param('id') id: string, @Req() req: Request) {
     return this.authService.deleteCompanyUser(id, req);

@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { getCustomerAllInvoice, getCustomerLiveSubscription } from "@/utility/setting";
+import { getCustomerAllInvoice } from "@/utility/setting";
 import { fetchZohoSubscriptionsByCustomerId } from '@/utility/auth';
 import { Toast } from 'primereact/toast';
 import { getAccessGroup } from '@/utility/indexed-db';
