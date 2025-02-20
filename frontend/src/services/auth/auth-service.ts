@@ -19,7 +19,7 @@ import { updatePopupVisible } from "@/utility/update-popup";
 import axios from "axios";
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
-export const login = async (email: string, password: string,toast:any) => {
+export const login = async (email: string, password: string) => {
     try {
         const response = await axios.post(`${BACKEND_API_URL}/auth/login`, {
             email,
@@ -28,14 +28,6 @@ export const login = async (email: string, password: string,toast:any) => {
         });
         return response;
     } catch (error: any) {
-        console.error("Error while login", error);
-        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
-          updatePopupVisible(true);
-        } else if (axios.isAxiosError(error) && error.response) {
-          showToast(toast, "error", "Error while login", error.response.data.message );
-        } else {
-          showToast(toast, "error", "Error while login", error.toString());
-        }
         throw error;
       }
 };

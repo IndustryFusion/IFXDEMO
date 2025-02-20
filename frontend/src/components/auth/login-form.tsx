@@ -14,32 +14,32 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { login, recoverPasswordEmail } from "@/services/auth/auth-service";
+import { login } from "@/services/auth/auth-service";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
-import { InputSwitch } from "primereact/inputswitch";
 import Link from "next/link";
 import { Message } from "primereact/message";
-import { validateEmail } from "@/utility/validationUtils";
-import Image from "next/image";
-import "../../app/globals.css";
-import "../../styles/login-form.css";
+import { validateEmail } from "../../utility/validationUtils";
 import { storeAccessGroup, getAccessGroup } from "@/utility/indexed-db";
-import { jwtDecode } from 'jwt-decode'; 
+import { jwtDecode } from 'jwt-decode';
 import axios from "axios";
-import { Toast } from "primereact/toast";
+import { useTranslation } from "next-i18next";
+import { Checkbox } from "primereact/checkbox";
+import EmailIcon from "../icons/email-icon";
+import PasswordIcon from "../icons/password-icon";
 
 interface DecodedToken {
-  exp: number; 
+  exp: number;
 }
 
 function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const toast = useRef<Toast>(null);
+  const [remember, setRemember] = useState<boolean>(false);
+  const { t } = useTranslation("login");
 
   //backend form validation starts
   const [messageInfo, setMessageInfo] = useState<{
@@ -57,7 +57,6 @@ function LoginForm() {
   }, [messageInfo.text]); 
 
   // backend form validation ends
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   // frontend form validation starts
@@ -67,46 +66,11 @@ function LoginForm() {
   };
   const handleEmailBlur = () => {
     if (email) {
-      setEmailError(validateEmail(email));
+      setEmailError(validateEmail(email, t));
     }
   };
   // frontend form validation ends
 
-  const handleRecoverPassword = async (
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    event.preventDefault();
-    if (!email) {
-      showMessage("error", "Please enter your email address.");
-      return;
-    }
-
-    try {
-      const response = await recoverPasswordEmail(email,toast);
-      if (response.data && response.data.success) {
-        showMessage(
-          "success",
-          "Password recovery email sent. Please check your inbox."
-        );
-        setTimeout(() => {
-          router.push(`/recover-password?email=${encodeURIComponent(email)}`);
-        }, 500);
-      } else {
-        showMessage(
-          "error",
-          response.data.message ||
-            "Failed to send recovery email. Please try again."
-        );
-      }
-    } catch (error) {
-      console.error("Recover password error:", error);
-      let errorMessage = "An unknown error occurred. Please try again";
-      if (axios.isAxiosError(error) && error.response) {
-        errorMessage = error.response.data.message;
-      }
-      showMessage("error", errorMessage);
-    }
-  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -118,14 +82,15 @@ function LoginForm() {
 
     try {
       setLoading(true);
-      const response = await login(email, password,toast);
-      if (response.data && response.data.status === 200 && response.data.data) {
+      const response = await login(email, password);
+      if (response.data && response.data.status === 200) {
         const loginData = response.data.data;
         await storeAccessGroup(loginData);
+        // await storeInvoiceAndBilling(loginData);
         showMessage("success", "Login successful!");
         setTimeout(() => {
-          router.push(`/asset-overview`);
-        }, 500);
+          router.push(`/dashboard`);
+        }, 1000);
       } else {
         setLoading(false);
         showMessage("error", response.data.message);
@@ -136,46 +101,44 @@ function LoginForm() {
       if (axios.isAxiosError(error) && error.response) {
         errorMessage = error.response.data.message;
       }
-      setLoading(false);
       showMessage("error", errorMessage);
+    }
+    finally {
+      setLoading(false);
     }
   };
 
   return (
-    <section className="section_login">
-      <Toast ref={toast} />
-      <div className="form_content">
-        <div className="form_wrapper">
-          <Image
-            src="/sidebar/logo_expanded.svg"
-            alt="IFX logo"
-            width={205}
-            height={38}
-          ></Image>
-          <div className="spacer-small"></div>
-          <h1 className="auth_title">Welcome Back!</h1>
-          <div className="spacer-xsmall"></div>
-          <div className="subtext">Login to your account.</div>
-          <div className="spacer-medium"></div>
-          <form onSubmit={handleSubmit} className="form_fluid_container">
+    <>
+      <div className="auth_form_wrapper">
+        <div className="auth_form_padding">
+          <div className="text-align-center">
+            <h1 className="auth_title">{t("welcome_back")}</h1>
+            <div className="spacer-xsmall"></div>
+            <div className="auth_sub">{t("login_subheader")}</div>
+            <div className="spacer-medium"></div>
+          </div>
+          <form onSubmit={handleSubmit} className="auth_form_container">
             {messageInfo.text && (
               <Message
                 severity={messageInfo.severity}
                 text={messageInfo.text}
               />
             )}
-            <div className="form_field">
-              <div className="p-field p-float-label">
+            <div className="auth_form_field">
+              <label htmlFor="email">{t("email")}</label>
+              <div className="auth_form_icon_wrapper">
+                <EmailIcon />
                 <InputText
-                  className="input-field"
+                  className="form_input_field"
                   id="email"
                   type="email"
                   value={email}
                   onChange={handleEmailChange}
                   onBlur={handleEmailBlur}
                   required
+                  placeholder={t("enter_your_email")}
                 />
-                <label htmlFor="email">Email</label>
               </div>
               {emailError && (
                 <label htmlFor="email" className="error_message">
@@ -184,59 +147,65 @@ function LoginForm() {
               )}
             </div>
 
-            <div className="form_field">
-              <div className="p-field p-float-label ">
+            <div className="auth_form_field">
+              <label htmlFor="password">{t("password")}</label>
+              <div className="auth_form_icon_wrapper">
+                <PasswordIcon />
                 <Password
-                  className="input-field password-container"
-                  id="password"
+                  className="auth_password_field"
+                  inputId="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   toggleMask
                   feedback={false}
-                  inputClassName="password-input"
+                  inputClassName="form_input_field"
                   required
+                  placeholder={t("enter_your_password")}
                 />
-                <label htmlFor="password">Password</label>
               </div>
             </div>
             <div className="form_field">
-              <div className="flex_spacebetween">
-                <div className="switch_wrapper">
-                  <InputSwitch
+              <div className="auth_flex_space_between mobile_text_small">
+                <div className="checkbox_wrapper">
+                  <Checkbox
                     checked={remember}
-                    onChange={(e) => setRemember(e.value)}
-                    aria-label="Remember me"
+                    onChange={(e) => setRemember(e.checked || false)}
                     inputId="remember-checkbox"
                   />
-                  <label htmlFor="remember-checkbox">Remember me</label>
+                  <label htmlFor="remember-checkbox">{t("remember_me")}</label>
                 </div>
 
                 <Link
                   className="text_link"
-                  onClick={handleRecoverPassword}
-                  href="/recover-password"
+                  href="https://platform.ifric.org/forgot-password"
                 >
-                  Recover Password
+                  {t("forgotten_password")}
                 </Link>
               </div>
             </div>
-            <button className="action_button" type="submit" disabled={loading}>
-              {loading && <div className="spinner"></div>}
-              {!loading && "Log in"}
-            </button>
+            <div className="auth_submit_wrapper">
+              <button className="auth_submit_button" type="submit" disabled={loading}>
+                {loading && <div className="spinner"></div>}
+                {!loading && t("login")}
+              </button>
+            </div>
           </form>
+
+        </div>
+        <div className="auth_form_footer">
           <p className="text-align-center">
-            Don't have an account?{" "}
-            <Link className="text_link" href="/auth/register">
-              Sign up!
+            {t("new_to_ifric")}{" "}
+            <Link className="text_link" href="https://platform.ifric.org/auth/register">
+              {t("create_account")}
             </Link>
           </p>
         </div>
       </div>
-      <div className="image_content">
-        <div className="sticky_image"></div>
+      <div className="auth_safety_text">
+        {PasswordIcon()}
+        <div>{t("safety_text")}</div>
       </div>
-    </section>
+    </>
   );
 }
 

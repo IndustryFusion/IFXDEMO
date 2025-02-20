@@ -1,0 +1,478 @@
+/* Added font-face as the fonts are not visible on npm run build */
+@font-face {
+    font-family: 'League Spartan';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/leaguespartan/v11/kJEqBuEW6A0lliaV_m88ja5TwvZwLZk.woff2) format('woff2');
+  }
+  
+  /* auth header starts*/
+  body {
+    font-family: "League Spartan", sans-serif;
+  }
+  
+  :root {
+    --auth-black: #2b2b2b;
+    --auth-grey-box: #f3f3f5;
+    --auth-blue: #3874C9;
+    --auth-text-grey: #475467;
+    --auth-divider-grey: #E6E6E6;
+  }
+  
+  .auth_section .auth_header,
+  .section_thankyou .auth_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: fixed;
+    inset: 0px 0px auto 0px;
+    padding: 20px 36px;
+    background-color: white;
+    z-index: 10;
+  }
+  .auth_section, .section_thankyou{
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  
+  .auth_localization_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .auth_localization_wrapper a {
+    color: var(--auth-blue);
+    font-weight: 500;
+    text-decoration: underline;
+  }
+  
+  .auth_localization_widget {
+    position: relative;
+  }
+  
+  .auth_localization_trigger {
+    gap: 8px;
+    background-color: white;
+    color: var(--auth-black);
+    border-radius: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 8px 9px;
+    display: flex;
+    border: 1px solid var(--auth-grey-box);
+    box-shadow: none;
+  }
+  
+  .auth_localization_panel {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 4px;
+    inset: auto auto -72px -5px;
+    box-shadow: 0 2px 4px #0000001a;
+    position: absolute;
+    flex-direction: column;
+    display: flex;
+    visibility: hidden;
+    transition: all 200ms ease-in-out;
+    transition-behavior: allow-discrete;
+    transform: translate3d(0px, -10px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg);
+    transform-style: preserve-3d;
+    opacity: 0;
+  }
+  
+  .auth_localization_panel.current {
+    visibility: visible;
+    transform: translate3d(0px, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg);
+    transform-style: preserve-3d;
+    opacity: 1;
+  }
+  
+  .auth_localization_arrow {
+    transition: transform 200ms ease-in-out;
+  }
+  
+  .auth_localization_arrow.current {
+    transform: rotateZ(180deg)
+  }
+  
+  .auth_localization_btn {
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px;
+    text-decoration: none;
+    transition: background-color .2s;
+    display: block;
+    background-color: white;
+    color: var(--auth-black);
+    border: none;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  
+  .auth_localization_btn:hover,
+  .auth_localization_btn:focus {
+    background-color: var(--auth-grey-box);
+  }
+  
+  .auth_localization_btn.current {
+    background-color: var(--auth-grey-box);
+    color: var(--auth-blue);
+  }
+  
+  /* auth header ends*/
+  /* button styling starts*/
+  .auth_submit_button {
+    padding: 5px 25px;
+    min-height: 40px;
+    background-color: var(--auth-black);
+    border: none;
+    box-shadow: none;
+    outline: none;
+    font-family: "League Spartan";
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 200ms ease-in-out;
+  }
+  
+  .auth_submit_button.grey_bg {
+    background-color: #C5C4C4;
+    color: #2b2b2b;
+  }
+  
+  .auth_submit_button:hover,
+  .auth_submit_button:focus {
+    box-shadow: inset 0px 4px 4px 0px #ffffff40, 2px 4px 16px 0px #43474e40;
+  }
+  
+  .auth_button_group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  
+  .auth_button_group.center {
+    justify-content: center;
+  }
+  
+  .auth_submit_button .spinner {
+    width: 24px;
+    height: 24px;
+    margin: 0px auto;
+    background-image: url("/loading_circle.svg");
+    animation: loading 1s linear infinite;
+  }
+  
+  @keyframes loading {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  /* button styling ends */
+  /* section styling starts*/
+  .auth_section {
+    padding: 86px 36px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    flex-direction: column;
+    font-family: "League Spartan", sans-serif;
+  }
+  
+  .auth_section::selection {
+    color: white important;
+    background-color: var(--auth-blue) !important;
+  }
+  
+  /* section styling ends*/
+  
+  /* utility message styling starts */
+  .auth_form_wrapper .p-inline-message {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 0px;
+    border-radius: 8px;
+    font-family: inherit;
+  }
+  
+  .auth_form_wrapper .p-inline-message.p-inline-message-error {
+    background: #ffe6e8;
+  }
+  
+  .auth_form_wrapper .p-inline-message.p-inline-message-error {
+    color: #d63a2f;
+  }
+  
+  .auth_form_wrapper .p-inline-message.p-inline-message-error .p-inline-message-icon {
+    color: #d63a2f;
+    width: 14px;
+    height: 14px;
+  }
+  
+  .auth_form_wrapper .p-inline-message-text {
+    font-size: 14px;
+    line-height: 18px;
+    margin-top: 2px;
+  }
+  
+  /* utility message styling ends */
+  /* form styling starts */
+  .auth_form_wrapper {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 10px;
+    border: 2px solid var(--auth-grey-box);
+    background-color: white;
+  }
+  
+  .auth_form_padding {
+    padding: 54px 50px 26px;
+  }
+  
+  .auth_form_wrapper a {
+    color: var(--auth-blue);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  
+  .auth_form_padding .auth_title {
+    font-size: 36px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--auth-blue);
+  }
+  
+  .auth_sub {
+    color: var(--auth-text-grey);
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0;
+  }
+  
+  .text-align-center {
+    text-align: center;
+    margin: 0;
+  }
+  
+  .spacer-xsmall {
+    padding-top: 10px;
+  }
+  
+  .spacer-medium {
+    padding-top: 35px;
+  }
+  
+  .auth_form_container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .auth_form_field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .auth_form_icon_wrapper {
+    position: relative;
+  }
+  
+  .auth_form_icon_wrapper>svg {
+    position: absolute;
+    inset: 12px auto 0px 16px;
+    color: #95989A;
+    z-index: 2;
+    pointer-events: none;
+  }
+  
+  .auth_form_icon_wrapper svg {
+    outline: none;
+  }
+  
+  .auth_form_icon_wrapper:has(.form_input_field:focus)>svg {
+    color: var(--auth-blue);
+  }
+  
+  .auth_form_field label:not(.error_message) {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--auth-black)
+  }
+  
+  .form_input_field {
+    padding: 13px 16px 13px 40px;
+    border: 1px solid var(--auth-divider-grey);
+    color: #2b2b2b;
+    font-family: "League Spartan", sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 10px;
+    line-height: 16px;
+    width: 100%;
+    transition: all 200ms ease-in-out;
+  }
+  
+  .form_input_field:focus {
+    border-color: var(--auth-blue);
+    box-shadow: 0px 0px 0px 1px var(--auth-blue) !important;
+  }
+  
+  .form_input_field::placeholder {
+    color: #95989A !important;
+    font-weight: 500 !important;
+  }
+  
+  .auth_password_field {
+    width: 100%;
+  }
+  
+  .auth_password_field .p-icon-field {
+    width: 100%;
+  }
+  
+  .checkbox_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .checkbox_wrapper .p-checkbox .p-checkbox-box {
+    border: 1px solid var(--auth-divider-grey);
+    border-radius: 6px;
+    width: 20px;
+    height: 20px;
+  }
+  
+  .checkbox_wrapper label {
+    font-weight: 500;
+  }
+  
+  .checkbox_wrapper .p-checkbox:not(.p-disabled).p-highlight .p-checkbox-box {
+    border-color: var(--auth-blue);
+    background: var(--auth-blue);
+    color: #ffffff;
+  }
+  .checkbox_wrapper .p-checkbox .p-checkbox-box.p-highlight {
+    border-color: var(--auth-blue);
+    background: var(--auth-blue);
+    color: #ffffff;
+  }
+  
+  .checkbox_wrapper .p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box.p-focus {
+    box-shadow: none;
+  }
+  
+  .checkbox_wrapper .p-checkbox.p-component {
+    margin-top: -3px;
+  }
+  
+  .auth_flex_space_between {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  
+  }
+  
+  .auth_submit_wrapper {
+    padding-top: 6px;
+  }
+  
+  .auth_submit_wrapper.reset_page {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  
+  .auth_submit_wrapper button {
+    width: 100%;
+  }
+  
+  .auth_form_footer {
+    background-color: var(--auth-grey-box);
+    border-radius: 6px;
+    padding: 24px 16px;
+    margin: 6px;
+  }
+  
+  .auth_safety_text {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid var(--auth-divider-grey);
+    border-radius: 6px;
+    max-width: 480px;
+    margin-top: 24px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  
+  .auth_safety_text svg {
+    flex-shrink: 0;
+  }
+  
+  .auth_password_panel {
+    font-family: inherit;
+    border-radius: 9px;
+    border: none;
+    box-shadow: 0px 4px 8px 0px #00000015
+  }
+  
+  /* form styling ends */
+  
+  /* mobile responsiveness starts */
+  @media screen and (max-width: 767px) {
+  
+    .auth_section .auth_header,
+    .section_thankyou .auth_header {
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--auth-grey-box);
+    }
+  
+    .auth_localization_wrapper>div:first-child {
+      display: none;
+    }
+  
+    .auth_localization_wrapper {
+      align-self: flex-end;
+    }
+  
+    .auth_form_padding {
+      padding: 36px 24px 26px;
+    }
+  
+    .auth_section {
+      padding: 94px 16px 40px
+    }
+  
+    .auth_form_padding .auth_title {
+      font-size: 32px;
+    }
+  
+    .auth_sub {
+      font-size: 16px;
+    }
+  
+    .auth_flex_space_between.mobile_text_small {
+      font-size: 15px;
+    }
+  }
+  
+  /* mobile responsiveness ends*/
