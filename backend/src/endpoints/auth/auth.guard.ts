@@ -5,6 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { compactDecrypt } from 'jose';
+import { createHash } from 'crypto';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -16,10 +18,15 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
-      // Decrypt the token
-      const decryptedToken = this.unMask(token, process.env.MASK_SECRET);
+      // unMask the token
+      const unMaskedToken = this.unMask(token, process.env.MASK_SECRET);
 
-      // Attach the decrypted token to the request
+      // Decrypt the token
+      const ENCRYPTION_KEY = this.deriveKey(process.env.JWT_SECRET!);
+      const { plaintext } = await compactDecrypt(unMaskedToken, ENCRYPTION_KEY);
+      const decryptedToken = new TextDecoder().decode(plaintext);
+
+      // Attach the unMask token to the request
       request.headers['authorization'] = `Bearer ${decryptedToken}`;
     } catch(err) {
       throw new UnauthorizedException();
@@ -36,5 +43,9 @@ export class AuthGuard implements CanActivate {
     return masked.match(/.{1,2}/g)!.map((hex, i) =>
       String.fromCharCode(parseInt(hex, 16) ^ key.charCodeAt(i % key.length))
     ).join('');
+  }
+
+  private deriveKey(secret: string): Uint8Array {
+    return createHash('sha256').update(secret).digest(); 
   }
 }
