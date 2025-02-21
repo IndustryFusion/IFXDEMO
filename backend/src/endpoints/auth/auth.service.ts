@@ -419,7 +419,7 @@ export class AuthService {
 
   async getCompanyAccessGroup(company_ifric_id: string, req: Request) {
     try {
-      let registryResponse = await axios.post(
+      let registryResponse = await axios.get(
         `${this.registryUrl}/auth/get-company-access-group/${company_ifric_id}`,
         {
           headers: {
