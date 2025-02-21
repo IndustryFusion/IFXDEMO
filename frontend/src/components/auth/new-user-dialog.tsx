@@ -81,7 +81,7 @@ const IndustryFusionDialog: React.FC<IndustryFusionDialogProps> = ({
     const jwt = searchParams.get('jwt');
     const toast = useRef<Toast>(null);
     const dropdownRef = useRef<any>(null);
-    const { t } = useTranslation("auth");
+    const { t } = useTranslation("login");
     const languages: Language[] = [
         { name: 'English', code: 'en'  },
         { name: 'Deutsch', code: 'de' }
@@ -117,7 +117,7 @@ const IndustryFusionDialog: React.FC<IndustryFusionDialogProps> = ({
         onHide && onHide();
         setTimeout(() => {
             router.push("/auth/login");
-        }, 3000);
+        },100);
     };
 
     const handleSubmit = async (): Promise<void> => {

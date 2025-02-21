@@ -112,5 +112,21 @@
   
   },
   "industry":"Industrie",
-  "select_industry":"Bitte wählen Sie den Tätigkeitsbereich für Ihre Branche aus"
+  "select_industry":"Bitte wählen Sie den Tätigkeitsbereich für Ihre Branche aus",
+  "welcome": "Willkommen bei IndustryFusion-X",
+  "companyName": "Firmenname:",
+  "privacyPolicy": "Datenschutzerklärung",
+  "termsAndConditions": "Allgemeine Geschäftsbedingungen",
+  "submitting": "Wird gesendet...",
+  "successMessage": "IFX-Produkt zu Ihrem Konto hinzugefügt",
+  "errorMessage": "Fehler beim Hinzufügen des IFX-Produkts",
+  "successTitle":"Erfolg",
+  "errorTitle":"Fehler",
+  "checkboxText": {
+      "prefix": "Ich habe die",
+      "privacyPolicy": "Datenschutzerklärung",
+      "and": "und die ",
+      "termsConditions": "Allgemeinen Geschäftsbedingungen",
+      "suffix": "gelesen und damit einverstanden, dass meine IFRIC-Daten zur Bearbeitung meiner Anfrage und zur Erbringung von IFX-Diensten erhoben und gespeichert werden."
+  }
 }
