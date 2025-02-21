@@ -111,5 +111,21 @@
     "email_invalid":"Please enter a valid email address."
   },
   "industry":"Industry",
-  "select_industry":"Please select the field of operation for your industry"
+  "select_industry":"Please select the field of operation for your industry",
+  "welcome": "Welcome to IndustryFusion-X",
+  "companyName": "Company name:",
+  "privacyPolicy": "Privacy Policy",
+  "termsAndConditions": "Terms and Conditions",
+  "submitting": "Submitting...",
+  "successMessage": "IFX Product Added to your account",
+  "errorMessage": "Failed to add IFX Product",
+  "successTitle":"Success",
+  "errorTitle":"Error",
+  "checkboxText": {
+      "prefix": "I have read the",
+      "privacyPolicy": "Privacy Policy",
+      "and": "and ",
+      "termsConditions": "Terms and Conditions",
+      "suffix": "and agree that my IFRIC data will be collected and stored for processing my request and providing IFX services."
+  }
 }
