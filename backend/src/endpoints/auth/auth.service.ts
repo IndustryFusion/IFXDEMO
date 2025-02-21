@@ -21,6 +21,8 @@ import { FindOneAuthDto, UserAccessDto, AccessGroupDto, AddProductDto } from './
 import axios from 'axios';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Request } from 'express';
+import { CompactEncrypt } from 'jose';
+import { createHash } from 'crypto';
 
 /**
  * Retrieves tokens from the keylock service.
@@ -33,6 +35,22 @@ import { Request } from 'express';
 @Injectable()
 export class AuthService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+  
+  deriveKey(secret: string): Uint8Array {
+    const hash = createHash('sha256');
+    hash.update(secret);
+    return new Uint8Array(hash.digest());
+  }
+  
+  async encryptData(data: string) {
+    const encoder = new TextEncoder();
+    const encryptionKey = await this.deriveKey(process.env.JWT_SECRET);
+
+    const encrypted = await new CompactEncrypt(encoder.encode(data))
+    .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
+    .encrypt(encryptionKey);
+    return encrypted;
+  }
 
   async create(data: RegisterAuthDto) {
     try {
@@ -274,7 +292,8 @@ export class AuthService {
         },
       );
       if (registryResponse.data) {
-        registryResponse.data.data.ifricdi = this.mask(registryResponse.data.data.jwt_token, process.env.MASK_SECRET);
+        const encryptedToken = await this.encryptData(registryResponse.data.data.jwt_token);
+        registryResponse.data.data.ifricdi = this.mask(encryptedToken, process.env.MASK_SECRET);
         delete registryResponse.data.data.jwt_token;
         return registryResponse.data;
       }
