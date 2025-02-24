@@ -314,6 +314,12 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('/get-user-details/:userId')
+  getUserDetailsByUserId(@Param('userId') userId: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    return this.authService.getUserDetailsByUserId(userId, company_ifric_id, req);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('/get-user-product-access/:userId')
   getUserProductAccess(@Param('userId') userId: string, @Req() req: Request) {
     return this.authService.getUserProductAccess(userId, req);
