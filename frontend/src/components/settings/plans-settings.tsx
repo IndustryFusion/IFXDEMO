@@ -15,6 +15,7 @@ import { useRouter } from "next/router";
 import { useRefreshContext } from "@/utility/refresh-provider";
 import { usePaymentContext } from "@/utility/payment-context";
 import InputSwitchCommon from "../customPlans/monthly-yearly-toggle";
+import DataBanner from "./data-banner";
 
 interface PlansProps {
   setVisible: (visible: boolean) => void;
@@ -103,6 +104,7 @@ export default function PlansSettings (){
   return (
     <div className="settings_tab_content">
       <Toast ref={toast} />
+      <DataBanner />
       <div className="mb-5">
         <div className="custom-plans-container">
         

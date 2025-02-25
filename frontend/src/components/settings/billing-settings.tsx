@@ -18,6 +18,7 @@ import throttle from 'lodash/throttle';
 import router from "next/router";
 import { Message } from "primereact/message";
 import "@/styles/settings/settings.css";
+import DataBanner from "./data-banner";
 
 interface InvoiceItem {
   project_id: string;
@@ -369,6 +370,7 @@ export default function BillingSettings () {
   return (
     <div className="settings_tab_content">
       <Toast ref={toast} />
+      <DataBanner />
         {companySubscriptionData?.next_billing_at === null && (
           <div className="mt-3 ml-4">
             <Message

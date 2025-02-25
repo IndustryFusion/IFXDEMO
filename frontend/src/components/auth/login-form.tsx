@@ -117,6 +117,8 @@ function LoginForm() {
             <div className="spacer-xsmall"></div>
             <div className="auth_sub">{t("login_subheader")}</div>
             <div className="spacer-medium"></div>
+            <img src="/auth/sso_image.svg" alt="IFRIC SSO image" height={106}/>
+            <div className="spacer-medium"></div>
           </div>
           <form onSubmit={handleSubmit} className="auth_form_container">
             {messageInfo.text && (
@@ -200,10 +202,10 @@ function LoginForm() {
             </Link>
           </p>
         </div>
-      </div>
-      <div className="auth_safety_text">
-        {PasswordIcon()}
+        <div className="auth_safety_text">
+        <img src="/auth/auth_info_icon.svg" alt="info" />
         <div>{t("safety_text")}</div>
+      </div>
       </div>
     </>
   );
