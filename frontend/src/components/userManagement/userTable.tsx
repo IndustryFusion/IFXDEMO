@@ -18,6 +18,7 @@ import { deleteCompanyUser, getUserProductAccessGroup, getAccessGroupById, getCo
 import axios from "axios";
 import moment from "moment";
 import { getAccessGroup } from "@/utility/indexed-db";
+import { trimFileName } from "@/utility/text-format";
 
 interface UserTableProps {
   filters: FilterState;
@@ -63,17 +64,17 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       label: "View Profile",
       icon:<CgProfile />,
       command: () => setShowUserDetailsDialog(true)
-    },
-    {
-      label: "Delete",
-      disabled: !accessgroupIndexDb?.access_group_Ifric_Dashboard || !accessgroupIndexDb?.access_group_Ifric_Dashboard.delete,
-      icon:  <RiDeleteBinLine />,
-      command:()=>{
-        if (selectedUser) {
-          handleDelete(selectedUser.id);
-        }
-      }
-    },
+     },
+    // {
+    //   label: "Delete",
+    //   disabled: !accessgroupIndexDb?.access_group_Ifric_Dashboard || !accessgroupIndexDb?.access_group_Ifric_Dashboard.delete,
+    //   icon:  <RiDeleteBinLine />,
+    //   command:()=>{
+    //     if (selectedUser) {
+    //       handleDelete(selectedUser.id);
+    //     }
+    //   }
+    // },
   ]
   useEffect(() => {
     const companyIfricId = accessgroupIndexDb?.company_ifric_id;
@@ -82,23 +83,23 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
     }
   }, [accessgroupIndexDb]);
 
-  const handleDelete = async(id:string)=>{
-    try{
-      const response = await deleteCompanyUser(id);
-      if(response?.data?.acknowledged && response?.status === 200){
-        const updatedUsers = usersData.filter((user:any )=> user?.id !== id);
-        setUsersData(updatedUsers)
-        setUsersCount(updatedUsers?.length)
-        showToast(toast, "success", "Success", "Deleted Company Users");
-      }
-    }catch(error){
-      if (axios.isAxiosError(error) && error.response) {
-        showToast(toast, "error", "Error", error.response?.data.message);
-      } else {
-        showToast(toast, "error", "Error", "Failed to delete Company Users");
-      }
-    }
-   }
+  // const handleDelete = async(id:string)=>{
+  //   try{
+  //     const response = await deleteCompanyUser(id);
+  //     if(response?.data?.acknowledged && response?.status === 200){
+  //       const updatedUsers = usersData.filter((user:any )=> user?.id !== id);
+  //       setUsersData(updatedUsers)
+  //       setUsersCount(updatedUsers?.length)
+  //       showToast(toast, "success", "Success", "Deleted Company Users");
+  //     }
+  //   }catch(error){
+  //     if (axios.isAxiosError(error) && error.response) {
+  //       showToast(toast, "error", "Error", error.response?.data.message);
+  //     } else {
+  //       showToast(toast, "error", "Error", "Failed to delete Company Users");
+  //     }
+  //   }
+  //  }
    const handleClick = (event: any, rowData:User) => {
 
     event.preventDefault();
@@ -138,8 +139,8 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
               <div className="no-product-img">{rowData.name[0].toUpperCase()}</div>
             )}
             <div>
-              <p className="m-0 profile-name">{rowData.name}</p>
-              <p className="m-0 user-email">{rowData.email}</p>
+              <p className="m-0 mb-1 profile-name">{rowData.name}</p>
+              <p className="m-0 user-email">{trimFileName(rowData.email, 22)}</p>
             </div>
           </div>
         );
@@ -151,15 +152,26 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       field: "access",
       header: "Access",
       body: (rowData: any) => {
-        return rowData.access.map((item: string, index: number) => {
-          if (item === "admin") {
-            return <span  key={`${item}-${index}`} className="admin mr-2  ">{item} </span>;
-          } else if (item === "update") {
-            return <span key={`${item}-${index}`}  className="update mr-2">{item} </span>;
-          } else {
-            return <span key={`${item}-${index}`}  className=" access-grp mr-2">{item}</span>;
-          }
-        });
+        return (
+          <div>
+            {rowData.access.map((item: string, index: number) => {
+              if (item === "admin") {
+                return <span key={`${item}-${index}`} className="user_access_pill is_admin">{item} </span>;
+              } else if (item === "create") {
+                return <span key={`${item}-${index}`} className="user_access_pill is_create">{item} </span>;
+              }else if (item === "read") {
+                return <span key={`${item}-${index}`} className="user_access_pill is_read">{item} </span>;
+              }else if (item === "update") {
+                  return <span key={`${item}-${index}`} className="user_access_pill is_update">{item} </span>;
+              }
+              else if (item === "delete") {
+                return <span key={`${item}-${index}`} className="user_access_pill is_delete">{item} </span>;
+               } else {
+                return <span key={`${item}-${index}`} className="user_access_pill">{item}</span>;
+              }
+            })}
+          </div>
+        );
       },
       columnKey: "Access",
     },
@@ -169,7 +181,7 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
       <p className="m-0">Add By</p>
       <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>,
-      body: (rowData: any) => <span>{rowData.add_by}</span>,
+      body: (rowData: any) => <span>{trimFileName(rowData.add_by, 22)}</span>,
       columnKey: "AddBy",
       sortable:true
     },

@@ -15,6 +15,7 @@ import { BreadCrumb } from "primereact/breadcrumb";
 import { fetchCompanyAccessGroup, getCompanyUser } from "@/utility/setting";
 import axios from "axios";
 import DataBanner from "./data-banner";
+import '../../styles/add-user.css'
 
 enum FilterMatchMode {
   CONTAINS = "contains",

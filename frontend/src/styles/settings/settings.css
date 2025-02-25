@@ -526,13 +526,14 @@
 .no-product-img {
   display: grid;
   place-items: center;
-  font-size: 15px;
+  padding-top: 3px;
+  font-size: 18px;
   font-weight: 500;
   width: 36px;
   height: 36px;
   border-radius: 70px;
-  color: white;
-  background-color: #2b2b2b;
+  color: #2b2b2b;
+  background-color: #CCDBEF;
 }
 
 .settings_main_content :is(.custom-plans-container, .subscribe-card-container, .pricing-card-container, .add-on-container){

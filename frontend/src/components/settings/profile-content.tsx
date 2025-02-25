@@ -73,7 +73,6 @@ const ProfileContent: React.FC<any> = () => {
 
       // Fetch user data
       const user = await getUserDetails(dataToSend);
-      console.log("userData", user)
       const userData = user?.data[0];
       setUserData({
         user_email: userData.user_email,

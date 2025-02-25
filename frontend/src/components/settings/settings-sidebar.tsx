@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 
-const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs, setShowContent }) => {
+const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs,  showContent, setShowContent }) => {
   const [currentTab, setCurrentTab] = useState("Profile");
 
   const handleTabChange = (tab: string) => {
     setCurrentTab(tab);
     setShowContent(tab);
   }
+
+  useEffect(() => {
+    if (showContent === "Plans") {
+        setCurrentTab("Plans")
+    }
+    if (showContent === "Verification") {
+      setCurrentTab("Verification")
+  }
+}, [])
 
   return (
     <>
