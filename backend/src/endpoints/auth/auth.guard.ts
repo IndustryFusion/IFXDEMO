@@ -10,6 +10,7 @@ import { createHash } from 'crypto';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
+  private readonly viewerToken = process.env.PRODUCT_PASS_VIEWER_TOKEN;
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
@@ -17,6 +18,11 @@ export class AuthGuard implements CanActivate {
     if (!token) {
       throw new UnauthorizedException();
     }
+
+    if(token === this.viewerToken) {
+      return true;
+    }
+    
     try {
       // unMask the token
       const unMaskedToken = this.unMask(token, process.env.MASK_SECRET);

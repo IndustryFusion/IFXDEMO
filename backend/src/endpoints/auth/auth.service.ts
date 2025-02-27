@@ -391,6 +391,36 @@ export class AuthService {
     }
   }
 
+  async getUserDetailsByUserId(userId: string, company_ifric_id: string, req: Request) {
+    try {
+      let registryResponse = await axios.get(
+        `${this.registryUrl}/auth/get-user-details/${userId}`,
+        {
+          params: {
+            company_ifric_id
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': req.headers['authorization']
+          },
+        },
+      );
+      if (registryResponse.data) {
+        return registryResponse.data;
+      }
+    } catch (err) {
+      console.log("err ",err);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async getUserProductAccess(userId: string, req: Request) {
     try {
       let registryResponse = await axios.get(

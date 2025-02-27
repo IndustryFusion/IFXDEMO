@@ -1,7 +1,7 @@
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 
-const IFX_PLATFORM_BACKEND_URL = process.env.NEXT_PUBLIC_IFX_PLATFORM_BACKEND_URL;
+const IFX_PLATFORM_BACKEND_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const IFRIC_PLATFORM_BACKEND_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
 export const generateAssetCertificate = async (assetData: {

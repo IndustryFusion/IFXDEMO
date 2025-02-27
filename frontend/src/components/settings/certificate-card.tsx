@@ -8,6 +8,7 @@ import { FiCopy } from "react-icons/fi";
 import { getUserDetails, getCompanyDetailsByRecordId } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
+import { getAccessGroup } from "@/utility/indexed-db";
 
 const CertificateCard:React.FC<any> =({certificate})=>{
     const [createdUser, setCreatedUser]= useState("");
@@ -23,10 +24,12 @@ const CertificateCard:React.FC<any> =({certificate})=>{
 
      const fetchUserDetails = async() => {
       try {
-        const response = await getUserDetails(certificate?.user_id);
-        const [{user_name}]=response?.data;
-        setCreatedUser(user_name)
-        
+        const data = await getAccessGroup();
+        if(data) {
+          const response = await getUserDetails(certificate?.user_id, data.company_ifric_id);
+          const [{user_name}]=response?.data;
+          setCreatedUser(user_name)
+        }
       } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
           showToast(toast, "error", "Error", error.response?.data.message);
