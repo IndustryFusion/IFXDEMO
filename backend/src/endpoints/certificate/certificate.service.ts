@@ -102,6 +102,52 @@ export class CertificateService {
     }
   }
 
+  async verifyAllAssetCertificate(data: { company_id: string, asset_ifric_id: string }[]) {
+    try {
+      let assetCertificateData = await Promise.all(
+        data.map(async(value) => {
+          try {
+            const response = await this.certificateModel.find({ asset_ifric_id: value.asset_ifric_id }).sort({expiry_on:-1, created_on:-1});
+            if(response.length) {
+              return {
+                asset_ifric_id: value.asset_ifric_id,
+                certificate_data: response[0].certificate_data
+              }
+            } else {
+              return {
+                asset_ifric_id: value.asset_ifric_id,
+                certificate_data: null
+              }
+            }
+          } catch(err) {
+            return {
+              asset_ifric_id: value.asset_ifric_id,
+              certificate_data: null
+            }
+          }
+        })
+      )
+
+      const response = await axios.post(`${this.icidUrl}/certificate/verify-all-asset-certificate`, 
+        assetCertificateData,
+        {
+          headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
+      return response.data;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async getCompanyCertificate(company_ifric_id: string, req: Request) {
     try {
       let registryResponse = await axios.get(
