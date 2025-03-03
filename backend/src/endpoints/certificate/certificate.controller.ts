@@ -76,6 +76,15 @@ export class CertificateController {
     }
   }
 
+  @Post('verify-all-asset-certificate') 
+  async verifyAllAssetCertificate(@Body() data: { company_id: string, asset_ifric_id: string }[]) {
+    try {
+      return await this.certificateService.verifyAllAssetCertificate(data);
+    } catch(err) {
+      throw err;
+    }
+  }
+
   @UseGuards(AuthGuard)
   @Get('get-company-certificate/:company_ifric_id')
   async getCompanyCertificate(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
