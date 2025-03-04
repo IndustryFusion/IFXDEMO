@@ -104,29 +104,22 @@ export class CertificateService {
 
   async verifyAllAssetCertificate(data: { company_id: string, asset_ifric_id: string }[]) {
     try {
-      let assetCertificateData = await Promise.all(
-        data.map(async(value) => {
-          try {
-            const response = await this.certificateModel.find({ asset_ifric_id: value.asset_ifric_id }).sort({expiry_on:-1, created_on:-1});
-            if(response.length) {
-              return {
-                asset_ifric_id: value.asset_ifric_id,
-                certificate_data: response[0].certificate_data
-              }
-            } else {
-              return {
-                asset_ifric_id: value.asset_ifric_id,
-                certificate_data: null
-              }
-            }
-          } catch(err) {
-            return {
-              asset_ifric_id: value.asset_ifric_id,
-              certificate_data: null
-            }
-          }
-        })
-      )
+      const assetIds = data.map(data => data.asset_ifric_id);
+      const certificateData = await this.certificateModel.aggregate([
+        { $match: { asset_ifric_id: { $in: assetIds } } },  // Match asset_ifric_id list
+        { $sort: { expiry_on: -1, created_on: -1 } },       // Sort by latest expiry and creation date
+        { $group: { 
+            _id: "$asset_ifric_id",                         // Group by asset_ifric_id
+            certificate_data: { $first: "$certificate_data" } // Pick the latest certificate_data
+        } }
+      ]);
+      const assetCertificateData = assetIds.map(assetId => {
+        const certificate = certificateData.find(c => c._id === assetId);
+        return {
+          asset_ifric_id: assetId,
+          certificate_data: certificate ? certificate.certificate_data : null
+        }
+      })
 
       const response = await axios.post(`${this.icidUrl}/certificate/verify-all-asset-certificate`, 
         assetCertificateData,
