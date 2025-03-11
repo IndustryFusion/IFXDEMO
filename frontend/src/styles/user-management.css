@@ -235,3 +235,45 @@ line-height: normal;
   color: #66757d;
   cursor: pointer;
 }
+
+.user_access_pill{
+background-color: #f3f3f5;
+color: #2b2b2b;
+padding: 4px 8px;
+border-radius: 6px;
+font-weight: 500;
+font-size: 11px;
+text-transform: capitalize;
+}
+/* .user_access_pill.is_admin{
+  color: #54A6C7;
+  background-color: #d8f4ff;
+} */
+.user_access_pill:is(.is_create,.is_admin){
+  color: #4A7327;
+  background-color: rgba(166, 198, 139, 0.48);
+}
+.user_access_pill.is_update{
+  color: #C1992E;
+  background-color: rgba(249, 221, 145, 0.36);
+}
+.user_access_pill.is_read{
+  color: #A16A17;
+  background-color: rgba(252, 168, 43, 0.36);
+}
+.user_access_pill.is_delete{
+  color: #A73737;
+  background-color: #ffd8d8;
+}
+div:has(>.user_access_pill) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 100px;
+}
+
+.userdata-table.p-datatable .p-datatable-tbody > tr > td{
+  padding: 16px 12px !important;
+  font-size: 14px;
+}
+

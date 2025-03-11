@@ -12,6 +12,7 @@ import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { getCompanyDetailsByIfricId } from "@/utility/auth";
 import LoadingCircle from "../loading-circle";
+import DataBanner from "./data-banner";
 
 interface Product {
   product: string;
@@ -72,7 +73,6 @@ const ProfileContent: React.FC<any> = () => {
 
       // Fetch user data
       const user = await getUserDetails(dataToSend);
-      console.log("userData", user)
       const userData = user?.data[0];
       setUserData({
         user_email: userData.user_email,
@@ -162,23 +162,13 @@ const ProfileContent: React.FC<any> = () => {
     );
   };
 
-  const handleRoute = () => {
-    window.open('https://platform.ifric.org/', '_blank');
-  }
-
 
 
   return (
     <div className="settings_tab_content">
       <Toast ref={toast} />
+      <DataBanner />
       <div className="profile_content_wrapper">
-        <div className="edit_profile_banner">
-          <div>Your data are being fetched from IFRIC</div>
-          <button className="edit_profile_button" onClick={handleRoute}>
-            <div>Manage IFRIC Account</div>
-            <Image src="/settings/open_new_window.svg" alt="Open new window" width={16} height={16} />
-          </button>
-        </div>
         {userData && companyDetails ? (
           <>
             <div className="profile_card">

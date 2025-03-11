@@ -7,8 +7,10 @@ import { showToast } from "@/utility/toast";
 import axios from "axios";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { Button } from 'primereact/button';
-import { updateUserAccessGroup, getUserDetails, getUserProductAccess, getCompanyAccessGroup, getAccessGroupById } from '@/utility/auth';
-import { getProductName } from '@/utility/setting';
+import { updateUserAccessGroup, getUserProductAccess, getCompanyAccessGroup, getAccessGroupById } from '@/utility/auth';
+import { getProductName, getUserDetails } from '@/utility/setting';
+
+const REGISTRY_API_URL = process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 interface Product {
   product: string;
@@ -61,7 +63,13 @@ const UserDetailsDialog: React.FC<UserDetailsDialogProps> = ({
 
   const fetchUserDetails = async () => {
     try {
-      const response = await getUserDetails(userId);
+      const data = await getAccessGroup();
+      const dataToSend = {
+        user_email: data.user_email,
+        company_ifric_id: data.company_ifric_id,
+      };
+
+      const response = await getUserDetails(dataToSend);
     
        if(response && response.data && Array.isArray(response.data) && response.data.length > 0) {
         const userDetail = response.data[0];
@@ -73,7 +81,6 @@ const UserDetailsDialog: React.FC<UserDetailsDialogProps> = ({
         const products: Product[] = [];
         const userProductAccessResponse = await getUserProductAccess(userId);
         if(userProductAccessResponse && userProductAccessResponse.data.length > 0) {
-          const data = await getAccessGroup();
           if(data) {
             const companyAccessData = await getCompanyAccessGroup(data.company_ifric_id);
           
@@ -172,7 +179,7 @@ const UserDetailsDialog: React.FC<UserDetailsDialogProps> = ({
                 saveUserData={setUserData}
                 tableWidth="100%"
               />
-              <div>
+              {/* <div>
                 <Button
                   className="add-group-btn ml-7 black_button_hover"
                   onClick={() => handleProductAccessUpdate()}
@@ -184,7 +191,7 @@ const UserDetailsDialog: React.FC<UserDetailsDialogProps> = ({
                     alt="checkmark-add"
                   />
                 </Button>
-              </div>
+              </div> */}
               <div
                 className="flex justify-content-between add-group-header mt-3"
                 style={{ width: "100%" }}

@@ -16,6 +16,7 @@ import { getUserDetails } from "@/utility/setting";
 import ProfileMenu from "./profile-menu";
 import axios from "axios";
 import { showToast } from "@/utility/toast";
+import SettingsDialog from "./settings/settings-dialog";
 
 type NavbarProps = {
   navHeader?: string;
@@ -44,6 +45,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
   const [profileDetail, setProfileDetail] = useState(false);
   const router = useRouter();
   const [userData, setUserData] = useState<UserData | null>(null);
+  const [buyPlans, setBuyPlans] = useState(false);
   const [previousPageRoute, setPreviousPageRoute] = useState<string | null>(
     null
   );
@@ -161,6 +163,82 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
         event.originalEvent.stopPropagation();
       },
     });
+
+    if (fullPath.includes("/manage-plans")) {
+      return [
+        { 
+          label: "Plan Settings", 
+          command: (event) => {
+            event.originalEvent.preventDefault();
+            event.originalEvent.stopPropagation();
+            setBuyPlans(true);
+          }  
+        },
+        createLastItem("Manage Plan")
+      ];
+    }
+    if (fullPath.includes("/update-plan")) {
+      const fromRoute = router.query.from;
+      const previousRoute = router.query.previous;
+      if (fromRoute === 'manage-plans' && previousRoute === 'plan-settings') {
+        return [
+          { 
+            label: "Plan Settings",
+            command: (event) => {
+              event.originalEvent.preventDefault();
+              event.originalEvent.stopPropagation();
+              setBuyPlans(true);
+          }
+          },
+          {
+            label: "Manage Plan",
+            command: () => router.push({
+              pathname: "/manage-plans",
+              query: { from: 'plan-settings' }
+            })
+          },
+          createLastItem("Update Plan")
+        ];
+      }
+
+      if (fromRoute === 'plan-settings') {
+        return [
+          { 
+            label: "Plan Settings",
+            command: (event) => {
+              event.originalEvent.preventDefault();
+              event.originalEvent.stopPropagation();
+              setBuyPlans(true);
+          }  
+          },
+          createLastItem("Update Plan")
+        ];
+      }
+
+
+    if (fromRoute === 'billing-settings') {
+      return [
+        { 
+          label: "Billing Settings",
+          command: () => router.push("/billing-settings")
+        },
+        createLastItem("Update Plan")
+      ];
+    }
+
+  // Default case
+  return [
+    { 
+      label: "Plan Settings",
+      command: (event) => {
+        event.originalEvent.preventDefault();
+        event.originalEvent.stopPropagation();
+        setBuyPlans(true);
+    }  
+    },
+    createLastItem("Update Plan")
+  ];
+}
 
     let pathParts = fullPath.split("/").filter((part) => part);
     if (pathParts.length > 0) {
@@ -349,6 +427,13 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
           setProfileDetailProp={setProfileDetail}
         />
       )}
+      {buyPlans &&
+          <SettingsDialog
+            visible={buyPlans}
+            setVisible={setBuyPlans}
+            buyPlans={buyPlans}
+          />
+        }
     </>
   );
 };

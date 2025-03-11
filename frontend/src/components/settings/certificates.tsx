@@ -12,6 +12,7 @@ import { Message } from "primereact/message";
 import { fetchCompanyCertificates, generateCompanyCertificate } from "@/utility/certificates";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
+import DataBanner from "./data-banner";
 
 export default function Certificates() {
   const [date, setDate] = useState(
@@ -124,6 +125,7 @@ export default function Certificates() {
 
   return (
     <div className="settings_tab_content">
+      <DataBanner />
       <div className="pt-4  certificate-container settings-page">
         {messageInfo.text && (
           <Message

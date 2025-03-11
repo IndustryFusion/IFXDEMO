@@ -53,7 +53,7 @@ const AddUserTable: React.FC<AddUserTableProps> = ({
 
         return (
           <div className="product-dropdown flex" style={{ width: "100%" }}>
-            <Dropdown
+            <Dropdown disabled
               value={defaultValue}
               options={options}
               onChange={(e) => handleSelectDropDown(e.value)}

@@ -66,8 +66,8 @@ export const UnauthorizedPopup: React.FC = () => {
 
   const footerContent = (
     <div>
-      <Button label="cancel" className="cancel-btn" onClick={() => setVisible(false)} />
-      <Button label="log in" className="action-btn-save" onClick={() => handleLogin()} autoFocus />
+      <Button label="Cancel" className="cancel-btn" onClick={() => setVisible(false)} />
+      <Button label="Login" className="action-btn-save" onClick={() => handleLogin()} autoFocus />
     </div>
   );
 
@@ -79,7 +79,7 @@ export const UnauthorizedPopup: React.FC = () => {
         <Dialog 
           header="Session Expired" 
           visible={visible} 
-          className="clone-dialog"
+          className="unauthorized_popup"
           style={{ width: "30vw" }}
           onHide={() => setVisible(false)} 
           footer={footerContent}>

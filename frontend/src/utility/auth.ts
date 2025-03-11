@@ -84,26 +84,27 @@ export const updateUserAccessGroup = async(userId: string | string[] | undefined
     }
 }
 
-export const getUserDetails = async(userId: string | string[] | undefined, company_ifric_id: string) => {
+export const getUserDetails = async (user_email: string, company_ifric_id: string) => {
     try {
-        return await api.get(`${BACKEND_API_URL}/auth/get-user-details/${userId}`,{
+        return await api.get(`${BACKEND_API_URL}/auth/get-user-details`, {
             params: {
+                user_email,
                 company_ifric_id
             },
             headers: {
-            "Content-Type": "application/json",
+                "Content-Type": "application/json",
             },
         });
-    
-    } catch(error: any) {
-        console.log('err from fetch user details by id ',error);
-        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
-        updatePopupVisible(true);
+    } catch (error: any) {
+        console.log('Error fetching user details:', error);
+        if (error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
         } else {
-        throw error;
+            throw error;
         }
     }
-}
+};
+
 
 export const getUserProductAccess = async(userId: string | string[] | undefined) => {
     try {

@@ -2,6 +2,7 @@ import { Dropdown } from "primereact/dropdown";
 import { InputText } from "primereact/inputtext";
 import SyncHistoryTable from "../sync-history/sync-history-table";
 import { useState } from "react";
+import DataBanner from "./data-banner";
 
 export default function SyncHistory() {
   const [filterOptions, setFilterOptions] = useState([
@@ -23,6 +24,7 @@ export default function SyncHistory() {
 
   return (
     <div className="settings_tab_content">
+      <DataBanner />
         <div>
           <div className="flex justify-content-between align-items-center sync-history-header" style={{padding: '0px 0px 5px'}}>
             <div className="search-container">

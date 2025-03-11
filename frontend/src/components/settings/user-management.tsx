@@ -14,6 +14,8 @@ import { useRouter } from "next/router";
 import { BreadCrumb } from "primereact/breadcrumb";
 import { fetchCompanyAccessGroup, getCompanyUser } from "@/utility/setting";
 import axios from "axios";
+import DataBanner from "./data-banner";
+import '../../styles/add-user.css'
 
 enum FilterMatchMode {
   CONTAINS = "contains",
@@ -168,6 +170,7 @@ const UserManagement: React.FC<any> = ({
 
   return (
     <div className="settings_tab_content">
+      <DataBanner />
       <div className="user-manage-header">
         <TabView
           className="asset-tabs"
@@ -188,7 +191,7 @@ const UserManagement: React.FC<any> = ({
                   <span className="asset-text">Users</span>
                 </p>
               </div>
-              <div className="flex gap-5 align-items-center ">
+              {/* <div className="flex gap-5 align-items-center ">
                 <Button
                   className="add-user-btn  flex justify-content-center align-items-center border-none black_button_hover"
                   onClick={() => setShowContent("Add User")}
@@ -204,7 +207,7 @@ const UserManagement: React.FC<any> = ({
                     alt="plus icon"
                   />
                 </Button>
-              </div>
+              </div> */}
             </div>
             <div className="flex justify-content-between table-subheader">
               <div className="search-container">
@@ -253,7 +256,7 @@ const UserManagement: React.FC<any> = ({
                   />
                 </div>
               </div>
-              <Button
+              {/* <Button
                 onClick={addGroup}
                 className="add-user-btn  flex justify-content-center align-items-center border-none black_button_hover"
                 disabled={!hasCreatePermission}
@@ -267,7 +270,7 @@ const UserManagement: React.FC<any> = ({
                   alt="plus icon"
                   style={{ marginLeft: "8px" }}
                 />
-              </Button>
+              </Button> */}
             </div>
             <GroupTable
               groups={groupData}

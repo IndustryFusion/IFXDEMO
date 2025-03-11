@@ -851,3 +851,11 @@ svg.p-icon {
     bottom: 7rem;
   }
 }
+
+/* Unauthorized popup */
+.unauthorized_popup.p-dialog .p-dialog-content{
+  padding-top: 24px;
+}
+.unauthorized_popup.p-dialog .p-dialog-footer{
+  padding: 20px;
+}
