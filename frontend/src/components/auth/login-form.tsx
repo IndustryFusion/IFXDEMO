@@ -202,10 +202,10 @@ function LoginForm() {
             </Link>
           </p>
         </div>
+        </div>
         <div className="auth_safety_text">
-        <img src="/auth/auth_info_icon.svg" alt="info" />
+        {PasswordIcon()}
         <div>{t("safety_text")}</div>
-      </div>
       </div>
     </>
   );
