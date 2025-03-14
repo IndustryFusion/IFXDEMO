@@ -77,6 +77,7 @@ export class CertificateService {
             certificate_data: JSON.stringify(value.certificate_data),
             asset_ifric_id: value.asset_ifric_id
           })
+          await certificateValue.save();
         }
       }
       return { status: 201, message: "Batch asset certificate created successfully."}
