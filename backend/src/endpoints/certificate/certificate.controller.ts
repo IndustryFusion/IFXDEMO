@@ -38,6 +38,26 @@ export class CertificateController {
     }
   }
 
+  @Post('create-batch-asset-certificate')
+  @ApiBody({
+    description: 'Create Asset Certificate details',
+    required: true,
+    schema: {
+      type: 'array',
+      items: {
+        type: 'string',
+        example: 'A123456789',
+      }
+    },
+  })  
+  async generateBatchAssetCertificates(@Body() data: {assetIds: string[], expiry: Date}) {
+    try {
+      return await this.certificateService.generateBatchAssetCertificates(data.assetIds, data.expiry);
+    } catch(err) {
+      throw err;
+    }
+  }
+
   @Post('verify-asset-certificate')
   @ApiBody({
     schema: {

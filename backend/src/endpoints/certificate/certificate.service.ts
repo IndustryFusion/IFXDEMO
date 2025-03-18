@@ -55,6 +55,43 @@ export class CertificateService {
     }
   }
 
+  async generateBatchAssetCertificates(assetIds: string[], expiry: Date) {
+    try {
+      const expiry = new Date();
+      expiry.setFullYear(expiry.getFullYear() + 5);
+      // create a new certificate if it is expired
+      const response = await axios.post(`${this.icidUrl}/certificate/create-batch-asset-certificate`,{
+        assetIds,
+        expiry
+      }, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      console.log("response from icid ",response.data.length)
+      if(response.data.length) {
+        for(let value of response.data) {
+          const certificateValue = new this.certificateModel({
+            created_on: new Date(),
+            expiry_on: new Date(expiry),
+            certificate_data: JSON.stringify(value.certificate_data),
+            asset_ifric_id: value.asset_ifric_id
+          })
+          await certificateValue.save();
+        }
+      }
+      return { status: 201, message: "Batch asset certificate created successfully."}
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async getAssetCertificate(asset_ifric_id: string, company_ifric_id: string, req: Request) {
     try {
       const registryHeaders = {
