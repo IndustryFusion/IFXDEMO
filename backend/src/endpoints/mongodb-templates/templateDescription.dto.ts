@@ -23,4 +23,10 @@ export interface TemplateDescriptionDto  {
     assetId?:string,
     templateId?:string
     properties: IcsField;
+    product_name?: string; 
+    user_email?: string;
+    import_mode?: string;
+    crud_mode?: string;
+    assetCertify?: boolean;
+    product_count?: number;
 }

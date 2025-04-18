@@ -1,0 +1,377 @@
+import { Injectable, forwardRef, Inject } from '@nestjs/common';
+import { CreatePdtAssetCacheDto, UpdatePdtAssetCacheDto } from './dto/pdt-asset-cache.dto';
+import { Model } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
+import { PdtModelService } from '../pdt-model/pdt-model.service';
+import { LogService } from '../log/log.service';
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { CertificateService } from '../certificate/certificate.service';
+import { Request } from 'express';
+import { Certificate } from '../schemas/certificate.schema';
+import * as moment from 'moment';
+import axios from 'axios';
+import { AuthService } from '../auth/auth.service';
+
+@Injectable()
+export class PdtAssetCacheService {
+  constructor(
+    @InjectModel(PdtAssetCache.name)
+    private readonly pdtAssetCacheModel: Model<PdtAssetCache>,
+    @Inject(forwardRef(() => CertificateService)) 
+    private readonly certificateService: CertificateService,
+    private readonly pdtModelService: PdtModelService,
+    private readonly logService: LogService,
+    @InjectModel(Certificate.name)
+    private certificateModel: Model<Certificate>,
+    private readonly authService: AuthService
+  ){}
+  private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+
+  async create(data: CreatePdtAssetCacheDto, req: Request) {
+    try { 
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const schemaKeys = Object.keys(this.pdtAssetCacheModel.schema.obj);
+      // Filter data to match schema keys
+      const filteredData = Object.keys(data)
+      .filter(key => schemaKeys.includes(key.split('/').pop().replace('#', ':')))
+      .reduce((obj, key) => {
+        const actualKey = key.split('/').pop().replace('#', ':');
+        obj[actualKey] = typeof data[key] === 'object' && 'value' in data[key] ?  data[key].value : data[key]
+        return obj;
+      }, {} as Partial<CreatePdtAssetCacheDto>);
+
+      // verfiy asset
+      const assetCertificate = await this.certificateModel.find({asset_ifric_id: data.id});
+      if(assetCertificate.length) {
+        const response = await this.certificateService.verifyAssetCertificate(data.id, assetCertificate[0].certificate_data);
+        filteredData.asset_cert_valid = response.data.valid;
+      } else {
+        filteredData.asset_cert_valid = false;
+      }
+
+      filteredData.metaData = {
+        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+      }
+      
+      const companyCategoryResponse = await axios.get(`${this.registryUrl}/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
+      const companyData = await this.authService.getCompanyDetails(data.company_ifric_id, req);
+      if(companyCategoryResponse.data === "factory_owner") {
+        filteredData.isRetroFit = true;
+        filteredData.manufacturerCompany = "NULL";
+        filteredData.ownerCompany = companyData[0];
+      } else {
+        filteredData.isRetroFit = false;
+        filteredData.ownerCompany = "NULL";
+        filteredData.manufacturerCompany = companyData[0];
+      }
+      
+      // Save to MongoDB
+      const asset = new this.pdtAssetCacheModel(filteredData);
+      return await asset.save();
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async archivedCompanyAssets(company_ifric_id: string) {
+    try {
+      return await this.pdtAssetCacheModel.find({company_ifric_id, archived: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async unArchivedCompanyAssets(company_ifric_id: string) {
+    try {
+      return await this.pdtAssetCacheModel.find({company_ifric_id, archived: false});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getModelSpecificAssets(company_ifric_id: string, product_name: string) {
+    try {
+      const retroTrueAssets = await this.pdtAssetCacheModel.find({company_ifric_id, product_name, isRetroFit: true});
+      const retroFalseAssets = await this.pdtAssetCacheModel.find({company_ifric_id, product_name, isRetroFit: false});
+      return {
+        retroFitTrue: retroTrueAssets,
+        retroFitFalse: retroFalseAssets
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updatePrintForAssets(company_ifric_id: string, filter_type: string, filter_value: string[]) {
+    try {
+      const filterQuery: any = { company_ifric_id };
+      if (filter_type && filter_value) {
+        filterQuery[filter_type] = { $in: filter_value };
+      }
+
+      return await this.pdtAssetCacheModel.updateMany(filterQuery, { printed: true });
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  findAll() {
+    return `This action returns all assetCache`;
+  }
+
+  findOne(id: number) {
+    return `This action returns a #${id} assetCache`;
+  }
+
+  async update(id: string, data: UpdatePdtAssetCacheDto) {
+    try {
+      const schemaKeys = Object.keys(this.pdtAssetCacheModel.schema.obj);
+      
+      // Filter data to match schema keys
+      const updatedData = Object.keys(data)
+      .filter(key => schemaKeys.includes(key.split('/').pop().replace('#', ':')))
+      .reduce((obj, key) => {
+        const actualKey = key.split('/').pop().replace('#', ':');
+        obj[actualKey] = typeof data[key] === 'object' && 'value' in data[key] ?  data[key].value : data[key];
+        // set to NULL if string is empty
+        obj[actualKey] = typeof obj[actualKey] === 'string' && !obj[actualKey].length ? 'NULL' : obj[actualKey];
+        return obj;
+      }, {} as Partial<CreatePdtAssetCacheDto>);
+
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, updatedData, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateCachedAssetCertficate(id: string, value: boolean) {
+    try {
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, {asset_cert_valid: value}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateBatchCachedAssetCertficate(assetIds: string[], value: boolean) {
+    try {
+      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, {asset_cert_valid: value}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async archive(asset_ifric_id: string, company_ifric_id: string, user_email: string) {
+    const startTime = new Date();
+    try {
+      const assetData = await this.pdtAssetCacheModel.find({id: asset_ifric_id});
+      const updatedData = await this.pdtAssetCacheModel.findOneAndUpdate(
+        { id: asset_ifric_id },
+        { archived: true },
+        { new: true, upsert: true } 
+      );
+
+      await this.logService.create({
+        company_ifric_id: company_ifric_id,
+        user_email,
+        import_mode: "Single",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 1,
+        total_assets_failed: 0,
+        log_details: [`Product ${assetData[0].asset_serial_number} Deleted Successfully.`]
+      });
+
+      // update asset count in model object
+      return await this.pdtModelService.updatePdtAssetCount(updatedData.product_name, 1, "subtract");
+
+    } catch(err) {
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode: "Single",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        log_details: err instanceof HttpException ? [`Error for Delete Product ${asset_ifric_id} - ${err.getResponse()}`] : [`Error for Delete Product ${asset_ifric_id} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+      });
+      
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async archiveSelectedAssets(assetIds: string[], company_ifric_id: string, user_email: string) {
+    const startTime = new Date(), logDetails = [];
+    let successCount = 0, failureCount = 0;
+    try {
+      for(let i = 0; i < assetIds.length; i++) {
+        try {
+          const assetData = await this.pdtAssetCacheModel.find({id: assetIds[i]});
+          if(assetData.length) {
+            await this.pdtModelService.updatePdtAssetCount(assetData[0].product_name, 1, "subtract");
+            successCount++;
+          }
+        } catch(err) {
+          failureCount++;
+          logDetails.push(err instanceof HttpException ? `Error for Delete Product ${assetIds[i]} - ${err.getResponse()}` : `Error for Delete Product ${assetIds[i]} - ${err.response?.data?.title || err.response?.data?.message || err.message}`)
+          continue;
+        }
+      }
+
+      await this.logService.create({
+        company_ifric_id: company_ifric_id,
+        user_email: user_email,
+        import_mode: "Single",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: successCount,
+        total_assets_failed: failureCount,
+        log_details: failureCount > 0 ? [`${successCount} Products Deleted Successfully. ${failureCount} Products Deletion Failed.`, ...logDetails] : [`${successCount} Products Deleted Successfully.`]
+      });
+
+      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, {archived: true}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async unarchiveSelectedAssets(assetIds: string[]) {
+    try {
+      for(let i = 0; i < assetIds.length; i++) {
+        const assetData = await this.pdtAssetCacheModel.find({id: assetIds[i]});
+        if(assetData.length) {
+          await this.pdtModelService.updatePdtAssetCount(assetData[0].product_name, 1, "add");
+        }
+      }
+      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, {archived: false}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async unArchive(asset_ifric_id: string) {
+    try {
+      const assetData = await this.pdtAssetCacheModel.find({id: asset_ifric_id});
+      await this.pdtAssetCacheModel.updateOne({ id: asset_ifric_id }, {archived: false}, {new: true});
+
+      // update asset_count in model object
+      const modelObjectData = await this.pdtModelService.fetchModelByProductName(assetData[0].company_ifric_id, assetData[0].product_name);
+      if(modelObjectData.length) {
+        await this.pdtModelService.updatePdtAssetCount(assetData[0].product_name, 1, 'add');
+      }
+
+      return { status: 204, message: "asset unarchived successfully"};
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async remove(id: string) {
+    try {
+      return await this.pdtAssetCacheModel.deleteOne({id});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async removeSelectedAssets(ids: string[]) {
+    try {
+      return await this.pdtAssetCacheModel.deleteMany({id: {$in: ids }});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+}

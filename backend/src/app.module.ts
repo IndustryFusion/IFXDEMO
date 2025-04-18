@@ -45,6 +45,14 @@ import { HelpCenterSchema, HelpCenter } from './endpoints/schemas/help-center.sc
 import { AssetDraft, AssetDraftSchema } from './endpoints/schemas/asset-draft.schema';
 import { AssetDraftController } from './endpoints/asset-draft/asset-draft.controller';
 import { AssetDraftService } from './endpoints/asset-draft/asset-draft.service';
+import { PDTModelSchema, PDTModel } from './endpoints/schemas/pdt-model.schema';
+import { PdtModelController } from './endpoints/pdt-model/pdt-model.controller';
+import { PdtModelService } from './endpoints/pdt-model/pdt-model.service';
+import { LogService } from './endpoints/log/log.service';
+import { LogController } from './endpoints/log/log.controller';
+import { PdtAssetCacheController } from './endpoints/pdt-asset-cache/pdt-asset-cache.controller';
+import { PdtAssetCacheService } from './endpoints/pdt-asset-cache/pdt-asset-cache.service';
+import { PdtAssetCache, PdtAssetCacheSchema } from './endpoints/schemas/pdt-asset-cache.schema';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -57,6 +65,8 @@ const mongoURI = process.env.MONGO_URL;
       { name: Binding.name, schema: BindingSchema },
       { name: HelpCenter.name, schema: HelpCenterSchema },
       { name: AssetDraft.name, schema: AssetDraftSchema },
+      { name: PDTModel.name, schema: PDTModelSchema },
+      { name: PdtAssetCache.name, schema: PdtAssetCacheSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -74,7 +84,10 @@ const mongoURI = process.env.MONGO_URL;
     ContractController,
     BindingController,
     HelpcenterController,
-    AssetDraftController
+    AssetDraftController,
+    PdtModelController,
+    LogController,
+    PdtAssetCacheController
   ],
   providers: [
     AppService,
@@ -87,7 +100,10 @@ const mongoURI = process.env.MONGO_URL;
     BindingService,
     HelpcenterService,
     EmailService,
-    AssetDraftService
+    AssetDraftService,
+    PdtModelService,
+    LogService,
+    PdtAssetCacheService
   ],
 })
 export class AppModule {}

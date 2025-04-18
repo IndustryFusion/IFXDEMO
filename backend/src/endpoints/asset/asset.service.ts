@@ -14,7 +14,7 @@
 // limitations under the License. 
 // 
 
-import { Injectable, NotFoundException, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, forwardRef, Inject } from '@nestjs/common';
 import axios from 'axios';
 import * as moment from 'moment';
 import { TemplateDescriptionDto } from '../mongodb-templates/templateDescription.dto';
@@ -22,9 +22,21 @@ import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.
 import { Request } from 'express';
 import { getCountryCode, countries } from 'countries-list';
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { PdtAssetCacheService } from '../pdt-asset-cache/pdt-asset-cache.service';
+import { LogService } from '../log/log.service';
+import { FileService } from '../file/file.service';
+import { PdtModelService } from '../pdt-model/pdt-model.service';
+
 @Injectable()
 export class AssetService {
-  constructor(private readonly mongoTemplatesService: MongodbTemplatesService) { }
+  constructor(
+    private readonly mongoTemplatesService: MongodbTemplatesService,
+    private readonly pdtAssetCacheService: PdtAssetCacheService,
+    private readonly logService: LogService,
+    private readonly fileService: FileService,
+    @Inject(forwardRef(() => PdtModelService)) 
+    private readonly pdtModelService: PdtModelService,
+  ) { }
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
   private readonly assetCode = process.env.ASSETS_DEFAULT_CODE;
@@ -299,7 +311,8 @@ export class AssetService {
     }
   }
 
-  async setAssetData(id: string, data: TemplateDescriptionDto, req: Request) {
+  async setAssetData(id: string, data: TemplateDescriptionDto, req: Request) {  
+    const startTime = new Date();
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -324,6 +337,22 @@ export class AssetService {
       let templateData;
 
       if (!assetData.data.length || data.assetId) {
+
+        // check the base and addon storage remanining before creating asset.
+        const arrayLinks: string[] = Object.values(data.properties)
+          .flatMap(value => {
+            if (Array.isArray(value)) {
+              return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
+            } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
+              return [value];
+            }
+            return [];
+          });
+
+        if(arrayLinks.length) {
+          await this.fileService.checkStorage(data.company_ifric_id, arrayLinks, req)
+        }
+
         let result;
 
         if (data.assetId) {
@@ -550,7 +579,7 @@ export class AssetService {
               {
                 owner_company_ifric_id: data.company_ifric_id,
                 manufacturer_ifric_id: data.company_ifric_id,
-                asset_ifric_id:  result.id,
+                asset_ifric_id: result.id,
               },
               {headers: registryHeaders}
             );
@@ -558,7 +587,34 @@ export class AssetService {
               return registryResponse.data;
             }
             await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
+
+            // update the addon storage for uploaded files after asset creation
+            if(arrayLinks.length) {
+              await this.fileService.updateStorageLimit(data.company_ifric_id, arrayLinks, req);
+            }
+
+            // update asset count in model object 
+            await this.pdtModelService.updatePdtAssetCount(result['product_name'].value, 1, "add");
+
+            // add newly created asset in asset cache
+            await this.pdtAssetCacheService.create({ ...result, company_ifric_id: data.company_ifric_id }, req);
           }
+
+          if(data.import_mode !== 'File') {
+            await this.logService.create({
+              company_ifric_id: data.company_ifric_id,
+              user_email: data.user_email,
+              import_mode: data.import_mode,
+              crud_mode: data.crud_mode,
+              started_at: startTime,
+              ended_at: new Date(),
+              total_assets_passed: 1,
+              total_assets_failed: 0,
+              unique_identifier: data.properties["asset_serial_number"],
+              log_details: [`${data.properties["asset_serial_number"]} Product Created Successfully.`]
+            });
+          }
+          
           return {
             id: result.id,
             result: result,
@@ -582,6 +638,20 @@ export class AssetService {
       }
 
     } catch (err) {
+      if(data.import_mode !== 'File') {
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 0,
+          total_assets_failed: 1,
+          unique_identifier: data.properties["asset_serial_number"],
+          log_details: err instanceof HttpException ? [`Error for Product ${data.properties["asset_serial_number"]} Creation - ${err.getResponse()}`] : [`${data.properties["asset_serial_number"]} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+        });
+      }
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
@@ -650,7 +720,8 @@ export class AssetService {
     }
   }
 
-  async updateAssetById(id: string, data) {
+  async updateAssetById(id: string, data, req: Request) {
+    const startTime = new Date();
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -668,6 +739,22 @@ export class AssetService {
         }
       }
       if (flag) {
+
+        // check the base and addon storage remanining before updating asset. 
+        const arrayLinks: string[] | [] = Object.values(data.updatedData)
+        .flatMap(value => {
+          if (Array.isArray(value)) {
+            return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
+          } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
+            return [value];
+          }
+          return [];
+        });
+
+        if(arrayLinks.length) {
+          await this.fileService.checkStorage(data.company_ifric_id, arrayLinks, req)
+        }
+
         let updatedData = {};
         let assetData = await this.getAssetDataById(id);
         Object.keys(data.updatedData).forEach(key => {
@@ -680,9 +767,32 @@ export class AssetService {
         const url = this.scorpioUrl + '/' + id + '/attrs';
         const response = await axios.post(url, updatedData, { headers });
 
+        // update the addon storage for uploaded files
+        if(arrayLinks.length) {
+          await this.fileService.updateStorageLimit(data.company_ifric_id, arrayLinks, req);
+        }
+
+        // update asset cache data after asset update
+        await this.pdtAssetCacheService.update(id, updatedData);
+
         // Update asset in IFRIC Platform
         // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
         // await axios.post(ifricPlatformUrl, updatedData, { headers });
+
+        const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
+        const unique_identifier = assetData[serialNumberKey].value
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 1,
+          total_assets_failed: 0,
+          unique_identifier,
+          log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
+        });
 
         return {
           status: response.status,
@@ -702,7 +812,8 @@ export class AssetService {
     }
   }
 
-  async deleteAssetById(id: string, companyIfricId: string, req: Request) {
+  async deleteAssetById(id: string, company_ifric_id: string, user_email: string, import_mode: string, crud_mode: string, req: Request) {
+    const startTime = new Date();
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -715,6 +826,8 @@ export class AssetService {
       };
 
       const url = this.scorpioUrl + '/' + id;
+      let assetData = await axios.get(`${this.scorpioUrl}/${id}`,  {headers });
+      assetData = assetData.data;
       const response = await axios.delete(url, { headers });
 
       // Delete assetId in company twin mongo
@@ -723,9 +836,27 @@ export class AssetService {
       // Delete assetId in icid service
       await axios.delete(`${this.icidUrl}/asset/${id}`);
 
+      // delete asset from asset cache after successfull deletion
+      await this.pdtAssetCacheService.remove(id);
+
       // Delete asset in IFRIC Platform
       // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id;
       // await axios.delete(ifricPlatformUrl, { headers });
+
+      const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
+      const unique_identifier = assetData[serialNumberKey].value;
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 1,
+        total_assets_failed: 0,
+        unique_identifier,
+        log_details: [`${assetData[serialNumberKey].value} Product Deleted Successfully`]
+      });
 
       return {
         status: response.status,

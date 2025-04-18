@@ -1,0 +1,639 @@
+import { Injectable } from '@nestjs/common';
+import { CreatePdtModelDto, UpdatePdtModelDto } from './dto/pdt-model.dto';
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { MongodbTemplatesService } from '../mongodb-templates/mongodb-templates.service';
+import axios from 'axios';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { PDTModel } from '../schemas/pdt-model.schema';
+import { Request } from 'express';
+import { LogService } from '../log/log.service';
+import { FileService } from '../file/file.service';
+
+@Injectable()
+export class PdtModelService {
+
+  constructor(
+    private readonly mongodbTemplatesService: MongodbTemplatesService,
+    @InjectModel(PDTModel.name)
+    private pdtModel: Model<PDTModel>,
+    private readonly logService: LogService,
+    private readonly fileService: FileService
+  ) {}
+  private readonly ifricUrl = process.env.IFRIC_PLATFORM_BACKEND_URL;
+  private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+
+  async importModels(company_ifric_id: string, req: Request) {
+    try {
+      let templateTypes = [], filteredModel = [];
+      const mongoTemplateIds = await this.mongodbTemplatesService.getTemplates();
+     
+      if(mongoTemplateIds.length) {
+        let templateIds = await Promise.all(
+          mongoTemplateIds.map(async (template) => {
+            try {
+              const response = await this.mongodbTemplatesService.getTemplateById(template.title);
+              if(response.length) {
+                const templateData = JSON.parse(response[0].template_data);
+                if (templateData.properties?.ifx_ready) {
+                  return template.id;
+                }
+              } else {
+                return [];
+              }
+            } catch {
+              return [];
+            }
+            return [];
+          })
+        );
+
+
+        templateTypes = [...templateIds.flat()];
+        
+        const ifricHeaders = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': req.headers['authorization']
+        };
+        const ifricModelResponse = await axios.get(`${this.ifricUrl}/model-object/company-model-object/${company_ifric_id}`, {headers: ifricHeaders});
+        if(ifricModelResponse.data) {
+          filteredModel = ifricModelResponse.data.filter((model: CreatePdtModelDto) => templateTypes.includes(model.type));
+          
+          const bulkOps = filteredModel.map((model: CreatePdtModelDto) => ({
+            updateOne: {
+              filter: {
+                product_name: model.product_name,
+                company_id: model.company_id,
+              },
+              update: {
+                $set: {
+                  type: model.type,
+                  properties: model.properties,
+                  asset_count: model.asset_count,
+                  archived: model.archived,
+                  auto_cert: model.auto_cert
+                },
+              },
+              upsert: true,
+            },
+          }));
+          
+          await this.pdtModel.bulkWrite(bulkOps);
+        }
+      }
+      return {
+        status: 201,
+        message: "models imported successfully"
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async create(data: CreatePdtModelDto, req: Request) {
+    const startTime = new Date();
+    try {
+      const checkModelObject = await this.pdtModel.find({product_name: data.product_name});
+      if(checkModelObject.length > 0){
+        throw new HttpException("model for this product name already exists", HttpStatus.CONFLICT);
+      }
+      
+      // check the model object limit before creating to avoid creation if limit is over
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_id}`, { headers: registryHeaders });
+      
+      if(subscriptionDppAccessResponse.data && !(subscriptionDppAccessResponse.data.asset_series_base_remaining > 0)) {
+        throw new HttpException("Asset series limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
+      }
+
+      // check the base and addon storage remanining before creating model object.
+      const arrayLinks: string[] = Object.values(data.properties)
+      .flatMap(value => {
+        if (Array.isArray(value)) {
+          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
+        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
+          return [value];
+        }
+        return [];
+      });
+
+      if(arrayLinks.length) {
+        await this.fileService.checkStorage(data.company_id, arrayLinks, req);
+      }
+
+      const templateData = await this.mongodbTemplatesService.getTemplateByType(data.type);
+
+      if (!templateData || templateData.length === 0) {
+        throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+      }
+
+      const templateProperties = templateData.properties;
+
+      // add translations values and their translations
+      const modelObjectProperties = {};
+      for (let propertyKey in templateProperties) {
+        if (data.properties[propertyKey]) {
+          if(templateProperties[propertyKey].translation) {
+            if(data.properties[propertyKey] !== null && typeof data.properties[propertyKey] === 'object' && !Array.isArray(data.properties[propertyKey])) {
+              if(propertyKey !== 'product_name') {
+                for (const [key, element] of Object.entries(data.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
+                  if(element.default === true) {
+                    modelObjectProperties[propertyKey] = element.value;
+                    break;
+                  }
+                }
+              }
+              modelObjectProperties[`${propertyKey}_translations`] = data.properties[propertyKey];
+            } else {
+              if(propertyKey !== 'product_name') {
+                modelObjectProperties[propertyKey] = data.properties[propertyKey];
+              }
+              const translationObj = { 
+                english: { value: data.properties[propertyKey], default: true } 
+              }
+              modelObjectProperties[`${propertyKey}_translations`] = translationObj;
+            }
+          } else {
+            modelObjectProperties[propertyKey] = data.properties[propertyKey];
+          }
+        }
+      }
+      
+      data.properties = modelObjectProperties;
+      data.pdt_flag = true;
+
+      const createdModelObject = new this.pdtModel(data);
+      const response = await createdModelObject.save();
+
+      // update the addon storage for uploaded files
+      if(arrayLinks.length) {
+        await this.fileService.updateStorageLimit(data.company_id, arrayLinks, req);
+      }
+
+      // update the asset series base remaining after model object creation.
+      if(subscriptionDppAccessResponse.data) {
+        await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { asset_series_base_remaining: subscriptionDppAccessResponse.data.asset_series_base_remaining - 1 }, { headers: registryHeaders });
+      }
+
+      if(data.import_mode !== 'File') {
+        await this.logService.create({
+          company_ifric_id: data.company_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 1,
+          total_assets_failed: 0,
+          unique_identifier: data.product_name,
+          log_details: [`${data.product_name} Model Created Successfully`]
+        });
+      }
+      return {
+        success: true,
+        status: 201,
+        message: "Model Created Successfully",
+        modelObject: response
+      };
+    } catch (error) {
+      if(data.import_mode !== 'File') {
+        await this.logService.create({
+          company_ifric_id: data.company_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 0,
+          total_assets_failed: 1,
+          unique_identifier: data.product_name,
+          log_details: error instanceof HttpException ? [`Error for Model ${data.product_name} Creation - ${error.getResponse()}`] : [`${data.product_name} - ${error.response?.data?.title || error.response?.data?.message || error.message}`]
+        });
+      }
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async findAll(company_ifric_id: string) {
+    try {
+      return await this.pdtModel.find({company_id: company_ifric_id});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async findOne(id: string) {
+    try {
+      return await this.pdtModel.findById(id);
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async fetchModelByProductName(company_ifric_id: string, product_name: string) {
+    try {
+      return await this.pdtModel.find({company_id: company_ifric_id, product_name});
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async updateModelByProductName( product_name: string, updateData: UpdatePdtModelDto, req: Request ) {
+    const startTime = new Date();
+    try {
+
+      const ifricHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      // check the base and addon storage remanining before updating model object.
+      const arrayLinks: string[] = Object.values(updateData.properties)
+      .flatMap(value => {
+        if (Array.isArray(value)) {
+          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
+        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
+          return [value];
+        }
+        return [];
+      });
+
+      if(arrayLinks.length) {
+        await this.fileService.checkStorage(updateData.company_id, arrayLinks, req);
+      }
+
+      // check whether product name is updated and if updated check it already exist
+      if(updateData.properties.product_name) {
+        let updatedProductName = "";
+        if(typeof updateData.properties.product_name === 'object' && !Array.isArray(updateData.properties.product_name)) {
+          for (const [key, element] of Object.entries(updateData.properties.product_name as Record<string, { default: boolean; value: string }>)) {
+            if(element.default === true) {
+              updatedProductName = element.value;
+              break;
+            }
+          }
+        } else {
+          updatedProductName = updateData.properties.product_name;
+        }
+
+        const checkModelObject = await this.pdtModel.find({product_name: updatedProductName});
+        if(checkModelObject.length > 0 && product_name !== updatedProductName) {
+          throw new HttpException("model object for this product name already exists", HttpStatus.CONFLICT);
+        }
+      }
+      
+      const modelObjectProperties = {};
+      Object.keys(updateData.properties).forEach(propertyKey => {
+        if(propertyKey !== 'product_name' && propertyKey !== '_id' && propertyKey !== 'type' && propertyKey !== 'company_id' && propertyKey !== '__v') {
+          if(updateData.properties[propertyKey] !== null && typeof updateData.properties[propertyKey] === 'object' && !Array.isArray(updateData.properties[propertyKey]) && !propertyKey.includes("translations")) {
+            for (const [key, element] of Object.entries(updateData.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
+              if(element.default === true) {
+                modelObjectProperties[propertyKey] = element.value;
+                break;
+              }
+            }
+          } else {
+            modelObjectProperties[propertyKey] = updateData.properties[propertyKey];
+          }
+        }
+      })
+      
+      updateData.properties = modelObjectProperties;
+      const updatedModelObject = await this.pdtModel.findOneAndUpdate(
+        { product_name },
+        { $set: updateData },
+        { new: true },
+      );
+
+      // update the addon storage for uploaded files
+      if(arrayLinks.length) {
+        await this.fileService.updateStorageLimit(updateData.company_id, arrayLinks, req);
+      }
+
+      if (!updatedModelObject) {
+        throw new HttpException(
+          `ModelObject with product_name ${product_name} not found`,
+          HttpStatus.NOT_FOUND);
+      }
+
+      // check if the product name has changed and if changed update product_name field.
+      if(updatedModelObject.properties.product_name_translations) {
+        type ProductNameValue = { default: boolean; value: string };
+        const updatedProductName = Object.values(updatedModelObject.properties.product_name_translations as Record<string, ProductNameValue>).find((item): item is ProductNameValue => item.default);
+        if(updatedProductName && updatedProductName.value !== product_name) {
+          await this.pdtModel.findByIdAndUpdate(updatedModelObject._id, {product_name: updatedProductName.value}, { new : true });
+        }
+      }
+
+      await this.logService.create({
+        company_ifric_id: updateData.company_id,
+        user_email: updateData.user_email,
+        import_mode: updateData.import_mode,
+        crud_mode: updateData.crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 1,
+        total_assets_failed: 0,
+        unique_identifier: product_name,
+        log_details: [`${product_name} Model Updated Successfully.`]
+      });
+
+      return updatedModelObject;
+    } catch (error) {
+      await this.logService.create({
+        company_ifric_id: updateData.company_id,
+        user_email: updateData.user_email,
+        import_mode: updateData.import_mode,
+        crud_mode: updateData.crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        unique_identifier: product_name,
+        log_details: error instanceof HttpException ? [`Error for Update Model ${product_name} - ${error.getResponse()}`] : [`Error for Update Model ${product_name} - ${error.response?.data?.title || error.response?.data?.message || error.message}`]
+      });
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updatePdtAssetCount(product_name: string, count: number, type: string) {
+    try {
+      const modelObjectData = await this.pdtModel.find({ product_name });
+      if(modelObjectData.length) {
+        await this.pdtModel.findOneAndUpdate(
+          { product_name },
+          { $inc: { pdt_count: count * (type === 'add' ? 1 : -1) } }, // Atomic increment
+          { new: true },
+        );
+      }
+      return {
+        status: 204,
+        message: "model pdt count updated successfuly"
+      }
+    } catch(error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async archive(product_name: string, company_ifric_id: string, user_email: string) {
+    const startTime = new Date();
+    try {
+      await this.pdtModel.updateOne(
+        { product_name, company_id: company_ifric_id },
+        { archived: true },
+        { new: true } 
+      );
+
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode: "MO",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 1,
+        total_assets_failed: 0,
+        unique_identifier: product_name,
+        log_details: [`${product_name} Model Deleted Successfully.`]
+      });
+
+      return {
+        status: 204,
+        message: "Model deleted successfuly"
+      }
+    } catch(err) {
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode: "MO",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        unique_identifier: product_name,
+        log_details: err instanceof HttpException ? [`Error for Delete Model ${product_name} - ${err.getResponse()}`] : [`Error for Delete Model ${product_name} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+      });
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async unArchive(product_name: string, company_ifric_id: string) {
+    try {
+      return await this.pdtModel.updateOne(
+        { product_name, company_id: company_ifric_id },
+        { archived: false },
+        { new: true } 
+      );
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+  
+  async archiveSelectedModels(modelObjectIds: string[], company_ifric_id: string, user_email: string) {
+    try {
+      const startTime = new Date();
+      await this.pdtModel.updateMany({ _id: { $in: modelObjectIds }, company_id: company_ifric_id }, {archived: true}, {new: true});
+      await this.logService.create({
+        company_ifric_id: company_ifric_id,
+        user_email: user_email,
+        import_mode: "Single",
+        crud_mode: "delete",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: modelObjectIds.length,
+        total_assets_failed: 0,
+        unique_identifier: "bulk models",
+        log_details: [`${modelObjectIds.length} Models Deleted Successfully.`]
+      });
+      return { status: 204, message: "Selected Models deleted successfully"};
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async setAutoCertModel(company_ifric_id: string, product_name: string) {
+    try {
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: true}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async unSetAutoCertModel(company_ifric_id: string, product_name: string) {
+    try {
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: false}, {new: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async deleteModel(product_name: string, company_ifric_id: string, user_email: string, import_mode: string, crud_mode: string) {
+    const startTime = new Date();
+    const modelObjectData = await this.pdtModel.find({company_id: company_ifric_id, product_name});
+    try {
+      const response = await this.pdtModel.deleteOne({company_id: company_ifric_id, product_name });
+      if(modelObjectData.length && response.deletedCount)
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 1,
+        total_assets_failed: 0,
+        unique_identifier: product_name,
+        log_details: [`${product_name} Model Deleted Permanently.`]
+      });
+      return response;
+    } catch(error) {
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        unique_identifier: product_name,
+        log_details: error instanceof HttpException ? [`Error for Delete Model ${modelObjectData[0].product_name} - ${error.getResponse()}`] : [`${modelObjectData[0].product_name} - ${error.response?.data?.title || error.response?.data?.message || error.message}`]
+      });
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async deleteModels(data: Record<string, any>[], company_ifric_id: string, user_email: string, import_mode: string, crud_mode: string) {
+    const startTime = new Date();
+    let logDetails: string[] = [], successCount = 0, failureCount = 0;
+    try {
+      for(let i = 0; i < data.length; i++) {
+        const modelObjectData = await this.pdtModel.findById(data[i]._id);
+        if(modelObjectData) {
+          try {
+            await this.pdtModel.deleteOne({_id: data[i]._id});
+            successCount++;
+          } catch(err) {
+            if (err instanceof HttpException) {
+              const response = err.getResponse();
+              logDetails.push(`Error for Delete Model ${modelObjectData.product_name} - ${response}`);
+            } else if(err.response) {
+              logDetails.push(`Error for Delete Model ${modelObjectData.product_name} - ${err.response.data.title || err.response.data.message}`);
+            } else {
+              logDetails.push(`Error for Delete Model ${modelObjectData.product_name} - ${err.message || err.response.data.message}`);
+            }
+            failureCount++;
+          }
+        }
+      }
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: successCount,
+        total_assets_failed: failureCount,
+        unique_identifier: "bulk models",
+        log_details: failureCount > 0 ? [`${successCount} Models Deleted Permanently. ${failureCount} Models Permanent Deletion Failed.`, ...logDetails] : [`${successCount} Models Deleted Permanently.`]
+      });
+      return {
+        acknowledged: true
+      }
+    } catch(error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+}
