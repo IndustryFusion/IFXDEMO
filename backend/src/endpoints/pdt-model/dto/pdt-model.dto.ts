@@ -11,6 +11,7 @@ export class CreatePdtModelDto {
     user_email?: string;
     import_mode?: string;
     crud_mode?: string;
+    meta_data?: Record<string,any>
 }
 
 export class UpdatePdtModelDto {
@@ -26,4 +27,5 @@ export class UpdatePdtModelDto {
     user_email?: string;
     import_mode?: string;
     crud_mode?: string;
+    meta_data?: Record<string,any>
 }

@@ -15,6 +15,7 @@ import { AuthGuard } from '../auth/auth.guard';
 export class PdtModelController {
   constructor(private readonly pdtModelService: PdtModelService) {}
 
+  @UseGuards(AuthGuard)
   @Post('import-model/:company_ifric_id')
   importModels(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.pdtModelService.importModels(company_ifric_id, req);
