@@ -1,0 +1,142 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, Query } from '@nestjs/common';
+import { PdtModelService } from './pdt-model.service';
+import { CreatePdtModelDto, UpdatePdtModelDto } from './dto/pdt-model.dto';
+import { Request } from 'express';
+import { 
+  ApiTags, 
+  ApiOperation, 
+  ApiBody, 
+  ApiParam,
+  ApiBearerAuth 
+} from '@nestjs/swagger';
+import { AuthGuard } from '../auth/auth.guard';
+
+@Controller('pdt-model')
+export class PdtModelController {
+  constructor(private readonly pdtModelService: PdtModelService) {}
+
+  @Post('import-model/:company_ifric_id')
+  importModels(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    return this.pdtModelService.importModels(company_ifric_id, req);
+  }
+
+  @Post()
+  create(@Body() data: CreatePdtModelDto, @Req() req: Request) {
+    return this.pdtModelService.create(data, req);
+  }
+
+  @Get(':company_ifric_id')
+  findAll(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.pdtModelService.findAll(company_ifric_id);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.pdtModelService.findOne(id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('/update-by-product-name/:product_name')
+  @ApiOperation({ summary: 'Update model object by product name' })
+  @ApiParam({ name: 'product_name', description: 'Product name to update' })
+  @ApiBody({ 
+    description: 'Update data', 
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'updated-product' },
+        properties: { 
+          type: 'object', 
+          example: { 
+            name: 'Updated Product', 
+            description: 'An updated product description' 
+          }
+        }
+      }
+    }
+  })
+  async updateByProductName(
+    @Param('product_name') product_name: string,
+    @Body() updateData: Partial<UpdatePdtModelDto>,
+    @Req() req: Request
+  ) {
+    return this.pdtModelService.updateModelByProductName(product_name, updateData, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('archive/:company_ifric_id/:product_name')
+  archive(@Param('company_ifric_id') company_ifric_id: string, @Param('product_name') product_name: string, @Body() data: {user_email: string}) {
+    return this.pdtModelService.archive(product_name, company_ifric_id, data.user_email);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('unarchive')
+  unArchive(@Body() data: { product_name: string, company_ifric_id: string}) {
+    return this.pdtModelService.unArchive(data.product_name, data.company_ifric_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('archive-selected-models/:company_ifric_id')
+  archiveSelectedAssets(@Param('company_ifric_id') company_ifric_id: string, @Body() data: string[], @Query('user_email') user_email: string) {
+    return this.pdtModelService.archiveSelectedModels(data, company_ifric_id, user_email);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('set-auto-cert-model')
+  @ApiOperation({ summary: 'Set Auto Cert to true for model' })
+  @ApiBody({ 
+    description: 'Update data', 
+    schema: {
+      type: 'object',
+      properties: {
+        product_name: { type: 'string', example: 'product123' },
+        company_ifric_id: { type: 'string', example: '12321' },
+      }
+    }
+  })
+  setAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string}) {
+    return this.pdtModelService.setAutoCertModel(data.company_ifric_id, data.product_name);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('unset-auto-cert-model')
+  @ApiOperation({ summary: 'Set Auto Cert to false for model' })
+  @ApiBody({ 
+    description: 'Update data', 
+    schema: {
+      type: 'object',
+      properties: {
+        product_name: { type: 'string', example: 'product123' },
+        company_ifric_id: { type: 'string', example: '12321' },
+      }
+    }
+  })
+  unSetAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string}) {
+    return this.pdtModelService.unSetAutoCertModel(data.company_ifric_id, data.product_name);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('delete-selected-models')
+  @ApiOperation({ summary: 'Delete multiple model objects' })
+  @ApiBody({ 
+    description: 'Array of model objects to delete', 
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        example: { id: 'model-id-1' }
+      }
+    }
+  })
+  async deleteModels(@Body() data: Record<string, any>[], @Query('company_ifric_id') company_ifric_id: string, @Query('user_email') user_email: string, @Query('import_mode') import_mode: string, @Query('crud_mode') crud_mode: string) {
+    return this.pdtModelService.deleteModels(data, company_ifric_id, user_email, import_mode, crud_mode);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete(':product_name')
+  @ApiOperation({ summary: 'Delete a single model object' })
+  @ApiParam({ name: 'product_name', description: 'Model object ID to delete' })
+  async deleteModel(@Param('product_name') product_name: string, @Query('company_ifric_id') company_ifric_id: string, @Query('user_email') user_email: string, @Query('import_mode') import_mode: string, @Query('crud_mode') crud_mode: string) {
+    return this.pdtModelService.deleteModel(product_name, company_ifric_id, user_email, import_mode, crud_mode);
+  }
+}

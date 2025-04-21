@@ -170,9 +170,9 @@ export class AssetController {
       },
     },
   })  
-  async updateAssetById(@Param('id') id: string, @Body() data) {
+  async updateAssetById(@Param('id') id: string, @Body() data, @Req() req: Request) {
     try {
-      const response = await this.assetService.updateAssetById(id, data);
+      const response = await this.assetService.updateAssetById(id, data, req);
       if(response['status'] == 200 || response['status'] == 204) {
         return {
           success: true,
@@ -189,9 +189,9 @@ export class AssetController {
 
   @UseGuards(AuthGuard)
   @Delete(':id')
-  async deleteAssetById(@Param('id') id: string, @Body('companyIfricId') companyIfricId: string, @Req() req: Request) {
+  async deleteAssetById(@Param('id') id: string, @Query('company_ifric_id') company_ifric_id: string, @Query('user_email') user_email: string, @Query('import_mode') import_mode: string, @Query('crud_mode') crud_mode: string, @Req() req: Request) {
     try {
-      const response = await this.assetService.deleteAssetById(id, companyIfricId, req);
+      const response = await this.assetService.deleteAssetById(id, company_ifric_id, user_email, import_mode, crud_mode, req);
       if(response['status'] == 200 || response['status'] == 204) {
         return {
           success: true,

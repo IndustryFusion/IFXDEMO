@@ -18,10 +18,14 @@ import { Injectable, OnModuleInit, NotFoundException } from '@nestjs/common';
 import { S3 } from 'aws-sdk';
 import { extname } from 'path';
 import { HttpException, HttpStatus } from '@nestjs/common';
+import axios from 'axios';
+import { Request } from 'express';
 
 @Injectable()
 export class FileService implements OnModuleInit{
   private s3:S3;
+  private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+
   onModuleInit() {
     this.initializeS3Client();
   }
@@ -32,6 +36,11 @@ export class FileService implements OnModuleInit{
       secretAccessKey: process.env.S3_SECRET_KEY,
       endpoint: process.env.S3_URL,
     });
+  }
+
+  convertBytesToGB(bytes: number) {
+    const bytesInGB = 1024 * 1024 * 1024; 
+    return bytes / bytesInGB;
   }
 
     async fileUpload(file, folderName: string): Promise<any> {
@@ -71,4 +80,89 @@ export class FileService implements OnModuleInit{
           }
         }
     }
+
+  async updateStorageLimit(company_ifric_id: string, data: string[], req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const bucketName = process.env.S3_BUCKET;
+
+      const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${company_ifric_id}`, { headers: registryHeaders });
+      if(subscriptionDppAccessResponse.data) {
+        const totalSize = (
+          await Promise.all(
+          data.map(async (link) => {
+            try {
+              const fileData = await this.s3.headObject({ Bucket: bucketName, Key: link.split('/').pop() }).promise();
+              return fileData.ContentLength ? this.convertBytesToGB(fileData.ContentLength) : 0;
+            } catch(err) {
+              return 0;
+            }
+          })
+        )).reduce((acc, size) => acc + size, 0);
+        
+        if(subscriptionDppAccessResponse.data.dpp_base_storage_remaining > 0 && subscriptionDppAccessResponse.data.dpp_base_storage_remaining >= totalSize) {
+          await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { $inc: {dpp_base_storage_remaining: - parseFloat(totalSize.toFixed(4)) }}, { headers: registryHeaders });
+          return { status: 204, message: "base storage updated successfully" };
+        } else if(subscriptionDppAccessResponse.data.storage_addon && subscriptionDppAccessResponse.data.addon_storage_limit > 0 && subscriptionDppAccessResponse.data.addon_storage_remaining > 0 && subscriptionDppAccessResponse.data.addon_storage_remaining >= totalSize) {
+          await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { $inc: {addon_storage_remaining: - parseFloat(totalSize.toFixed(4)) }}, { headers: registryHeaders });
+          return { status: 204, message: "addon storage updated successfully" };
+        } else {
+          throw new HttpException("Storage limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
+        }
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async checkStorage(company_ifric_id: string, data: string[], req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const bucketName = process.env.S3_BUCKET;
+      const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${company_ifric_id}`, { headers: registryHeaders });
+      if(subscriptionDppAccessResponse.data) {
+        const totalSize = (
+          await Promise.all(
+          data.map(async (link) => {
+            try {
+              const fileData = await this.s3.headObject({ Bucket: bucketName, Key: link.split('/').pop() }).promise();
+              return fileData.ContentLength ? this.convertBytesToGB(fileData.ContentLength) : 0;
+            } catch(err) {
+              return 0;
+            }
+          })
+        )).reduce((acc, size) => acc + size, 0);
+        
+        if(subscriptionDppAccessResponse.data.dpp_base_storage_remaining > 0 && subscriptionDppAccessResponse.data.dpp_base_storage_remaining >= totalSize) {
+          return true;
+        } else if(subscriptionDppAccessResponse.data.storage_addon && subscriptionDppAccessResponse.data.addon_storage_limit > 0 && subscriptionDppAccessResponse.data.addon_storage_remaining > 0 && subscriptionDppAccessResponse.data.addon_storage_remaining >= totalSize) {
+          return true;
+        } else {
+          throw new HttpException("Storage limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
+        }
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
 }
