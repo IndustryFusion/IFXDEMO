@@ -54,6 +54,9 @@ import { PdtAssetCacheController } from './endpoints/pdt-asset-cache/pdt-asset-c
 import { PdtAssetCacheService } from './endpoints/pdt-asset-cache/pdt-asset-cache.service';
 import { PdtAssetCache, PdtAssetCacheSchema } from './endpoints/schemas/pdt-asset-cache.schema';
 import { LogSchema, Log } from './endpoints/schemas/log.schema';
+import { ModelDraft, ModelDraftSchema } from './endpoints/schemas/model-draft.schema';
+import { ModelDraftController } from './endpoints/model-draft/model-draft.controller';
+import { ModelDraftService } from './endpoints/model-draft/model-draft.service';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -69,6 +72,7 @@ const mongoURI = process.env.MONGO_URL;
       { name: PDTModel.name, schema: PDTModelSchema },
       { name: PdtAssetCache.name, schema: PdtAssetCacheSchema },
       { name: Log.name, schema: LogSchema },
+      { name: ModelDraft.name, schema: ModelDraftSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -89,7 +93,8 @@ const mongoURI = process.env.MONGO_URL;
     AssetDraftController,
     PdtModelController,
     LogController,
-    PdtAssetCacheController
+    PdtAssetCacheController,
+    ModelDraftController
   ],
   providers: [
     AppService,
@@ -105,7 +110,8 @@ const mongoURI = process.env.MONGO_URL;
     AssetDraftService,
     PdtModelService,
     LogService,
-    PdtAssetCacheService
+    PdtAssetCacheService,
+    ModelDraftService
   ],
 })
 export class AppModule {}

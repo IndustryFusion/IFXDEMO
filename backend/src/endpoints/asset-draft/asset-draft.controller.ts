@@ -1,7 +1,7 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { AssetDraftService } from './asset-draft.service';
 import { CreateAssetDraftDto } from './dto/asset-draft.dto';
-import { ApiBody } from '@nestjs/swagger';
 
 @Controller('asset-draft')
 export class AssetDraftController {
@@ -24,7 +24,7 @@ export class AssetDraftController {
         draft_name: { type: 'string', example: 'Draft Name' },
       },
     },
-  })  
+  })
   create(@Body() data: CreateAssetDraftDto) {
     return this.assetDraftService.create(data);
   }
@@ -61,7 +61,7 @@ export class AssetDraftController {
         draft_name: { type: 'string', example: 'Updated Draft Name' },
       },
     },
-  })  
+  })
   updateById(@Param('id') id: string, @Body() data: CreateAssetDraftDto) {
     return this.assetDraftService.updateById(id, data);
   }
@@ -83,7 +83,7 @@ export class AssetDraftController {
         draft_name: { type: 'string', example: 'Another Draft Name' },
       },
     },
-  })  
+  })
   updateByName(@Param('draft_name') draft_name: string, @Body() data: CreateAssetDraftDto) {
     return this.assetDraftService.updateByName(draft_name, data);
   }
@@ -93,8 +93,24 @@ export class AssetDraftController {
     return this.assetDraftService.deleteById(id);
   }
 
-  @Delete('delete-draft-by-name/:draft_name')
-  deleteByName(@Param('draft_name') draft_name: string) {
-    return this.assetDraftService.deleteByName(draft_name);
+  @Delete('delete-draft-by-name/:company_ifric_id/:draft_name')
+  deleteByName(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
+    return this.assetDraftService.deleteByName(company_ifric_id, draft_name);
+  }
+
+  @Delete('delete-selected-asset-draft')
+  @ApiOperation({ summary: 'Delete multiple asset drafts' })
+  @ApiBody({ 
+    description: 'Array of asset drafts to delete', 
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        example: { id: 'model-id-1' }
+      }
+    }
+  })
+  async deleteModels(@Body() data: Record<string, any>[]) {
+    return this.assetDraftService.deleteAssetDrafts(data);
   }
 }
