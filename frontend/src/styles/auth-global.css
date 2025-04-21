@@ -403,7 +403,10 @@
   }
   
   .auth_form_footer {
-    margin: 0px;
+    background-color: var(--auth-grey-box);
+    border-radius: 6px;
+    padding: 24px 16px;
+    margin: 6px;
   }
   
   .auth_safety_text {
@@ -411,9 +414,9 @@
     align-items: flex-start;
     gap: 16px;
     border: 1px solid var(--auth-divider-grey);
-    border-radius: 8px;
+    border-radius: 6px;
     max-width: 480px;
-    margin: 24px 36px;
+    margin-top: 24px;
     padding: 16px;
     font-size: 14px;
     line-height: 18px;
@@ -453,10 +456,6 @@
   
     .auth_form_padding {
       padding: 36px 24px 24px;
-    }
-    .auth_safety_text{
-      margin: 24px;
-      gap: 12px;
     }
   
     .auth_section {
