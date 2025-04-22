@@ -19,7 +19,8 @@ import authReducer from "./auth/authSlice";
 import templatesReducer from './templates/templatesSlice';
 import assetsSliceReducer from "./asset/assetsSlice";
 import issueTicketsReducer from "./issue-tickets/issueTicketsSlice";
-import customerInvoicesReducer from "./billing-zoho/getCustomerData"
+import customerInvoicesReducer from "./billing-zoho/getCustomerData";
+import assetSeriesReducer from "./asset-series/assetSeriesSlice";
 
 export const store = configureStore({
     reducer: {
@@ -28,6 +29,7 @@ export const store = configureStore({
         assetsSlice:assetsSliceReducer,
         issueTickets: issueTicketsReducer,
         customerInvoices: customerInvoicesReducer,
+        assetSeries: assetSeriesReducer,
     }
 });
 

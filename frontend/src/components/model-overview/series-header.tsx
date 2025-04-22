@@ -1,0 +1,220 @@
+import { useRouter } from "next/router";
+import { Button } from "primereact/button";
+import { Dropdown } from "primereact/dropdown";
+import "@/styles/asset-overview/overview-header.css"
+import { TabPanel, TabView } from "primereact/tabview";
+import React, { useEffect, useRef, useState } from "react";
+import axios from "axios";
+import { showToast } from "@/utility/toast";
+import { getAccessGroup } from "@/utility/indexed-db";
+import { getSubDppAccessByIfricId } from "@/utility/auth";
+import { Toast } from "primereact/toast";
+import { useTranslation } from "next-i18next";
+import { customDataTableTemplate } from "@/utility/restriction";
+
+const SeriesHeader: React.FC<any> = (
+  { assetSeriesCount, 
+    activeTab,
+    setActiveTab,
+    accessgroupIndexDb,
+    onImportOptionSelect
+  }) => {
+  const router = useRouter();
+  const toast = useRef<Toast>(null);
+  const tooltipContent = "You don't have access";
+  const { t } = useTranslation(["overview", "placeholder", "series"]);
+  const dropdownRef = useRef(null);
+  const createBtnRef = useRef(null);
+
+  const assetOptions = [
+    { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
+    { label: t("overview:create_item_2"), value: "batch", image: "/menu-model/batch.svg", hasPermission: accessgroupIndexDb?.create },
+    { label: t("overview:create_item_3"), value: "model", image: "/menu-model/product-model.svg", hasPermission: accessgroupIndexDb?.create }
+  ];
+
+  const importOptions=[
+    { label: t("overview:action_item_1"), value: "FILE" , image:"/menu-model/file-import.svg"},
+    { label: t("overview:action_item_2"), value: "SCANNER", image:"/menu-model/scanner-import.svg"},
+    { label: t("overview:action_item_3"), value: "ERP",image:"/menu-model/erp-import.svg" }
+  ];
+
+  const optionTemplate = (option: any) => {
+    return customDataTableTemplate(option, handleAssetOptionSelect);
+  };
+
+  const actionsTemplate = (option: any) => {
+    const isDisabled = option.value === "SCANNER";
+    return (
+      <div
+        className={`custom-dropdown-item flex align-items-center ${isDisabled ? "disabled-option" : ""}`}
+        style={{ opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? "none" : "auto" }}
+      >
+        <img src={option.image} alt={option.label} className="dropdown-icon" />
+        <span className="action-items-text">{option.label}</span>
+      </div>
+    );
+  };
+
+  const handleAssetOptionSelect = (e: { value: any }) => {
+    const selectedValue = e.value?.value || e.value;
+    if (selectedValue === "single") {
+      router.push("/asset/create/create-asset");
+    } else if (selectedValue === "batch") {
+      router.push("/asset/create/create-batch-assets");
+    } else if(selectedValue === "model"){
+      router.push("model-object/create");
+    }
+  };
+
+  const tabNames = ["Active", "Draft", "Archive"];
+  const handleTabChange = (e) => {
+    const newTab = tabNames[e.index] || "Active";
+    setActiveTab(newTab);
+    localStorage.setItem('activeTab', newTab);
+  };
+
+  useEffect(() => {
+    try{
+      const checkSubDppAccess = async () => {
+        const data = await getAccessGroup();
+        if (data) { 
+          const company_ifric_id = data.company_ifric_id
+          const result = await getSubDppAccessByIfricId(company_ifric_id);
+          if (result && result.data.asset_series_base_remaining == 0) {
+           // setIsSubmitDisabled(true);
+          }
+        };
+      };
+
+      checkSubDppAccess();
+    }
+    catch(error: any) {
+      if (axios.isAxiosError(error)) {
+        showToast(toast, 'error', 'Error', error.response?.data.message);
+      } else {
+        showToast(toast, 'error', 'Error', error.message || 'Error fetching subscription access');
+      }
+    }
+  }, []);
+
+  const tabTranslations: Record<string, string> = {
+    Active: "series:second_head_text",
+    Draft: "overview:drafts",
+    Archive: "overview:archives", 
+    };
+
+  return (
+    <>
+    <Toast ref={toast} />
+      <div className="asset-header">
+        <div className="flex justify-content-between">
+          <div className="flex">
+            <p className="total-assets-text">
+              <span className="asset-count mr-1">{assetSeriesCount}</span>
+              <span className="asset-text">{t(tabTranslations[activeTab])}</span>
+            </p>
+            <div>
+              <TabView
+                className="asset-tabs"
+                activeIndex={tabNames.indexOf(activeTab)}
+                onTabChange={handleTabChange}
+              >
+                <TabPanel header={t("overview:active")}></TabPanel>
+                <TabPanel header={t("overview:drafts")}></TabPanel>
+                <TabPanel header={t("overview:archived")}></TabPanel>
+              </TabView>
+            </div>
+          </div>
+          <div className="quick_actions_button_group flex justify-content-center align-items-center gap-2">
+          {/* <div 
+          className={` global-button product-create-btn
+           ${ !accessgroupIndexDb?.create ? "disabled-dropdown" : "" }`}
+           onClick={() => createBtnRef?.current?.show()}
+          >
+              <Dropdown
+                value={null}
+                optionLabel="label"
+                placeholder={t("overview:create")}
+                options={assetOptions}
+                className="custom-dropdown"
+                onChange={handleAssetOptionSelect}
+                disabled={!accessgroupIndexDb?.create}
+                appendTo="self"
+                panelClassName="global_dropdown_panel create_dropdown"
+                itemTemplate={optionTemplate} 
+                ref={createBtnRef}
+              />
+              <img
+                src="/add_asset_icon.svg"
+                width="20"
+                height="20"
+                alt="plus icon"
+                className="add-asset-icon"
+              />
+            </div>
+            <div   
+             className="global-button is-grey action-dropdown "
+             onClick={() => dropdownRef?.current?.show()} 
+             >
+              <Dropdown
+              appendTo="self"
+               ref={dropdownRef} 
+                optionLabel="label"
+                placeholder={t("overview:action")}
+                options={importOptions}
+                className="import-dropdown button_small"
+                onChange={(e) => onImportOptionSelect(e.value)}
+                itemTemplate={actionsTemplate}
+                panelClassName="global_dropdown_panel series_action_dropdown_panel"
+               disabled={!accessgroupIndexDb?.create }
+               tooltip={ !accessgroupIndexDb?.create && tooltipContent ? t("series:model_count_reach") : undefined }
+               style={{ backgroundColor: "transparent"}}
+                tooltipOptions={{ position: "bottom", showOnDisabled: true }}
+              />
+              <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
+            </div> */}
+            <div 
+          className="global-button dropdown"
+          >
+              <Dropdown
+                value={null}
+                optionLabel="label"
+                placeholder={t("overview:create")}
+                options={assetOptions}
+                className="custom-dropdown"
+                onChange={handleAssetOptionSelect}
+                panelClassName="global_dropdown_panel"
+                itemTemplate={optionTemplate} 
+                ref={createBtnRef}
+              />
+              <img
+                src="/add_asset_icon.svg"
+                width="20"
+                height="20"
+                alt="plus icon"
+                className="add-asset-icon"
+              />
+            </div>
+            <div   
+             className="global-button dropdown is-grey"
+             >
+              <Dropdown
+                optionLabel="label"
+                placeholder={t("overview:action")}
+                options={importOptions}
+                className="import-dropdown button_small m-0 p-0"
+                onChange={(e) => onImportOptionSelect(e.value)}
+                itemTemplate={actionsTemplate}
+                panelClassName="global_dropdown_panel"
+                style={{ backgroundColor: "transparent"}}
+              />
+              <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default SeriesHeader;

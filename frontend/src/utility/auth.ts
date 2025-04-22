@@ -22,6 +22,7 @@ import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
+const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
 
 export const fetchUserDetailsForRecoverPassword = async(email: string) => {
     try {
@@ -395,3 +396,23 @@ export const addCompanyProductByCompanyIfricId = async (data:any, jwt: string) =
         throw error; 
     }
 };
+
+export const getSubDppAccessByIfricId = async (company_ifric_id: string) => {
+    try {
+        const response = await api.get(
+          `${REGISTRY_API_URL}/auth/get-subscription-dpp-access-by-company-ifric-id/${company_ifric_id}`,
+          {
+            headers: {
+                "Content-Type": "application/json",
+            }
+          }
+        );
+        return response
+      } catch (error: any) {
+          if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+              updatePopupVisible(true); 
+          } else {
+              throw error;
+          }
+      }
+  };

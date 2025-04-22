@@ -109,6 +109,8 @@ export async function storeAccessGroup(loginData: LoginData) : Promise<void> {
     }
 }
 export async function getAccessGroup(): Promise<AccessGroupData> {
+    console.log("is coming here in getaccessgroup");
+    
     try {
         const db = await openDatabase();
         await ensureObjectStore(db, "accessGroupStore");

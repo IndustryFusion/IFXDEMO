@@ -1,5 +1,21 @@
+@font-face {
+  font-family: 'League Spartan';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/leaguespartan/v11/kJEqBuEW6A0lliaV_m88ja5TwvZwLZk.woff2) format('woff2');
+}
 
-@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+
+:root{
+  --fusion-blue: #3874C9;
+  --black: #2b2b2b;
+  --grey-box: #F3F3F5;
+  --red: #A73737;
+  --white: #ffffff;
+  --fusion-yellow: #FCA82B;
+  --dividers: #E6E6E6;
+}
 
 .footer-container {
   text-align: center;
@@ -13,16 +29,360 @@
   padding: 16px 0;
   z-index: 1000;
 }
-.footer-container p{
+.footer-container p {
   margin: 0;
 }
-body{
+body {
   font-family: "League Spartan", sans-serif;
 }
 
-.error_message{
+/* styles for auth pages error message */
+.error_message {
   display: block;
   font-size: 13px;
-  margin: 5px 0 0 5px;
-  color: red;
+  margin: 5px 0px 0px 5px;
+  color: #A73737;
+}
+
+body {
+  zoom: 1;
+}
+
+/* @media (max-width: 1440px) {
+  body {
+    zoom: 0.9; Scale down for smaller screens
+  }
+} */
+
+/* @media (max-width: 768px) {
+  body {
+    zoom: 0.8;
+  }
+} */
+
+/* @media (max-width: 480px) {
+    body {
+      zoom: 0.7;
+    }
+} */
+
+/* @media (max-width: 1536px) and (max-height: 1024px) {   body {     zoom: 0.8; } }
+
+@media (max-width: 1440px) and (max-height: 932px) {   body {     zoom: 0.9; } }
+
+@media (max-width: 2880px) and (max-height: 1864px) {   body {     zoom: 0.9; } } */
+
+
+/* Utility classes, please reuse this wherever necessary */
+/* button styling with or without icon */
+/* black button */
+.global-button {
+  padding: 8px 14px;
+  margin: 0px;
+  background-color: var(--black);
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  /* box-shadow: rgba(0, 0, 0, 0.25); */
+  border: none;
+  border-radius: 8px !important;
+  transition: all 100ms ease;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--black);
+  text-decoration: none;
+}
+
+.global-button:focus-visible {
+  outline: 2px solid var(--fusion-blue);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.global-button:focus{
+  box-shadow: none !important;
+}
+
+.global-button:is(:hover) {
+  box-shadow: 1px 2px 8px 0px rgba(67, 71, 78, 0.15), inset 0px 2px 2px 0px rgba(255, 255, 255, 0.25);
+}
+
+.global-button:disabled {
+  opacity: 0.5;
+}
+
+/* large button. can also be used in combinations like "global-button is-blue is-large" to get a large blue button  */
+.global-button.is-large {
+  padding: 12px 60px;
+  font-size: 18px;
+}
+
+/* button link */
+.global-button.is-link {
+  padding: 0px;
+  color: var(--fusion-blue);
+  background-color: transparent;
+  border: none;
+}
+.global-button.is-link img{
+  margin-bottom: 2px;
+}
+
+.global-button.is-link:hover {
+  filter: none;
+  box-shadow: none !important;
+  text-decoration: underline;
+}
+
+/* blue button */
+.global-button.is-blue {
+  background-color: var(--fusion-blue);
+  border: 1px solid var(--fusion-blue);
+}
+
+/* red button */
+
+.global-button.is-red {
+  background-color: var(--red);
+  border: 1px solid var(--red);
+}
+
+/* grey button */
+.global-button.is-grey {
+  background-color: var(--grey-box);
+  color: var(--black);
+  border: 1px solid #E6E6E6;
+}
+
+.global-button.is-grey:is(:hover) {
+  background-color: #E6E6E6;
+  box-shadow: 1px 2px 8px 0px rgba(67, 71, 78, 0.033), inset 0px 2px 2px 0px rgba(255, 255, 255, 0.25) ;
+}
+.global-button.p-button{
+  box-shadow: none;
+}
+.global-button.p-button:hover{
+  box-shadow: 1px 2px 8px 0px rgba(67, 71, 78, 0.15), inset 0px 2px 2px 0px rgba(255, 255, 255, 0.25);
+}
+.global-button.is-grey.p-button:hover{
+  box-shadow: 1px 2px 8px 0px rgba(67, 71, 78, 0.033), inset 0px 2px 2px 0px rgba(255, 255, 255, 0.25) ;
+}
+
+/* button loading state */
+.global-button.is-loading :is(svg, img){
+  display: none;
+}
+.global-button.is-loading::before{
+  content: "";
+  width: 16px;
+  height: 16px;
+  background-image: url('/button_icons/loading_circle_white.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  animation: button_loading_circle 0.8s infinite linear;
+}
+.global-button.is-grey.is-loading::before{
+  background-image: url('/button_icons/loading_circle_black.svg');
+}
+
+@keyframes button_loading_circle {
+  to{
+    transform: rotate(360deg);
+  }
+}
+
+/* dropdown styles */
+.global-button.action-dropdown{
+  padding: 11.5px 14px;
+  position: relative;
+}
+
+.global-button.dropdown{
+  padding: 0px;
+  position: relative;
+}
+
+.global-button.dropdown:has(.p-dropdown.p-disabled){
+  opacity: 0.5;
+}
+
+.global-button.dropdown img{
+position: absolute;
+left: 10px;
+pointer-events: none;
+user-select: none;
+}
+
+.global-button.dropdown .p-dropdown.p-component.p-inputwrapper{
+  background: transparent;
+  color: inherit;
+}
+.global-button.dropdown .p-dropdown .p-dropdown-label{
+  padding: 9px 14px 9px 35px !important;
+  color: inherit;
+}
+
+.global-button.dropdown:has(img:last-child ) .p-dropdown .p-dropdown-label {
+  padding: 9px 35px 9px 14px !important;
+}
+
+.global-button.dropdown:has(img:last-child) img {
+  right: 10px;
+  left: auto;
+}
+
+.global_dropdown_panel{
+  border-radius: 8px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25) !important;
+  border: none;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.global_dropdown_panel .p-dropdown-items {
+  padding: 9px;
+}
+
+.global_dropdown_panel .p-dropdown-items .p-dropdown-item {
+  padding: 8px 10px;
+  font-size: 16px;
+  color: #2b2b2b;
+  background-color: white;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.global_dropdown_panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  color: var(--Fusion-blue, #3874C9);
+  background-color: #F3F3F5;
+  margin: 0px;
+  margin-bottom: 6px;
+}
+
+.global_dropdown_panel .p-dropdown-items .p-dropdown-item.p-focus {
+  background-color: #F3F3F5;
+}
+.global_dropdown_panel .p-dropdown-items .p-dropdown-item:last-child{
+  margin-bottom: 0px;
+}
+
+/* tooltip styles */
+.p-tooltip{
+  z-index: 9999 !important;
+}
+
+/* message styles */
+
+.global-message {
+  padding: 13px 18px 10px;
+  color: var(--fusion-blue);
+  background-color: rgba(56, 116, 201, 0.25);
+  border-radius: 8px;
+  font-size: 16px !important;
+  line-height: 18px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.global-message.is-warn{
+  background-color: rgba(252, 168, 43, 0.3);
+  color: var(--fusion-yellow);
+}
+
+.global-message>* {
+  font-size: 16px !important;
+  line-height: 16px;
+}
+
+.global-message>.p-inline-message-icon {
+  color: inherit;
+  height: 14px;
+  width: 14px;
+  margin-top: -3px;
+}
+
+/* switch styles */
+
+.global-input-switch.p-inputswitch {
+  width: 37px;
+  height: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.global-input-switch.p-inputswitch .p-inputswitch-slider{
+  height: 100%;
+  width: 100%;
+  background-color: #E6E6E6;
+}
+.global-input-switch.p-inputswitch .p-inputswitch-slider::before{
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  top: 11.5px;
+  left: 2.5px;
+}
+.global-input-switch.p-inputswitch.p-highlight .p-inputswitch-slider{
+  background-color: #3874C9;
+}
+.global-input-switch.p-inputswitch.p-highlight .p-inputswitch-slider::before{
+  translate: -4.5px 0px;
+}
+
+/* checkbox styles */
+.global-input-checkbox.p-checkbox-box {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+.global-input-checkbox .p-checkbox-box .p-icon.p-checkbox-icon{
+  display: none;
+}
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box::before{
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url('/button_icons/checkbox_check_white.svg');
+  animation: check_zoom_in 200ms ease-in-out;
+}
+
+@keyframes check_zoom_in{
+  0%{
+    transform: scale(0.3);
+  }
+  100%{
+    transform: scale(1);
+  }
+}
+
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box {
+  background-color: var(--fusion-blue) !important;
+  border-color: var(--fusion-blue) !important;
+}
+
+.global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
+  box-shadow: none !important;
+  border-color: var(--fusion-blue) !important;
+}
+.global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover) .p-checkbox-box{
+  border-color: #ced4da;
+}
+.global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover).p-highlight .p-checkbox-box{
+  background-color: var(--fusion-blue) !important;
+  border-color: var(--fusion-blue) !important;
+}
+
+.global-required-asterisk{
+  color: var(--red, #A73737);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
 }
