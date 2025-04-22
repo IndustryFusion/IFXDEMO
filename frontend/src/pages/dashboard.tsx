@@ -25,8 +25,11 @@ const Dashboard = () => {
     <>
       <div className="flex ifric-dashboard">
           <Sidebar />
-        <div className="dashboard-container" style={{ width: "100%" }}>
+          <div className="main_content_wrapper">
+          <div className="dashboard-container" style={{ width: "100%" }}>
+          <div className="navbar_wrapper">
           <Navbar />
+          </div>
           <div className="dashboard-content">
             <div className="show-btn-container">
                 <button className="show-btn"
@@ -66,6 +69,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
+          </div>
       </div>
     </>
   );

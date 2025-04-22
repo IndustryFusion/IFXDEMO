@@ -191,7 +191,8 @@ body {
     left: 0;
     right: 0;
     height: 72px;
-    padding-top: 16px;
+    padding-top: 14px;
+    z-index: 999;
   }
   .nav_avatar {
     width: 40px;

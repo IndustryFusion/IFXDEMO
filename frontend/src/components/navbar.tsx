@@ -340,7 +340,6 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
             width={18}
             height={17}
             style={{ cursor: "pointer" }}
-            className="-mt-1"
           />
         </Link>
       </div>
@@ -386,7 +385,7 @@ const Navbar: React.FC<NavbarProps> = ({ navHeader }) => {
                   <Message
                     severity="info"
                     text="In the background, verification of company details is in progress; we will notify you."
-                    className="certificate-msg-nav ml-8 mt-2"
+                    className="certificate-msg-nav ml-8"
                   />
                 </div>
               )}

@@ -1,0 +1,165 @@
+.auto_certify_card {
+  text-align: left;
+  width: 100%;
+  padding: 16px 16px;
+  border: 2px solid var(--grey-box);
+  border-radius: 10px;
+  background-color: white;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.auto_certify_card.blurred {
+  opacity: 0.3;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auto_certify_card h3 {
+  font-size: 16px;
+  line-height: 18px;
+  font-weight: 500;
+  margin: 0px;
+  color: var(--fusion-blue);
+}
+
+.auto_certify_card p {
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 400;
+  margin: 0px;
+  margin-block: 12px;
+  color: var(--grey-primary);
+}
+
+.auto_certify_card>div:nth-child(4) {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 400;
+  margin: 0px;
+  margin-bottom: 8px;
+  color: var(--grey-secondary);
+}
+
+/* .auto_certify_card>div:nth-child(5){
+    display: flex;
+    align-items: center;
+    gap: 6px;
+} */
+/* .auto_certify_card>div:nth-child(5) div:not(.p-checkbox, .auto_certify_checkbox_layout){
+  display: flex;
+  align-items: center;
+  gap: 5px;
+} */
+.auto_certify_checkbox_layout {
+  display: block;
+}
+
+.auto_certify_switch_layout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auto_certify_checkbox_layout>div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.auto_certify_checkbox_layout>div:last-child {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.auto_certify_card>div:nth-child(5) div image {
+  margin-top: -1px;
+}
+
+.auto_certify_title_image {
+  border-radius: 8px;
+  width: 100%;
+  height: auto;
+  max-height: 100px;
+  box-shadow: 1px 1px 6px 0px rgba(0, 0, 0, 0.1);
+  object-fit: cover;
+}
+
+.auto_certify_image_wrapper {
+  width: 100%;
+  height: fit-content;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.auto_certify_product_badge {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background-color: var(--grey-box);
+  color: var(--grey-primary);
+  border-radius: 50px;
+  font-size: 10px;
+  width: -moz-fit-content;
+  width: fit-content;
+  position: absolute;
+  bottom: 7px;
+  right: 4px;
+  padding: 5px 6px;
+}
+
+.auto_certify_card label {
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 500;
+  margin: 0px;
+  margin-bottom: 0px;
+  color: var(--black);
+}
+
+.auto_certify_card button {
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 20px;
+}
+
+.auto_certify_checkbox.p-checkbox-box {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.auto_certify_checkbox.p-checkbox.p-highlight .p-checkbox-box {
+  background-color: var(--fusion-blue) !important;
+  border-color: var(--fusion-blue) !important;
+}
+
+.auto_certify_checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
+  box-shadow: none !important;
+  border-color: var(--fusion-blue) !important;
+}
+
+.auto_certify_null_image {
+  height: 85px;
+  background-color: var(--grey-box);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--grey-secondary);
+}
+
+.auto_certify_null_image svg {
+  width: 24px;
+  height: 24px;
+}
+
+.auto_certify_error_message {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--red);
+  font-size: 12px;
+}
