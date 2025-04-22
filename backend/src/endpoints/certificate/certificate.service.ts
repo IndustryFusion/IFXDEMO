@@ -1,16 +1,19 @@
-import { Injectable, UnauthorizedException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, InternalServerErrorException, NotFoundException, forwardRef, Inject } from '@nestjs/common';
 import axios from 'axios';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Certificate } from '../schemas/certificate.schema';
 import { Request } from 'express';
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { PdtAssetCacheService } from '../pdt-asset-cache/pdt-asset-cache.service';
 
 @Injectable()
 export class CertificateService {
   constructor(
+    @Inject(forwardRef(() => PdtAssetCacheService)) 
+    private readonly pdtAssetCacheService: PdtAssetCacheService,
     @InjectModel(Certificate.name)
-    private certificateModel: Model<Certificate>,
+    private certificateModel: Model<Certificate>
   ) {}
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
   private readonly ifricRegistryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
@@ -200,6 +203,95 @@ export class CertificateService {
         throw new HttpException(err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async generateBatchWiseAssetCertificates(company_ifric_id: string, assetIds: string[], user_email: string, req: Request) {
+    const startTime = new Date();
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      
+      // check whether the user is admin for DPP
+      const getUserDetails = await axios.get(`${this.ifricRegistryUrl}/auth/get-user-details`,{
+        params: {
+          user_email,
+          company_ifric_id
+        }, 
+        headers: registryHeaders
+      })
+  
+      if(getUserDetails.data.length > 0) {
+        const getProductDetails = await axios.get(`${this.ifricRegistryUrl}/auth/get-user-specific-product-access`,{
+          params: {
+            product_name: 'IFX Platform',
+            user_id: getUserDetails.data[0]._id
+          },
+          headers: registryHeaders
+        });
+  
+        if(getProductDetails.data.length) {
+          const userProductAccessGroup = await axios.get(`${this.ifricRegistryUrl}/auth/get-access-group/${getProductDetails.data[0].access_group_id}`, {headers: registryHeaders});
+          if(userProductAccessGroup.data && userProductAccessGroup.data.group_name !== 'admin') {
+            throw new HttpException("User is not admin for DPP to have access to create certificate", HttpStatus.FORBIDDEN);
+          }
+        } else {
+          throw new HttpException("User is not admin for DPP to have access to create certificate", HttpStatus.FORBIDDEN);
+        }
+      } else {
+        throw new HttpException("No user found with the provided mailId", HttpStatus.NOT_FOUND);
+      }
+
+      const expiry = new Date();
+      expiry.setFullYear(expiry.getFullYear() + 5);
+
+      await this.generateBatchAssetCertificates(assetIds, expiry);
+
+      // update the asset cert for cached asset
+      await this.pdtAssetCacheService.updateBatchCachedAssetCertficate(assetIds, true);
+      
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async fetchAssetCertificateAndVerify(asset_ifric_id: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      
+      let asset_cert_valid = false;
+
+      const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
+      if(getCompanyAssetData.data) {
+        const assetCertificateData = await this.getAssetCertificate(asset_ifric_id, getCompanyAssetData.data.company_ifric_id, req);
+        
+        if (assetCertificateData && assetCertificateData.length) {
+          const response = await this.verifyAssetCertificate(asset_ifric_id, assetCertificateData[0].certificate_data);
+          asset_cert_valid = response.data.valid
+        }
+      }
+      return { status: 200, asset_cert_valid };
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }
