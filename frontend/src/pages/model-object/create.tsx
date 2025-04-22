@@ -40,7 +40,7 @@ import ModelDraftDialog from "@/components/draft/model-draft-dialog";
 import ToggleSidebarModelObject from "@/components/toggle-sidebar-model-object";
 import RenderCard from "@/components/render-field/render-card";
 import { fetchModelDrafts } from "@/redux/draft/modelDraftByCompanyIfricId";
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || "";
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 import { CreateModelObjectTour } from "@/components/ui-navigation-guide/model-object-tour";
 import { getSubDppAccessByIfricId } from "@/utility/auth";
 import { Message } from "primereact/message";
