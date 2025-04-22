@@ -50,6 +50,9 @@ export class PDTModel {
 
   @Prop({ type: Number, default: 0 })
   pdt_count: number;
+
+  @Prop({ required: true, type: MongooseSchema.Types.Mixed })
+  meta_data: Record<string,any>;
 }
 
 export const PDTModelSchema = SchemaFactory.createForClass(PDTModel);

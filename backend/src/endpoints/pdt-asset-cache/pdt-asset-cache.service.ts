@@ -54,7 +54,7 @@ export class PdtAssetCacheService {
         filteredData.asset_cert_valid = false;
       }
 
-      filteredData.metaData = {
+      filteredData.meta_data = {
         created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
         updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
       }
@@ -174,7 +174,7 @@ export class PdtAssetCacheService {
         return obj;
       }, {} as Partial<CreatePdtAssetCacheDto>);
 
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, updatedData, {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

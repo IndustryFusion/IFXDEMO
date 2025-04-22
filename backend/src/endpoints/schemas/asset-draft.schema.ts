@@ -1,7 +1,7 @@
 
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
 
 @Schema()
 export class AssetDraft extends Document {
@@ -22,6 +22,9 @@ export class AssetDraft extends Document {
 
   @Prop({ type: Object })
   properties: Record<string, any>;
+
+  @Prop({ required: true, type: MongooseSchema.Types.Mixed })
+  meta_data: Record<string,any>;
 }
 
 export const AssetDraftSchema = SchemaFactory.createForClass(AssetDraft);

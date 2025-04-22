@@ -9,6 +9,10 @@ import { PDTModel } from '../schemas/pdt-model.schema';
 import { Request } from 'express';
 import { LogService } from '../log/log.service';
 import { FileService } from '../file/file.service';
+import { AuthService } from '../auth/auth.service';
+import { CreatePdtAssetCacheDto } from '../pdt-asset-cache/dto/pdt-asset-cache.dto';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
+import * as moment from 'moment';
 
 @Injectable()
 export class PdtModelService {
@@ -17,8 +21,11 @@ export class PdtModelService {
     private readonly mongodbTemplatesService: MongodbTemplatesService,
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
+    @InjectModel(PdtAssetCache.name)
+    private pdtAssetCache: Model<PdtAssetCache>,
     private readonly logService: LogService,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    private readonly authService: AuthService
   ) {}
   private readonly ifricUrl = process.env.IFRIC_PLATFORM_BACKEND_URL;
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
@@ -72,7 +79,11 @@ export class PdtModelService {
                   properties: model.properties,
                   asset_count: model.asset_count,
                   archived: model.archived,
-                  auto_cert: model.auto_cert
+                  auto_cert: model.auto_cert,
+                  meta_data : {
+                    created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                    updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                  }
                 },
               },
               upsert: true,
@@ -80,6 +91,40 @@ export class PdtModelService {
           }));
           
           await this.pdtModel.bulkWrite(bulkOps);
+
+          const companyData = await this.authService.getCompanyDetails(company_ifric_id, req);
+
+          // add assets in pdt asset cache
+          for(let model of filteredModel) {
+            const modelSpecificAssets = await axios.get(`${this.ifricUrl}/asset-cache/get-unarchived-company-model-assets/${company_ifric_id}/${model.product_name}`, {headers: ifricHeaders});
+            if(modelSpecificAssets.data) {
+              const bulkOps = modelSpecificAssets.data.map((asset: CreatePdtAssetCacheDto) => {
+                delete asset._id;
+                return {
+                  updateOne: {
+                    filter: {
+                      company_ifric_id: asset.company_ifric_id,
+                      id: asset.id
+                    },
+                    update: {
+                      $set: {
+                        ...asset,
+                        manufacturerCompany: companyData[0],
+                        ownerCompany: "NULL",
+                        meta_data : {
+                          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                        }
+                      },
+                    },
+                    upsert: true,
+                  },
+                };
+              });
+              
+              await this.pdtAssetCache.bulkWrite(bulkOps);
+            }
+          }
         }
       }
       return {
@@ -172,7 +217,10 @@ export class PdtModelService {
       
       data.properties = modelObjectProperties;
       data.pdt_flag = true;
-
+      data.meta_data = {
+        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+      }
       const createdModelObject = new this.pdtModel(data);
       const response = await createdModelObject.save();
 
@@ -335,9 +383,10 @@ export class PdtModelService {
       })
       
       updateData.properties = modelObjectProperties;
+      
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
-        { $set: updateData },
+        { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },
         { new: true },
       );
 
