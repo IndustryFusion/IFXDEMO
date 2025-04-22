@@ -10,8 +10,9 @@
   border: none;
   opacity: 0.5;
 }
-.nav-breadcrumb{
-  margin-top: 3px;
+.nav-breadcrumb {
+  margin-top: 5px !important;
+  padding: 0 !important;
 }
 .nav-header{
   margin-left: 8px  !important;

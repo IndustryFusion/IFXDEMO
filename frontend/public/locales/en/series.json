@@ -1,0 +1,43 @@
+{
+    "top_head_text": "Product Model",
+    "second_head_text": "Product Models",
+    "model_count_reach": "Product Model creation limit is reached, buy extra limit in Settings >> Plans.",
+    "next_release": "Feature available in next release",
+    "card_text_1": "All Product Models",
+    "card_text_2": "Auto certification on",
+    "card_text_3": "Auto certification off",
+    "select_template_text": "Select a Template Or a Model from sidebar to create new Product Model.",
+    "hide_filter":"Hide Quick Filters",
+    "show_filter":"Show Quick Filters",
+    "ui-guide": {
+        "welcome_title": "Welcome to Product Model",
+        "welcome_desc": "👋\n\nYour central hub for managing product groups and series. Let's explore how to efficiently organize and manage your digital assets.",
+
+        "dashboard_title": "Product Model Dashboard",
+        "dashboard_desc": "Track the total number of series, switch between active and draft modes, and get a quick overview of your product organization.",
+
+        "create_series_title": "Create Product Model",
+        "create_series_desc": "Start creating new Product Model here. Group similar products, define common properties, and streamline your asset management workflow.",
+
+        "asset_series_card_title": "Product Model Overview",
+        "asset_series_card_desc": "Each card represents an Product Model containing:",
+        "asset_series_card_1": "Product details and manufacturer info",
+        "asset_series_card_2": "Progress tracking for Digital Product Passes",
+        "asset_series_card_3": "Digital Twin implementation status",
+        "asset_series_card_4": "Total assets count and statistics",
+
+        "search_title": "Search",
+        "search_desc": "Search across all your Product Model by name, type, manufacturer, or any relevant property to quickly find what you need.",
+
+        "filter_title": "Filter and Grouping",
+        "filter_desc": "Customize your view with powerful filtering and sorting tools:",
+        "filter_1": "Group by product type or manufacturer",
+        "filter_2": "Filter by brand, product type",
+
+        "create_asset_series_title": "Create Product Model",
+        "create_asset_series_desc": "Create a new Product Model in two ways:\n• Start from scratch with a blank template\n• Clone an existing series for similar products",
+
+        "end_tour_title": "You're all set! 🎉",
+        "end_tour_desc": "You're all set to manage your Product Model! 🎉\n\nPro Tips:\n• Use groups for better organization\n• Keep your series up to date\n• Monitor progress with statistics\n\nNeed help? Access the help center anytime!"
+    }
+}

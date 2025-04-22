@@ -20,6 +20,9 @@ import templatesReducer from './templates/templatesSlice';
 import assetsSliceReducer from "./asset/assetsSlice";
 import issueTicketsReducer from "./issue-tickets/issueTicketsSlice";
 import customerInvoicesReducer from "./billing-zoho/getCustomerData"
+import assetSeriesReducer from "./asset-series/assetSeriesSlice";
+import assetDraftsReducer from "./draft/assetDraftByCompanyIfricId";
+import modelDraftsReducer from "./draft/modelDraftByCompanyIfricId";
 
 export const store = configureStore({
     reducer: {
@@ -28,6 +31,9 @@ export const store = configureStore({
         assetsSlice:assetsSliceReducer,
         issueTickets: issueTicketsReducer,
         customerInvoices: customerInvoicesReducer,
+        assetSeries: assetSeriesReducer,
+        assetDrafts: assetDraftsReducer,
+        modelDrafts: modelDraftsReducer,
     }
 });
 

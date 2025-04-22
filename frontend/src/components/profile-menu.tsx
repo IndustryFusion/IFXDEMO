@@ -64,7 +64,6 @@ export default function ProfileMenu() {
             })
 
             const companyProducts = await fetchCompanyProduct(accessGroupData.company_ifric_id);
-
             setUserData({
                 user_name: accessGroupData.user_name,
                 user_email: accessGroupData.user_email,

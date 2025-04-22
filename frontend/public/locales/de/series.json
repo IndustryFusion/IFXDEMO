@@ -1,0 +1,40 @@
+{
+    "top_head_text": "Produktmodell",
+    "second_head_text": "Produktmodelle",
+    "model_count_reach": "Das Erstellungslimit für Produktmodelle ist erreicht, kaufen Sie ein zusätzliches Limit unter Einstellungen >> Pläne.",
+    "next_release": "Funktion verfügbar in der nächsten Version",
+    "card_text_1": "Alle Produktmodelle",
+    "card_text_2": "Automatische Zertifizierung ein",
+    "card_text_3": "Automatische Zertifizierung aus",
+    "select_template_text": "Wählen Sie eine Vorlage oder ein Modell aus der Seitenleiste, um ein neues Produktmodell zu erstellen.",
+    "hide_filter": "Schnellfilter ausblenden",
+    "show_filter": "Schnellfilter anzeigen",
+    "ui-guide": {
+        "welcome_title": "Willkommen bei Product Model!",
+        "welcome_desc": "👋\n\nIhr zentraler Hub zur Verwaltung von Produktgruppen und Serien. Lassen Sie uns erkunden, wie Sie Ihre digitalen Products effizient organisieren und verwalten können.",
+
+        "dashboard_title": "Product Model Dashboard",
+        "dashboard_desc": "Verfolgen Sie die Gesamtzahl der Serien, wechseln Sie zwischen aktiven und Entwurfsmodi und erhalten Sie eine schnelle Übersicht über Ihre Produktorganisation.",
+
+        "create_series_title": "Product Model erstellen",
+        "create_series_desc": "Erstellen Sie hier eine neue Product Model. Gruppieren Sie ähnliche Produkte, definieren Sie gemeinsame Eigenschaften und optimieren Sie Ihren Product-Management-Workflow.",
+
+        "asset_series_card_title": "Product Model Übersicht",
+        "asset_series_card_desc": "Jede Karte repräsentiert eine Product Model mit:",
+        "asset_series_card_1": "Produktdetails und Herstellerinformationen",
+        "asset_series_card_2": "Fortschrittsverfolgung für Digital Product Passes",
+        "asset_series_card_3": "Status der Digital Twin-Implementierung",
+        "asset_series_card_4": "Gesamtanzahl und Statistiken der Products",
+
+        "search_title": "Suche",
+        "search_desc": "Durchsuchen Sie alle Ihre Product Model nach Name, Typ, Hersteller oder einer relevanten Eigenschaft, um schnell das Gesuchte zu finden.",
+
+        "filter_title": "Filter und Gruppierung",
+        "filter_desc": "Passen Sie Ihre Ansicht mit leistungsstarken Filter- und Sortierwerkzeugen an:",
+        "filter_1": "Nach Produkttyp oder Hersteller gruppieren",
+        "filter_2": "Nach Marke oder Produkttyp filtern",
+
+        "end_tour_title": "Alles bereit! 🎉",
+        "end_tour_desc": "Sie sind bereit, Ihre Product Model zu verwalten! 🎉"
+    }
+}
