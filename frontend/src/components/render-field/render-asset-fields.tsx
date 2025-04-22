@@ -1346,6 +1346,10 @@ useEffect(() => {
            renderDateField()
           ) : property?.enum || isMultiPdfUpload ? (
             renderEnumField()
+          ) : property?.type === "label" ? (
+            <label className="custom-field-label-above">
+            {property?.title}
+          </label>
           ) : property?.contentMediaType === "application/pdf" ? (
             <div className="file_uploader_small">
               <div className="uploaded_files_wrapper">

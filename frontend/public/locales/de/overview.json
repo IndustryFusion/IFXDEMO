@@ -153,8 +153,8 @@
     "storage_limit_over": "Speicherlimit überschritten",
     "cert_limit_over": "Zertifizierungslimit überschritten",
     "company_not_cert": "Unternehmen nicht zertifiziert",
-    "components": "Components",
-    "realtime": "Realtime",
+    "component": "Component",
+    "realtime": "Komponente",
     "ui-guide": {
         "welcome_title": "Willkommen in der Produktübersicht!",
         "welcome_step_1": "Sehen und verwalten Sie alle Ihre Produkte",

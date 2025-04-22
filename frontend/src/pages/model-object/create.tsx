@@ -726,7 +726,7 @@ const handleSectionScroll = (section: string, offset = 16) => {
 
   const compAndCert = Object.keys(templateProperties).filter((key) => templateProperties[key].segment === "Compliance&Certification" && templateProperties[key].model === true && !templateProperties[key].readOnly && !segregatedFieldKeys.includes(key));
 
-  const componentFields = Object.keys(templateProperties).filter((key) => templateProperties[key].segment === "component" && templateProperties[key].model === true && !templateProperties[key].readOnly && !segregatedFieldKeys.includes(key));
+  const componentFields = Object.keys(templateProperties).filter((key) => (templateProperties[key].segment === "component" && templateProperties[key].model === "true"));
 
   const realtimeFields = Object.keys(templateProperties).filter((key) => templateProperties[key].segment === "realtime" && templateProperties[key].model === true && !templateProperties[key].readOnly && !segregatedFieldKeys.includes(key));
 
@@ -851,8 +851,8 @@ const handleSectionScroll = (section: string, offset = 16) => {
                             {renderCardSection(t("overview:resource_info"), resourceFields, 5)}
                             {renderCardSection(t("overview:packaging_info"), packagingFields, 6)}
                             {renderCardSection(t("overview:instructions_info"), instructionFields, 7)}
-                            {renderCardSection(t("overview:components"), componentFields, 7)}
-                            {renderCardSection(t("overview:realtime"), realtimeFields, 7)}
+                            {renderCardSection(t("overview:component"), componentFields, 0)}
+                            {renderCardSection(t("overview:realtime"), realtimeFields, 0)}
                           </>
                           ) : null
                         }
