@@ -22,6 +22,13 @@ import { FilteredGeneralDataSchema } from "@/interfaces/schema-general";
 import { getAccessGroup } from "./indexed-db";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
+import { showToast } from "./toast";
+import { Toast } from "primereact/toast";
+import { RefObject } from "react";
+
+interface ModelObjectData {
+  [key: string]: any;
+}
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 
@@ -436,6 +443,55 @@ export const importAssets = async () => {
       },
     });
   } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+export const createModelObject = async (
+  data: ModelObjectData,
+  toast: RefObject<Toast>
+): Promise<any> => {
+  try {
+    const response = await api.post(`${BACKEND_API_URL}/pdt-model/`,data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        }
+      }
+    );
+
+    if (response.status === 201) {
+      showToast(toast, 'success', 'Success', 'Model object created successfully');
+      return response.data;
+    }
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+};
+
+export const getCompanyModelObject = async (companyIfricId: string) => {
+  try {
+    return await api.get(
+      BACKEND_API_URL +
+        "/model-object/company-model-object/" +
+        `${companyIfricId}`,
+      {
+        headers: {
+          "Content-Type": "application/ld+json",
+          Accept: "application/ld+json",
+        },
+      }
+    );
+  } catch (error: any) {
+
     if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
       updatePopupVisible(true);
     } else {
