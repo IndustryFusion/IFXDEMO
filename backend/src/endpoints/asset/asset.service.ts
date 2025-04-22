@@ -24,7 +24,6 @@ import { getCountryCode, countries } from 'countries-list';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { PdtAssetCacheService } from '../pdt-asset-cache/pdt-asset-cache.service';
 import { LogService } from '../log/log.service';
-import { FileService } from '../file/file.service';
 import { PdtModelService } from '../pdt-model/pdt-model.service';
 
 @Injectable()
@@ -33,7 +32,6 @@ export class AssetService {
     private readonly mongoTemplatesService: MongodbTemplatesService,
     private readonly pdtAssetCacheService: PdtAssetCacheService,
     private readonly logService: LogService,
-    private readonly fileService: FileService,
     @Inject(forwardRef(() => PdtModelService)) 
     private readonly pdtModelService: PdtModelService,
   ) { }
@@ -337,22 +335,6 @@ export class AssetService {
       let templateData;
 
       if (!assetData.data.length || data.assetId) {
-
-        // check the base and addon storage remanining before creating asset.
-        const arrayLinks: string[] = Object.values(data.properties)
-          .flatMap(value => {
-            if (Array.isArray(value)) {
-              return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-            } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-              return [value];
-            }
-            return [];
-          });
-
-        if(arrayLinks.length) {
-          await this.fileService.checkStorage(data.company_ifric_id, arrayLinks, req)
-        }
-
         let result;
 
         if (data.assetId) {
@@ -588,11 +570,6 @@ export class AssetService {
             }
             await axios.post(this.ifricPlatformScorpioUrl, result, { headers });
 
-            // update the addon storage for uploaded files after asset creation
-            if(arrayLinks.length) {
-              await this.fileService.updateStorageLimit(data.company_ifric_id, arrayLinks, req);
-            }
-
             // update asset count in model object 
             await this.pdtModelService.updatePdtAssetCount(result['product_name'].value, 1, "add");
 
@@ -739,22 +716,6 @@ export class AssetService {
         }
       }
       if (flag) {
-
-        // check the base and addon storage remanining before updating asset. 
-        const arrayLinks: string[] | [] = Object.values(data.updatedData)
-        .flatMap(value => {
-          if (Array.isArray(value)) {
-            return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-          } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-            return [value];
-          }
-          return [];
-        });
-
-        if(arrayLinks.length) {
-          await this.fileService.checkStorage(data.company_ifric_id, arrayLinks, req)
-        }
-
         let updatedData = {};
         let assetData = await this.getAssetDataById(id);
         Object.keys(data.updatedData).forEach(key => {
@@ -766,11 +727,6 @@ export class AssetService {
         updatedData['@context'] = this.context;
         const url = this.scorpioUrl + '/' + id + '/attrs';
         const response = await axios.post(url, updatedData, { headers });
-
-        // update the addon storage for uploaded files
-        if(arrayLinks.length) {
-          await this.fileService.updateStorageLimit(data.company_ifric_id, arrayLinks, req);
-        }
 
         // update asset cache data after asset update
         await this.pdtAssetCacheService.update(id, updatedData);

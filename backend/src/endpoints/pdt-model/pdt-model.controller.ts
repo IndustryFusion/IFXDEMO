@@ -21,19 +21,80 @@ export class PdtModelController {
     return this.pdtModelService.importModels(company_ifric_id, req);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('/clone-model-object')
+  @ApiOperation({ summary: 'Update model object by product name' })
+  @ApiParam({ name: 'product_name', description: 'Product name to update' })
+  async cloneModelObject(@Query('clone_product_name') clone_product_name: string, @Query('new_product_name') new_product_name: string, @Query('company_ifric_id') company_ifric_id: string, @Query('user_email') user_email: string, @Req() req: Request) {
+    return this.pdtModelService.cloneModelObject(clone_product_name, new_product_name, company_ifric_id, user_email, req);
+  }
+
+  @UseGuards(AuthGuard)
   @Post()
-  create(@Body() data: CreatePdtModelDto, @Req() req: Request) {
-    return this.pdtModelService.create(data, req);
+  @ApiOperation({ summary: 'Create a new model object' })
+  @ApiBody({ 
+    description: 'Model object creation details', 
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'product' },
+        properties: { 
+          type: 'object', 
+          example: { 
+            name: 'Example Product', 
+            description: 'A sample product description' 
+          }
+        },
+        product_name: { type: 'string', example: 'Sample Product' }
+      }
+    }
+  })
+  async create(@Body() createModelObjectDto: CreatePdtModelDto, @Req() req: Request){
+    return this.pdtModelService.create(createModelObjectDto, req);
   }
 
-  @Get(':company_ifric_id')
-  findAll(@Param('company_ifric_id') company_ifric_id: string) {
-    return this.pdtModelService.findAll(company_ifric_id);
+  @UseGuards(AuthGuard)
+  @Get('find-by-product-name/:company_ifric_id/:product_name')
+  @ApiOperation({ summary: 'Find a model object by ID' })
+  async fetchModelByProductName(@Param('company_ifric_id') company_ifric_id: string, @Param('product_name') product_name: string) {
+    return this.pdtModelService.fetchModelByProductName(company_ifric_id, product_name);
   }
 
+  @UseGuards(AuthGuard)
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  @ApiOperation({ summary: 'Find a model object by ID' })
+  @ApiParam({ name: 'id', description: 'Model object ID' })
+  async findOne(@Param('id') id: string) {
     return this.pdtModelService.findOne(id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/company-model-object/:companyIfricId')
+  @ApiOperation({ summary: 'Find model objects by company IFRIC ID' })
+  @ApiParam({ name: 'companyIfricId', description: 'Company IFRIC ID' })
+  async findByCompanyIfricId(@Param('companyIfricId') companyIfricId: string) {
+    return this.pdtModelService.findByCompanyIfricId(companyIfricId);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/get-all-asset-series-card/:companyIfricId')
+  @ApiOperation({ summary: 'Find all asset series details by company IFRIC ID' })
+  @ApiParam({ name: 'companyIfricId', description: 'Company IFRIC ID' })
+  async findAllAssetSeriesByCompanyIfricId(@Param('companyIfricId') companyIfricId: string, @Req() req: Request) {
+    return this.pdtModelService.findAllAssetSeriesByCompanyIfricId(companyIfricId, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('get-archived-company-models/:company_ifric_id')
+  unArchivedCompanyModels(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.pdtModelService.archivedCompanyModels(company_ifric_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get()
+  @ApiOperation({ summary: 'Retrieve all model objects' })
+  async findAll() {
+    return this.pdtModelService.findAll();
   }
 
   @UseGuards(AuthGuard)

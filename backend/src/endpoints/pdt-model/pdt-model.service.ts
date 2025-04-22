@@ -149,34 +149,7 @@ export class PdtModelService {
       if(checkModelObject.length > 0){
         throw new HttpException("model for this product name already exists", HttpStatus.CONFLICT);
       }
-      
-      // check the model object limit before creating to avoid creation if limit is over
-  /*     const registryHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      }; */
-/*       const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_id}`, { headers: registryHeaders });
-      
-      if(subscriptionDppAccessResponse.data && !(subscriptionDppAccessResponse.data.asset_series_base_remaining > 0)) {
-        throw new HttpException("Asset series limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
-      } */
 
-      // check the base and addon storage remanining before creating model object.
-      const arrayLinks: string[] = Object.values(data.properties)
-      .flatMap(value => {
-        if (Array.isArray(value)) {
-          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-          return [value];
-        }
-        return [];
-      });
-
-  /*     if(arrayLinks.length) {
-        await this.fileService.checkStorage(data.company_id, arrayLinks, req);
-      }
- */
       const templateData = await this.mongodbTemplatesService.getTemplateByType(data.type);
 
       if (!templateData || templateData.length === 0) {
@@ -224,16 +197,6 @@ export class PdtModelService {
       const createdModelObject = new this.pdtModel(data);
       const response = await createdModelObject.save();
 
-      // update the addon storage for uploaded files
-      if(arrayLinks.length) {
-        await this.fileService.updateStorageLimit(data.company_id, arrayLinks, req);
-      }
-
-      // update the asset series base remaining after model object creation.
-/*       if(subscriptionDppAccessResponse.data) {
-        await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { asset_series_base_remaining: subscriptionDppAccessResponse.data.asset_series_base_remaining - 1 }, { headers: registryHeaders });
-      } */
-
       if(data.import_mode !== 'File') {
         await this.logService.create({
           company_ifric_id: data.company_id,
@@ -279,16 +242,98 @@ export class PdtModelService {
     }
   }
 
-  async findAll(company_ifric_id: string) {
+  async cloneModelObject(clone_product_name: string, new_product_name: string, company_ifric_id: string, user_email: string, req: Request) {
+    const startTime = new Date();
+    const modelObjectData = await this.pdtModel.find({company_id: company_ifric_id, product_name: clone_product_name});
     try {
-      return await this.pdtModel.find({company_id: company_ifric_id});
-    } catch(err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else if(err.response) {
-        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      const checkModelObject = await this.pdtModel.find({product_name: new_product_name});
+      if(checkModelObject.length > 0){
+        throw new HttpException("Product Name already exists", HttpStatus.CONFLICT);
+      }
+      if(modelObjectData.length) {
+        // update the new product name in translation
+        if(modelObjectData[0].properties.product_name_translations) {
+          for (const lang in modelObjectData[0].properties.product_name_translations) {
+            if (modelObjectData[0].properties.product_name_translations[lang].default === true) {
+              modelObjectData[0].properties.product_name_translations[lang].value = new_product_name;
+            }
+          }
+        }
+        const createdModelObject = new this.pdtModel({
+          type: modelObjectData[0].type,
+          product_name: new_product_name,
+          company_id: modelObjectData[0].company_id,
+          properties: modelObjectData[0].properties
+        });
+        const response = await createdModelObject.save();
+
+        // update the addon storage for uploaded files
+        const arrayLinks: string[] = Object.values(modelObjectData[0].properties)
+        .flatMap(value => {
+          if (Array.isArray(value)) {
+            return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
+          } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
+            return [value];
+          }
+          return [];
+        });
+
+        if(arrayLinks.length) {
+          await this.fileService.updateStorageLimit(company_ifric_id, arrayLinks, req);
+        }
+
+        await this.logService.create({
+          company_ifric_id,
+          user_email,
+          import_mode: "MO",
+          crud_mode: "create",
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 1,
+          total_assets_failed: 0,
+          unique_identifier: new_product_name,
+          log_details: [`${clone_product_name} Model Cloned to ${new_product_name} Successfully`]
+        });
+        return {
+          success: true,
+          status: 201,
+          message: "Model Cloned Successfully",
+          modelObject: response
+        };
+      }
+    } catch(error) {
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode: "MO",
+        crud_mode: "create",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        unique_identifier: new_product_name,
+        log_details: error instanceof HttpException ? [`Error for Clone Model ${new_product_name} - ${error.getResponse()}`] : [`Error for Clone Model ${new_product_name} - ${error.response?.data?.title || error.response?.data?.message || error.message}`]
+      });
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
       } else {
-        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async findAll() {
+    try {
+      return await this.pdtModel.find().exec();
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
       }
     }
   }
@@ -321,30 +366,69 @@ export class PdtModelService {
     }
   }
 
+  async findByCompanyIfricId(companyIfricId: string) {
+    try {
+      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId }).exec();
+      return modelObjects;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async findAllAssetSeriesByCompanyIfricId(companyIfricId: string, req: Request) {
+    try {
+      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: false });
+
+      if (modelObjects.length === 0) {
+        throw new HttpException(`No ModelObjects found for company IFRIC ID ${companyIfricId}`, HttpStatus.NOT_FOUND);
+      }
+      const result = modelObjects.map((modelObject) => {
+        let obj = {
+          modelObject,
+          product_name: modelObject.product_name,
+          asset_manufacturer_name: modelObject.properties.asset_manufacturer_name,
+          product_image: modelObject.properties.product_image ? modelObject.properties.product_image : null,
+          total_assets: modelObject.asset_count ? modelObject.asset_count : 0,
+          total_digital_twin: 0
+        }
+        return obj;
+      });
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async archivedCompanyModels(companyIfricId: string) {
+    try {
+      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: true }).exec();
+      return modelObjects;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async updateModelByProductName( product_name: string, updateData: UpdatePdtModelDto, req: Request ) {
     const startTime = new Date();
     try {
-
-      const ifricHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      };
-
-      // check the base and addon storage remanining before updating model object.
-      const arrayLinks: string[] = Object.values(updateData.properties)
-      .flatMap(value => {
-        if (Array.isArray(value)) {
-          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-          return [value];
-        }
-        return [];
-      });
-
-      if(arrayLinks.length) {
-        await this.fileService.checkStorage(updateData.company_id, arrayLinks, req);
-      }
 
       // check whether product name is updated and if updated check it already exist
       if(updateData.properties.product_name) {
@@ -389,11 +473,6 @@ export class PdtModelService {
         { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },
         { new: true },
       );
-
-      // update the addon storage for uploaded files
-      if(arrayLinks.length) {
-        await this.fileService.updateStorageLimit(updateData.company_id, arrayLinks, req);
-      }
 
       if (!updatedModelObject) {
         throw new HttpException(
