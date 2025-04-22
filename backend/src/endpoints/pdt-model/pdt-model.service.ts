@@ -149,34 +149,7 @@ export class PdtModelService {
       if(checkModelObject.length > 0){
         throw new HttpException("model for this product name already exists", HttpStatus.CONFLICT);
       }
-      
-      // check the model object limit before creating to avoid creation if limit is over
-  /*     const registryHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      }; */
-/*       const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_id}`, { headers: registryHeaders });
-      
-      if(subscriptionDppAccessResponse.data && !(subscriptionDppAccessResponse.data.asset_series_base_remaining > 0)) {
-        throw new HttpException("Asset series limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
-      } */
 
-      // check the base and addon storage remanining before creating model object.
-      const arrayLinks: string[] = Object.values(data.properties)
-      .flatMap(value => {
-        if (Array.isArray(value)) {
-          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-          return [value];
-        }
-        return [];
-      });
-
-  /*     if(arrayLinks.length) {
-        await this.fileService.checkStorage(data.company_id, arrayLinks, req);
-      }
- */
       const templateData = await this.mongodbTemplatesService.getTemplateByType(data.type);
 
       if (!templateData || templateData.length === 0) {
@@ -223,16 +196,6 @@ export class PdtModelService {
       }
       const createdModelObject = new this.pdtModel(data);
       const response = await createdModelObject.save();
-
-      // update the addon storage for uploaded files
-      if(arrayLinks.length) {
-        await this.fileService.updateStorageLimit(data.company_id, arrayLinks, req);
-      }
-
-      // update the asset series base remaining after model object creation.
-/*       if(subscriptionDppAccessResponse.data) {
-        await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { asset_series_base_remaining: subscriptionDppAccessResponse.data.asset_series_base_remaining - 1 }, { headers: registryHeaders });
-      } */
 
       if(data.import_mode !== 'File') {
         await this.logService.create({
@@ -325,27 +288,6 @@ export class PdtModelService {
     const startTime = new Date();
     try {
 
-      const ifricHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      };
-
-      // check the base and addon storage remanining before updating model object.
-      const arrayLinks: string[] = Object.values(updateData.properties)
-      .flatMap(value => {
-        if (Array.isArray(value)) {
-          return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-        } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-          return [value];
-        }
-        return [];
-      });
-
-      if(arrayLinks.length) {
-        await this.fileService.checkStorage(updateData.company_id, arrayLinks, req);
-      }
-
       // check whether product name is updated and if updated check it already exist
       if(updateData.properties.product_name) {
         let updatedProductName = "";
@@ -389,11 +331,6 @@ export class PdtModelService {
         { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },
         { new: true },
       );
-
-      // update the addon storage for uploaded files
-      if(arrayLinks.length) {
-        await this.fileService.updateStorageLimit(updateData.company_id, arrayLinks, req);
-      }
 
       if (!updatedModelObject) {
         throw new HttpException(
