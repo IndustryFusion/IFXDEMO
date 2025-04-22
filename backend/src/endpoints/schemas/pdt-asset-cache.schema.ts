@@ -82,7 +82,7 @@ export class PdtAssetCache extends Document {
   manufacturerCompany: Record<string,any> | string;
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-  metaData: Record<string,any>;
+  meta_data: Record<string,any>;
 }
 
 export const PdtAssetCacheSchema = SchemaFactory.createForClass(PdtAssetCache);

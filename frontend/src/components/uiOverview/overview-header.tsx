@@ -3,19 +3,23 @@ import { useRouter } from "next/router";
 import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
 import { TabPanel, TabView } from "primereact/tabview";
+import axios from "axios";
+import { importAssets } from "@/utility/asset";
 
 type overviewHeaderProps = {
   assetCount: number;
   activeTab: string;
   setActiveTab: React.Dispatch<React.SetStateAction<string>>;
   accessgroupIndexDb: any;
+  showToast: any;
 };
 
 const OverviewHeader: React.FC<overviewHeaderProps> = ({
   assetCount,
   activeTab,
   setActiveTab,
-  accessgroupIndexDb 
+  accessgroupIndexDb,
+  showToast
 }) => {
   const { t } = useTranslation(["overview", "placeholder"]);
   const router = useRouter();
@@ -23,6 +27,20 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   const handleCreateAssetClick = () => {
     router.push("/asset/create/create-asset"); // This will navigate to the /templates
   };
+
+  const handleImportAsset = async () => {
+    try {
+      const response = await importAssets();
+      showToast('success', 'Success', response?.data.message);
+    } catch(error: any) {
+      console.error("Failed to fetch access group:", error);
+      if (axios.isAxiosError(error)) {
+        showToast('error', 'Error', error.response?.data.message);
+      } else {
+        showToast("error", "Error", "Failed to import assets");
+      }
+    }
+  }
   const tooltipContent = "You don't have access";
   return (
     <>
@@ -49,6 +67,16 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
             </div>
           </div>
           <div className="flex gap-2">
+            <Button
+              className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
+              disabled={!accessgroupIndexDb?.access_group?.create} 
+              tooltip={!accessgroupIndexDb?.access_group?.create ? tooltipContent : undefined}
+              tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
+              onClick={() => handleImportAsset()}
+            >
+              Import Models
+              <img src="/plus-icon.svg" alt="plus icon" />
+            </Button>
             <Button
               className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
              // onClick={handleCreateAssetClick}

@@ -17,10 +17,11 @@ export class CreatePdtAssetCacheDto {
     isServer?: boolean;
     ownerCompany?: Record<string,any> | string;
     manufacturerCompany?: Record<string,any> | string;
-    metaData?: Record<string,any>;
+    meta_data?: Record<string,any>;
+    _id?: string; 
 }
 
-export class UpdatePdtAssetCacheDto {
+export class UpdatePdtAssetCacheDto {   
     product_name?: string;
     product_image?: string;
     asset_status?:  string;
@@ -35,5 +36,5 @@ export class UpdatePdtAssetCacheDto {
     isServer?: boolean;
     ownerCompany?: Record<string,any>;
     manufacturerCompany?: Record<string,any>;
-    metaData?: Record<string,any>;
+    meta_data?: Record<string,any>;
 }

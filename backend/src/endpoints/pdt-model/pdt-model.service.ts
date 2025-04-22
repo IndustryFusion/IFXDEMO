@@ -9,6 +9,10 @@ import { PDTModel } from '../schemas/pdt-model.schema';
 import { Request } from 'express';
 import { LogService } from '../log/log.service';
 import { FileService } from '../file/file.service';
+import { AuthService } from '../auth/auth.service';
+import { CreatePdtAssetCacheDto } from '../pdt-asset-cache/dto/pdt-asset-cache.dto';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
+import * as moment from 'moment';
 
 @Injectable()
 export class PdtModelService {
@@ -17,8 +21,11 @@ export class PdtModelService {
     private readonly mongodbTemplatesService: MongodbTemplatesService,
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
+    @InjectModel(PdtAssetCache.name)
+    private pdtAssetCache: Model<PdtAssetCache>,
     private readonly logService: LogService,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    private readonly authService: AuthService
   ) {}
   private readonly ifricUrl = process.env.IFRIC_PLATFORM_BACKEND_URL;
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
@@ -72,7 +79,11 @@ export class PdtModelService {
                   properties: model.properties,
                   asset_count: model.asset_count,
                   archived: model.archived,
-                  auto_cert: model.auto_cert
+                  auto_cert: model.auto_cert,
+                  meta_data : {
+                    created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                    updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                  }
                 },
               },
               upsert: true,
@@ -80,6 +91,40 @@ export class PdtModelService {
           }));
           
           await this.pdtModel.bulkWrite(bulkOps);
+
+          const companyData = await this.authService.getCompanyDetails(company_ifric_id, req);
+
+          // add assets in pdt asset cache
+          for(let model of filteredModel) {
+            const modelSpecificAssets = await axios.get(`${this.ifricUrl}/asset-cache/get-unarchived-company-model-assets/${company_ifric_id}/${model.product_name}`, {headers: ifricHeaders});
+            if(modelSpecificAssets.data) {
+              const bulkOps = modelSpecificAssets.data.map((asset: CreatePdtAssetCacheDto) => {
+                delete asset._id;
+                return {
+                  updateOne: {
+                    filter: {
+                      company_ifric_id: asset.company_ifric_id,
+                      id: asset.id
+                    },
+                    update: {
+                      $set: {
+                        ...asset,
+                        manufacturerCompany: companyData[0],
+                        ownerCompany: "NULL",
+                        meta_data : {
+                          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                        }
+                      },
+                    },
+                    upsert: true,
+                  },
+                };
+              });
+              
+              await this.pdtAssetCache.bulkWrite(bulkOps);
+            }
+          }
         }
       }
       return {
@@ -106,16 +151,16 @@ export class PdtModelService {
       }
       
       // check the model object limit before creating to avoid creation if limit is over
-      const registryHeaders = {
+  /*     const registryHeaders = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': req.headers['authorization']
-      };
-      const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_id}`, { headers: registryHeaders });
+      }; */
+/*       const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_id}`, { headers: registryHeaders });
       
       if(subscriptionDppAccessResponse.data && !(subscriptionDppAccessResponse.data.asset_series_base_remaining > 0)) {
         throw new HttpException("Asset series limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
-      }
+      } */
 
       // check the base and addon storage remanining before creating model object.
       const arrayLinks: string[] = Object.values(data.properties)
@@ -128,10 +173,10 @@ export class PdtModelService {
         return [];
       });
 
-      if(arrayLinks.length) {
+  /*     if(arrayLinks.length) {
         await this.fileService.checkStorage(data.company_id, arrayLinks, req);
       }
-
+ */
       const templateData = await this.mongodbTemplatesService.getTemplateByType(data.type);
 
       if (!templateData || templateData.length === 0) {
@@ -172,7 +217,10 @@ export class PdtModelService {
       
       data.properties = modelObjectProperties;
       data.pdt_flag = true;
-
+      data.meta_data = {
+        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+      }
       const createdModelObject = new this.pdtModel(data);
       const response = await createdModelObject.save();
 
@@ -182,9 +230,9 @@ export class PdtModelService {
       }
 
       // update the asset series base remaining after model object creation.
-      if(subscriptionDppAccessResponse.data) {
+/*       if(subscriptionDppAccessResponse.data) {
         await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessResponse.data.company_subscription_id}`, { asset_series_base_remaining: subscriptionDppAccessResponse.data.asset_series_base_remaining - 1 }, { headers: registryHeaders });
-      }
+      } */
 
       if(data.import_mode !== 'File') {
         await this.logService.create({
@@ -335,9 +383,10 @@ export class PdtModelService {
       })
       
       updateData.properties = modelObjectProperties;
+      
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
-        { $set: updateData },
+        { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },
         { new: true },
       );
 

@@ -380,3 +380,66 @@ export const updateAssetById = async (assetId: string, submissionData: {updatedD
     }
   }
 }
+
+export const deleteModelObject = async (product_name: string) => {
+  try {
+    const indexedDbData = await getAccessGroup();
+    return await api.delete(BACKEND_API_URL + `/model-object/${product_name}`, {
+      params: {
+        company_ifric_id: indexedDbData.company_ifric_id,
+        user_email: indexedDbData.user_email,
+        import_mode: "MO",
+        crud_mode: "permanent delete"
+      },
+      headers: {
+        "Content-Type": "application/ld+json",
+        Accept: "application/ld+json",
+      },
+    });
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const archiveModelObject = async (product_name:string) => {
+  try {
+    const indexedDbData = await getAccessGroup();
+    return await api.patch(BACKEND_API_URL + `/model-object/archive/${indexedDbData.company_ifric_id}/${product_name}`,{
+      user_email: indexedDbData.user_email
+    },
+    {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    });
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const importAssets = async () => {
+  try {
+    const indexedDbData = await getAccessGroup();
+    return await api.post(BACKEND_API_URL + `/pdt-model/import-model/${indexedDbData.company_ifric_id}`,{
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    });
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
