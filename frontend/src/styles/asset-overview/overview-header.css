@@ -107,5 +107,6 @@ li span:has(.disabled-option) {
 
 .disabled-option {
   padding: 8px 10px;
+  gap: 0.5rem;
 }
 

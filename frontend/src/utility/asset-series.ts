@@ -64,8 +64,8 @@ export const filterProductModels = (
         const isFilterEnabled = filters[filterKey];
         if (isFilterEnabled) {
           if (
-            (filterCategory === "type" && asset?.modelObject?.type?.split("/").pop() === filterKey) ||
-            String(asset?.modelObject?.[filterCategory]) === String(filterKey) || (asset?.modelObject?.properties && String(asset?.modelObject?.properties[filterCategory]) === String(filterKey))
+            (filterCategory === "type" && asset?.type?.split("/").pop() === filterKey) ||
+            String(asset?.[filterCategory]) === String(filterKey) || (asset?.properties && String(asset?.properties[filterCategory]) === String(filterKey))
           ) {
             return true;
           }

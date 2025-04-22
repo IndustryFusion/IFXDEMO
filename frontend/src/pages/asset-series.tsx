@@ -39,6 +39,7 @@ import ErpSettings from "@/components/settings/erp-settings";
 //import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
 import { createRoot } from "react-dom/client";
 import ArchiveTable from "@/components/model-overview/archive-table";
+import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
 
 
 interface AssetSeriesData {
@@ -234,9 +235,7 @@ const AssetSeries = () => {
 
   const fetchAccessGroup = async () => {
     try {
-      const data = await getAccessGroup();
-      console.log("data of access group here", data);
-      
+      const data = await getAccessGroup();      
       setAccessgroupIndexedDb(data);
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
@@ -288,9 +287,6 @@ const AssetSeries = () => {
 
   useEffect(() => {
     try {
-      console.log("accessgroupIndexDb ",accessgroupIndexDb)
-      console.log("seriesData ",seriesData)
-      console.log("isAssetSeriesPresent ",isAssetSeriesPresent)
       if (accessgroupIndexDb?.company_ifric_id && seriesData.length === 0 && isAssetSeriesPresent) {
         dispatch(fetchAssetSeriesAsync());
       }
@@ -715,7 +711,17 @@ const AssetSeries = () => {
               activeTab="Active"
               actionItemsTemplate={actionItemsTemplate}
               accessgroupIndexDb={accessgroupIndexDb}
-             
+              onPage={onPage}
+              toast={toast}
+              showOverviewCards={showOverviewCards}
+              paginatorDropdown={
+                <PaginatorDropdown
+                  selectedRowsPerPage={ modelPagination.selectedRowsPerPage}
+                  onRowsPerPageChange={(value) => {
+                    setModelPagination((prev) => ({ ...prev, selectedRowsPerPage: value }));
+                  }}
+                />
+              }
               seriesDataLength = {assetSeriesData.length}
             />
              }
