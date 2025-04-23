@@ -1,78 +1,43 @@
-import { updatePopupVisible } from "./update-popup";
 import { getCompanyIfricId } from "./asset";
 import api from "./jwt";
+import { updatePopupVisible } from "./update-popup";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
-export const fetchAllAssetSeries = async () => {
-  console.log("is coming here");
+export const capitalizeAfterSpace = (text?: string): string => {
+    if (!text) return ''; // Return an empty string if text is undefined or falsy
   
-  try {
-    const companyIfricId = await getCompanyIfricId();
-    const response = await api.get(
-      `${BACKEND_API_URL}/pdt-model/${companyIfricId}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        withCredentials: true,
-      }
-    );
-    console.log("response here is ", response);
-    
-    if (response.data) {
-      const assetSeriesData = response.data.reverse();
-      return assetSeriesData;
-    }    
-    return null;
-  } catch (error: any) {
-    if (error?.response && error?.response?.status === 401) {
-      updatePopupVisible(true);
-      return null;
-    } else {
-      throw error;
-    }
-  }
-};
+    return text
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
 
-export const filterProductModels = (
-  sortedassets: any,
-  selectedFilters: { [key: string]: { [key: string]: boolean } },
-  activeTab:string
-): any => {
-  const noFiltersSelected =
-    Object.keys(selectedFilters).length === 0 ||
-    Object.values(selectedFilters).every((filter) =>
-      Object.values(filter).every((value) => value === false)
-    );
-  if (noFiltersSelected) {
-    return sortedassets;
-  }
- 
-  const finalFilter = Object.fromEntries(
-    Object.entries(selectedFilters).filter(([_, value]) =>
-      Object.values(value).some((isEnabled) => isEnabled === true)
-    )
-  );
-
-  return sortedassets.filter((asset: any) => {
-    return Object.keys(finalFilter).every((filterCategory) => {
-      const filters = finalFilter[filterCategory];
-
-      return Object.keys(filters).some((filterKey) => {
-        const isFilterEnabled = filters[filterKey];
-        if (isFilterEnabled) {
-          if (
-            (filterCategory === "type" && asset?.type?.split("/").pop() === filterKey) ||
-            String(asset?.[filterCategory]) === String(filterKey) || (asset?.properties && String(asset?.properties[filterCategory]) === String(filterKey))
-          ) {
-            return true;
-          }
+  export const fetchAllAssetSeries = async () => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      const response = await api.get(
+        `${BACKEND_API_URL}/model-object/get-all-asset-series-card/${companyIfricId}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          withCredentials: true,
         }
-        return false;
-      });
-    });
-  });
-  
-};
+      );
+      if (response.data) {
+        const assetSeriesData = response.data.reverse();
+        return assetSeriesData;
+      }
+      
+      return null;
+    } catch (error: any) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+        return null;
+      } else {
+        throw error;
+      }
+    }
+  };

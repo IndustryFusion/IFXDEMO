@@ -1,0 +1,107 @@
+.add_quantity_code_button {
+    height: 24px;
+    width: 24px;
+    background-color: white;
+    padding: 4px;
+    border-radius: 4px;
+    border: none;
+    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+}
+
+.remove_quantity_code_button {
+    background-color: transparent;
+    padding: 0px;
+    border: none;
+    height: 16px;
+    width: 16px;
+}
+
+.quantity-code-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.quantity_weight_input,
+.quantity_dropdown {
+    height: 23px;
+    border-radius: 6px;
+    min-width: 80px;
+    color: #2b2b2b;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    font-family: "League Spartan";
+    background-color: transparent;
+    box-shadow: 0px 0px 0px 1px #00000015;
+}
+
+.quantity_weight_input.p-inputwrapper-focus,
+.quantity_dropdown.p-inputwrapper-focus {
+    background-color: white;
+}
+
+.quantity_weight_input .p-inputtext.p-component.p-filled.p-inputnumber-input.p-inputnumber-input {
+    font-family: inherit;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    color: #2b2b2b;
+    width: 100%;
+}
+
+.quantity_weight_input {
+    max-width: 80px;
+    overflow: hidden;
+}
+
+.quantity_dropdown .p-dropdown-label.p-inputtext:not(.p-placeholder) {
+    color: #2b2b2b;
+    padding: 0.33rem 0.75rem 0.33rem 0.75rem !important;
+}
+
+.quantity_dropdown .p-dropdown-label.p-inputtext.p-placeholder {
+    color: #6c757d;
+    padding: 0.33rem 0.75rem 0.33rem 0.75rem !important;
+}
+.quantity_dropdown .quantity_dropdown_panel .p-dropdown-items-wrapper{
+    width: 500px;
+}
+
+.quantity-code-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f3f3f5;
+    padding: 6px 10px 6px 8px;
+    border-radius: 8px;
+}
+
+.quantity-code-list:has(.quantity-code-item) .add_quantity_code_button {
+    margin-top: 0px;
+}
+
+.quantity-code-list .add_quantity_code_button {
+    margin-top: 6px;
+}
+
+.quantity_dropdown_panel {
+    box-shadow: 0px 2px 6px 0px #00000020 !important;
+    border: none;
+    border-radius: 12px;
+    max-width: 500px;
+    overflow-y: auto;
+    background-color: #fff;
+}
+
+.quantity_dropdown_panel .p-dropdown-item {
+    border-radius: 6px;
+    color: #2b2b2b;
+}
+
+.quantity_dropdown_panel .p-dropdown-item.p-highlight {
+    background-color: rgba(56, 116, 201, 0.2);
+    color: #2b2b2b;
+}

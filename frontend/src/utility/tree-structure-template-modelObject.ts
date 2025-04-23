@@ -119,3 +119,56 @@ export const filterAndHighlightTreeData :any= (
     setExpandedKeys({});
   }
 };
+
+export const filterAndHighlightTreeDataDraft :any= (
+  searchTerm: string,
+  treeData: TreeNodeWithHighlight[],
+  createTreeData: () => TreeNodeWithHighlight[],
+  setTreeData: (data: TreeNodeWithHighlight[]) => void,
+  setExpandedKeys: (keys: { [key: string]: boolean }) => void
+) => {
+  if (searchTerm) {
+    const newExpandedKeys: { [key: string]: boolean } = {};
+    const lowercasedSearchTerm = searchTerm.toLowerCase();
+
+    const filteredTreeData = treeData
+      .map((templateNode) => {
+        const templateLabel = typeof templateNode.label === 'string'  ? templateNode.label  : String(templateNode.label || '');
+        const templateMatches = templateLabel.toLowerCase().includes(lowercasedSearchTerm);
+
+        const matchingChildren = templateNode.children?.filter((child) => {
+          const childLabel = typeof child.label === 'string' ? child.label : String(child.label || '');
+          return childLabel.toLowerCase().includes(lowercasedSearchTerm);
+        });
+
+        if (templateMatches) {
+          newExpandedKeys[templateNode.key as string] = true;
+          return {
+            ...templateNode,
+            className: "highlighted-node",
+            children: templateNode.children,
+          };
+        }
+
+        if (matchingChildren && matchingChildren.length > 0) {
+          newExpandedKeys[templateNode.key as string] = true;
+          return {
+            ...templateNode,
+            children: matchingChildren.map((child) => ({
+              ...child,
+              className: "highlighted-node",
+            })),
+          };
+        }
+
+        return null;
+      })
+      .filter((node) => node !== null) as TreeNodeWithHighlight[];
+
+    setTreeData(filteredTreeData);
+    setExpandedKeys(newExpandedKeys);
+  } else {
+    setTreeData(createTreeData());
+    setExpandedKeys({});
+  }
+};

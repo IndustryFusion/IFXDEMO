@@ -7,6 +7,20 @@ import { showToast } from "@/utility/toast";
 import {getCompanyIfricId} from "@/utility/asset";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
+import DOMPurify from 'dompurify';
+
+interface FileOperationConfig {
+  API_URL: string;
+  toast: React.RefObject<Toast>;
+}
+
+interface FileOperationResponse {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
+
+
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
@@ -321,5 +335,245 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
       showToast(toast, "error", "Error", error.message || "Failed to fetch asset drafts");
     } 
     throw error;
+  }
+};
+
+export const handleModelDraftSave = async (
+  API_URL: string,
+  toast: RefObject<Toast>,
+  setDraftDialog: Dispatch<SetStateAction<boolean>>,
+  formData: any,
+  setDraftCreated: Dispatch<SetStateAction<boolean>>,
+  modelObjecType: string | null
+):Promise<void>  => {
+  const nonEmptyValues = Object.fromEntries(
+    Object.entries(formData).filter(([_, value]) => value != null && value !== "")
+  );
+
+  const draftData = {
+    type: modelObjecType,
+    company_ifric_id: await getCompanyIfricId(),
+    properties: { ...nonEmptyValues },
+    isDraft: true,
+  };
+
+  try {
+    const response = await axios.post(`${API_URL}/model-draft`, draftData, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (response.status === 201 || response.status === 200) {
+      showToast(toast, "success", "Success", "Draft saved successfully");
+      setDraftDialog(false);
+      setDraftCreated(true);
+      return true;
+    } else {
+      showToast(toast, "error", "Error", "Failed to save draft");
+      return false;
+    }
+  } catch (error) {
+
+    if (axios.isAxiosError(error)) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      }
+    } else {
+      showToast(toast, "error", "Error", "Failed to save model draft");  
+    }
+  }
+};
+
+/**
+ * Deletes a draft by its ID
+ * @param id Draft ID
+ */
+export const deleteModelDraftById = async (id: string, toast: RefObject<Toast>) => {
+  try {
+    const response = await axios.delete(`${API_URL}/model-draft/delete-draft-by-id/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Deletes a draft by its name
+ * @param draftName Name of the draft
+ */
+export const deleteModelDraftByName = async (draftName: string) => {
+  try {
+    const response = await axios.delete(`${API_URL}/model-draft/delete-draft-by-name/${draftName}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Retrieves a draft by its ID
+ * @param id Draft ID
+ */
+export const getModelDraftById = async (id: string) => {
+  try {
+    const response = await axios.get(`${API_URL}/model-draft/get-draft-by-id/${id._id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Updates a draft by its ID
+ * @param id Draft ID
+ * @param data Updated draft data
+ */
+export const updateModelDraftById = async (id: string, data: any) => {
+  try {
+    const response = await axios.patch(`${API_URL}/model-draft/update-draft-by-id/${id}`, data);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export  const convertToSubmissionFormat = (data: Record<string, any>): Record<string, any> => {
+  return Object.entries(data).reduce((acc, [key, value]) => {
+    if (value && typeof value === 'object' && 'english' in value && value.english?.default) {
+      acc[key] = value.english.value;
+    } else {
+      acc[key] = value;
+    }
+    return acc;
+  }, {} as Record<string, any>);
+};
+
+type FormDataValue = string | number | boolean | null | undefined | object | Array<any>;
+type FormData = Record<string, FormDataValue>;
+
+export const hasFormData = (
+  formData: FormData,
+  excludeFields: string[] = ['type', 'title', 'description']
+): boolean => {
+  return Object.entries(formData).some(([key, value]) => {
+    if (excludeFields.includes(key)) {
+      return false;
+    }
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+    if (value && typeof value === 'object') {
+      return Object.values(value).some(v => v !== null && v !== undefined && v !== '');
+    }
+
+    return value !== null && value !== undefined && value !== '';
+  });
+};
+
+export const getAllModelsByCompanyIfricId = async (API_URL: string | undefined,toast: RefObject<Toast>) => {
+  try {
+    const companyIfricId = await getCompanyIfricId();
+    if (!companyIfricId) {
+      throw new Error("Company IFRIC ID is missing");
+    }
+
+    const response = await axios.get(`${API_URL}/model-draft/get-all-draft/${companyIfricId}`, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+      withCredentials: true,
+    });
+
+    if (response.status === 200) {
+      return response.data; 
+    }
+  } catch (error: any) {
+    if (axios.isAxiosError(error)) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Fetch Error", error.response?.data.message);
+      }
+    } else {
+      showToast(toast, "error", "Error", error.message || "Failed to fetch all models draft");
+    }
+
+    throw error; 
+  }
+};
+
+export const sanitizePlainText = (text: string | any): string => {
+  if (!text) return '';
+  const textString = String(text);
+  // Remove potentially dangerous HTML/script tags and encode special characters
+  return textString
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;');
+};
+
+export const sanitizeHtml = (html: string | any): string => {
+  if (!html) return '';
+  if (typeof html !== 'string') {
+    html = String(html);
+  }
+  
+  // Configure DOMPurify with allowed tags and attributes
+  const config = {
+    ALLOWED_TAGS: [
+      'p', 'br', 'b', 'i', 'em', 'strong', 'u', 'ul', 'ol', 'li',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'span'
+    ],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'style', 'class'],
+    ALLOWED_STYLES: {
+      '*': ['color', 'font-size', 'font-weight', 'font-style', 'text-decoration']
+    }
+  };
+
+  return DOMPurify.sanitize(html, config);
+};
+
+export const getDisplayValue = (val: any): string => {
+
+  if (!val || val === "NULL") {
+    return "";
+  }
+
+  if (val.english?.value !== undefined) {
+    return String(val.english.value);
+  }
+
+  if (typeof val === "number" || typeof val === "string") {
+    return String(val);
+  }
+
+  return "";
+};
+export const getFileByNameUtil = async (fileName: string,{ API_URL, toast }: FileOperationConfig): Promise<FileOperationResponse> => {
+  try {
+    const response = await axios.get(`${API_URL}/file/by-name/${fileName}`, {
+      responseType: 'blob'
+    });
+
+    if (response.status === 200 && response.data) {
+      const objectUrl = URL.createObjectURL(response.data);
+      return {success: true,data: objectUrl};
+    }
+
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Fetch Error", error.response?.data.message);
+      }
+    } else {
+      showToast(toast, "error", "Error", "Failed to load file");
+    }
+    return {success: false,error: 'Failed to fetch file'};
   }
 };

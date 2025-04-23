@@ -1,0 +1,75 @@
+.product_section_overview {
+    box-shadow: 0px 0px 0px 2px var(--grey-box);
+    margin-block: 2px;
+    border-radius: 10px;
+    padding: 20px 16px;
+    /* position: sticky;
+    inset: 86px 0px auto 0px; */
+    min-height: 100px;
+    background-color: #fff;
+}
+
+.product_section_overview_title {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--grey-secondary);
+    margin-bottom: 10px;
+}
+
+.section_overview_cell {
+    padding: 6px 6px 6px 8px;
+    margin-left: -8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--grey-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    user-select: none;
+}
+
+.section_overview_cell.blurred{
+    opacity: 0.3;
+    pointer-events: none;
+    user-select: none;
+}
+
+.section_overview_cell:last-child {
+    margin-bottom: 0px;
+}
+
+.section_overview_cell:hover {
+    background-color: var(--grey-box);
+}
+
+.section_overview_cell::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: var(--grey-secondary);
+    margin-top: 1.5px;
+}
+
+.section_overview_cell.active {
+    color: var(--fusion-blue);
+}
+.section_overview_cell.view{
+    color: var(--black);
+}
+.section_overview_cell.view::before{
+    opacity: 0;
+}
+
+.section_overview_cell.section_overview_cell.active::before {
+    background-color: var(--fusion-blue);
+    background-image: url("/button_icons/checkbox_check_white.svg");
+    background-repeat: no-repeat;
+    background-size: 9px;
+    background-position: center;
+}

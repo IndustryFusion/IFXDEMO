@@ -1,0 +1,19 @@
+.p-button.draft-save:active {
+  box-shadow: -3px 3px 0 #1a1a1a,
+              -2px 2px 0 #1a1a1a,
+              -1px 1px 0 #1a1a1a !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+  background-color: #2b2b2b !important;
+}
+
+
+
+.p-button.draft-cancel:active {
+  box-shadow: -3px 3px 0 #a8a8a8,
+              -2px 2px 0 #a8a8a8,
+              -1px 1px 0 #a8a8a8 !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+

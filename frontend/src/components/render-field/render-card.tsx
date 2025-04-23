@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import RenderField from './render-asset-fields';
+import DimensionsField from '@/components/render-field/dimensions';  
 import "@/styles/render-field/render-card.css";
+import { handleChange } from "@/utility/form-util";  
+import { useTranslation } from 'next-i18next';
 
 interface RenderCardProps {
   title: string;
@@ -15,7 +18,11 @@ interface RenderCardProps {
   fileLoading: Record<string, boolean>;
   API_URL: string;
   toast: React.RefObject<any>;
-  assetCategory: string;
+  assetCategory: string|undefined;
+  defaultExpanded: boolean;
+  changedFields?: Record<string, any>;
+  setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  sectionRef?: React.RefObject<HTMLDivElement>; 
 }
 
 const RenderCard: React.FC<RenderCardProps> = ({
@@ -32,38 +39,168 @@ const RenderCard: React.FC<RenderCardProps> = ({
   API_URL,
   toast,
   assetCategory,
+  defaultExpanded = true,
+  changedFields,
+  sectionRef,
+  setAllComponentStatus
 }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [ categoryStatus, setCategoryStatus ] = useState<boolean>(false);
+  const { t } = useTranslation(["overview"]);
+  const batchWithGroupExcludedKeys = ["items_per_batch","asset_serial_number"];
+  const batchWithSerialNumberExcludedKeys = ["items_per_batch","items_per_group","batch_group_id"];
+  const batchWithoutSerialNumberExcludedKeys = ["items_per_group","","batch_group_id","asset_serial_number"];
+  const batchTypeNullExcludedKeys =["batch_type","items_per_batch","items_per_group","batch_group_id"];
+
+  useEffect(() => {
+    const count = keys.reduce((acc, key) => {
+      const value = formData[key];
+      if (
+        value &&
+        !(typeof value === "string" && value === "NULL") &&
+        !(Array.isArray(value) && !value.length) &&
+        !(
+          typeof value === "object" &&
+          Object.values(value).some(
+            (item) => typeof item === "object" && item.default === true && item.value === ""
+          )
+        )
+      ) {
+        return acc + 1; // Only count valid values
+      }
+      return acc;
+    }, 0);
+
+    const newStatus = count > 0 && count === keys.length;
+    const newComponentStatus = newStatus ? "complete" : "inComplete";
+
+    setCategoryStatus((prev) => {
+      if (prev !== newStatus) return newStatus;
+      return prev;
+    });
+
+    setAllComponentStatus((prev) => {
+      if (prev[title] !== newComponentStatus) {
+        return { ...prev, [title]: newComponentStatus };
+      }
+      return prev;
+    });
+  }, [keys, formData]);
+  
+  // Clean form data by removing NULL and NaN values
+  const cleanFormData = useMemo(() => {
+    const cleaned: Record<string, any> = {};
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value === 'NULL' || value === 'NaN' || (typeof value === 'number' && isNaN(value))) {
+        cleaned[key] = '';
+      } else if (typeof value === 'object' && value !== null) {
+        // Check if the value has URL-formatted keys
+        const hasUrlKeys = Object.keys(value).some(k => k.includes('https://industry-fusion.org'));
+        
+        if (hasUrlKeys) {
+          // Keep the original structure for objects with URL keys
+          cleaned[key] = value;
+        } else if (Array.isArray(value)) {
+          // Handle arrays by filtering out empty/null values
+          const filteredArray = value.filter(item => item !== null && item !== '' && item !== 'NULL');
+          cleaned[key] = filteredArray.length > 0 ? filteredArray : value;
+        } else {
+          cleaned[key] = value;
+        }
+      } else {
+        cleaned[key] = value;
+      }
+    });
+    return cleaned;
+  }, [formData]);
+
+  const hasDimensions = keys.some(key => 
+    key.includes('width') || 
+    key.includes('height') || 
+    key.includes('depth') ||
+    key === 'https://industry-fusion.org/base/v0.1/width' ||
+    key === 'https://industry-fusion.org/base/v0.1/height' ||
+    key === 'https://industry-fusion.org/base/v0.1/depth'
+  );
+
+  const filteredKeys = useMemo(() => {
+    if (formData.batch_type === "Batch with Group") {
+      return keys.filter((key) => !batchWithGroupExcludedKeys.includes(key));
+    }else if(formData.batch_type === "Batch with Serial Number"){
+      return keys.filter((key) => !batchWithSerialNumberExcludedKeys.includes(key));
+    }else if(formData.batch_type === "Batch without Serial Number"){
+      return keys.filter((key) => !batchWithoutSerialNumberExcludedKeys.includes(key));
+    }else if(formData.batch_type === "NULL" || formData.batch_type === ""|| !formData.batch_type ){
+      return keys.filter((key) => !batchTypeNullExcludedKeys.includes(key));
+    }
+    return keys;
+  }, [keys, formData.batch_type]);
+
+
+  const nonDimensionKeys = filteredKeys.filter(key => 
+    !key.includes('width') && 
+    !key.includes('height') && 
+    !key.includes('depth') &&
+    key !== 'https://industry-fusion.org/base/v0.1/width' &&
+    key !== 'https://industry-fusion.org/base/v0.1/height' &&
+    key !== 'https://industry-fusion.org/base/v0.1/depth'
+  );
 
   return (
-    <div className="custom-card-wrapper">
+    <div className="custom-card-wrapper" ref={sectionRef}>
       <div className="custom-card-header" onClick={() => setIsExpanded(!isExpanded)}>
         <div className="custom-header-content">
           <h3 className="custom-card-title">{title}</h3>
-          <button 
-            className="custom-expand-button"
-            type="button"
-            aria-expanded={isExpanded}
-          >
-            <img
-              src="/render-form/form_panel_icon.svg"
-              alt={isExpanded ? "Collapse" : "Expand"}
-              className={`custom-expand-icon ${isExpanded ? '' : 'rotate-180'}`}
-            />
-          </button>
+          <div className="custom-card-status">
+            {
+              categoryStatus ? 
+              <p 
+                className="completion-status" 
+                style={{ color: "white", backgroundColor: "#3874C9", width: "80px" }}
+                >
+                  {t("overview:complete")}
+              </p>
+              :
+              <p 
+                className="completion-status"
+                style={{color: "black", backgroundColor: "#eae7e7", width: "80px" }}
+              >
+                {t("overview:in_progress")}
+              </p>
+            }
+            <button 
+              className="custom-expand-button"
+              type="button"
+              aria-expanded={isExpanded}
+            >
+              <img
+                src="/render-form/form_panel_icon.svg"
+                alt={isExpanded ? "Collapse" : "Expand"}
+                className={`custom-expand-icon ${isExpanded ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
         </div>
       </div>
 
-      {isExpanded && (
-        <div className="custom-card-content">
-          <div className="custom-fields-wrapper">
-            {keys.length > 0 ? (
-              keys.map((key) => (
+      <div className={`custom-card-content ${isExpanded ? 'expanded' : 'collapsed'}`}>
+        <div className="custom-fields-wrapper">
+          {keys.length > 0 ? (
+            <>
+              {hasDimensions && (title.toLowerCase().includes("packaging") || title.toLowerCase().includes("verpackung"))  && (
+                <DimensionsField
+                  formData={cleanFormData}
+                  setFormData={setFormData}
+                  schema={schema}
+                  handleChange={handleChange}
+                />
+              )}
+              {nonDimensionKeys.map((key) => (
                 <RenderField
                   key={key}
                   fieldKey={key}
                   property={schema?.properties[key]}
-                  formData={formData}
+                  formData={cleanFormData}
                   setFormData={setFormData}
                   focusedFields={focusedFields}
                   setFocusedFields={setFocusedFields}
@@ -75,13 +212,13 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   schema={schema}
                   assetCategory={assetCategory}
                 />
-              ))
-            ) : (
-              <div className="custom-no-data">No fields available</div>
-            )}
-          </div>
+              ))}
+            </>
+          ) : (
+            <div className="custom-no-data">{t("overview:no_fields")}</div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
