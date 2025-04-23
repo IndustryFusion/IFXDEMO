@@ -123,19 +123,19 @@ export class AssetController {
     }
   }
 
-  @UseGuards(AuthGuard)
-  @Post('create-asset-pdt/:id')
-  async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[], @Req() req: Request) {
-    try {
-      const response = await this.assetService.createAssetInPdt(company_ifric_id, data, req);
-      return response;
-    } catch (err) {
-      throw err;
-    }
-  }
+  // @UseGuards(AuthGuard)
+  // @Post('create-asset-pdt/:id')
+  // async createAssetInPdt(@Param('id') company_ifric_id: string, @Body() data: string[], @Req() req: Request) {
+  //   try {
+  //     const response = await this.assetService.createAssetInPdt(company_ifric_id, data, req);
+  //     return response;
+  //   } catch (err) {
+  //     throw err;
+  //   }
+  // }
 
   @UseGuards(AuthGuard)
-  @Post(':id')
+  @Post('/new-pdt-creation/:templateId')
   @ApiBody({
     description: 'Data to update the template',
     schema: {
@@ -154,9 +154,9 @@ export class AssetController {
       },
     },
   })  
-  async setAssetData(@Param('id') id: string, @Body() data, @Req() req: Request) {
+  async setAssetData(@Param('templateId') templateId: string, @Body() data, @Req() req: Request) {
     try {
-      const response = await this.assetService.setAssetData(id, data, req);
+      const response = await this.assetService.setAssetData(templateId, data, req);
       if(response['status'] == 200 || response['status'] == 201) {
         return {
           success: true,
