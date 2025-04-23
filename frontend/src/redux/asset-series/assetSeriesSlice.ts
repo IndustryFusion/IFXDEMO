@@ -1,6 +1,8 @@
 
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
 import { fetchAllAssetSeries } from '@/utility/asset-series';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
 
 interface AssetSeriesState {
   assetSeriesData: any[];
@@ -22,7 +24,8 @@ export const fetchAssetSeriesAsync = createAsyncThunk(
   'assetSeries/fetchAllSeries',
     async (_, { rejectWithValue }) => {
         const assetSeriesData = await fetchAllAssetSeries();
-
+       console.log("assetSeriesData here is", assetSeriesData);
+       
         if(assetSeriesData) return assetSeriesData
 
         else return [];

@@ -1,0 +1,88 @@
+.overview-card{
+    border-radius: 10px;
+    border: 3px solid var(--Grey-Box, #F3F3F5);
+    background: var(--White, #FFF);
+    padding: 16px;
+    cursor: pointer;
+}
+.disable-overview-card{
+    background-color: #F3F3F5;
+    opacity: 0.3;
+    cursor: none;
+}
+.overview-card-active{
+    border: 3px solid var(--Fusion-Blue, #3874C9); 
+}
+.overview-card-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Always 3 columns */
+    gap: 1rem;
+}
+.overview-card-wrapper{
+    padding: 28px 24px 16px 24px;
+}
+.overview-card-heading,
+.overview-card-value{
+    color:  #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    margin-bottom: 9px;
+    margin-top: 9px;
+}
+.overview-card-sub-heading{
+    color:  #5F5F5F;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    margin: 0;
+ }
+ .hide-text{
+    color:  #3874C9;
+    text-align: right;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 20px;
+    margin: 0px;
+ }
+ .hide-text-container{
+    padding: 0 32px;
+    border:none;
+    outline: none;
+    cursor: pointer;
+    background-color: transparent;
+ }
+ .overview-cards-container {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    overflow: hidden;
+    transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+}
+
+.overview-cards-container.show {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 300px; /* Keep this to avoid content clipping */
+}
+  .quick_filter_mt{
+    margin-top: 1.75rem;
+    margin-bottom: 0rem;
+  }
+
+@media (max-width: 768px) {
+    .overview-card-container {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns on smaller screens */
+    }
+}
+@media (max-width: 480px) {
+    .overview-card-container {
+        grid-template-columns: repeat(1, 1fr); /* 1 column on very small screens */
+    }
+}

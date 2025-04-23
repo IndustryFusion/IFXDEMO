@@ -153,8 +153,6 @@
     "storage_limit_over": "storage limit limit over",
     "cert_limit_over": "certification limit over",
     "company_not_cert": "company not certified",
-    "component": "Component",
-    "realtime": "Realtime",
     "ui-guide": {
         "welcome_title": "Welcome to the Product Overview!",
         "welcome_step_1": "View and manage all your products",

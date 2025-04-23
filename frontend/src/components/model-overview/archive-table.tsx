@@ -1,0 +1,402 @@
+
+import { DataTable } from 'primereact/datatable';
+import React, { useEffect, useRef, useState } from 'react'
+import ProductArchiveHeader from '../tableHeaders/product-archive-header';
+import { Product } from '@/interfaces/assetTypes';
+import { useTranslation } from 'react-i18next';
+import { FilterMatchMode } from 'primereact/api';
+import "@/styles/asset-overview.css"
+import "@/styles/asset-overview/model-table.css"
+import { productNameHeader, productTypeHeader, brandHeader, 
+  certificateHeader, createdHeader,
+   ProductsHeader,  skuHeader, 
+   } from '@/utility/model-table';
+
+import { Column } from 'primereact/column';
+import { fetchModelArchiveData, filterArchiveProducts, filterDraftProducts } from '@/utility/asset-series';
+import { productNameBodyTemplate,assetTypeBodyTemplate, brandBodyTemplate, skuBodyTemplate,productsBodyTemplate } from '@/utility/archive-table';
+import { ContextMenu } from 'primereact/contextmenu';
+import { IoEyeOutline } from 'react-icons/io5';
+import ModelAcrhiveHeader from '../tableHeaders/model-archive-header';
+import { useRouter } from 'next/router';
+import { showToast } from '@/utility/toast';
+import DeleteDialog from '../assetOverview/delete-dialog';
+import UnArchiveDialog from "../assetOverview/unarchive-dialog";
+import { updateAssetSeries, selectAssetSeries } from "@/redux/asset-series/assetSeriesSlice";
+import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/redux/store";
+import { unarchiveModelObject } from '@/utility/asset';
+import Image from 'next/image';
+import { customAccessTemplate } from "@/utility/restriction";
+
+const ArchiveTable:React.FC<any> = ({activeTab,archiveData, 
+  paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength
+}) => {
+  // const [archiveData, setArchiveData] = useState([]);
+  const [enableReordering, setEnableReordering] = useState(false);
+  const [selectedGroupOption, setSelectedGroupOption] = useState(null);
+  const [selectedFilters, setSelectedFilters] = useState({});
+  const [globalFilterData, setGlobalFilterData] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [filters, setFilters] = useState({
+    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    product_name: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    type: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    brand: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    sku:{ value: null, matchMode: FilterMatchMode.CONTAINS },
+  });
+  const groupOptions =[
+    { label: "Product Type", value: "type" },
+    { label: "Brand", value: "eclass:brand" },
+  ];
+  const [isBlue, setIsBlue] = useState(false);
+  const cm = useRef<any>(null);
+  const { t } = useTranslation(["overview", "placeholder"]);
+  const [rangeDisplay, setRangeDisplay] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [showContextMenu, setShowContextMenu] = useState(true);
+  const router = useRouter();
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [unarchiveDialogVisible, setUnArchiveDialogVisible] = useState<boolean>(false);
+  const seriesData = useSelector(selectAssetSeries);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const sortedArchiveModelsData = [...archiveData].sort((a: any, b: any) => {
+    if (a?.type < b.type) return -1;
+    if (a.type > b.type) return 1;
+    return 0;
+  });
+
+
+  const filterArchiveModels = filterArchiveProducts(
+    sortedArchiveModelsData,
+    selectedFilters,
+    activeTab
+  );
+
+
+  const toggleColor = () => {
+    setIsBlue(!isBlue);
+  };
+
+  const onGlobalFilterChange = (e) => {
+    const value = e.target.value;
+    let _filters = { ...filters };
+
+    _filters['global'].value = value;
+
+    setFilters(_filters);
+    setGlobalFilterData(value);
+};
+
+const handleClick = (event: React.MouseEvent, rowData: Asset) => {
+  event.preventDefault();
+  setSelectedProduct(rowData);
+  if (cm.current) {
+    cm.current.show(event);
+  }
+};
+
+const actionItemsTemplate = (rowData: Asset) => {
+  return (
+    <button
+      className="context-menu-icon-btn"
+      onClick={(e) => handleClick(e, rowData)}
+    >
+      <img
+        src="/context-menu.svg"
+        alt="context-menu-icon"
+        className="context-menu-icon"
+      />
+    </button>
+  );
+};
+  
+const archiveColumnConfig = [
+  {
+    selectionMode: "multiple" as "multiple",
+    headerStyle: { width: "3rem" },
+    columnKey: "modelSelectCheckBox",
+  },
+  {
+    columnKey: "productName",
+    field: "product_name",
+    header: productNameHeader(t, toggleColor, isBlue),
+    body: productNameBodyTemplate, // Ensure this is correctly set
+    sortable: true,
+    headerStyle: { width: "25rem" },
+  },
+  {
+    columnKey: "type",
+    field: "type",
+    header: productTypeHeader(t),
+    body: assetTypeBodyTemplate,
+    sortable: true,
+    headerStyle: { width: "23rem" },
+  },
+  {
+    columnKey: "brand",
+    field: `brand`,
+    header: brandHeader(t, toggleColor, isBlue),
+   body: brandBodyTemplate,
+    sortable: true,
+    sortFunction: (e) => {
+      const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
+      sortedData.sort((a, b) => {
+        const aData = a.properties["eclass:brand"] || null;
+        const bData = b.properties["eclass:brand"] || null;
+        
+        if (aData === null && bData === null) return 0; 
+        if (aData === null) return e.order === 1 ? 1 : -1; 
+        if (bData === null) return e.order === 1 ? -1 : 1; 
+
+        return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+      });
+      return sortedData;
+    }
+  },
+  {
+    columnKey: "sku",
+    field: "sku",
+    header: skuHeader(),
+    body: skuBodyTemplate,
+    sortable: true,
+    sortFunction: (e) => {
+      const sortedData = [...e.data]; 
+      sortedData.sort((a, b) => {
+        const aData = a.properties?.stock_keeping_unit || "";
+        const bData = b.properties?.stock_keeping_unit || "";
+        return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+      });
+      return sortedData;
+    }
+  },
+  {
+    columnKey: "Products",
+    field: "products",
+    header: ProductsHeader(t),
+    body: productsBodyTemplate,
+    sortable: true,
+    sortFunction: (e) => {
+      const sortedData = [...e.data];
+  
+      sortedData.sort((a, b) => {
+        const aData = a.asset_count ?? 0; 
+        const bData = b.asset_count ?? 0;
+  
+        return e.order === 1 ? aData - bData : bData - aData;
+      });
+  
+      return sortedData;
+    }
+  },
+  {
+    columnKey: "actions",
+    body: actionItemsTemplate,
+  }
+];
+ 
+useEffect(() => {
+  const startRow = currentPage * selectedRowsPerPage + 1;
+  const endRow =  selectedRowsPerPage *(currentPage + 1 );
+  setRangeDisplay(`${startRow}-${endRow}`);
+}, [currentPage, selectedRowsPerPage, archiveData]);
+
+  const menuModel = [
+    {
+      label: t("overview:menu_item_6"),
+      icon: <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
+      command: () => {
+        if (accessgroupIndexDb?.access_group?.delete) {
+          setDeleteDialog(true);
+        } else {
+          showToast(toast, "error", "Access Denied", "You don't have permission to delete");
+        }
+      },
+      template: customAccessTemplate(t("overview:menu_item_6"),
+      <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
+      accessgroupIndexDb?.access_group?.delete
+      ),
+      disabled: !accessgroupIndexDb?.access_group?.delete,
+    },
+    {
+      label: t("overview:menu_item_5"),
+      icon: <IoEyeOutline />,
+       command: () => {
+        const encodedProductName = selectedProduct ? encodeURIComponent(selectedProduct?.product_name) : "";
+        router.push({ pathname: "/asset-series/model-view", query: { value: encodedProductName, type: "modelArchive"} })
+      },
+      template: customAccessTemplate(t("overview:menu_item_5"),
+      <IoEyeOutline />,
+      accessgroupIndexDb?.access_group?.read
+      ),
+      disabled: !accessgroupIndexDb?.access_group?.read,
+    },
+    {
+      label: t("overview:menu_item_8"),
+      icon: <img src="/menu-model/unarchive-icon.svg" alt="unarchive" width={16} height={16} />,
+      command: () => {
+        setUnArchiveDialogVisible(true);
+      },
+      template: customAccessTemplate(t("overview:menu_item_8"),
+      <img src="/menu-model/unarchive-icon.svg" alt="unarchive" width={16} height={16} />,
+      accessgroupIndexDb?.access_group?.delete
+      ),
+      disabled: !accessgroupIndexDb?.access_group?.delete,
+    }
+  ];
+
+  const handleUnArchiveModel = async () => {
+    try {
+      if(selectedProduct){
+        const response = await unarchiveModelObject(selectedProduct.product_name);
+      
+        if (response?.data) {        
+          // update model product in asset series redux after successfull unarchive
+          if (seriesData.length) {
+            const updatedSeriesData = [ 
+              {
+                "modelObject": {
+                  "_id": selectedProduct._id,
+                  "type": selectedProduct.type,
+                  "product_name": selectedProduct.product_name,
+                  "company_id": selectedProduct.company_id,
+                  "properties": selectedProduct.properties
+                },
+                "product_name": selectedProduct.product_name,
+                "asset_manufacturer_name": selectedProduct.properties?.asset_manufacturer_name ? selectedProduct.properties.asset_manufacturer_name : '',
+                "product_image": selectedProduct.properties?.product_image ? selectedProduct.properties.product_image : null,
+                "total_assets": 0,
+                "total_digital_twin": 0
+              }, 
+              ...seriesData
+            ];
+            dispatch(updateAssetSeries(updatedSeriesData));
+          }
+
+          showToast(
+            toast,
+            "success",
+            "Deleted success",
+            "Product UnArchived successfully"
+          );
+        } else {
+          showToast(toast, "error", "Error", "Failed to unArchive product");
+        }
+      }
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to unArchive product");
+      }
+    }
+  };
+
+  const emptyMessage = () => {
+    return (
+      <div className="products_empty_state_wrapper">
+        <div>
+          <div className="flex gap-2 align-items-center">
+            <Image src="/products_empty_icon.svg" width={24} height={24} alt='No products icon' />
+            { archiveDataLength === 0 ? t("overview:no_model_archive") : t("overview:empty_message_product_model")}
+          </div>
+          {archiveDataLength !== 0 && (
+            <p style={{ fontSize: '16px', fontWeight: '400', color: '#95989A', marginTop: '-12px' }}>{t("overview:adjust_filter")}</p>
+          )}
+        </div>
+      </div>
+    )
+  }
+  const  handleRowClick =(rowData: { data?: { product_name?: string } })=>{
+    const encodedProductName = rowData ? encodeURIComponent(rowData?.data?.product_name) ?? "" : "";
+    router.push(`/asset-series-details/${encodedProductName}`);
+    }
+
+  return (
+    <> 
+	 <ModelAcrhiveHeader
+        enableReordering={enableReordering}
+        setEnableReordering={setEnableReordering}
+        globalFilterValue ={globalFilterData}
+        onFilter={onGlobalFilterChange}
+        selectedFilters={selectedFilters}
+        setSelectedFilters={setSelectedFilters}
+        activeTab={activeTab}
+        assetData={archiveData}
+        selectedGroupOption ={selectedGroupOption}
+        setSelectedGroupOption={setSelectedGroupOption}
+        groupOptions={groupOptions}
+      />
+       {showContextMenu && (
+                <ContextMenu
+                  model={menuModel}
+                  ref={cm}
+                  //onHide={() => setSelectedProduct(null)}
+                />
+        )}
+      <DataTable
+      emptyMessage={emptyMessage}
+       selectionMode="checkbox" 
+      value={[...filterArchiveModels ].reverse()} 
+      first={currentPage * Number(selectedRowsPerPage)}
+      paginator
+      paginatorClassName='product_table_pagination'
+      reorderableColumns={enableReordering}
+      rows={Number(selectedRowsPerPage)} 
+      onPage={onPage}
+      onRowClick={(rowData => handleRowClick(rowData))}
+      className="custom-row-padding asset-dynamic-table asset-archive-table" 
+      tableStyle={{
+        width: "100%",
+        overflow: "auto",  
+      }}
+      sortField="product_name"
+      scrollable
+      scrollHeight={`calc(100vh - 10px)`}
+      rowGroupMode={selectedGroupOption !== null ? "subheader" : undefined}
+        rowGroupHeaderTemplate={(data) => {
+          if (!selectedGroupOption) return null;
+          let rowHeader;
+          if (selectedGroupOption === "type") {
+            rowHeader = data?.[selectedGroupOption]?.split("/").pop();
+          } else if ( selectedGroupOption === "eclass:brand") {
+            rowHeader = data?.properties?.[selectedGroupOption];
+          }
+          return <>{selectedGroupOption !== null && rowHeader}</>;
+        }}
+        groupRowsBy={selectedGroupOption || undefined}
+        filters={filters} 
+        globalFilterFields={[
+          'product_name',
+          'type',
+          'brand',
+          'sku'
+        ]}
+      >
+     { archiveColumnConfig.map((col) => <Column key={col.columnKey} {...col} />)} 
+     </DataTable>
+     <DeleteDialog
+        deleteDialog={deleteDialog}
+        setDeleteDialog={setDeleteDialog}
+        selectedValue={selectedProduct?.product_name}
+        handleDelete={handleDeleteModelObject}
+        deleteItemName={selectedProduct?.product_name}
+        activeTab={activeTab}
+      />
+      <UnArchiveDialog
+        UnArchiveDialog={unarchiveDialogVisible}
+        setArchiveDialog={setUnArchiveDialogVisible}
+        selectedValue={selectedProduct?.product_name}
+        handleArchive={handleUnArchiveModel}
+        archiveItemName={selectedProduct?.product_name}
+        activeTab={activeTab}
+      />
+      <span className="pagination-range-display">{rangeDisplay} {t("overview:second_header_text")} </span>
+    </>
+  );
+}
+
+
+export default ArchiveTable;

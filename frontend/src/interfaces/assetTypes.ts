@@ -90,3 +90,12 @@ export interface Asset {
   export type FileLoadingState = {
     [key: string]: boolean;
   };
+  export interface AssetDraft {
+    _id?: string;
+    company_ifric_id: string, 
+    created_at: string;
+    draft_name : string;
+    draft_type: string;
+    type: string;
+    properties: Asset;
+  }

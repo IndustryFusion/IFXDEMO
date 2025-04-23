@@ -1,5 +1,11 @@
+@font-face {
+  font-family: 'League Spartan';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/leaguespartan/v11/kJEqBuEW6A0lliaV_m88ja5TwvZwLZk.woff2) format('woff2');
+}
 
-@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
 
 :root{
   --fusion-blue: #3874C9;
@@ -23,19 +29,22 @@
   padding: 16px 0;
   z-index: 1000;
 }
-.footer-container p{
+.footer-container p {
   margin: 0;
 }
-body{
+body {
   font-family: "League Spartan", sans-serif;
 }
 
 /* styles for auth pages error message */
-.error_message{
+.error_message {
   display: block;
   font-size: 13px;
   margin: 5px 0 0 5px;
   color: red;
+}
+body {
+  zoom: 1;
 }
 
 /* Utility classes, please reuse this wherever necessary */
