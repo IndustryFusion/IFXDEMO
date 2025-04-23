@@ -298,6 +298,7 @@ const UiOverView: React.FC = () => {
             activeTab={activeTab}
             setActiveTab={setActiveTab}
             accessgroupIndexDb={accessgroupIndexDb}
+            showToast={showToast}
           />
           <OverviewCards />
           <div className="flex gap-2 hide-text-container">

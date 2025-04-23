@@ -572,7 +572,7 @@ const AssetSeries = () => {
       {/* <FileImportDialog
         visible={isFileImportDialogVisible}
         onHide={() => setIsFileImportDialogVisible(false)}
-        accessgroupIndexDb={accessgroupIndexDb?.access_group_DPP}
+        accessgroupIndexDb={accessgroupIndexDb?.access_group}
       /> */}
       <Dialog
         header="ERP Mode"
@@ -602,7 +602,7 @@ const AssetSeries = () => {
             assetSeriesCount={ModelsCount.get(activeTab) ?? 0}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
-            accessgroupIndexDb={accessgroupIndexDb?.access_group_DPP}
+            accessgroupIndexDb={accessgroupIndexDb?.access_group}
             onImportOptionSelect={handleImportOptionSelect}
             />
             {activeTab === "Active" &&

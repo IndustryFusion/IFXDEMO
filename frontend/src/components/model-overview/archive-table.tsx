@@ -208,7 +208,7 @@ useEffect(() => {
       label: t("overview:menu_item_6"),
       icon: <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
       command: () => {
-        if (accessgroupIndexDb?.access_group_DPP?.delete) {
+        if (accessgroupIndexDb?.access_group?.delete) {
           setDeleteDialog(true);
         } else {
           showToast(toast, "error", "Access Denied", "You don't have permission to delete");
@@ -216,9 +216,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_6"),
       <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
-      accessgroupIndexDb?.access_group_DPP?.delete
+      accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete,
     },
     {
       label: t("overview:menu_item_5"),
@@ -229,9 +229,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
-      accessgroupIndexDb?.access_group_DPP?.read
+      accessgroupIndexDb?.access_group?.read
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.read,
+      disabled: !accessgroupIndexDb?.access_group?.read,
     },
     {
       label: t("overview:menu_item_8"),
@@ -241,9 +241,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_8"),
       <img src="/menu-model/unarchive-icon.svg" alt="unarchive" width={16} height={16} />,
-      accessgroupIndexDb?.access_group_DPP?.delete
+      accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete,
     }
   ];
 

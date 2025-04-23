@@ -191,15 +191,15 @@ useEffect(() => {
         },
       template: customAccessTemplate(t("overview:menu_item_3"),
       <FiEdit3 />,
-      accessgroupIndexDb?.access_group_DPP?.update
+      accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update,
     },
     {
       label: t('overview:menu_item_4'),
       icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       command: () => {
-        if (selectedProduct && accessgroupIndexDb?.access_group_DPP?.create) {
+        if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
           setSelectedClone(selectedProduct);
           setCloneDialog(true);
         } else {
@@ -213,9 +213,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_4"),
       <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
-      accessgroupIndexDb?.access_group_DPP?.create
+      accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create,
     },
     {
       label: t("overview:menu_item_6"),
@@ -228,9 +228,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_6"),
       <RiDeleteBinLine />,
-      accessgroupIndexDb?.access_group_DPP?.delete
+      accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete,
     },
     {
       label: t("overview:menu_item_5"),
@@ -241,9 +241,9 @@ useEffect(() => {
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
-      accessgroupIndexDb?.access_group_DPP?.read
+      accessgroupIndexDb?.access_group?.read
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.read,
+      disabled: !accessgroupIndexDb?.access_group?.read,
     },
     // {
     //   label: "Model View",

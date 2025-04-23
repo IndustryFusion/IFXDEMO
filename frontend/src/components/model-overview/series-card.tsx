@@ -68,14 +68,14 @@ const SeriesCard: React.FC<any> = ({
       label: "Clone",
       icon: <FiCopy />,
       command: () => {
-        if (assetData && accessgroupIndexDb?.access_group_DPP?.create) {
+        if (assetData && accessgroupIndexDb?.access_group?.create) {
           setSelectedClone(assetData);
           setCloneDialog(true);
         } else {
           //showToast("error", "Access Denied", "You don't have permission to clone");
         }
       },
-      disabled: !accessgroupIndexDb?.access_group_DPP?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create,
     },
     {
       label: "Deactivated Alert",
@@ -93,7 +93,7 @@ const SeriesCard: React.FC<any> = ({
       label: "Delete",
       icon: <RiDeleteBinLine />,
       command: () => {
-        if (accessgroupIndexDb?.access_group_DPP?.delete) {
+        if (accessgroupIndexDb?.access_group?.delete) {
         if (activeTab === "Active") {
           setDeleteDialog(true);
           }
