@@ -23,7 +23,7 @@ import { updatePopupVisible } from './update-popup';
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
-const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
+
 
 export const fetchUserDetailsForRecoverPassword = async(email: string) => {
     try {

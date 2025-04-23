@@ -499,3 +499,68 @@ export const getCompanyModelObject = async (companyIfricId: string) => {
     }
   }
 }
+
+export  const fetchAssetsWithOutFilter = async () => {
+  try {
+    const companyIfricId = await  getCompanyIfricId()
+    const response = await api.get(BACKEND_API_URL + "/asset/company-specific/"+ `${companyIfricId}` , {
+      headers: {
+        "Content-Type": "application/ld+json",
+          "Accept": "application/ld+json"
+          }
+    });
+    return response.data; 
+    } catch (error: any) {
+      if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+    }
+};
+
+//Now With this function we get exactly old formate data (like key:value , where the value is string)
+export function normalizeAssetData(assets: any[]): any[] {
+  return assets.map((asset) => {
+    Object.keys(asset).forEach((key) => {
+      const fieldValue = asset[key];
+      if (typeof fieldValue === "object" && fieldValue !== null) {
+        if (!Array.isArray(fieldValue)) {
+          for (const nestedKey in fieldValue) {
+            const nestedValue = fieldValue[nestedKey];
+            if (
+              nestedValue?.["https://industry-fusion.org/base/v0.1/default"] ===
+              true
+            ) {
+              asset[key] = nestedValue.value;
+              break;
+            }
+          }
+        }
+      }
+    });
+
+    return asset;
+  });
+}
+
+export const getUnarchivedAssets = async () => {
+  try {
+    const companyIfricId = await  getCompanyIfricId()
+    const response = await api.get(BACKEND_API_URL + "/asset-cache/get-unarchived-company-assets/"+ companyIfricId , {
+      headers: {
+        "Content-Type": "application/ld+json",
+          "Accept": "application/ld+json"
+          }
+    });
+    const responseData = response.data; 
+    const mappedData = mapBackendDataToAsset(responseData);
+    return mappedData;
+  } catch(error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
