@@ -25,6 +25,11 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { PdtAssetCacheService } from '../pdt-asset-cache/pdt-asset-cache.service';
 import { LogService } from '../log/log.service';
 import { PdtModelService } from '../pdt-model/pdt-model.service';
+import { PDTModel } from '../schemas/pdt-model.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
+import { CertificateService } from '../certificate/certificate.service';
 
 @Injectable()
 export class AssetService {
@@ -32,8 +37,13 @@ export class AssetService {
     private readonly mongoTemplatesService: MongodbTemplatesService,
     private readonly pdtAssetCacheService: PdtAssetCacheService,
     private readonly logService: LogService,
+    private readonly certificateService: CertificateService,
     @Inject(forwardRef(() => PdtModelService)) 
     private readonly pdtModelService: PdtModelService,
+    @InjectModel(PDTModel.name)
+    private pdtModel: Model<PDTModel>,
+    @InjectModel(PdtAssetCache.name)
+    private pdtAssetCacheModel: Model<PdtAssetCache>
   ) { }
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
@@ -86,37 +96,93 @@ export class AssetService {
 
   async getAssetData(company_ifric_id: string, req: Request) {
     try {
-      const assetData = [];
       const headers = {
-        'Content-Type': 'application/ld+json',
-        'Accept': 'application/ld+json'
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
       };
+
       const registryHeaders = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': req.headers['authorization']
       };
-      const assetIds = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers: registryHeaders });
-      if (assetIds.data.length > 0) {
-        for (let i = assetIds.data.length - 1; i >= 0; i--) {
-          let assetId = assetIds.data[i].asset_ifric_id;
-          try {
-            const response = await this.getAssetDataById(assetId);
-            if (Object.keys(response).length > 0) {
-              assetData.push(response);
-            }
-          } catch (err) {
-            if (err.status === 404) {
-              continue;
-            } else if (err.response) {
-              throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
-            } else {
-              throw new HttpException(err.message, HttpStatus.NOT_FOUND);
-            }
-          }
-        }
+
+      // check whether cache has data and if it does return it
+      const assetCache = await this.pdtAssetCacheModel.find({company_ifric_id});
+      if(assetCache.length) {
+        return assetCache;
       }
-      return assetData;
+
+      const assetIdsResponse = await axios.get(`${this.registryUrl}/auth/get-company-assets/${company_ifric_id}`, { headers: registryHeaders });
+      const assetIds = assetIdsResponse.data;
+      if (assetIds.length === 0) {
+        return []; // Return early if no assets found
+      }
+  
+      // Create an array of promises for processing all assets
+      const batchSize = 50; 
+      const batchPromises = [];
+  
+      for (let i = 0; i < assetIds.length; i += batchSize) {
+        const batch = assetIds.slice(i, i + batchSize);
+  
+        batchPromises.push(
+          (async () => {
+            try {
+              // Fetch asset details using Promise.allSettled
+              const assetResponses = await Promise.allSettled(
+                batch.map(async (asset) => {
+                  const assetId = asset.asset_ifric_id;
+                  try {
+                    const response = await axios.get(`${this.scorpioUrl}/${assetId}`, { headers });
+                    return response.data || null;
+                  } catch (err) {
+                    if (err.response?.status === 404) {
+                      return null; 
+                    } else if (err.response) {
+                      throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+                    } else {
+                      throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+                    }
+                  }
+                })
+              );
+              
+              // Filter successful asset fetch results
+              const validAssets = assetResponses
+                .map(res => res.status === "fulfilled" ? res.value : null)
+             
+              if (validAssets.length === 0) {
+                return []; 
+              }
+  
+              // verfiy all assets
+              const certificateResponse = await this.certificateService.verifyAllAssetCertificate(batch);
+             
+              // include asset verified data to asset data
+              const finalData = validAssets.reduce((acc, data, index) => {
+                if (data !== null) {
+                  acc.push({ ...data, asset_cert_valid: certificateResponse[index].certified });
+                }
+                return acc;
+              }, []);
+              
+              return finalData;
+            } catch (err) {
+              // In case of any errors, return an empty array for this batch
+              return []; 
+            }
+          })()
+        );
+      }
+
+      // Wait for all batch operations to complete
+      const allResults = await Promise.allSettled(batchPromises);
+      
+      // Flatten the successful results and return
+      return allResults
+        .flatMap(res => res.status === "fulfilled" ? res.value : []);
+
     } catch (err) {
       if (err instanceof HttpException) {
         throw err;
@@ -128,16 +194,19 @@ export class AssetService {
     }
   }
 
-  async getAssetDataById(id: string) {
+  async getAssetDataById(id: string, req: Request) {
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json'
       };
       const url = this.scorpioUrl + '/' + id;
-      const response = await axios.get(url, { headers });
+      const [response, assetCertValid] = await Promise.all([
+        axios.get(url, { headers }),
+        this.certificateService.fetchAssetCertificateAndVerify(id, req),
+      ]);
       if (response.data) {
-        return response.data;
+        return { ...response.data, asset_cert_valid: assetCertValid.asset_cert_valid };
       } else {
         throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
@@ -190,6 +259,112 @@ export class AssetService {
         throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
     } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getDashboardData(company_ifric_id: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      const companyAssets = await axios.get(`${this.registryUrl}/auth/get-company-assets/${company_ifric_id}`, {headers : registryHeaders}); 
+      const modelObjectData = await this.pdtModel.find({company_id: company_ifric_id});
+      let companyTwinCount = 0, productCertifiedCount = 0, companyCertifed = false;
+      
+      // get company certificate and verify it
+      const checkLastCertificate = await axios.get(`${this.registryUrl}/certificate/get-company-certificate/${company_ifric_id}`, {headers: registryHeaders});
+      
+      if(checkLastCertificate.data.length > 0) {
+        const verifyLastCertificate = await axios.post(`${this.registryUrl}/certificate/verify-company-certificate`,{
+          certificate_data: checkLastCertificate.data[0].certificate_data,
+          company_ifric_id,
+        }, {
+          headers: registryHeaders
+        });
+        
+        if(verifyLastCertificate.data.valid) {
+          companyCertifed = true;
+        }
+      }
+
+      if (!companyAssets.data.length) {
+        return { productCount: 0, productModelCount: modelObjectData.length, productCertifiedCount: 0, companyTwinCount: 0, companyCertifed };
+      }
+
+      // get company twin count
+      const companytwinAsset = await axios.get(`${this.registryUrl}/auth/get-company-twin-count/${company_ifric_id}`, {headers : registryHeaders});
+      if(companytwinAsset.data) {
+        companyTwinCount += companytwinAsset.data
+      }
+
+      const certifiedCount = await this.pdtAssetCacheModel.find({company_ifric_id, asset_cert_valid: true});
+
+      return {
+        productCount: companyAssets.data.length,
+        productModelCount: modelObjectData.length,
+        productCertifiedCount: certifiedCount.length,
+        companyTwinCount,
+        companyCertifed
+      }
+    } catch(error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getAssetByProduct(company_ifric_id: string, product_name: string, req: Request) {
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      let modelAsset = [], companyTwinCount = 0, type = "";
+      // fetch product type
+      const modelObjectData = await this.pdtModel.find({product_name});
+      if(modelObjectData.length) {
+        type = modelObjectData[0].type;
+      }
+      
+      const assetData = await this.pdtAssetCacheModel.find({company_ifric_id, product_name, archived: false});
+      
+      if(assetData.length) {
+        modelAsset.push( ...assetData);
+      }
+
+      // check whether the asset present in company twin
+      const productSpecificAssetIds = modelAsset.map((data) => data.id);
+      const companytwinAsset = await axios.post(`${this.registryUrl}/auth/get-company-twin-count`, productSpecificAssetIds, {headers : registryHeaders});
+      if(companytwinAsset.data) {
+        companyTwinCount += companytwinAsset.data
+      }
+
+      return {
+        modelAsset,
+        companyTwinCount
+      }
+    } catch(err) {
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
@@ -287,7 +462,7 @@ export class AssetService {
         if(companyTwinData.data.length > 0) {
           assetData = await Promise.all(companyTwinData.data.map(async (asset) => {
             try {
-              const response = await this.getAssetDataById(asset.asset_ifric_id);
+              const response = await this.getAssetDataById(asset.asset_ifric_id, req);
               if(templateIds.includes(response.type)) {
                 return [response];
               }
@@ -395,7 +570,6 @@ export class AssetService {
           throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
         }
 
-        let statusCount = -1, totalCount = -2, statusKey = '';
         const templateProperties = templateData.properties;
         for (let key in templateProperties) {
           if (data.properties[key]) {
@@ -423,38 +597,52 @@ export class AssetService {
                 result[key].value = templateProperties[key]['default'];
               } else if(templateProperties[key].translation) {
                 const translationData = [];
-                Object.keys(data.properties[key]).forEach(translationKey => {
-                  const translationValue = data.properties[key][translationKey];
-                  // set the default value
-                  if(translationValue.default) {
-                    result[key].value = translationValue.value
-                  }
+                if(data.properties[`${key}_translations`]) {
+                  data.properties[key] = data.properties[`${key}_translations`];
+                }
+                if(typeof data.properties[key] === 'object' && !Array.isArray(data.properties[key])) {
+                  Object.keys(data.properties[key]).forEach(translationKey => {
+                    const translationValue = data.properties[key][translationKey];
+                    // set the default value
+                    if(translationValue.default) {
+                      result[key].value = translationValue.value
+                    }
+                    const obj = {
+                      "default": translationValue.default,
+                      "language": translationKey,
+                      "value": translationValue.value
+                    }
+                    translationData.push(obj);
+                  })
+                } else {
+                  result[key].value = data.properties[key];
                   const obj = {
-                    "default": translationValue.default,
-                    "language": translationKey,
-                    "value": translationValue.value
+                    "default": true,
+                    "language": "english",
+                    "value": data.properties[key]
                   }
                   translationData.push(obj);
-                })
+                }
                 result[key].translation = {type: 'Property', value: translationData}
+              } else if(templateProperties[key].quantity) {
+                result[key].value = data.properties[key];
+                 if (templateProperties[key].quantity) {
+                  result[key].quantity = {
+                    type: "Property",
+                    value: "%"
+                  };
+              }
               } else {
                 result[key].value = data.properties[key];
-              }
-              
-              if (key.includes('asset_status')) {
-                statusKey = key;
               }
 
               if (templateProperties[key].unit !== undefined) {
                 result[key].unit = { type: 'Property', value: templateProperties[key].unit };
               }
-
-              statusCount++;
-              totalCount++;
             }
           } else {
             if (templateProperties[key].segment==="component") {
-              let obj = {
+/*               let obj = {
                 type: "Relationship",
                 object: "",
                 segment: { type: 'Property', value: templateProperties[key].segment },
@@ -463,7 +651,7 @@ export class AssetService {
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                 relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
-              result[key] = obj;
+              result[key] = obj; */
               continue;
             } else {
               let emptyValue;
@@ -489,29 +677,26 @@ export class AssetService {
                 };
               } else if (templateProperties[key].segment==="realtime") {
                 if (templateProperties[key].unit !== undefined) {
-                  result[key] = {
+                  /* result[key] = {
                     type: "Property",
                     value: 222,
                     segment: { type: 'Property', value: templateProperties[key].segment },
                     model: { type: 'Property', value: templateProperties[key].model },
                     unit: { type: 'Property', value: templateProperties[key].unit },
                     owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  };
+                  }; */
                 }
                 else {
-                  result[key] = {
+                 /*  result[key] = {
                     type: "Property",
                     value: 222,
                     segment: { type: 'Property', value: templateProperties[key].segment },
                     model: { type: 'Property', value: templateProperties[key].model },
                     owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  };
+                  }; */
                 }
                 
-              } else if (key.includes('asset_status')) {
-                statusKey = key;
-              }
-              else {
+              } else {
                 if (templateProperties[key].unit !== undefined) {
                   result[key] = {
                     type: "Property",
@@ -531,25 +716,10 @@ export class AssetService {
                     owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                   };
                 }
-                
               }
-              totalCount++;
             }
           }
         }
-
-        let statusValue: string;
-        if (statusCount === totalCount) {
-          statusValue = "complete";
-        } else {
-          statusValue = "incomplete";
-        }
-        result[statusKey] = {
-          type: "Property",
-          value: statusValue,
-          segment: { type: 'Property', value: templateProperties[statusKey].segment },
-          model: { type: 'Property', value: templateProperties[statusKey].model },
-        };
 
         try {
           delete result.required;
@@ -591,16 +761,16 @@ export class AssetService {
               log_details: [`${data.properties["asset_serial_number"]} Product Created Successfully.`]
             });
           }
-          
+
           return {
             id: result.id,
-            result: result,
             status: scorpioResponse.status,
             statusText: scorpioResponse.statusText,
             data: scorpioResponse.data
           };
         } catch(err) {
           // delete unique urn id is created in icid service if scorpio fails
+          const id = typeof result === "string" ? JSON.parse(result).id : result.id;
           await axios.delete(`${this.icidUrl}/asset/${id}`);
           if (err instanceof HttpException) {
             throw err;
@@ -697,8 +867,370 @@ export class AssetService {
     }
   }
 
+  async importAssets(data: { company_ifric_id: string, user_email: string, assets: TemplateDescriptionDto[] }, req: Request) {
+      let startTime = new Date(), successCount = 0, failureCount = 0;
+      try {
+        // check the model object limit before creating to avoid creation if limit is over
+        const registryHeaders = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': req.headers['authorization']
+        };
+        const subscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-subscription-dpp-access-by-company-ifric-id/${data.company_ifric_id}`, { headers: registryHeaders });
+        
+        if(subscriptionDppAccessResponse.data && !(subscriptionDppAccessResponse.data.asset_series_base_remaining > 0)) {
+          throw new HttpException("Asset series limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
+        } else if (data.assets.length > subscriptionDppAccessResponse.data.asset_series_base_remaining) {
+          throw new HttpException(`There is only ${subscriptionDppAccessResponse.data.asset_series_base_remaining} asset series left please buy plan to add limits`, HttpStatus.CONFLICT);
+        }
+  
+        let logDetails: string[] = [];
+        // Create an array of promises for processing all assets
+        const batchSize = 50; 
+        const batchPromises = [];
+        const createdModelObjects = new Set();
+        for (let i = 0; i < data.assets.length; i += batchSize) {
+          const batch = data.assets.slice(i, batchSize);
+          batchPromises.push(
+            (async () => {
+              try {
+                const assetResponses = await Promise.allSettled(
+                  batch.map(async (asset) => {
+                    const cleanKey = (key: string) => {
+                      return key.replace(/\s*\([^)]*\)\s*$/, '');
+                    };
+                
+                    const cleanedProperties = Object.entries(asset.properties).reduce((acc, [key, value]) => {
+                      const cleanedKey = cleanKey(key);
+                      acc[cleanedKey] = value;
+                      return acc;
+                    }, {} as Record<string, any>);
+          
+                    // Create a new data object with cleaned properties
+                    const cleanedData = {
+                      ...asset,
+                      user_email: data.user_email,
+                      import_mode: "File",
+                      crud_mode: "create",
+                      properties: cleanedProperties
+                    };
+                    cleanedData.properties['creation_date'] = moment().format("DD.MM.YYYY HH:mm:ss");
+          
+                    try {
+                      // create model object for each asset data if its not exist
+                      const checkModelObject = await this.pdtModel.find({product_name: asset.properties['product_name']})
+                      if(!checkModelObject.length && !createdModelObjects.has(asset.properties["product_name"])) {
+                        // add product name in set to avoid duplication
+                        createdModelObjects.add(asset.properties["product_name"]);
+                        const modelObjectData = {
+                          type: asset.type,
+                          company_id: data.company_ifric_id,
+                          user_email: data.user_email,
+                          product_name: asset.properties['product_name'],
+                          import_mode: "File",
+                          crud_mode: "create",
+                          properties: asset.properties
+                        };
+                        await this.pdtModelService.create(modelObjectData, req);
+                      }
+  
+                      // create asset for each asset data
+                      const base64EncodedType = btoa(asset.type);
+                      const response = await this.setAssetData(base64EncodedType, cleanedData, req);
+                      
+                      return { status: "success", message: `${asset.properties["asset_serial_number"]} - ${response.statusText}`};
+                    } catch(err) {
+                      if (err instanceof HttpException) {
+                        const response = err.getResponse();
+                        return { status: "error", message: `Error for Product ${asset.properties["asset_serial_number"]} Creation - ${response}`};
+                      } else if(err.response) {
+                        return { status: "error", message: `Error for Product ${asset.properties["asset_serial_number"]} Creation - ${err.response.data.title || err.response.data.message}`};
+                      } else {
+                        return { status: "error", message: `Error for Product ${asset.properties["asset_serial_number"]} Creation - ${err.message || err.response.data.message}`};
+                      }
+                    }
+                  }) 
+                )
+  
+                // Process batch results
+                assetResponses.forEach(result => {
+                  if (result.status === "fulfilled") {
+                    if(result.value.status === "success") {
+                      successCount++;
+                    } else {
+                      failureCount++;
+                      logDetails.push(result.value?.message);
+                    }
+                  } else {
+                    logDetails.push("Unknown error occurred");
+                  }
+                });
+              } catch(err) {
+                return [];
+              }
+            })()
+          )
+        }
+  
+        // Wait for all batch operations to complete
+        await Promise.allSettled(batchPromises);
+      
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: "File",
+          crud_mode: "create",
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: successCount,
+          total_assets_failed: failureCount,
+          unique_identifier: "import products",
+          log_details: failureCount > 0 ? [`${successCount} Products Imported Successfully. ${failureCount} Products Import Failed`, ...logDetails] : [`${successCount} Products Imported Successfully.`]
+        });
+  
+        return {
+          success: true,
+          status: 201,
+          message: "assets imported successfully."
+        }
+      } catch(err) {
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: "File",
+          crud_mode: "create",
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: successCount,
+          total_assets_failed: failureCount,
+          unique_identifier: "import products",
+          log_details: err instanceof HttpException ? [`Error for Import Products - ${err.getResponse()}`] : [`Error for Import Products - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+        });
+        if (err instanceof HttpException) {
+          throw err;
+        } else if(err.response) {
+          throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+        } else {
+          throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+      }
+    }
+  
+  async cloneAsset(asset_ifric_id: string, data: { asset_serial_number: string, company_ifric_id: string, user_email: string }, req: Request) {
+    const startTime = new Date();
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const assetData = await axios.get(`${this.scorpioUrl}/${asset_ifric_id}`,  {headers });
+
+      if(assetData.data) {
+        // update the asset serial number
+        const assetSerialNumberKey = Object.keys(assetData.data).find(key => key.includes('asset_serial_number'));
+        assetData.data[assetSerialNumberKey].value = data.asset_serial_number;
+        assetData.data[`${assetSerialNumberKey.split('asset_serial_number')[0]}creation_date`].value = moment().format("DD.MM.YYYY HH:mm:ss");
+        let assetCodeArr = this.assetCode.split('-');
+
+        // fetch country to find region code.
+        let companyDetails = await axios.get(`${this.registryUrl}/auth/get-company-details/${data.company_ifric_id}`,
+          {headers : registryHeaders}
+        );
+        let countryCode = getCountryCode(companyDetails.data[0].country);
+        let countryKey = Object.keys(countries).find(key => key == countryCode);
+        let regionCode = countries[countryKey].continent;
+        
+        // fetch asset id from icid service
+        let ifricResponse = await axios.post(`${this.icidUrl}/asset`, {
+          dataspace_code: assetCodeArr[0],
+          region_code: regionCode,
+          object_type_code: assetCodeArr[2],
+          object_sub_type_code: assetCodeArr[3],
+          machine_serial_number: data.asset_serial_number,
+          registration_number: companyDetails.data[0].registration_number
+        }, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        assetData.data.id = ifricResponse.data.urn_id;
+        assetData.data["@context"] = this.context;
+        
+        try {
+          //create new cloned asset
+          const scorpioResponse = await axios.post(`${this.scorpioUrl}`, assetData.data, { headers });
+
+          // add asset in company asset
+          await axios.post(`${this.registryUrl}/auth/company-asset`,
+            {
+              company_ifric_id: data.company_ifric_id,
+              asset_ifric_id: ifricResponse.data.urn_id
+            },
+            {headers : registryHeaders}
+          );
+
+          // add cloned asset in asset cache
+          await this.pdtAssetCacheService.create({ ...assetData.data, company_ifric_id: data.company_ifric_id }, req);
+
+          await this.logService.create({
+            company_ifric_id: data.company_ifric_id,
+            user_email: data.user_email,
+            import_mode: "Single",
+            crud_mode: "create",
+            started_at: startTime,
+            ended_at: new Date(),
+            total_assets_passed: 1,
+            total_assets_failed: 0,
+            unique_identifier: data.asset_serial_number,
+            log_details: [`${data.asset_serial_number} Product Cloned Successfully.`]
+          });
+
+          return {
+            success: true,
+            status: scorpioResponse.status,
+            statusText: scorpioResponse.statusText,
+            id: ifricResponse.data.urn_id
+          };
+        } catch(err) {
+          await axios.delete(`${this.icidUrl}/asset/${ifricResponse.data.urn_id}`);
+          throw err;
+        }
+      }
+    } catch(err) {
+      await this.logService.create({
+        company_ifric_id: data.company_ifric_id,
+        user_email: data.user_email,
+        import_mode: "Single",
+        crud_mode: "create",
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        unique_identifier: data.asset_serial_number,
+        log_details: err instanceof HttpException ? [`Error for Product ${data.asset_serial_number} Cloning - ${err.getResponse()}`] : [`Error for Product ${data.asset_serial_number} Cloning - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+      });
+      
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async createBatchCertificate(assetIds: string[], company_ifric_id: string, user_email: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      // Fetch company subscription and subscription DPP access
+      let companySubscriptionData: any = null, subscriptionDppAccessData: any = null;
+      const companySubscriptionAndSubscriptionDppAccessResponse = await axios.get(`${this.registryUrl}/auth/get-company-subscription-and-subscription-dpp-access/${company_ifric_id}`, { headers: registryHeaders });
+      companySubscriptionData = companySubscriptionAndSubscriptionDppAccessResponse.data?.company_subscription;
+      subscriptionDppAccessData = companySubscriptionAndSubscriptionDppAccessResponse.data?.subscription_dpp_access;
+      const totalCertCount = subscriptionDppAccessData.product_cert_base_remaining + subscriptionDppAccessData.product_cert_addon_remaining;
+      
+      if(companySubscriptionAndSubscriptionDppAccessResponse && companySubscriptionAndSubscriptionDppAccessResponse.data.company_subscription.current_term_ends_at) {
+        // generate certificate for the above count of asset
+        if(totalCertCount >= 50) {
+          await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, assetIds, user_email, req);
+        } else {
+          if(totalCertCount <= 0) {
+            throw new HttpException("product certificate limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
+          } else {
+            // send the required count of assetIds
+            const batchAssetIds: string[] = assetIds.slice(0, totalCertCount);
+            await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, batchAssetIds, user_email, req);
+          }
+        }
+       
+        // update the certificate count
+        if(subscriptionDppAccessData.product_cert_base_remaining >= 50) {
+          // reduce assetIds length if base_remaining is more than 50
+          await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessData.company_subscription_id}`, { $inc: { product_cert_base_remaining: - assetIds.length }}, { headers: registryHeaders });
+        } else {
+          // check cert count with asset count and take the least one.
+          let remainingCount = assetIds.length > totalCertCount ? totalCertCount : assetIds.length;
+          
+          // if base_remaining is more than zero but less than 50 subtract with base_remaining
+          if(subscriptionDppAccessData.product_cert_base_remaining > 0) {
+            remainingCount -= subscriptionDppAccessData.product_cert_base_remaining;
+            await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessData.company_subscription_id}`, { $inc: {product_cert_base_remaining: - subscriptionDppAccessData.product_cert_base_remaining }}, { headers: registryHeaders });
+          }
+          
+          // check if addon_remaining has more than zero and subtract with remaining count
+          if(subscriptionDppAccessData.product_cert_addon_remaining > 0 && remainingCount > 0) {
+            await axios.patch(`${this.registryUrl}/auth/update-subscription-dpp-access-by-company-subscription-id/${subscriptionDppAccessData.company_subscription_id}`, { $inc: {product_cert_addon_remaining: - remainingCount }}, { headers: registryHeaders });
+          }
+        }
+        return { status: 201, message: "batch asset certificate created successfully"};
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async certifyModelAssets(data: { product_name: string, company_ifric_id: string, user_email: string }, req: Request) {
+    try {
+      const productSpecificAssets = await this.pdtAssetCacheModel.find({company_ifric_id: data.company_ifric_id, product_name: data.product_name, archived: false, asset_cert_valid: false});
+      if(!productSpecificAssets.length) {
+        throw new HttpException(`No Assets found for the product ${data.product_name}`, HttpStatus.CONFLICT);
+      }
+      
+      const assetIds: string[] = productSpecificAssets.map((asset) => asset.id);
+      const batchSize = 50;
+      const batchPromises = [];
+      for(let i = 0; i < assetIds.length; i+= batchSize) {
+        const batch = assetIds.slice(i, i + batchSize);
+  
+        batchPromises.push(
+          (async () => {
+            try {
+              await this.createBatchCertificate(batch, data.company_ifric_id, data.user_email, req);
+            } catch(err) {
+              if (err instanceof HttpException) {
+                throw err;
+              } else if(err.response) {
+                throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+              } else {
+                throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+              }
+            }
+          })()
+        );
+      }
+
+      await Promise.allSettled(batchPromises);
+      return { status: 201, message: "certificate created for all product specific assets"};
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async updateAssetById(id: string, data, req: Request) {
     const startTime = new Date();
+    let unique_identifier = "";
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -716,12 +1248,42 @@ export class AssetService {
         }
       }
       if (flag) {
+        // get the url for translation
+        const urlResponse = await axios.get(this.context, {
+          headers: {
+            'Accept': 'application/json',
+          },
+        });
+  
+        const translationUrl = urlResponse.data['@context'][1]['@vocab'];
         let updatedData = {};
-        let assetData = await this.getAssetDataById(id);
+        let assetData = await this.getAssetDataById(id, req);
         Object.keys(data.updatedData).forEach(key => {
-          const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key));
-          if (actualKey !== undefined) {
-            updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+          if(key === 'asset_count') {
+            return;
+          }
+          const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
+          if(actualKey && assetData[actualKey]) {
+            // check whether the value has translations. If yes change the required format.
+            if(typeof data.updatedData[key] === 'object' && !Array.isArray(data.updatedData[key])) {
+              let translationData = [], value = "";
+              Object.keys(data.updatedData[key]).forEach(translationKey => {
+                const translationValue = data.updatedData[key][translationKey];
+                // set the default value
+                if(translationValue.default) {
+                  value = translationValue.value
+                }
+                const obj = {
+                  [`${translationUrl}default`]: translationValue.default,
+                  [`${translationUrl}language`]: translationKey,
+                  "value": translationValue.value
+                }
+                translationData.push(obj);
+              })
+              updatedData[actualKey] = { ...assetData[actualKey], [`${translationUrl}translation`]: {type: 'Property', value: translationData}, value };
+            } else {
+              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+            }
           }
         });
         updatedData['@context'] = this.context;
@@ -731,12 +1293,8 @@ export class AssetService {
         // update asset cache data after asset update
         await this.pdtAssetCacheService.update(id, updatedData);
 
-        // Update asset in IFRIC Platform
-        // const ifricPlatformUrl = this.ifricPlatformScorpioUrl + '/' + id + '/attrs';
-        // await axios.post(ifricPlatformUrl, updatedData, { headers });
-
         const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
-        const unique_identifier = assetData[serialNumberKey].value
+        unique_identifier = assetData[serialNumberKey].value
         await this.logService.create({
           company_ifric_id: data.company_ifric_id,
           user_email: data.user_email,
@@ -749,7 +1307,7 @@ export class AssetService {
           unique_identifier,
           log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
         });
-
+        
         return {
           status: response.status,
           data: response.data
@@ -758,6 +1316,20 @@ export class AssetService {
         throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
     } catch (err) {
+      const errorString = `Error for Update Product ${unique_identifier}`;
+      if(data.import_mode !== 'Batch') {
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 0,
+          total_assets_failed: 1,
+          log_details: err instanceof HttpException ? [`${errorString} - ${err.getResponse()}`] : [`${errorString} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+        });
+      }
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
@@ -770,6 +1342,7 @@ export class AssetService {
 
   async deleteAssetById(id: string, company_ifric_id: string, user_email: string, import_mode: string, crud_mode: string, req: Request) {
     const startTime = new Date();
+    let unique_identifier = "";
     try {
       const headers = {
         'Content-Type': 'application/ld+json',
@@ -819,6 +1392,18 @@ export class AssetService {
         data: response.data
       }
     } catch (err) {
+      const errorString = `Error for Product ${unique_identifier} Deletion`
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: 0,
+        total_assets_failed: 1,
+        log_details: err instanceof HttpException ? [`${errorString} - ${err.getResponse()}`] : [`${errorString} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+      });
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
@@ -827,7 +1412,127 @@ export class AssetService {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
+  }
 
+  async deleteAssets(assetIds: string[], company_ifric_id: string, user_email: string, import_mode: string, crud_mode: string, req: Request) {
+    const startTime = new Date();
+    let logDetails: string[] = [], successCount = 0, failureCount = 0;
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json'
+      };
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      // Create an array of promises for processing all assets
+      const batchSize = 50; 
+      const batchPromises = [];
+
+      for (let i = 0; i < assetIds.length; i += batchSize) {
+        const batch = assetIds.slice(i, i + batchSize);
+
+        batchPromises.push(
+          (async () => {
+            try {
+              // Fetch asset details using Promise.allSettled
+              const assetResponses = await Promise.allSettled(
+                batch.map(async (assetId) => {
+                  try {
+                    const url = this.scorpioUrl + '/' + assetId;
+                    await axios.delete(url, { headers });          
+                    return { status: "success", message: `${assetId} - deleted successfully`};
+                  } catch(err) {
+                    if (err instanceof HttpException) {
+                      const response = err.getResponse();
+                      return { status: "error", message: `${assetId} - ${response}`};
+                    } else if(err.response) {
+                      return { status: "error", message: `${assetId} - ${err.response.data.title || err.response.data.message}`};
+                    } else {
+                      return { status: "error", message: `${assetId} - ${err.message || err.response.data.message}`};
+                    }
+                  }
+                })
+              );
+
+              // Process batch results
+              assetResponses.forEach(result => {
+                if (result.status === "fulfilled") {
+                  if(result.value.status === "success") {
+                    successCount++;
+                  } else {
+                    failureCount++;
+                    logDetails.push(result.value?.message);
+                  }
+                } else {
+                  logDetails.push("Unknown error occurred");
+                }
+              });
+            } catch (err) {
+              // In case of any errors, return an empty array for this batch
+              return []; 
+            }
+          })()
+        );
+
+        try {
+          // Delete assetId in mongo
+          await axios.delete(`${this.registryUrl}/auth/delete-bulk-company-assets`, {
+            data: batch,
+            headers: registryHeaders
+          });
+                      
+          // Delete assetId in icid service
+          // await axios.delete(`${this.icidUrl}/asset/bulk-delete`, {data: batch});
+        } catch(err) {
+          logDetails.push(err instanceof HttpException ? `Error for Permanent Bulk Delete Products - ${err.getResponse()}` : `Error for Permanent Bulk Delete Products - ${err.response?.data?.title || err.response?.data?.message || err.message}`)
+          continue;
+        }
+      }
+
+      // Wait for all batch operations to complete
+      await Promise.allSettled(batchPromises);
+      
+      // delete assets in asset cache after successfull deletion
+      await this.pdtAssetCacheService.removeSelectedAssets(assetIds);
+
+      await this.logService.create({
+        company_ifric_id,
+        user_email,
+        import_mode,
+        crud_mode,
+        started_at: startTime,
+        ended_at: new Date(),
+        total_assets_passed: successCount,
+        total_assets_failed: failureCount,
+        unique_identifier: "bulk products",
+        log_details: failureCount > 0 ? [`${successCount} Products Deleted Successfully. ${failureCount} Products Deletion Failed`, ...logDetails] : [`${successCount} Products Deleted Successfully.`]
+      });
+
+      if(import_mode === 'Batch') {
+        return {
+          status: 204, 
+          logDetails,
+          successCount,
+          failureCount
+        }
+      }
+      return {
+        status: 204,
+        data: "Bulk assets deleted successfully"
+      }
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
   }
 
   async deleteAndRecreateAsset(templateId: string, data: any, req: Request) {
