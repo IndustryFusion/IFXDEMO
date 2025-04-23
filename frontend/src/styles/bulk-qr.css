@@ -1,0 +1,299 @@
+.qr-heading-text-bold{
+    color: #3874C9;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 18px;
+}
+.qr-heading-text{
+    color: #3874C9;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+    width: 650px;
+    text-wrap: wrap;
+}
+.qr-descpt-text{
+    color: #3874C9;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+    /* max-width: 250px; */
+    text-wrap: wrap;
+    margin: 0px;
+    margin-top: 2px;
+}
+.qr-header-container{
+    border-radius: 12px;
+    border: 1px solid  #E6E6E6;
+    padding: 24px;
+}
+.print-heading{
+    color: #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 19.4px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+.print-label{
+    color:  #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin-top: 2px;
+}
+.print-model-item{
+    margin-bottom: 24px;
+}
+.qr-codes-count{
+    color:  #3874C9;
+    font-family: "League Spartan";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+.qr-code-heading{
+    color: #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+.print-mode .p-inputtext,
+.print-mode.p-multiselect{
+    border-radius: 10px;
+    border: 1px solid  #dedede;
+    background:  #FFF;
+}
+.products-content{
+    border-radius: 10px;
+    border: 1px solid  #dedede;
+    background:  #FFF;
+    padding: 8px 16px;
+}
+.print-mode.p-multiselect{
+    width: 97%;
+}
+.print-mode.p-multiselect .p-multiselect-token{
+    border-radius: 12px;
+    background:  #2B2B2B;
+    color: #fff;
+    padding: 5px 10px;
+    font-size: 13px;
+}
+.print-mode.p-multiselect .p-multiselect-label{
+    padding: 8px 16px;
+}
+.print-mode.p-multiselect:not(.p-disabled).p-focus{
+    box-shadow: none;
+}
+.print-mode.p-multiselect-checkbox .p-checkbox.p-highlight .p-checkbox-box {
+    border-color: #2b2b2b;
+    background: #2b2b2b;
+    }
+.products-count{
+        color:  #3874C9;
+        font-family: "League Spartan";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: normal;
+}
+.print-setting-item{
+    margin-top: 26px;
+}
+.qr-bulk-dialog.p-dialog .p-dialog-content{
+    padding: 32px 24px;
+}
+.discard-qr-btn{
+  padding: 7px 14px;
+  border-radius: 8px;
+    background:  #F3F3F5;
+    color: #2b2b2b;
+    border:none;
+    outline:none;
+    color:  #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+.btn-content{
+    width: fit-content;
+
+}
+.export-qr-bulk{
+    padding: 7px 14px;
+   border-radius: 8px !important;
+    background:  #2B2B2B ;
+    color: #fff;
+    border:none;
+    outline:none;;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+.destination-dropdown {
+    border-radius: 10px;
+    border: 1px solid #dedede;
+    background: #FFF;
+    width: 20rem;
+    padding: 11px 12px;
+    margin-top: 10px;
+
+}
+.destination-dropdown.p-dropdown .p-dropdown-label{
+    padding-left: 2px !important;
+
+}
+.qr-codes-input .p-inputtext{
+    padding: 11px 12px;
+}
+.destination-item{
+    position: relative;
+}
+.destination-item img{
+    position: absolute;
+    left: 18rem;
+    top: 1.8rem;
+    cursor: pointer;
+}
+.format-msg{
+    font-size: 13px;
+    font-family: "League Spartan";
+}
+.error-msg{
+    color: #dd0000;
+}
+.disabled-text{
+    color: #95989A;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+.print-mode.p-calendar .p-inputtext{
+    padding: 11px 36px;
+    cursor: pointer;
+}
+.calendar-img{
+    position: absolute;
+    z-index: 1000;
+    left: 54px;
+    top: 10px;
+}
+.to-calendar-img{
+    position: absolute;
+    z-index: 1000;
+    left: 26px;
+    top: 10px;
+    margin-left: 12px;
+}
+.calendar-dropdown-img{
+    position: absolute;
+    right: 1.2rem;
+    top: 10px;  
+}
+/* .p-checkbox.p-highlight .p-checkbox-box {
+    border-color: #2196f3;
+    background: #2196f3;
+} */
+.p-checkbox.p-highlight .p-checkbox-box {
+    border-color: transparent !important;
+    background: #2b2b2b !important;
+ }
+.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover).p-highlight .p-checkbox-box {
+    border-color: transparent;
+    background: #2b2b2b !important;
+    color: #ffffff !important;
+}
+
+.custom-calendar-input {
+    color: #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal; 
+  }
+  .print-mode.p-multiselect-token-icon {
+    display: none !important;
+  }
+  .p-button:focus {
+    box-shadow: none;
+  }
+  .print-mode .p-inputtext{
+    color: #2B2B2B;
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    }
+    .fade-out {
+        opacity: 0.9; 
+        transition: opacity 0.5s ease; 
+    }
+    .custom-spinner svg circle {
+        stroke: #3874c9 !important; 
+    }
+    .export-qr-heading{
+        color: #2B2B2B;
+        text-align: center;
+        font-family: "League Spartan";
+        font-size: 36px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 38px; 
+        letter-spacing: -0.36px;
+    }
+    .export-qr-subtext{
+        color: #3874C9;
+        text-align: center;
+        font-family: "League Spartan";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 18px; 
+    }
+
+    /* for field greyout when not selected */
+    .print-model-item :is(.disable-print-mode, .print-mode){
+        opacity: 0.3;
+    }
+    .print-model-item:has(input:checked) :is(.disable-print-mode, .print-mode){
+        opacity: 1;
+    }
+    .text-weight-medium{
+        font-weight: 500;
+    }
+    .qr_dialog_header_message{
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .print-model-item .p-radiobutton.p-component.p-highlight .p-radiobutton-box{
+        border-color: #3874C9;
+        background-color: #3874C9
+    }
+
+    .print-model-item .p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:hover) .p-radiobutton-box{
+        border-color: #3874C9;
+    }
+ 
+

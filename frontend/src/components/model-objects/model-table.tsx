@@ -16,7 +16,7 @@ import { FiCopy, FiEdit3 } from 'react-icons/fi';
 import { RiDeleteBinLine } from 'react-icons/ri';
 import { IoEyeOutline } from 'react-icons/io5';
 import { Asset } from '@/interfaces/assetTypes';
-//import CloneDialogAssetSeries from '../assetSeries/clone-asset-series-dialog';
+// import CloneDialogAssetSeries from '../assetSeries/clone-asset-series-dialog';
 import DeleteDialog from '../assetOverview/delete-dialog';
 import { showToast } from '@/utility/toast';
 import { createRoot } from 'react-dom/client';
@@ -58,6 +58,10 @@ const ModelTable:React.FC<any> = ({
   const [deleteDialog, setDeleteDialog] = useState(false);
   const router = useRouter();
   const encodedProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
+
+  console.log("cloneDialog && selectedClone here is", cloneDialog , selectedClone);
+  console.log("selectedProduct && accessgroupIndexDb?.access_group?.create", selectedProduct,accessgroupIndexDb?.access_group?.create);
+  
  
   
   useEffect(() => {
@@ -245,6 +249,8 @@ const ModelTable:React.FC<any> = ({
       icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       command: () => {
         if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
+          console.log("is coming here or not");
+          
           setSelectedClone(selectedProduct);
           setCloneDialog(true);
         } else {

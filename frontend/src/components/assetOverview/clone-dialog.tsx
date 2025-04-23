@@ -42,7 +42,7 @@ export interface SelectedProduct {
   properties: Record<string, any>;
 }
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 
 const CloneDialog: React.FC<cloneDialogProps> = ({
   cloneDialog,

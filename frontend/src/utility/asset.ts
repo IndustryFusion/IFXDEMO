@@ -547,15 +547,17 @@ export function normalizeAssetData(assets: any[]): any[] {
 export const getUnarchivedAssets = async () => {
   try {
     const companyIfricId = await  getCompanyIfricId()
-    const response = await api.get(BACKEND_API_URL + "/asset-cache/get-unarchived-company-assets/"+ companyIfricId , {
+    const response = await api.get(BACKEND_API_URL + "/pdt-asset-cache/get-unarchived-company-assets/"+ companyIfricId , {
       headers: {
         "Content-Type": "application/ld+json",
           "Accept": "application/ld+json"
           }
     });
     const responseData = response.data; 
-    const mappedData = mapBackendDataToAsset(responseData);
-    return mappedData;
+    console.log("responseData here in asset is", responseData);
+    return responseData;
+    // const mappedData = mapBackendDataToAsset(responseData);
+    // return mappedData;
   } catch(error: any) {
     if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
       updatePopupVisible(true);
@@ -563,4 +565,24 @@ export const getUnarchivedAssets = async () => {
       throw error;
     }
   }
+}
+
+export const fetchQrCodeByLevel =async (level: string,company_ifric_id:string) => {
+  
+  try {
+     const res =  await api.get(`${BACKEND_API_URL}/customqr/${company_ifric_id}/${level}`, {
+      headers: {
+          'Content-Type': 'application/json'
+        },
+        timeout: 30000,
+        responseType: 'json'
+    });
+    return res;
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+    updatePopupVisible(true);
+     } else {
+      throw error;
+    }
+   }
 }
