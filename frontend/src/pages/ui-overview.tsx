@@ -273,7 +273,7 @@ const UiOverView: React.FC = () => {
   };
 
   const filterAssetsData = filterAssets(
-    filteredAssets.length > 0 ? filteredAssets : assets,
+    filteredAssets?.length > 0 ? filteredAssets : assets,
     selectedFilters,
     activeTab
   );
@@ -294,7 +294,7 @@ const UiOverView: React.FC = () => {
         <div className={`asset-overview ${showExtraCard ? "asset-overview-sidebar-expand" : ""}`}>
           <Navbar navHeader={activeTab === "Assets" ? "IFRIC Eco-system Assets" : "Model Overview"} />
           <OverviewHeader
-            assetCount={activeTab === "Assets" ? filteredAssets.length : 0}
+            assetCount={activeTab === "Assets" ? filteredAssets?.length : 0}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
             accessgroupIndexDb={accessgroupIndexDb}

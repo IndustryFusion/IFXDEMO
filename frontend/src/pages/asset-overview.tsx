@@ -52,14 +52,14 @@ type Model = {
 };
 
 const AssetOverView: React.FC = () => {
-  const assetData = useSelector((state: RootState) => state.assetsSlice.twinAssets);
+  const assetData = useSelector((state: RootState) => state.assetsSlice?.twinAssets);
   const [assets, setAssets] = useState<Asset[]>(assetData);
   const [selectedAssets, setSelectedAssets] = useState<Asset[]>([]);
   const [selectedModelAssets, setSelectedModelAssets]=useState<Asset[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Asset | null>(null);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
   const [selectedRowsPerPage, setSelectedRowsPerPage] = useState<string>("4");
-  const [assetCount, setAssetCount] = useState(assetData.length);
+  const [assetCount, setAssetCount] = useState(assetData?.length);
   const [modelAssetCount, setModelAssetCount] = useState(0);
   const [showExtraCard, setShowExtraCard] = useState<boolean>(false);
   const [globalFilterValue, setGlobalFilter] = useState<string>("");
@@ -294,7 +294,7 @@ const AssetOverView: React.FC = () => {
 
   useEffect(() => {
     setAssets(assetData);
-    setAssetCount(assetData.length)
+    setAssetCount(assetData?.length)
   }, [assetData]);
 
   const toggleExpansion = (key: string) => {
@@ -382,11 +382,10 @@ const AssetOverView: React.FC = () => {
     const value = e.target.value;
     setGlobalFilter(value);
 
-    if (value.length === 0) {
+    if (value?.length === 0) {
       fetchAsset();
     } else {
-      const filteredAssets =
-        value.length > 0
+      const filteredAssets = value?.length > 0
           ? [...assets].filter((ele) =>
               ele?.product_name
                 .toLowerCase()
