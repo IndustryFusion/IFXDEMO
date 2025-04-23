@@ -744,6 +744,7 @@ export class AssetService {
             await this.pdtModelService.updatePdtAssetCount(result['product_name'].value, 1, "add");
 
             // add newly created asset in asset cache
+            result.isNewPdt = true;
             await this.pdtAssetCacheService.create({ ...result, company_ifric_id: data.company_ifric_id }, req);
           }
 
