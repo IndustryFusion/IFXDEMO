@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { fetchAssetDraftsByCompanyIfricId } from '@/utility/form-util';
 import { Toast } from 'primereact/toast';
 
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || '';
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
 export const fetchDrafts = createAsyncThunk(
   'assetDrafts/fetchDrafts',

@@ -53,10 +53,31 @@ export class AssetController {
     }
   }
 
-  @Get(':id')
-  async getAssetDataById(@Param('id') id: string) {
+  @UseGuards(AuthGuard)
+  @Get('get-asset-by-product')
+  async getAssetByProduct(@Query('product_name') product_name: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
-      return await this.assetService.getAssetDataById(id);
+      return await this.assetService.getAssetByProduct(company_ifric_id, product_name, req);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('get-dashboard-data/:company_ifric_id')
+  async getDashboardData(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    try {
+      return await this.assetService.getDashboardData(company_ifric_id, req);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Get(':id')
+  async getAssetDataById(@Param('id') id: string, @Req() req: Request) {
+    try {
+      return await this.assetService.getAssetDataById(id, req);
     } catch (err) {
       throw err;
     }
@@ -150,6 +171,56 @@ export class AssetController {
       throw err;
     }
   }
+
+  @UseGuards(AuthGuard)
+  @Post('import-assets')
+  @ApiBody({
+    description: 'Data to update the template',
+    schema: {
+      type: 'object',
+      properties: {
+        company_ifric_id: { type: 'string', example: '12345' },
+        user_email: { type: 'string', example: 'abc@gmail.com'},
+        assets: { type: 'array', example: [{
+          type: { type: 'string', example: 'TypeA' },
+          title: { type: 'string', example: 'Template A' },
+          description: { type: 'string', example: 'This is a template for product A' },
+          properties: {
+            type: 'object',
+            additionalProperties: true, // Allows flexibility if `IcsField` has a complex structure
+          },
+        }]
+      },
+      }
+    },
+  })  
+  async importAsset(@Body() data, @Req() req: Request) {
+    return await this.assetService.importAssets(data, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('clone-asset/:asset_ifric_id')
+  async cloneAsset(@Param('asset_ifric_id') asset_ifric_id: string, @Body() data: { asset_serial_number: string, company_ifric_id: string, user_email: string }, @Req() req: Request) {
+    return await this.assetService.cloneAsset(asset_ifric_id, data, req);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('certify-model-assets')
+  @ApiBody({
+    description: 'Data to auto certify product specific assets',
+    schema: {
+      type: 'object',
+      properties: {
+        company_ifric_id: { type: 'string', example: '12345' },
+        user_email: { type: 'string', example: 'abc@gmail.com'},
+        product_name: { type: 'string', example: "product123"}
+      }
+    },
+  })
+  async certifyModelAssets(@Body() data: { company_ifric_id: string, product_name: string, user_email: string }, @Req() req: Request) {
+    return await this.assetService.certifyModelAssets(data, req);
+  }
+
 
   @Patch(':id')
   @ApiBody({
