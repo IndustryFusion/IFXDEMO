@@ -263,24 +263,13 @@ export class PdtModelService {
           type: modelObjectData[0].type,
           product_name: new_product_name,
           company_id: modelObjectData[0].company_id,
-          properties: modelObjectData[0].properties
+          properties: modelObjectData[0].properties,
+          meta_data: {
+            created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+            updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+          }
         });
         const response = await createdModelObject.save();
-
-        // update the addon storage for uploaded files
-        const arrayLinks: string[] = Object.values(modelObjectData[0].properties)
-        .flatMap(value => {
-          if (Array.isArray(value)) {
-            return value.filter(item => typeof item === 'string' && item.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com'));
-          } else if (typeof value === 'string' && value.startsWith('https://iff-dev.s3-eu-central-1.ionoscloud.com')) {
-            return [value];
-          }
-          return [];
-        });
-
-        if(arrayLinks.length) {
-          await this.fileService.updateStorageLimit(company_ifric_id, arrayLinks, req);
-        }
 
         await this.logService.create({
           company_ifric_id,
