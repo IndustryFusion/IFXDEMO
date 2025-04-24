@@ -588,7 +588,7 @@ const onDraftSelect = (draft: any) => {
 export async function getServerSideProps({ locale }: { locale: string }) {
   return {
     props: {
-      ...(await serverSideTranslations(locale, ['header', 'button', 'placeholder', 'asset'])),
+      ...(await serverSideTranslations(locale, ['header', 'button', 'placeholder', 'asset', 'navigation'])),
     },
   };
 }

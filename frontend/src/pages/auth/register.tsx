@@ -15,9 +15,18 @@
 //
 
 import RegisterForm from "@/components/auth/registration-form";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 function RegisterPage() {
   return <RegisterForm />;
+}
+
+export async function getStaticProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, ["auth"])),
+    },
+  };
 }
 
 export default RegisterPage;
