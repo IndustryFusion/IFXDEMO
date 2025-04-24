@@ -10,16 +10,17 @@
   width: 90%;
   padding: 10px;
 }
+
 .relations-label {
   font-size: 18px;
   border-bottom: 2px solid rgb(18 143 223);
   width: 100%;
   padding-bottom: 4px;
 }
-.create-relation-label{
+.create-relation-label {
   font-size: 18px;
   border-bottom: 2px solid rgb(18 143 223);
-  width: 20%;
+  width: 8.5%;
   padding-bottom: 4px;
 }
 .selected-relations {
@@ -29,10 +30,64 @@
   display: flex;
   justify-content: space-between;
 }
-.p-inputtext-lg,
+
+.cancel-button-asset:active {
+  box-shadow: -3px 3px 0 #dc3545,
+              -2px 2px 0 #dc3545,
+              -1px 1px 0 #dc3545;
+  transform: translate(-3px, 3px);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+
+.rest-button-asset:active {
+  box-shadow: -3px 3px 0 #6c757d,
+              -2px 2px 0 #6c757d,
+              -1px 1px 0 #6c757d;
+  transform: translate(-3px, 3px);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+
+.p-button.submit-button-asset:active {
+  box-shadow: -3px 3px 0 #1a4c8f,
+              -2px 2px 0 #1a4c8f,
+              -1px 1px 0 #1a4c8f !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+  background-color: #3874C9 !important;
+}
+
+.cancel-asset-batch:active {
+  box-shadow: -3px 3px 0 #dc3545,
+              -2px 2px 0 #dc3545,
+              -1px 1px 0 #dc3545;
+  transform: translate(-3px, 3px);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+
+.reset-button-asset-batch:active {
+  box-shadow: -3px 3px 0 #6c757d,
+              -2px 2px 0 #6c757d,
+              -1px 1px 0 #6c757d;
+  transform: translate(-3px, 3px);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.p-button.submit-button-asset-batch:active {
+  box-shadow: -3px 3px 0 #1a4c8f,
+              -2px 2px 0 #1a4c8f,
+              -1px 1px 0 #1a4c8f !important;
+  transform: translate(-3px, 3px) !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+  background-color: #3874C9 !important;
+}
+
+/* .p-inputtext-lg,
 .p-inputtext {
   border-radius: 10px;
-}
+} */
 .input-invalid-text {
   font-size: 12px;
   color: #ff0000;
@@ -43,10 +98,47 @@
   left: 0;
   right: 0;
   width: 100%;
-  bottom: 2.7rem;
-  padding-right: 5rem;
+  bottom: 0rem;
+  padding-inline: 36px;
+  /* padding-right: 5rem; */
   z-index: 100;
   background-color: transparent;
+}
+
+/* .form-btn-container .p-button[type="submit"] {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: "League Spartan";
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    box-shadow: none;
+    background-color: #3874C9;
+    color: white;
+} */
+
+.form-btn-container .p-button[type="submit"]:hover,
+.form-btn-container .p-button[type="submit"]:focus {
+    filter: brightness(93%);
+    background-color: #3874C9 !important;
+}
+
+.form-btn-container .reset-btn {
+    border: 1px solid #E5E7EB !important;
+    color: #2b2b2b !important;
+    font-family: "League Spartan";
+    font-size: 18px;
+    font-weight: 600;
+}
+
+
+.form-btn-container .p-button.p-button-outlined {
+    font-family: "League Spartan";
+    font-size: 18px;
+    font-weight: 600;
 }
 .reset-btn {
   border: 1px solid #ccc;
@@ -58,7 +150,7 @@
 .asset-dropdown .p-dropdown-panel {
   left: 0 !important;
 }
-.asset-dropdown{
+.asset-dropdown {
   background: var(--white);
   padding: 0px 10px;
   border-radius: 10px;
@@ -66,12 +158,11 @@
   width: 90%;
   display: flex;
   justify-content: space-between;
-
 }
 .asset-dropdown .p-dropdown .p-dropdown-trigger {
   display: none;
 }
-.dropdown-icon-img{
+.dropdown-icon-img {
   margin-top: 8px;
   width: 6px;
   cursor: pointer;
@@ -80,52 +171,116 @@
   background: transparent;
 }
 .asset-dropdown .p-dropdown-label {
-  color:var(--grey-primary)
+  color: var(--grey-primary);
 }
-.p-drodown:focus{
-  border:none
+.p-drodown:focus {
+  border: none;
 }
-.p-dropdown:not(.p-disabled).p-focus{
+.p-dropdown:not(.p-disabled).p-focus {
   border-color: none;
   box-shadow: none;
 }
-.asset-dropdown .p-dropdown-panel{
-  left:-11px !important;
+.asset-dropdown .p-dropdown-panel {
+  left: -11px !important;
   border-radius: 8px;
-  background: var(--White, #FFF);
+  background: var(--White, #fff);
   box-shadow: 0px 0px 8px 3px rgba(0, 0, 0, 0.25);
 }
-.asset-dropdown .p-inputtext{
+.asset-dropdown .p-inputtext {
   border: none !important;
 }
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
   border-radius: 10px;
   background-color: var(--grey-box);
-  color:#2b2b2b;
+  color: #2b2b2b;
 }
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item:hover {
-  border-radius: 10px;
-  background-color: var(--grey-box);
-  color:#138ab6;
+  border-radius: 8px;
+  background-color: #F3F3F5;
+  color: #3874C9;
 }
 
-.create-container{
-  width: 100%;
-  font-family: "League Spartan", sans-serif;
-  height: 100vh;
-}
-.create-container-collapse{
+.create-container {
   width: 100%;
   font-family: "League Spartan", sans-serif;
   padding-top: 10px;
-  margin-left: 65px;
+}
+.create-container-collapse {
+  width: 100%;
+  font-family: "League Spartan", sans-serif;
+  padding-top: 10px;
+  margin-left: 66px;
 }
 .templates-tree-container{
-  font-family: "League Spartan", sans-serif;
-  border-radius: 10px;
-  height: 70vh;
+  /* border-radius: 16px; */
+  width: 100%;
+  /* overflow: scroll; */
+  padding: 0px;
+  /* height: 100%; */
+  border: none;
+  /* margin-bottom: 190px; */
+  padding:  12px 12px 30px;
+  height: calc(100% - 48px);
+  overflow: auto;
 }
-.template-search::placeholder{
+.templates-tree-container.p-tree .p-tree-container .p-treenode{
+padding: 0px ;
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content{
+  padding: 0px;
+  /* padding-block: 5px; */
+  color: var(--black);
+  box-shadow: none;
+  border-radius: 8px;
+  font-size: 14.5px;
+  line-height: 16px;
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content.p-highlight{
+  color: var(--fusion-blue);
+  background-color: var(--grey-box);
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler{
+  margin: 0px;
+  padding: 0px;
+  padding-inline: 8px;
+  color: inherit;
+  width: auto;
+  height: 2.25rem;
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler:enabled:hover{
+  background-color: transparent;
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content.p-treenode-selectable:not(.p-highlight):hover{
+  background-color: transparent;
+  color: var(--fusion-blue);
+}
+.templates-tree-container.p-tree .p-treenode-children{
+  padding-left: 1.25rem;
+  position: relative;
+}
+.templates-tree-container.p-tree .p-treenode-children::before{
+content: "";
+position: absolute;
+width: 1.5px;
+left: 13px;
+top: 0px;
+bottom: 16px;
+background-color: #e6e6e6;
+}
+.templates-tree-container.p-tree .p-treenode-children::after{
+  content: "";
+position: absolute;
+width: 6px;
+height: 1.5px;
+left: 13px;
+bottom: 16px;
+background-color: #e6e6e6;
+}
+.templates-tree-container.p-tree .p-treenode-children .p-tree-toggler{
+  width: 0px !important;
+  padding-inline: 4px !important;
+}
+.template-search::placeholder {
   font-family: "League Spartan", sans-serif;
 }
 
@@ -134,11 +289,17 @@
   margin-left: 23px;
   font-size: 24px;
 }
+/* Form header styles */
 .form-header-wrapper {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
+  padding: 0px;
+  padding: 24px 36px;
+  position: sticky;
+  inset: 0px 0px auto 0px;
+  z-index: 99;
+  background-color: #fff;
 }
 .product_actions_wrapper {
   display: flex;
@@ -176,29 +337,45 @@
 .product_switch_group .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider {
   background-color: #007bff !important;
 }
-.template-form-heading{
-    font-weight: normal;
-    font-size: 20px;
-    font-style: italic;
-    color: #226b11;
-   margin-top: 0;
+
+.template-form-heading {
+  font-weight: normal;
+  font-size: 20px;
+  font-style: italic;
+  color: #226b11;
+  margin-top: 0;
 }
-.no-data-text{
+.no-data-text {
   font-family: "League Spartan", sans-serif;
 }
 
-.p-button{
+.p-button {
   font-family: "League Spartan", sans-serif;
   border-radius: 10px;
 }
 
 .template-sidebar {
-  width: 50%;
+  width: 380px;
   background-color: #f8f9fa;
-  padding: 20px;
-  /* border-right: 1px solid #dee2e6; */
-  /* overflow-y: auto; */
-  height: calc(100vh - 64px);
+  padding: 0px;
+}
+
+.templates-tree-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.templates-tree-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.templates-tree-container::-webkit-scrollbar-thumb {
+  background: #c4c4c4;
+  border-radius: 4px;
+}
+
+.templates-tree-container::-webkit-scrollbar-thumb:hover {
+  background: #a3a3a3;
 }
 
 .template-sidebar h3 {
@@ -207,43 +384,56 @@
 
 .create-asset-form-container {
   display: flex;
-  flex-direction: row;
-  width: 85%;
-  height: calc(100vh - 75px);
-}
-.draft-text{
+  width: 100%;
+  padding: 0px;
+  overflow: hidden;
+  height: calc(100vh - 72px);
   font-family: "League Spartan", sans-serif;
 }
-
+.main_content_wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh; 
+  overflow: hidden; 
+}
+.edit-asset-content{
+  min-height: 63vh;
+}
 .form-container {
-  width: 80%;
+  width: 100%;
   padding: 24px;
   overflow-y: auto;
   font-family: "League Spartan", sans-serif;
+  padding-top: 0;
 }
 .form-container .p-card-title,
-.form-container label{
+.form-container label {
   font-family: "League Spartan", sans-serif;
   color: #2b2b2b;
 }
-.form-container .p-fileupload-choose{
+.form-container .p-fileupload-choose {
   font-family: "League Spartan", sans-serif;
   border-radius: 10px;
 }
- .p-treenode-content.p-treenode-selectable:not(.p-highlight):hover {
-  background: #e9ecef;
-  color: #212529;
+.p-treenode-content.p-treenode-selectable:not(.p-highlight):hover {
+  background: #f3f3f5;
+  color: #2b2b2b;
   border-radius: 10px;
 }
-.form-container .p-inputtext{
+.form-container .p-inputtext , .model-form-container .p-inputtext{
   border-radius: 10px;
-  border: 1px solid #ced4da ;
+  border: 1px solid #ced4da;
   background: var(--white);
   font-family: "League Spartan";
   padding: 14px 0px 11px 16px;
   outline: none;
 }
-.form-container .p-listbox-list-wrapper{
+.multi-add-wrapper .p-inputtext{
+ border:none;
+ box-shadow: none;
+}
+.form-container .p-listbox-list-wrapper {
   border-radius: 10px;
   background: var(--white);
   font-family: "League Spartan";
@@ -261,7 +451,7 @@
 .realtime-label {
   color: #4a4a4a;
   border-bottom: 2px solid rgb(18 143 223);
-  width: 17%;
+  width: 12%;
   padding-bottom: 4px;
 }
 
@@ -280,28 +470,257 @@
   font-size: 0.8rem;
   margin-top: 0.2rem;
 }
-
 .custom-form-layout {
   display: flex;
-  gap: 2rem;
+  /* margin-bottom: 80px; */
+  padding: 0px 36px;
+  gap: 2.25rem;
+  position: relative;
+}
+.product_main_image_wrapper {
+  width: 190px;
+  flex-shrink: 0;
 }
 .custom-images-sidebar {
   flex: 0 0 15%;
+  margin-top: 0;
+}
+.custom-images-sidebar-batch {
+  flex: 0 0 15%;
+  margin-top: 10px;
+}
+.create-seg{
+  margin-left: 250px;
 }
 .custom-cards-container {
   flex: 1; 
   display: flex;
   flex-direction: column;
   width: 100%; 
+  margin-bottom: 23px;
+  gap:1.5rem;
+  min-width: 400px;
+  max-width: 850px;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .custom-cards-container.full-width {
   flex: none;
   width: 100%; 
 }
-/* .p-inputtext{
-  border: none;
-} */
-.create-asset-list-box.p-listbox{
-  width: 50rem;
+.asset_preset_checkbox_wrapper {
+  padding-inline: 1rem;
+  line-height: 20px;
+  display: flex;
+  gap: 9px;
+}
+.asset_preset_checkbox_wrapper label{
+margin-top: 2px;
+}
+.preset_checkbox_asset.p-checkbox .p-checkbox-input{
+  border-color: #ced4da;
+}
+.preset_checkbox_asset.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover) .p-checkbox-box {
+  border-color: #2b2b2b;
+}
+.preset_checkbox_asset.p-checkbox.p-highlight .p-checkbox-box{
+background-color: #2b2b2b;
+border-color: #2b2b2b
+}
+.segragated-field-batch{
+  margin-left: 250px;
+}
+.p-dropdown-panel .p-dropdown-header .p-dropdown-filter {
+  border-radius: 9px;
+}
+.p-multiselect-panel .p-multiselect-header .p-multiselect-filter-container .p-inputtext {
+  border-radius: 9px;
+}
+.create-seg-view{
+  margin-left:300px;
+  width: 65%;
+}
+.template-heading {
+  color: var(--black);
+  font-family: "League Spartan";
+  font-size: 22px !important;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  margin: 0;
+}
+  .edit-asset-heading{
+    color: var(--black);
+    font-family: "League Spartan";
+    font-size: 22px !important;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    margin: 0;
+  }
+  .msg-text{
+    margin-top: 0.4rem;
+  }
+  .asset-id-text{
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--grey-primary);
+    margin: 0px;
+    margin-top: 6px;
+  }
+
+@media screen and (max-width: 1280px) and (max-height: 800px) {
+  .template-form-heading {
+    font-size: 18px;
+  }
+  /* .form-container.no_margin {
+    padding-left:4rem;
+  } */
+  .product_actions_wrapper {
+    gap: 0.75rem;
+  }
+
+  .product_switch_group {
+    font-size: 12px;
+  }
+
+  .product_switch_group div {
+    font-size: 12px;
+  }
+  
+}
+
+@media screen and (max-width: 1200px) {
+  
+  /* .form-header-wrapper {
+    height: 48px;
+    padding: 0% 3% 1% -1%;
+  } */
+  .template-form-heading {
+    font-size: 17px;
+  }
+
+  .product_switch_group div {
+    font-size: 13px;
+    margin-top: 15%;
+  }
+
+  .draft-name-editor-container {
+    max-width: 140px;
+  }
+
+  .draft-name-editor-container input {
+    font-size: 11px;
+    height: 28px;
+  }
+  /* .template-heading {
+    font-size: 18px;
+    min-width: fit-content;
+  } */
+
+}
+@media screen and (max-width: 992px) {
+  /* .form-header-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0.5rem;
+  } */
+
+  /* .product_actions_wrapper {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-start;
+  } */
+
+  .template-form-heading {
+    width: 100%;
+  }
+}
+
+
+@media screen and (max-width: 768px) {
+  /* .form-header-wrapper {
+    padding: 0 0.5rem;
+  } */
+
+  /* .product_actions_wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+  } */
+
+  .product_switch_group {
+    flex-direction: row;
+    gap: 0.5rem;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .product_switch_group div {
+    margin-top: 0;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .template-form-heading {
+    font-size: 16px;
+  }
+
+  /* .form-header-wrapper {
+    gap: 0.75rem;
+  } */
+}
+@media screen and (min-width: 2000px) {
+.edit-asset-content{
+  min-height: 70vh;
+}
+}
+
+.product_section_overview_track {
+  width: 230px;
+  flex-shrink: 0;
+  position: relative;
+}
+.product_section_overview_sticky{
+  position: sticky;
+  inset: 90px 0px auto 0px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.model-form-container {
+  width: 100%;
+  padding: 0px;
+  overflow-y: auto;
+  height: calc(100vh - 72px);
+  font-family: "League Spartan", sans-serif;
+}
+.product_sticky_image_panel {
+  position: sticky;
+  inset: 86px 0px auto 0px;
+  width: 100%;
+}
+.product_sticky_image_panel .image-field-wrapper{
+  margin-bottom: -10px;
+}
+.product_sticky_image_panel .image-field-wrapper .custom-image-container{
+  margin-bottom: 0px;
+}
+@media screen and (max-width: 1024px){
+  .product_main_image_wrapper{
+    width: 180px;
+  }
+}
+@media screen and (min-width: 1600px){
+  .custom-form-layout{
+    gap: 4.5rem;
+  }
+}
+
+.product_info_cards_divider{
+  height: 1px;
+  width: 100%;
+  background-color: var(--dividers);
 }

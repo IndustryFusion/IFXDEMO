@@ -80,13 +80,13 @@ export const filterAndHighlightTreeData :any= (
 
     const filteredTreeData = treeData
       .map((templateNode) => {
-        const templateMatches = templateNode.label
-          ?.toLowerCase()
-          .includes(lowercasedSearchTerm);
+        const templateLabel = typeof templateNode.data.title === 'string'  ? templateNode.data.title  : String(templateNode.label || '');
+        const templateMatches = templateLabel.toLowerCase().includes(lowercasedSearchTerm);
 
-        const matchingChildren = templateNode.children?.filter((child) =>
-          child.label?.toLowerCase().includes(lowercasedSearchTerm)
-        );
+        const matchingChildren = templateNode.children?.filter((child) => {
+          const childLabel = typeof child.label === 'string' ? child.label : String(child.label || '');
+          return childLabel.toLowerCase().includes(lowercasedSearchTerm);
+        });
 
         if (templateMatches) {
           newExpandedKeys[templateNode.key as string] = true;
@@ -119,6 +119,7 @@ export const filterAndHighlightTreeData :any= (
     setExpandedKeys({});
   }
 };
+
 
 export const filterAndHighlightTreeDataDraft :any= (
   searchTerm: string,

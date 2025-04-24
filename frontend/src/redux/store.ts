@@ -23,6 +23,7 @@ import customerInvoicesReducer from "./billing-zoho/getCustomerData"
 import assetSeriesReducer from "./asset-series/assetSeriesSlice";
 import assetDraftsReducer from "./draft/assetDraftByCompanyIfricId";
 import modelDraftsReducer from "./draft/modelDraftByCompanyIfricId";
+import modelObjectsReducer from './model-objects/modelObjectsSlice';
 
 export const store = configureStore({
     reducer: {
@@ -34,6 +35,7 @@ export const store = configureStore({
         assetSeries: assetSeriesReducer,
         assetDrafts: assetDraftsReducer,
         modelDrafts: modelDraftsReducer,
+        modelObjects: modelObjectsReducer,
     }
 });
 

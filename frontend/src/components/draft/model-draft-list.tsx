@@ -16,7 +16,7 @@ import { showToast } from '@/utility/toast';
 import axios from 'axios';
 import LoadingCircle from '../loading-circle';
 import { useTranslation } from 'next-i18next';
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 interface Draft {
   _id: string;
