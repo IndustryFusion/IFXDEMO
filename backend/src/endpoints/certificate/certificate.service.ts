@@ -275,9 +275,11 @@ export class CertificateService {
       
       let asset_cert_valid = false;
 
-      const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
-      if(getCompanyAssetData.data) {
-        const assetCertificateData = await this.getAssetCertificate(asset_ifric_id, getCompanyAssetData.data.company_ifric_id, req);
+      const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
+      
+      if(getCompanyTwinData.data) {
+        const companyData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-details-id/${getCompanyTwinData.data[0].manufacturer_company_id}`, {headers: registryHeaders});
+        const assetCertificateData = await this.getAssetCertificate(asset_ifric_id, companyData.data[0].company_ifric_id, req);
         
         if (assetCertificateData && assetCertificateData.length) {
           const response = await this.verifyAssetCertificate(asset_ifric_id, assetCertificateData[0].certificate_data);
