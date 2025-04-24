@@ -630,3 +630,20 @@ export const fetchArchiveData = async ()=>{
       }
     }
 }
+export const modelObjectDataForTranslation = (data: any, schema: any) => {
+  const transformed = { ...data };
+  Object.keys(data).forEach(key => {
+    const property = schema?.properties?.[key];
+    // const isEclassField = key.startsWith('eclass:');
+    if (property?.translation && typeof data[key] === 'string') {
+      transformed[key] = {
+        english: {
+          value: data[key],
+          default: true
+        }
+      };
+    }
+  });
+  
+  return transformed;
+};

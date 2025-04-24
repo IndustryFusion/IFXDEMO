@@ -22,7 +22,6 @@
     "relationCommand": "Verwenden Sie Factory, um Beziehungen zu verwalten.",
     "qrCode":"QR-Code",
     "productPass": "Produktpass",
-    "batch": "Batch",
     "brand": "Marke",
     "certificate": "Zertifikat",
     "created": "Erstellt",
@@ -154,6 +153,8 @@
     "storage_limit_over": "Speicherlimit überschritten",
     "cert_limit_over": "Zertifizierungslimit überschritten",
     "company_not_cert": "Unternehmen nicht zertifiziert",
+    "component": "Component",
+    "realtime": "Komponente",
     "ui-guide": {
         "welcome_title": "Willkommen in der Produktübersicht!",
         "welcome_step_1": "Sehen und verwalten Sie alle Ihre Produkte",
