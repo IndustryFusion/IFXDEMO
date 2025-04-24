@@ -201,12 +201,9 @@ export class AssetService {
         'Accept': 'application/ld+json'
       };
       const url = this.scorpioUrl + '/' + id;
-      const [response, assetCertValid] = await Promise.all([
-        axios.get(url, { headers }),
-        this.certificateService.fetchAssetCertificateAndVerify(id, req),
-      ]);
+      const response = await axios.get(url, { headers });
       if (response.data) {
-        return { ...response.data, asset_cert_valid: assetCertValid.asset_cert_valid };
+        return response.data;
       } else {
         throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
