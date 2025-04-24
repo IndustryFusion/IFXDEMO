@@ -4,10 +4,11 @@ import { Schema } from "@/interfaces/assetTypes";
 import { Dispatch, RefObject, SetStateAction } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
-import {getCompanyIfricId} from "@/utility/asset";
+import {getCompanyIfricId, mapBackendDataToAsset} from "@/utility/asset";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 import DOMPurify from 'dompurify';
+import { getAccessGroup } from "./indexed-db";
 
 interface FileOperationConfig {
   API_URL: string;
@@ -149,9 +150,10 @@ export const handleSubmit = async (
   toast: RefObject<Toast>,
   router: any,
   API_URL: string | undefined,
-  currentTemplateType: string | null,
+  currentTemplateType: string | "",
   assetCategory: string,
-  template_mongo_id: string ,// Added mongo template id parameter
+  template_mongo_id: string,
+  node_type: string
 ) => {
   event.preventDefault();
   if (!API_URL) {
@@ -159,54 +161,82 @@ export const handleSubmit = async (
     return;
   }
 
-  const productName = formData.product_name?.value || formData.product_name;
-  const serialNumber = formData.asset_serial_number?.value || formData.asset_serial_number;
+  const transformedProperties = Object.entries(formData).reduce<Record<string, any>>((acc, [key, value]) => {
+    let newKey = key;
+    if (key.startsWith('eclass:') || key.startsWith('eclass#')) {
+      newKey = `eclass:${key.split(/eclass[:#]/)[1]}`;
+    }
+    const hasTranslations = formData[`${key}_translations`];
+   
+    if (hasTranslations) {
+      acc[newKey] = formData[`${key}_translations`];
+    }
+    else if (!key.endsWith('_translations') && key !== 'assetCertify') {
+      acc[newKey] = value;
+    }
+    return acc;
+  }, {});
+ 
+  const productName = formData.product_name_translations?.english?.value ||  formData.product_name?.english?.value ||  formData.product_name;
+  const serialNumber = formData.asset_serial_number;
+  const userData = await getAccessGroup();
+  const userEmail = userData.user_email;
+  const companyIfricId = userData.company_ifric_id;
+ 
   const submissionData = {
     type: currentTemplateType, // ex: "https://industry-fusion.org/base/v0.1/laserCutter"
-    company_ifric_id:  await getCompanyIfricId(),
-    properties: { ...formData}
+    company_ifric_id:  companyIfricId,
+    user_email:userEmail,
+    import_mode:"Single",
+    crud_mode: "create",
+    assetCertify: formData.assetCertify,
+    properties: {
+      ...transformedProperties,
+      asset_category: assetCategory,
+      creation_date: moment().format("DD.MM.YYYY HH:mm:ss")
+    }
   };
-  template_mongo_id= btoa(template_mongo_id)
-  console.log("submissionData",submissionData)
-  //  asset_category and creation_date 
-  submissionData.properties.asset_category = assetCategory;
-  submissionData.properties.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
 
+  console.log("submissionData", submissionData)
  
-  console.log("formData in submit here", formData );
+  template_mongo_id = btoa(currentTemplateType);
   if (!productName || !serialNumber) {
     showToast(toast, "error", "Validation Error", "Product Name and Serial Number are required.");
     return;
   }
-  
+ 
   if (currentTemplateType) {
     try {
-      const response = await api.post(`${API_URL}/asset/${template_mongo_id}`, submissionData, {
+      const response = await api.post(`${API_URL}/asset/new-pdt-creation/${template_mongo_id}`, submissionData, {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         withCredentials: true,
       });
-      console.log("response ifric id",response)
+ 
       if (response.data.success) {
+        const getResponse = await api.get(`${API_URL}/asset/${response.data.id}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          withCredentials: true,
+        });
+        const finalData = mapBackendDataToAsset([getResponse.data]);
         showToast(toast, "success", "Success", "Asset created successfully");
-        setTimeout(() => {
-          router.push('/asset-overview');
-        }, 500);
+        return finalData[0];
       } else {
         showToast(toast, "error", "Error", response.data.message);
       }
     } catch (error: any) {
-      console.error("Error response:", error);
       if (axios.isAxiosError(error)) {
-        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+        if (error?.response && error?.response?.status === 401) {
           updatePopupVisible(true);
         } else {
-          showToast(toast, "error", "Error", error?.response?.data.message );
+          showToast(toast, "error", "Error", error?.response?.data.message);
         }
       } else {
-        console.error("Error:", error);
         showToast(toast, "error", "Error", error.toString());
       }
     }
@@ -576,4 +606,90 @@ export const getFileByNameUtil = async (fileName: string,{ API_URL, toast }: Fil
     }
     return {success: false,error: 'Failed to fetch file'};
   }
+};
+
+export const handleAssetDraftSave =async(
+  API_URL: string | undefined,
+  toast: RefObject<Toast>,
+  setDraftDialog:Dispatch<SetStateAction<boolean>>,
+  formData:any,
+  setDraftCreated:Dispatch<SetStateAction<boolean>>,
+  currentTemplateType:string | null
+)=>{
+
+  let draftData ;
+  const nonEmptyValues = Object.fromEntries(
+    Object.entries(formData).filter(([key, value]) => value != null && value !== "")
+   );
+   function hasNonEmptyValue(obj:{}) {
+    return Object.values(obj).some(value => value !== "");
+    }
+  
+
+  if(hasNonEmptyValue(formData)){
+
+    draftData = {
+      type: currentTemplateType, 
+      company_ifric_id:  await getCompanyIfricId(),
+      properties: { ...nonEmptyValues}
+    }
+   
+    setDraftDialog(true);
+  }
+  try{
+    const response = await api.post(`${API_URL}/asset-draft`, draftData, {
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    withCredentials: true,})
+  if(response?.data){
+    showToast(toast, "success", "Success", "Draft created successfully");
+    setDraftDialog(false);
+    setDraftCreated(true);
+  }else{
+    showToast(toast, "error", "Error",response?.data?.message );
+  }       
+  }
+  
+  catch (error: any) {
+    if (axios.isAxiosError(error)) {
+      console.error("Error response:", error.response?.data);
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      }
+    } else {
+      console.error("Error:", error);
+      showToast(toast, "error", "Error", "Failed to save draft");
+    }
+    throw error;
+  }
+}
+
+export const fetchDraftById = async (draftId: string) => {
+  try {
+    const response = await axios.get(`${API_URL}/asset-draft/get-draft-by-id/${draftId}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getNonModelProperties = (schema: Schema | null) => {
+  if (!schema) return [];
+
+  const res = Object.keys(schema.properties).filter(
+    (key) =>
+      schema.properties[key].model === false &&
+      (schema.properties[key].readOnly !== true) &&
+      schema.properties[key].segment !== "component"
+  );
+
+  return res;
+};
+
+export const getModelProperties = (schema: Schema, keys: string[]) => {
+  return keys.filter((key) => schema.properties[key].model !== false);
 };
