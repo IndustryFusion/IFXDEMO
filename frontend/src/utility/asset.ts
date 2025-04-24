@@ -481,7 +481,7 @@ export const getCompanyModelObject = async (companyIfricId: string) => {
   try {
     return await api.get(
       BACKEND_API_URL +
-        "/model-object/company-model-object/" +
+        "/pdt-model/company-model-object/" +
         `${companyIfricId}`,
       {
         headers: {
@@ -564,3 +564,21 @@ export const getUnarchivedAssets = async () => {
     }
   }
 }
+
+export const modelObjectDataForTranslation = (data: any, schema: any) => {
+  const transformed = { ...data };
+  Object.keys(data).forEach(key => {
+    const property = schema?.properties?.[key];
+    // const isEclassField = key.startsWith('eclass:');
+    if (property?.translation && typeof data[key] === 'string') {
+      transformed[key] = {
+        english: {
+          value: data[key],
+          default: true
+        }
+      };
+    }
+  });
+  
+  return transformed;
+};

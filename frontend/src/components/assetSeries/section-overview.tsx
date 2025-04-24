@@ -36,7 +36,7 @@ export default function SectionOverview({ config, handleSectionScroll, nodeSelec
             <div
               key={index}
               className={`section_overview_cell ${status === "inComplete" ? "" : status === "view" ? "view" : "active"} ${index === 0 ? "" : nodeSelected ? "" : "blurred"}`}
-              onClick={() => handleSectionScroll(name.toLowerCase().replace(/\s+/g, '_'))}
+              onClick={() => {type === "product" && index === 1 ? handleSectionScroll(t("overview:basic_information")) : handleSectionScroll(name.toLowerCase().replace(/\s+/g, '_'))}}
             >
               {type === "product" && index === 1 ? t("overview:model_information") : type === "batch" && index === 2 ? t("overview:model_information") : name}
             </div>
