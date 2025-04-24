@@ -16,7 +16,6 @@ type overviewHeaderProps = {
   assetCount: number;
   activeTab: string;
   setActiveTab: React.Dispatch<React.SetStateAction<string>>;
-  onImportOptionSelect: (option: string) => void;
   accessgroupIndexDb: any;
 };
 
@@ -24,7 +23,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   assetCount,
   activeTab,
   setActiveTab,
-  onImportOptionSelect,
   accessgroupIndexDb,
 }) => {
   const { t } = useTranslation(["overview", "placeholder"]);
@@ -35,7 +33,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
 
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
-    { label: t("overview:create_item_2"), value: "batch", image: "/menu-model/batch.svg", hasPermission: accessgroupIndexDb?.create },
     { label: t("overview:create_item_3"), value: "model", image: "/menu-model/product-model.svg", hasPermission: accessgroupIndexDb?.create }
   ];
 
@@ -162,7 +159,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
                 optionLabel="label"
                 placeholder={t("overview:action")}
                 options={importOptions}
-                onChange={(e) => onImportOptionSelect(e.value)}
                 itemTemplate={actionsTemplate}
                 panelClassName="global_dropdown_panel"
                 style={{ backgroundColor: "transparent"}}

@@ -28,7 +28,6 @@ const SeriesHeader: React.FC<any> = (
 
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
-    { label: t("overview:create_item_2"), value: "batch", image: "/menu-model/batch.svg", hasPermission: accessgroupIndexDb?.create },
     { label: t("overview:create_item_3"), value: "model", image: "/menu-model/product-model.svg", hasPermission: accessgroupIndexDb?.create }
   ];
 
@@ -59,9 +58,7 @@ const SeriesHeader: React.FC<any> = (
     const selectedValue = e.value?.value || e.value;
     if (selectedValue === "single") {
       router.push("/asset/create/create-asset");
-    } else if (selectedValue === "batch") {
-      router.push("/asset/create/create-batch-assets");
-    } else if(selectedValue === "model"){
+    }  else if(selectedValue === "model"){
       router.push("model-object/create");
     }
   };

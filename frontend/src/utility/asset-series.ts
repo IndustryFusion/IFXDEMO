@@ -17,7 +17,7 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
     try {
       const companyIfricId = await getCompanyIfricId();
       const response = await api.get(
-        `${BACKEND_API_URL}/pdt-model/company-model-object/${companyIfricId}`,
+        `${BACKEND_API_URL}/pdt-model/get-all-asset-series-card/${companyIfricId}`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -27,6 +27,8 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
         }
       );
       if (response.data) {
+        console.log("all models data response here",response.data );
+        
         const assetSeriesData = response.data.reverse();
         return assetSeriesData;
       }
@@ -92,8 +94,8 @@ export const filterProductModels = (
         const isFilterEnabled = filters[filterKey];
         if (isFilterEnabled) {
           if (
-            (filterCategory === "type" && asset?.type?.split("/").pop() === filterKey) ||
-            String(asset?.[filterCategory]) === String(filterKey) || (asset?.properties && String(asset?.properties[filterCategory]) === String(filterKey))
+            (filterCategory === "type" && asset?.modelObject?.type?.split("/").pop() === filterKey) ||
+            String(asset?.modelObject?.[filterCategory]) === String(filterKey) || (asset?.modelObject?.properties && String(asset?.modelObject?.properties[filterCategory]) === String(filterKey))
           ) {
             return true;
           }
@@ -203,8 +205,6 @@ export const fetchModelArchiveData = async() =>{
       }
     );
     if (response.data) {
-      console.log("model archive response here", response.data);
-      
       const assetSeriesData = response.data.reverse();
       return assetSeriesData;
     }

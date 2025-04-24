@@ -42,7 +42,7 @@ export interface SelectedProduct {
   properties: Record<string, any>;
 }
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 const CloneDialog: React.FC<cloneDialogProps> = ({
   cloneDialog,
@@ -189,13 +189,15 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
         }
       else if (modelClone ){
         const data = await getAccessGroup();
-       
         const response = await cloneModelObject({
           clone_product_name:selectedProduct.modelObject.product_name,
           new_product_name:selectedProduct.product_name.trim(),
           company_ifric_id: data.company_ifric_id,
           user_email: data.user_email,
         });
+
+        console.log("response here is", response);
+        
         
         if (response?.status === 201) {
           showToast(toast, "success", "Success", "model cloned successfully");

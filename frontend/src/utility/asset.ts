@@ -391,7 +391,7 @@ export const updateAssetById = async (assetId: string, submissionData: {updatedD
 export const deleteModelObject = async (product_name: string) => {
   try {
     const indexedDbData = await getAccessGroup();
-    return await api.delete(BACKEND_API_URL + `/model-object/${product_name}`, {
+    return await api.delete(BACKEND_API_URL + `/pdt-model/${product_name}`, {
       params: {
         company_ifric_id: indexedDbData.company_ifric_id,
         user_email: indexedDbData.user_email,
@@ -415,7 +415,7 @@ export const deleteModelObject = async (product_name: string) => {
 export const archiveModelObject = async (product_name:string) => {
   try {
     const indexedDbData = await getAccessGroup();
-    return await api.patch(BACKEND_API_URL + `/model-object/archive/${indexedDbData.company_ifric_id}/${product_name}`,{
+    return await api.patch(BACKEND_API_URL + `/pdt-model/archive/${indexedDbData.company_ifric_id}/${product_name}`,{
       user_email: indexedDbData.user_email
     },
     {
@@ -481,7 +481,7 @@ export const getCompanyModelObject = async (companyIfricId: string) => {
   try {
     return await api.get(
       BACKEND_API_URL +
-        "/model-object/company-model-object/" +
+        "/pdt-model/company-model-object/" +
         `${companyIfricId}`,
       {
         headers: {
@@ -585,4 +585,48 @@ export const fetchQrCodeByLevel =async (level: string,company_ifric_id:string) =
       throw error;
     }
    }
+}
+
+export const unarchiveModelObject = async (product_name:string) => {
+  try {
+    const indexedDbData = await getAccessGroup();
+    return await api.patch(BACKEND_API_URL + '/pdt-model/unarchive', {
+      product_name,
+      company_ifric_id: indexedDbData.company_ifric_id
+    },{
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    });
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
+export const fetchArchiveData = async ()=>{
+  try {
+    const companyIfricId = await getCompanyIfricId(); 
+    if (!companyIfricId) {
+      throw new Error('Company IFRIC ID is missing');
+    }
+    const response = await api.get(BACKEND_API_URL + "/pdt-asset-cache/get-archived-company-assets/" + companyIfricId, {
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      }
+    });
+    
+    return response.data; 
+    } catch (error: any) {
+      if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+        updatePopupVisible(true);
+      } else {
+        throw error;
+      }
+    }
 }

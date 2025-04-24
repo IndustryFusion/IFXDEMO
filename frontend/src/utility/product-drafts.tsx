@@ -3,7 +3,7 @@ import { formatString } from "./products-table";
 import { Asset } from "@/interfaces/assetTypes";
 import axios from "axios";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
 export const getTranslationValue = (field: any): string => {
     if (!field) return '';

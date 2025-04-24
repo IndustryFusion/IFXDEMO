@@ -29,14 +29,12 @@ import {
   fetchAssets,
   getCompanyIfricId,
 } from "@/utility/asset";
-//import FileImportDialog from "@/components/import-asset/file-mode";
 import { Dialog } from "primereact/dialog";
 import ErpSettings from "@/components/settings/erp-settings";
 import { getAllModelsByCompanyIfricId } from "@/utility/form-util";
 import ModelDraftHeader from "@/components/tableHeaders/model-draft-header";
- import { fetchAllAssetSeries, filterDraftProducts, filterProductModels} from "@/utility/asset-series";
-// import { deleteModelDraftByName, deleteSelectedModelDrafts } from "@/utility/product-drafts";
-//import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
+ import { fetchAllAssetSeries, fetchModelArchiveData, filterDraftProducts, filterProductModels} from "@/utility/asset-series";
+import { deleteModelDraftByName, deleteSelectedModelDrafts } from "@/utility/product-drafts";
 import { createRoot } from "react-dom/client";
 import ArchiveTable from "@/components/model-overview/archive-table";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
@@ -210,12 +208,6 @@ const AssetSeries = () => {
           style={{ width: "271px" }}
         > 
           <p className={key ? "expand-id-text" : "id-text1"}>{formatId(rowData.id)}</p>
-          {/* <button
-            onClick={() => toggleExpansion(rowData?.id)}
-            className="transparent-btn"
-          >
-            <i className="pi pi-angle-down"></i>
-          </button> */}
         </div>
       </div>
     );
@@ -390,53 +382,55 @@ const AssetSeries = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   localStorage.setItem("modelPaginationValue", String(modelPagination.selectedRowsPerPage));
-  //   localStorage.setItem("draftpaginatorValue", String(modelDraftPagination.selectedRowsPerPage));
+  useEffect(() => {
+    localStorage.setItem("modelPaginationValue", String(modelPagination.selectedRowsPerPage));
+    localStorage.setItem("draftpaginatorValue", String(modelDraftPagination.selectedRowsPerPage));
+    localStorage.setItem("modelArchivepaginatorValue", String(modelArchivePagination.selectedRowsPerPage));
   
-  //   const paginator = document.querySelector(".p-paginator");
-  //   if (paginator) {
-  //     let dropdownContainer = paginator.querySelector(".custom-paginator-dropdown");
+    const paginator = document.querySelector(".p-paginator");
+    if (paginator) {
+      let dropdownContainer = paginator.querySelector(".custom-paginator-dropdown");
   
-  //     if (!dropdownContainer) {
-  //       dropdownContainer = document.createElement("div");
-  //       dropdownContainer.classList.add("custom-paginator-dropdown");
-  //       paginator.appendChild(dropdownContainer);
-  //     }
+      if (!dropdownContainer) {
+        dropdownContainer = document.createElement("div");
+        dropdownContainer.classList.add("custom-paginator-dropdown");
+        paginator.appendChild(dropdownContainer);
+      }
   
-  //       let root = dropdownContainer._reactRoot;
-  //       if (!root) {
-  //         root = createRoot(dropdownContainer);
-  //         dropdownContainer._reactRoot = root; // Store the root reference in the container
-  //       }
+        let root = dropdownContainer._reactRoot;
+        if (!root) {
+          root = createRoot(dropdownContainer);
+          dropdownContainer._reactRoot = root; // Store the root reference in the container
+        }
 
-  //       const selectedRowsPerPage = activeTabIndex === 0 ? modelPagination.selectedRowsPerPage : 
-  //       activeTabIndex === 1 ? modelDraftPagination.selectedRowsPerPage : 
-  //       modelArchivePagination.selectedRowsPerPage;
+        const selectedRowsPerPage = activeTabIndex === 0 ? modelPagination.selectedRowsPerPage : 
+        activeTabIndex === 1 ? modelDraftPagination.selectedRowsPerPage : 
+        modelArchivePagination.selectedRowsPerPage;
 
-  //       root.render(
-  //         <PaginatorDropdown
-  //           selectedRowsPerPage={selectedRowsPerPage}
-  //           onRowsPerPageChange={(value) => {
-  //             if (activeTabIndex === 0) { // Assets
-  //               setModelPagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             } else if (activeTabIndex === 1) { // Draft
-  //               setModelDraftPagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             } else if (activeTabIndex === 2) { // Archive
-  //               setModelArchivePagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             }
-  //           }}
-  //         />
-  //       );
-  //   }
-  // }, [modelPagination.selectedRowsPerPage, modelDraftPagination.selectedRowsPerPage,
-  //   modelArchivePagination.selectedRowsPerPage, activeTab]);
+        root.render(
+          <PaginatorDropdown
+            selectedRowsPerPage={selectedRowsPerPage}
+            onRowsPerPageChange={(value) => {
+              if (activeTabIndex === 0) { // Assets
+                setModelPagination({ currentPage: 0, selectedRowsPerPage: value });
+              } else if (activeTabIndex === 1) { // Draft
+                setModelDraftPagination({ currentPage: 0, selectedRowsPerPage: value });
+              } else if (activeTabIndex === 2) { // Archive
+                setModelArchivePagination({ currentPage: 0, selectedRowsPerPage: value });
+              }
+            }}
+          />
+        );
+    }
+  }, [modelPagination.selectedRowsPerPage, modelDraftPagination.selectedRowsPerPage,
+    modelArchivePagination.selectedRowsPerPage, activeTab]);
   
 
   const handleDeleteModelObjectByProductName = async (product_name: string) => {
     try {
        if(activeTab==="Active") {
         const response = await archiveModelObject(product_name);
+
         if (response?.data) {
           // update redux data after deletion
           const updatedData = seriesData.filter((value) => value.product_name !== product_name);
@@ -712,6 +706,7 @@ const AssetSeries = () => {
               activeTab="Active"
               actionItemsTemplate={actionItemsTemplate}
               accessgroupIndexDb={accessgroupIndexDb}
+              handleDeleteModelObject={handleDeleteModelObjectByProductName}
               onPage={onPage}
               toast={toast}
               showOverviewCards={showOverviewCards}

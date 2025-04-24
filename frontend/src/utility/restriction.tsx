@@ -3,9 +3,14 @@ import { useTranslation } from "next-i18next";
 
 export const customAccessTemplate = (label: string | JSX.Element, icon: JSX.Element, hasPermission: boolean) => {
     const { t } = useTranslation(["overview"]);
+    return (item: any, options: any) =>{
     if (hasPermission) {
         return (
-            <a href="#" aria-hidden="true" className="p-menuitem-link" data-pc-section="action">
+            <a href="#"  
+            onClick={options.onClick}
+            aria-hidden="true"
+            className="p-menuitem-link" 
+            data-pc-section="action">
             {icon}
             <span className="p-menuitem-text" data-pc-section="label">{label}</span>
             </a>
@@ -23,6 +28,7 @@ export const customAccessTemplate = (label: string | JSX.Element, icon: JSX.Elem
             <Tooltip target='.view_tooltip' />
         </>
     );
+   }
 };
 
 export const customDataTableTemplate = (option: any, handleAssetOptionSelect: any) => {

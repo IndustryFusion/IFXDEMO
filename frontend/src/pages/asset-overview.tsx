@@ -225,27 +225,7 @@ const AssetOverView: React.FC = () => {
     setShowOverviewCards((prev) => !prev);
   };
 
-  const handleImportOptionSelect = (option: string) => {
-    switch (option) {
-      case "ERP":
-        //setInitialContent("ERPSettings");
-        setERPVisible(true);
-        setDailogVisible(true);
-        break;
-      case "FILE":
-        setIsFileImportDialogVisible(true);
-        break;
-      case "SCANNER":
-        break;
-      case "BulkQR":
-        setQrBulkDialog(true)
-       break;
-        case "Certificate":
-        router.push("/certificates");
-      default:
-        console.error("Unknown import option");
-    }
-  };
+ 
 
   const onPage = (event) => {
     if (activeTab === "Assets") {
@@ -771,7 +751,6 @@ const handleRefresh = ()=>{
               assetCount={ assetCounts.get(activeTab) ?? 0 }
               activeTab={activeTab}
               setActiveTab={setActiveTab}
-              onImportOptionSelect={handleImportOptionSelect}
               accessgroupIndexDb={accessgroupIndexDb?.access_group}
             />
             {activeTab === "Assets" && (

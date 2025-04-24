@@ -59,11 +59,6 @@ const ModelTable:React.FC<any> = ({
   const router = useRouter();
   const encodedProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
 
-  console.log("cloneDialog && selectedClone here is", cloneDialog , selectedClone);
-  console.log("selectedProduct && accessgroupIndexDb?.access_group?.create", selectedProduct,accessgroupIndexDb?.access_group?.create);
-  
- 
-  
   useEffect(() => {
     const startRow = currentPage * selectedRowsPerPage + 1;
     const endRow =  selectedRowsPerPage *(currentPage + 1 );
@@ -176,6 +171,7 @@ const ModelTable:React.FC<any> = ({
       body: actionItemsTemplate,
     }
   ];
+  
   const encodeProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
 
   const menuModel = [
@@ -193,24 +189,6 @@ const ModelTable:React.FC<any> = ({
       },
       template: customAccessTemplate(t("overview:menu_item_9"),
       <img src="/menu-model/product-icon.svg" alt="Edit"  />,
-      accessgroupIndexDb?.access_group?.create
-      ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
-    },
-    {
-      label:t("overview:menu_item_10"),
-      icon: <img src="/menu-model/batch.svg" alt="Edit"  />,
-      command :()=>{
-        router.push({
-          pathname: "/asset/create/create-batch-assets",
-          query: { 
-            type: selectedProduct?.modelObject?.type,
-            product_name: selectedProduct?.product_name
-          }
-        });
-      },
-      template: customAccessTemplate(t("overview:menu_item_10"),
-      <img src="/menu-model/batch.svg" alt="Edit"  />,
       accessgroupIndexDb?.access_group?.create
       ),
       disabled: !accessgroupIndexDb?.access_group?.create,
@@ -249,8 +227,6 @@ const ModelTable:React.FC<any> = ({
       icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       command: () => {
         if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
-          console.log("is coming here or not");
-          
           setSelectedClone(selectedProduct);
           setCloneDialog(true);
         } else {
@@ -375,11 +351,11 @@ const ModelTable:React.FC<any> = ({
           if (!selectedGroupOption) return null;
           let rowHeader;
           if (selectedGroupOption === "type") {
-            rowHeader = data[selectedGroupOption]?.split("/").pop();
+            rowHeader = data?.modelObject[selectedGroupOption]?.split("/").pop();
           } else if (
             selectedGroupOption === "eclass:brand"
           ) {
-            rowHeader = data?.properties?.[selectedGroupOption];
+            rowHeader = data?.modelObject?.properties?.[selectedGroupOption];
           }
           return <>{selectedGroupOption !== null && rowHeader}</>;
         }}

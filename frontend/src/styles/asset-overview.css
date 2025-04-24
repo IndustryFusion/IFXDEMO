@@ -1244,6 +1244,7 @@ svg.p-icon {
   border-top: 1px solid #f3f3f5;
   padding-block: 20px;
   margin-left: -24px;
+  margin-bottom: 1rem;
 }
 /* Style for screens 1440px */
 @media (min-width: 2250px) {
