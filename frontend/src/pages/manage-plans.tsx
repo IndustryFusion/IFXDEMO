@@ -12,6 +12,7 @@ import { Button } from "primereact/button";
 import { useRouter } from "next/router";
 import { ManagePlansTourProvider } from "@/components/ui-navigation-guide/manage-plan";
 import InputSwitchCommon from "@/components/customPlans/monthly-yearly-toggle";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 interface CompanySubscription {
   _id: string;
@@ -201,5 +202,16 @@ const PricingPlans = () => {
     </div>
   );
 };
+
+export async function getServerSideProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, [
+        "navigation",
+        "settings"
+    ])),
+    },
+  };
+}
 
 export default PricingPlans;
