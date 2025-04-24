@@ -29,6 +29,8 @@ export class PdtModelService {
   ) {}
   private readonly ifricUrl = process.env.IFRIC_PLATFORM_BACKEND_URL;
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+  private readonly scorpioUrl = process.env.SCORPIO_URL;
+  private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
   async importModels(company_ifric_id: string, req: Request) {
     try {
@@ -62,6 +64,11 @@ export class PdtModelService {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'Authorization': req.headers['authorization']
+        };
+
+        const headers = {
+          'Content-Type': 'application/ld+json',
+          'Accept': 'application/ld+json'
         };
         const ifricModelResponse = await axios.get(`${this.ifricUrl}/model-object/company-model-object/${company_ifric_id}`, {headers: ifricHeaders});
         if(ifricModelResponse.data) {
@@ -98,31 +105,79 @@ export class PdtModelService {
           for(let model of filteredModel) {
             const modelSpecificAssets = await axios.get(`${this.ifricUrl}/asset-cache/get-unarchived-company-model-assets/${company_ifric_id}/${model.product_name}`, {headers: ifricHeaders});
             if(modelSpecificAssets.data) {
-              const bulkOps = modelSpecificAssets.data.map((asset: CreatePdtAssetCacheDto) => {
-                delete asset._id;
-                return {
-                  updateOne: {
-                    filter: {
-                      company_ifric_id: asset.company_ifric_id,
-                      id: asset.id
-                    },
-                    update: {
-                      $set: {
-                        ...asset,
-                        manufacturerCompany: companyData[0],
-                        ownerCompany: "NULL",
-                        meta_data : {
-                          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-                          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-                        }
+              const batchSize = 50; 
+              const batchPromises = [];
+              if(modelSpecificAssets.data.length) {
+                for (let i = 0; i < modelSpecificAssets.data.length; i += batchSize) {
+                  const batch = modelSpecificAssets.data.slice(i, i + batchSize);
+                  batchPromises.push(
+                    (async () => {
+                      try {
+                        // Fetch asset details using Promise.allSettled
+                        await Promise.allSettled(
+                          batch.map(async (asset) => {
+                            const assetId = asset.id;
+                            try {
+                              const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${assetId}`, { headers });
+                              if(response.data) {
+                                const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
+                                if (reponsePDT.status == 201) {
+                                  await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+                                    {
+                                      owner_company_ifric_id: company_ifric_id,
+                                      manufacturer_ifric_id: company_ifric_id,
+                                      asset_ifric_id: assetId,
+                                    },
+                                    {headers: ifricHeaders}
+                                  );
+                                }
+                              }
+                            } catch (err) {
+                              // console.log("err ",err);
+                              if (err.response?.status === 404) {
+                                return null; 
+                              } else if (err.response) {
+                                throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+                              } else {
+                                throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+                              }
+                            }
+                          })
+                        );
+                      } catch (err) {
+                        // In case of any errors, return an empty array for this batch
+                        return []; 
+                      }
+                    })()
+                  );
+                }
+
+                const bulkOps = modelSpecificAssets.data.map((asset: CreatePdtAssetCacheDto) => {
+                  delete asset._id;
+                  return {
+                    updateOne: {
+                      filter: {
+                        company_ifric_id: asset.company_ifric_id,
+                        id: asset.id
                       },
+                      update: {
+                        $set: {
+                          ...asset,
+                          manufacturerCompany: companyData[0],
+                          ownerCompany: "NULL",
+                          meta_data : {
+                            created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                            updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                          }
+                        },
+                      },
+                      upsert: true,
                     },
-                    upsert: true,
-                  },
-                };
-              });
-              
-              await this.pdtAssetCache.bulkWrite(bulkOps);
+                  };
+                });
+                
+                await this.pdtAssetCache.bulkWrite(bulkOps);
+              }
             }
           }
         }

@@ -113,7 +113,7 @@ export class AssetService {
         return assetCache;
       }
 
-      const assetIdsResponse = await axios.get(`${this.registryUrl}/auth/get-company-assets/${company_ifric_id}`, { headers: registryHeaders });
+      const assetIdsResponse = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, { headers: registryHeaders });
       const assetIds = assetIdsResponse.data;
       if (assetIds.length === 0) {
         return []; // Return early if no assets found
@@ -201,9 +201,12 @@ export class AssetService {
         'Accept': 'application/ld+json'
       };
       const url = this.scorpioUrl + '/' + id;
-      const response = await axios.get(url, { headers });
+      const [response, assetCertValid] = await Promise.all([
+        axios.get(url, { headers }),
+        this.certificateService.fetchAssetCertificateAndVerify(id, req),
+      ]);
       if (response.data) {
-        return response.data;
+        return { ...response.data, asset_cert_valid: assetCertValid.asset_cert_valid };
       } else {
         throw new HttpException('asset not found', HttpStatus.NOT_FOUND);
       }
@@ -274,7 +277,7 @@ export class AssetService {
         'Authorization': req.headers['authorization']
       };
 
-      const companyAssets = await axios.get(`${this.registryUrl}/auth/get-company-assets/${company_ifric_id}`, {headers : registryHeaders}); 
+      const companyAssets = await axios.get(`${this.registryUrl}/auth/get-company-twin/${company_ifric_id}`, {headers : registryHeaders}); 
       const modelObjectData = await this.pdtModel.find({company_id: company_ifric_id});
       let companyTwinCount = 0, productCertifiedCount = 0, companyCertifed = false;
       
@@ -1064,9 +1067,9 @@ export class AssetService {
           const scorpioResponse = await axios.post(`${this.scorpioUrl}`, assetData.data, { headers });
 
           // add asset in company asset
-          await axios.post(`${this.registryUrl}/auth/company-asset`,
+          await axios.post(`${this.registryUrl}/auth/create-company-twin`,
             {
-              company_ifric_id: data.company_ifric_id,
+              manufacturer_ifric_id: data.company_ifric_id,
               asset_ifric_id: ifricResponse.data.urn_id
             },
             {headers : registryHeaders}
