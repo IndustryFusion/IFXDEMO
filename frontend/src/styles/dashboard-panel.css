@@ -22,14 +22,14 @@
   margin-top: 40px;
   margin-bottom: 70px;
 }
-.ifric-dashboard .p-panel-toggleable {
+/* .ifric-dashboard .p-panel-toggleable {
   background-color: #fff;
   border-radius: 10px;
   border: 3px solid var(--grey-box);
   margin-bottom: 16px;
   margin-left: 146px;
   margin-right: 345px;
-}
+} */
 .p-panel-content {
   border: none;
 }

@@ -27,7 +27,7 @@ const Dashboard = () => {
           <Sidebar />
           <div className="main_content_wrapper">
           <div className="dashboard-container" style={{ width: "100%" }}>
-          <div className="navbar_wrapper">
+          <div className="navbar_wrapper" style={{height: 'auto'}}>
           <Navbar />
           </div>
           <div className="dashboard-content">
@@ -83,6 +83,7 @@ export async function getStaticProps({ locale }: { locale: string }) {
           "header",
           "overview",
           "placeholder",
+          "navigation"
         ])),
       },
     };
