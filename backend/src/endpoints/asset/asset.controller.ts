@@ -274,4 +274,21 @@ export class AssetController {
       throw err;
     }
   }
+
+  @UseGuards(AuthGuard)
+  @Delete('delete-selected-assets')
+  async deleteAssets(@Body() data: string[], @Query('company_ifric_id') company_ifric_id: string, @Query('user_email') user_email: string, @Query('import_mode') import_mode: string, @Query('crud_mode') crud_mode: string, @Req() req: Request) {
+    try {
+      const response = await this.assetService.deleteAssets(data, company_ifric_id, user_email, import_mode, crud_mode, req);
+      if(response['status'] == 200 || response['status'] == 204) {
+        return {
+          success: true,
+          status: response['status'],
+          message: 'Deleted Successfully',
+        };
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
 }
