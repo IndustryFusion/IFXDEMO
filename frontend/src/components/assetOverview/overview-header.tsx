@@ -72,10 +72,10 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
         const data = await getAccessGroup();
         if (data) { 
           const company_ifric_id = data.company_ifric_id
-          const result = await getSubDppAccessByIfricId(company_ifric_id);
-          if (result && result.data.asset_series_base_remaining == 0) {
-            // setIsSubmitDisabled(true);
-          }
+          // const result = await getSubDppAccessByIfricId(company_ifric_id);
+          // if (result && result.data.asset_series_base_remaining == 0) {
+          //    setIsSubmitDisabled(true);
+          // }
         };
       };
 

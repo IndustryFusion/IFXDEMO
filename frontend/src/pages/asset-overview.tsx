@@ -718,11 +718,6 @@ const handleRefresh = ()=>{
     <>
     <div className="container">
       <Toast ref={toast} />
-      <FileImportDialog
-        visible={isFileImportDialogVisible}
-        onHide={() => setIsFileImportDialogVisible(false)}
-        accessgroupIndexDb={accessgroupIndexDb?.access_group}
-      />
       <Dialog
         header="ERP Mode"
         visible={dailogVisible}

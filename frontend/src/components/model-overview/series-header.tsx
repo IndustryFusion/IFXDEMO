@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { getAccessGroup } from "@/utility/indexed-db";
-import { getSubDppAccessByIfricId } from "@/utility/auth";
+//import { getSubDppAccessByIfricId } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { useTranslation } from "next-i18next";
 import { customDataTableTemplate } from "@/utility/restriction";
@@ -72,18 +72,18 @@ const SeriesHeader: React.FC<any> = (
 
   useEffect(() => {
     try{
-      const checkSubDppAccess = async () => {
-        const data = await getAccessGroup();
-        if (data) { 
-          const company_ifric_id = data.company_ifric_id
-          const result = await getSubDppAccessByIfricId(company_ifric_id);
-          if (result && result.data.asset_series_base_remaining == 0) {
-           // setIsSubmitDisabled(true);
-          }
-        };
-      };
+      // const checkSubDppAccess = async () => {
+      //   const data = await getAccessGroup();
+      //   if (data) { 
+      //     const company_ifric_id = data.company_ifric_id
+      //     const result = await getSubDppAccessByIfricId(company_ifric_id);
+      //     if (result && result.data.asset_series_base_remaining == 0) {
+      //      // setIsSubmitDisabled(true);
+      //     }
+      //   };
+      // };
 
-      checkSubDppAccess();
+      // checkSubDppAccess();
     }
     catch(error: any) {
       if (axios.isAxiosError(error)) {

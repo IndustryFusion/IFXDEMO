@@ -9,7 +9,7 @@ import { AppDispatch, RootState } from "@/redux/store";
 import SettingsDialog from "./settings/settings-dialog";
 import "../styles/sidebar1.css";
 import { getAccessGroup } from "@/utility/indexed-db";
-import { getSubDppAccessByIfricId } from "@/utility/auth";
+//import { getSubDppAccessByIfricId } from "@/utility/auth";
 import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
@@ -48,31 +48,31 @@ function Sidebar() {
   useEffect(() => {
 
     try {
-      const checkSubDppAccess = async () => {
-        const data = await getAccessGroup();
-        if (data) {
-          const company_ifric_id = data.company_ifric_id
-          const result = await getSubDppAccessByIfricId(company_ifric_id);
-          setBaseStorage(result?.data.dpp_base_storage_remaining);
-          setAddonProductCert(result?.data.product_cert_addon_remaining);
-          setBaseProductCert(result?.data.product_cert_base_remaining);
-          setProductModel(result?.data.asset_series_base_remaining);
-          setAddonStorage(result?.data.addon_storage_remaining);
+      // const checkSubDppAccess = async () => {
+      //   const data = await getAccessGroup();
+      //   if (data) {
+      //     const company_ifric_id = data.company_ifric_id
+      //     const result = await getSubDppAccessByIfricId(company_ifric_id);
+      //     setBaseStorage(result?.data.dpp_base_storage_remaining);
+      //     setAddonProductCert(result?.data.product_cert_addon_remaining);
+      //     setBaseProductCert(result?.data.product_cert_base_remaining);
+      //     setProductModel(result?.data.asset_series_base_remaining);
+      //     setAddonStorage(result?.data.addon_storage_remaining);
 
-          setBaseStorageLimit(result?.data.dpp_base_storage_limit);
-          setAddonProductCertLimit(result?.data.product_cert_addon_limit);
-          setBaseProductCertLimit(result?.data.product_cert_base_limit);
-          setProductModelLimit(result?.data.asset_series_base_limit);
-          setAddonStorageLimit(result?.data.addon_storage_limit);
+      //     setBaseStorageLimit(result?.data.dpp_base_storage_limit);
+      //     setAddonProductCertLimit(result?.data.product_cert_addon_limit);
+      //     setBaseProductCertLimit(result?.data.product_cert_base_limit);
+      //     setProductModelLimit(result?.data.asset_series_base_limit);
+      //     setAddonStorageLimit(result?.data.addon_storage_limit);
 
-          setTotalStorageLimit((result?.data.dpp_base_storage_limit ?? 0) + (result?.data.addon_storage_limit ?? 0));
-          setTotalStorageRemaining((result?.data.dpp_base_storage_remaining ?? 0) + (result?.data.addon_storage_remaining ?? 0));
-          setTotalProductCertificatesLimit((result?.data.product_cert_base_limit ?? 0) + (result?.data.product_cert_addon_limit ?? 0));
-          setTotalProductCertificatesRemaining((result?.data.product_cert_base_remaining ?? 0) + (result?.data.product_cert_addon_remaining ?? 0));
-        };
-      };
+      //     setTotalStorageLimit((result?.data.dpp_base_storage_limit ?? 0) + (result?.data.addon_storage_limit ?? 0));
+      //     setTotalStorageRemaining((result?.data.dpp_base_storage_remaining ?? 0) + (result?.data.addon_storage_remaining ?? 0));
+      //     setTotalProductCertificatesLimit((result?.data.product_cert_base_limit ?? 0) + (result?.data.product_cert_addon_limit ?? 0));
+      //     setTotalProductCertificatesRemaining((result?.data.product_cert_base_remaining ?? 0) + (result?.data.product_cert_addon_remaining ?? 0));
+      //   };
+      // };
 
-      checkSubDppAccess();
+      // checkSubDppAccess();
     }
     catch (error: any) {
       if (axios.isAxiosError(error) && error.response) {
