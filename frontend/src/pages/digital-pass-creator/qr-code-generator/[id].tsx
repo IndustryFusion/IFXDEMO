@@ -60,7 +60,8 @@ export async function getServerSideProps({ locale }: { locale: string }) {
         'header',
         'button',
         'placeholder',
-        'asset'
+        'asset',
+        'navigation'
       ])),
     },
   }

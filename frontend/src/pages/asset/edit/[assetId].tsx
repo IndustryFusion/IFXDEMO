@@ -685,6 +685,7 @@ export async function getServerSideProps({ locale }: { locale: string }) {
         "button",
         "placeholder",
         "asset",
+        "navigation"
       ])),
     },
   };

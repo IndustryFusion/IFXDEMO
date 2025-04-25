@@ -67,6 +67,7 @@
     font-weight: 500;
     line-height: normal;
     border-radius: 8px;
+    display: flex;
 }
 .table-paginator-panel.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled).p-focus:not(:hover){
   background-color: transparent;

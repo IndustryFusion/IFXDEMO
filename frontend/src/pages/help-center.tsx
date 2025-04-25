@@ -19,6 +19,7 @@ import { Toast } from "primereact/toast";
 import { useRouter } from "next/router";
 import { createHelpCenterTicket } from "@/utility/help-center";
 import axios from "axios";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 const HelpCenter = () => {
   const [accessgroupIndexDb, setAccessgroupIndexedDb] = useState<Record<
@@ -110,7 +111,7 @@ const HelpCenter = () => {
       <Toast ref={toast} />
       <Sidebar />
       <div className="main_content_wrapper">
-        <div >
+        <div className="navbar_wrapper">
           <Navbar navHeader="Help Center" />
         </div>
         <div className="help-center-content">
@@ -269,5 +270,18 @@ const HelpCenter = () => {
     </div>
   );
 };
+
+export async function getStaticProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, [
+        "help-center",
+        "navigation",
+        "settings",
+        "ui-guide-custom-tooltip"
+      ])),
+    },
+  };
+}
 
 export default HelpCenter;
