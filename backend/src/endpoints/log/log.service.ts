@@ -6,6 +6,7 @@ import { Log } from '../schemas/log.schema';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PDTModel } from '../schemas/pdt-model.schema';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
 
 @Injectable()
 export class LogService {
@@ -13,7 +14,9 @@ export class LogService {
     @InjectModel(Log.name) 
     private readonly logModel: Model<Log>,
     @InjectModel(PDTModel.name)
-    private pdtModel: Model<PDTModel>
+    private pdtModel: Model<PDTModel>,
+    @InjectModel(PdtAssetCache.name)
+    private pdtAssetCacheModel: Model<PdtAssetCache>
   ) {}
 
   async create(data: CreateLogDto) {
@@ -46,54 +49,54 @@ export class LogService {
     }
   }
 
-  // async getModelLogs(company_ifric_id: string, product_name: string, count: number) {
-  //   try {
-  //     const filteredData = await this.assetCacheModel.aggregate([
-  //       { 
-  //         $match: { 
-  //           company_ifric_id, 
-  //           product_name: product_name 
-  //         }
-  //       },
-  //       {
-  //         $group: {
-  //           _id: {
-  //             batch_number: "$batch_number",
-  //             asset_serial_number: "$asset_serial_number"
-  //           }
-  //         }
-  //       },
-  //       {
-  //         $project: {
-  //           _id: 0,
-  //           batch_number: "$_id.batch_number",
-  //           asset_serial_number: "$_id.asset_serial_number"
-  //         }
-  //       }
-  //     ]);
+  async getModelLogs(company_ifric_id: string, product_name: string, count: number) {
+    try {
+      const filteredData = await this.pdtAssetCacheModel.aggregate([
+        { 
+          $match: { 
+            company_ifric_id, 
+            product_name: product_name 
+          }
+        },
+        {
+          $group: {
+            _id: {
+              batch_number: "$batch_number",
+              asset_serial_number: "$asset_serial_number"
+            }
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            batch_number: "$_id.batch_number",
+            asset_serial_number: "$_id.asset_serial_number"
+          }
+        }
+      ]);
       
-  //     const batches = filteredData.map((data) => data.batch_number);
-  //     const serialNumbers = filteredData.map((data) => data.asset_serial_number);
-  //     const models = await this.pdtModel.find({company_id: company_ifric_id, product_name});
-  //     const productModels = models.map((data) => data.product_name);
-  //     const uniqueIdentifiers = [...batches, ...serialNumbers, ...productModels];
-  //     return await this.logModel.find({
-  //       company_ifric_id,
-  //       unique_identifier: { $in: uniqueIdentifiers }
-  //     })
-  //     .sort({ started_at: -1 })
-  //     .skip(count - 20)
-  //     .limit(count);
-  //   } catch(err) {
-  //     if (err instanceof HttpException) {
-  //       throw err;
-  //     } else if(err.response) {
-  //       throw new HttpException(err.response.data.message, err.response.status);
-  //     } else {
-  //       throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
-  //     }
-  //   }
-  // }
+      const batches = filteredData.map((data) => data.batch_number);
+      const serialNumbers = filteredData.map((data) => data.asset_serial_number);
+      const models = await this.pdtModel.find({company_id: company_ifric_id, product_name});
+      const productModels = models.map((data) => data.product_name);
+      const uniqueIdentifiers = [...batches, ...serialNumbers, ...productModels];
+      return await this.logModel.find({
+        company_ifric_id,
+        unique_identifier: { $in: uniqueIdentifiers }
+      })
+      .sort({ started_at: -1 })
+      .skip(count - 20)
+      .limit(count);
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
 
   async getLogsBySearch(company_ifric_id: string, value: string, count: number) {
     try {
