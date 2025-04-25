@@ -62,10 +62,9 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({ visible, setVisible, bu
             <div className="settings-right-content">
               <div className="settings_header">
                 <BreadCrumb model={settingsBreadcrumbs.items} home={settingsBreadcrumbs.home} />
-                <button className="settings_close_btn">
+                <button className="settings_close_btn" onClick={() => setVisible(false)}>
                   <img
                     className="close-icon"
-                    onClick={() => setVisible(false)}
                     src="/settings/close_icon.svg"
                     alt="close-icon"
                   />

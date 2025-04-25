@@ -12,6 +12,7 @@ import { RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { updateUserAccessGroup, getUserDetails, getCompanyAccessGroup, getAccessGroupById, getUserProductAccess } from "@/utility/auth";
 import { getProductName } from "@/utility/setting";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 interface Product {
   product: string;
@@ -175,5 +176,16 @@ const UserDetails = () => {
     </>
   );
 };
+
+export async function getServerSideProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, [
+        "navigation",
+        "settings"
+    ])),
+    },
+  };
+}
 
 export default UserDetails;

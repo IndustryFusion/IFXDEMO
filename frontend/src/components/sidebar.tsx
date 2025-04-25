@@ -1,10 +1,19 @@
-import { useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
+import { fetchAssetsRedux } from "../redux/asset/assetsSlice";
+import { useDispatch, useSelector } from "react-redux";
 import { Button } from "primereact/button";
+import { AppDispatch, RootState } from "@/redux/store";
 import SettingsDialog from "./settings/settings-dialog";
 import "../styles/sidebar1.css";
+import { getAccessGroup } from "@/utility/indexed-db";
+import { getSubDppAccessByIfricId } from "@/utility/auth";
+import axios from "axios";
+import { showToast } from "@/utility/toast";
+import { Toast } from "primereact/toast";
+import { Panel } from "primereact/panel";
 
 // interface SideBarProps {
 //   isOpen: boolean;
@@ -13,10 +22,66 @@ import "../styles/sidebar1.css";
 
 function Sidebar() {
   const router = useRouter();
-  const { t } = useTranslation(["overview", "placeholder"]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [baseStorage, setBaseStorage] = useState<number | null>(null);
+  const [addonStorage, setAddonStorage] = useState<number | null>(null);
+  const [baseProductCert, setBaseProductCert] = useState<number | null>(null);
+  const [addonProductCert, setAddonProductCert] = useState<number | null>(null);
+  const [productModel, setProductModel] = useState<number | null>(null);
 
+  const [baseStorageLimit, setBaseStorageLimit] = useState<number | null>(null);
+  const [addonStorageLimit, setAddonStorageLimit] = useState<number | null>(null);
+  const [baseProductCertLimit, setBaseProductCertLimit] = useState<number | null>(null);
+  const [addonProductCertLimit, setAddonProductCertLimit] = useState<number | null>(null);
+  const [productModelLimit, setProductModelLimit] = useState<number | null>(null);
+  const [totalStorageLimit, setTotalStorageLimit] = useState<number | null>(null);
+  const [totalStorageRemaining, setTotalStorageRemaining] = useState<number | null>(null);
+  const [totalProductCertificatesLimit, setTotalProductCertificatesLimit] = useState<number | null>(null);
+  const [totalProductCertificatesRemaining, setTotalProductCertificatesRemaining] = useState<number | null>(null);
+  const toast = useRef<Toast>(null);
+  const { t } = useTranslation("navigation");
+  const [showPlans, setShowPlans] = useState<boolean>(false);
+  const [buyPlans, setBuyPlans] = useState<boolean>(false);
+  const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
+
+  useEffect(() => {
+
+    try {
+      const checkSubDppAccess = async () => {
+        const data = await getAccessGroup();
+        if (data) {
+          const company_ifric_id = data.company_ifric_id
+          const result = await getSubDppAccessByIfricId(company_ifric_id);
+          setBaseStorage(result?.data.dpp_base_storage_remaining);
+          setAddonProductCert(result?.data.product_cert_addon_remaining);
+          setBaseProductCert(result?.data.product_cert_base_remaining);
+          setProductModel(result?.data.asset_series_base_remaining);
+          setAddonStorage(result?.data.addon_storage_remaining);
+
+          setBaseStorageLimit(result?.data.dpp_base_storage_limit);
+          setAddonProductCertLimit(result?.data.product_cert_addon_limit);
+          setBaseProductCertLimit(result?.data.product_cert_base_limit);
+          setProductModelLimit(result?.data.asset_series_base_limit);
+          setAddonStorageLimit(result?.data.addon_storage_limit);
+
+          setTotalStorageLimit((result?.data.dpp_base_storage_limit ?? 0) + (result?.data.addon_storage_limit ?? 0));
+          setTotalStorageRemaining((result?.data.dpp_base_storage_remaining ?? 0) + (result?.data.addon_storage_remaining ?? 0));
+          setTotalProductCertificatesLimit((result?.data.product_cert_base_limit ?? 0) + (result?.data.product_cert_addon_limit ?? 0));
+          setTotalProductCertificatesRemaining((result?.data.product_cert_base_remaining ?? 0) + (result?.data.product_cert_addon_remaining ?? 0));
+        };
+      };
+
+      checkSubDppAccess();
+    }
+    catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to fetch data from IndexedDB");
+      }
+    }
+  }, []); // Empty dependency array ensures this runs once on mount
 
   function handleSidebarClose() {
     setSidebarOpen(false);
@@ -31,255 +96,369 @@ function Sidebar() {
   function handleRoute(value: string) {
     router.push(`/${value}`);
   }
+
+  const plansHeader = (options: any) => {
+    return (
+      <button className="sidebar_plans_panel_header" onClick={options.onTogglerClick}>
+        <h3>{t("sidebar.usageSummary")}</h3>
+        <Image
+          src="/sidebar/arrow_down.svg"
+          width={18}
+          height={18}
+          alt="down arrow"
+          className={options.collapsed ? 'rotate-180' : 'rotate-0'} // Optional for arrow rotation
+        />
+      </button>
+    );
+  };
+
+  useEffect(() => {
+    if (!visible) {
+      setBuyPlans(false);
+    }
+  }, [visible]);
+
+
   return (
     <div
       className={`sidebar_wrapper ${!sidebarOpen ? "collapse" : ""}`}
-      //onClick={handleSidebarOpen}
-      //onMouseEnter={handleSidebarOpen}
+    //onClick={handleSidebarOpen}
+    //onMouseEnter={handleSidebarOpen}
     >
+      <Toast ref={toast} />
       <div className="sidebar_header">
-        <div className={`sidebar_logo_wrapper ${!sidebarOpen ? "collapse" : ""}`}>
-          <Image
+        <div className="sidebar_logo_wrapper">
+          <img
             src="/sidebar/logo_expanded.svg"
-            alt="IFRIC logo"
             width={205}
             height={38}
+            alt="IFRIC logo"
             onClick={() => handleRoute("dashboard")}
-            style={{ cursor: "pointer",height:"auto" }}
-          ></Image>
-          <Image
-            src="/sidebar/sidebar_collapse_icon.svg"
-            width={14}
-            height={14}
-            alt="collapse_icon"
-            onClick={handleSidebarClose}
-            className="sidebar_close"
-          ></Image>
+            style={{ cursor: "pointer" }}
+          ></img>
         </div>
         {!sidebarOpen && (
-          <Image
+          <img
             src="/sidebar/sidebar_expand_icon.svg"
             width={14}
             height={14}
             alt="expand_icon"
             onClick={handleSidebarOpen}
             className="sidebar_open"
-          ></Image>
+          ></img>
+        )}
+        {sidebarOpen && (
+          <img
+            src="/sidebar/sidebar_collapse_icon.svg"
+            width={14}
+            height={14}
+            alt="collapse_icon"
+            onClick={handleSidebarClose}
+            className="sidebar_open"
+          ></img>
         )}
       </div>
       <div className="sidebar_content">
         <div className="sidebar_link_wrapper">
           <Button
-            className={`sidebar_navlink ${
-              router.pathname === "/dashboard" ? "is_active" : ""
-            }`}
+            className={`sidebar_navlink ${router.pathname === "/dashboard" ? "is_active" : ""
+              }`}
             onClick={() => handleRoute("dashboard")}
-            tooltip={!sidebarOpen ? "Dashboard" : undefined}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltip={!sidebarOpen ? t("sidebar.dashboard") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
           >
-            <Image
-              src="/sidebar/home_icon.svg"
+            <img
+              src="/sidebar/dashboard_icon.svg"
               width={18}
               height={18}
               alt="dashboard_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
             >
-              Dashboard
+              {t("sidebar.dashboard")}
             </div>
           </Button>
           <div
-            className={`link_group_title ${
-              !sidebarOpen ? "sidebar_collapse_fade" : ""
-            }`}
+            className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
           >
-            Process Digital Twin
+            {t("sidebar.digitalProductPass")}
           </div>
           <Button
-            className={`sidebar_navlink ${
-              router.pathname === "/asset-overview" ? "is_active" : ""
-            }`}
-            tooltip={!sidebarOpen ? "Process Data Twin" : undefined}
-            tooltipOptions={{ position: "right", event: "both" }}
-            onClick={() => handleRoute("asset-overview")}
-          >
-            <Image
-              src="/sidebar/digital_twin_icon.svg"
-              width={18}
-              height={18}
-              alt="dashboard_icon"
-            />
-            <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
+            className={`sidebar_navlink ${router.pathname === "/asset-series" ? "is_active" : ""
               }`}
-            >
-              Process Data Twin
-            </div>
-          </Button>
-          <Button
-            className={`sidebar_navlink ${
-              router.pathname === "/ui-overview" ? "is_active" : ""
-            }`}
-            onClick={() => handleRoute("ui-overview")}
-            tooltip={!sidebarOpen ? "Digital Product Pass" : undefined}
-            tooltipOptions={{ position: "right", event: "both" }}
+            tooltip={!sidebarOpen ? t("sidebar.assetModel") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+            onClick={() => handleRoute("asset-series")}
           >
-            <Image
-              src="/sidebar/assets_icon.svg"
-              width={18}
-              height={18}
-              alt="dashboard_icon"
-            />
-            <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
-            >
-              Digital Product Pass
-            </div>
-          </Button>
-          <div
-            className={`link_group_title ${
-              !sidebarOpen ? "sidebar_collapse_fade" : ""
-            }`}
-          >
-            Data Room
-          </div>
-          <Button
-            className="sidebar_navlink"
-            disabled
-            // onClick={() => handleRoute("passcreator")}
-          >
-            <Image
+            <img
               src="/sidebar/asset_series_icon.svg"
               width={18}
               height={18}
-              alt="dashboard_icon"
+              alt="asset-series_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
             >
-              Room Access
+              {t("sidebar.assetModel")}
             </div>
           </Button>
           <Button
-            className="sidebar_navlink"
-            disabled
-            // onClick={() => handleRoute("passcreator")}
+            className={`sidebar_navlink ${router.pathname === "/asset-overview" ? "is_active" : ""
+              }`}
+            onClick={() => handleRoute("asset-overview")}
+            tooltip={!sidebarOpen ? t("sidebar.assets") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
           >
-            <Image
-              src="/sidebar/dataroom_icon.svg"
+            <img
+              src="/sidebar/assets_icon.svg"
               width={18}
               height={18}
-              alt="dashboard_icon"
+              alt="asset_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
             >
-              Data Room
+              {t("sidebar.assets")}
             </div>
           </Button>
-          <Button
-            className="sidebar_navlink"
-            disabled
-            // onClick={() => handleRoute("passcreator")}
+          {/* <Button
+            className={`sidebar_navlink ${router.pathname === "/batches" ? "is_active" : ""
+              }`}
+            onClick={() => router.push("/batches")}
+            tooltip={!sidebarOpen ? (environment === "production" ? t("sidebar.comingSoon") : t("sidebar.batches")) : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip", showOnDisabled: true }}
+            disabled={environment === "production" ? true : false}
           >
-            <Image
-              src="/sidebar/dataroom_icon.svg"
+            <img
+              src="/sidebar/batches_icon.svg"
               width={18}
               height={18}
-              alt="dashboard_icon"
+              alt="batches_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
             >
-              Data Room
+              {t("sidebar.batches")}
             </div>
-          </Button>
-          {sidebarOpen && (
-            <div className="pass_quota_container">
-              <h3>Product Pass Quota</h3>
+          </Button> */}
 
-              <div className="progress_bar_container">
-                <div
-                  className="progress_bar_fill"
-                  style={{
-                    width: `50%`,
-                  }}
-                ></div>
-              </div>
-              <p className="progress_value">
-                Quota remaining:{" "}
-                9159
-              </p>
-              <p className="progress_value" style={{marginTop: "4px"}}>Total quota: 10,000</p>
-
-              <br />
-              
-    
-
-              <Button disabled className="upgrade_text" style={{color: "#333333"}}>
-                Upgrade Plan
-              </Button>
-            </div>
-          )}
-
-          <Button
-            tooltip={!sidebarOpen ? "Help Center" : undefined}
-            tooltipOptions={{ position: "right", event: "both", className: sidebarOpen ? "-ml-7" : "" }}
+          {/* <Button
             className={`sidebar_navlink ${
-              router.pathname === "/help-center" ? "is_active" : ""
+              router.pathname.startsWith("/digital-pass-creator")
+                ? "is_active"
+                : ""
             }`}
-            onClick={() => handleRoute("help-center")}
-          
+            tooltip={!sidebarOpen ? t("sidebar.passCreator") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+            onClick={() =>
+              handleRoute("digital-pass-creator/qr-code-generator/create")
+            }
           >
-            <Image
+            <img
+              src="/sidebar/passcreator_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${
+                !sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+            >
+              {t("sidebar.passCreator")}
+            </div>
+          </Button> */}
+          <div
+            className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+          >
+            Certification
+          </div>
+          <Button
+            className={`sidebar_navlink ${router.pathname === "/certificates" ? "is_active" : ""
+              }`}
+            tooltip={!sidebarOpen ? t("sidebar.certificates") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+            onClick={() => handleRoute("certificates")}
+          >
+            <img
+              src="/sidebar/certificate_icon.svg"
+              width={18}
+              height={18}
+              alt="certificate_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.certificates")}
+            </div>
+          </Button>
+          <div
+            className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+          >
+            {t("sidebar.pdt")}
+          </div>
+          <Button
+            className="sidebar_navlink"
+            // onClick={() => handleRoute("passcreator")}
+            tooltip={!sidebarOpen ? t("sidebar.ifx") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+          >
+            <img
+              src="/sidebar/ifx_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.ifx")}
+            </div>
+          </Button>
+          <Button
+            className="sidebar_navlink"
+            // onClick={() => handleRoute("passcreator")}
+            tooltip={!sidebarOpen ? t("sidebar.processTwins") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+          >
+            <img
+              src="/sidebar/dataroom_icon.svg"
+              width={18}
+              height={18}
+              alt="dashboard_icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.processTwins")}
+            </div>
+          </Button>
+          <div
+            className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+          >
+            {t("sidebar.controls")}
+          </div>
+          <Button
+            tooltip={!sidebarOpen ? t("sidebar.helpCenter") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+            className={`sidebar_navlink ${router.pathname === "/help-center" ? "is_active" : ""
+              }`}
+            onClick={() => handleRoute("help-center")}
+          >
+            <img
               src="/sidebar/help_center_icon.svg"
               width={18}
               height={18}
-              alt="help_center_icon"
+              alt="dashboard_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
-              style={{ color: "#95989A" }}            >
-              Help Center
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.helpCenter")}
             </div>
           </Button>
           <Button
-            tooltip={!sidebarOpen ? "Settings" : undefined}
-            tooltipOptions={{ position: "right", event: "both" , className: sidebarOpen ? "-ml-7" : ""}}
+            tooltip={!sidebarOpen ? t("sidebar.settings") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
             className="sidebar_navlink"
             onClick={() => setVisible(true)}
           >
-            <Image
+            <img
               src="/sidebar/settings_icon.svg"
               width={18}
               height={18}
-              alt="settings_icon"
+              alt="dashboard_icon"
             />
             <div
-              className={`sidebar_navlink_text ${
-                !sidebarOpen ? "sidebar_collapse_fade" : ""
-              }`}
-              style={{ color: "#95989A" }}>
-              Settings
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.settings")}
             </div>
           </Button>
-
+          {sidebarOpen && (
+            <Panel className="sidebar_plans_panel" toggleable headerTemplate={plansHeader} collapsed={!showPlans} onToggle={() => setShowPlans((prev) => !prev)}>
+              <div className="pass_quota_container">
+                <div className="progress_title_wrapper">
+                  <p className="progress_title">
+                    {t("sidebar.assetModel")}
+                  </p>
+                </div>
+                <p className="progress_value"><span className="progress_value_number">{productModel !== null ? (productModel).toLocaleString() : 0}</span>{" "}{t("sidebar.of")}{" "}<span className="progress_value_number">{productModelLimit}</span>{" "}{t("sidebar.remaining")}</p>
+                <div className="progress_bar_container">
+                  <div
+                    className="progress_bar_fill"
+                    style={{
+                      width: `${(productModel !== null && productModelLimit !== null) ? 100 - ((productModel / productModelLimit) * 100) : 0}%`,
+                    }}
+                  ></div>
+                </div>
+                <div className="progress_title_wrapper">
+                  <p className="progress_title">
+                    {t("sidebar.storage")}
+                  </p>
+                  {totalStorageRemaining && totalStorageLimit && (((totalStorageRemaining / totalStorageLimit) * 100) < 10) && (
+                    <div className="plan_limit_attention_group" style={{ gap: '3px' }} onClick={() => { setVisible(true); setBuyPlans(true); }}>
+                      <Image src="/attention_icon_red.svg" width={12} height={12} alt="attention icon" />
+                      <div style={{ fontSize: '9px', marginBottom: '1px' }}>Upgrade</div>
+                    </div>
+                  )}
+                </div>
+                <p className="progress_value">
+                  <span className="progress_value_number">{totalStorageRemaining?.toFixed(2)}GB</span>{" "}{t("sidebar.of")}{" "}
+                  <span className="progress_value_number">{totalStorageLimit}GB</span>{" "}{t("sidebar.remaining")}</p>
+                <div className="progress_bar_container">
+                  <div
+                    className={`progress_bar_fill ${totalStorageRemaining && totalStorageLimit && (((totalStorageRemaining / totalStorageLimit) * 100) < 10 ? "red" : "")}`}
+                    style={{
+                      width: `${totalStorageRemaining && totalStorageLimit && (100 - ((totalStorageRemaining / totalStorageLimit) * 100))}%`,
+                    }}
+                  ></div>
+                </div>
+                <div className="progress_title_wrapper">
+                  <p className="progress_title">
+                    {t("sidebar.productCertificates")}
+                  </p>
+                  {totalProductCertificatesRemaining && totalProductCertificatesLimit && (((totalProductCertificatesRemaining / totalProductCertificatesLimit) * 100) < 10) && (
+                    <div className="plan_limit_attention_group" style={{ gap: '3px' }} onClick={() => { setVisible(true); setBuyPlans(true); }}>
+                      <Image src="/attention_icon_red.svg" width={12} height={12} alt="attention icon" />
+                      <div style={{ fontSize: '9px', marginBottom: '1px' }}>Upgrade</div>
+                    </div>
+                  )}
+                </div>
+                <p className="progress_value">
+                  <span className="progress_value_number">{totalProductCertificatesRemaining}</span>{" "}{t("sidebar.of")}{" "}
+                  <span className="progress_value_number">{totalProductCertificatesLimit}</span>{" "}{t("sidebar.remaining")}
+                </p>
+                <div className="progress_bar_container">
+                  <div
+                    className={`progress_bar_fill ${totalProductCertificatesRemaining && totalProductCertificatesLimit && (((totalProductCertificatesRemaining / totalProductCertificatesLimit) * 100) < 10 ? "red" : "")}`}
+                    style={{
+                      width: `${totalProductCertificatesRemaining && totalProductCertificatesLimit && (100 - ((totalProductCertificatesRemaining / totalProductCertificatesLimit)) * 100)}%`,
+                    }}
+                  ></div>
+                </div>
+                <Button className="upgrade_text" onClick={() => { setVisible(true); setBuyPlans(true); }}>
+                  {t("sidebar.managePlan")}
+                </Button>
+              </div>
+            </Panel>
+          )}
           {visible && (
-            <SettingsDialog visible={visible} setVisible={setVisible} />
+            <SettingsDialog visible={visible} setVisible={setVisible} buyPlans={buyPlans} />
           )}
         </div>
       </div>

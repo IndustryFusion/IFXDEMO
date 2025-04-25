@@ -59,7 +59,7 @@ export class PdtAssetCacheService {
         updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
       }
       
-      const companyCategoryResponse = await axios.get(`${this.registryUrl}/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
+      const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
       const companyData = await this.authService.getCompanyDetails(data.company_ifric_id, req);
       if(companyCategoryResponse.data === "factory_owner") {
         filteredData.isRetroFit = true;
