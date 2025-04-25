@@ -144,7 +144,7 @@ export const productNameHeader = (
   };
 
   export const assetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
-    const assetType = rowData?.type?.split("/").pop();
+    const assetType = rowData?.modelObject?.type?.split("/").pop();
     const formattedType= formatString(assetType)
     return <p className="tr-text">{formattedType}</p>;
   };
@@ -154,7 +154,7 @@ export const productNameHeader = (
   }
 
   export const skuBodyTemplate = (rowData: Asset): React.ReactNode =>{
-    const {stock_keeping_unit}=rowData?.properties ?? {};
+    const {stock_keeping_unit}=rowData?.modelObject?.properties ?? {};
     return (
     <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
   )
@@ -166,23 +166,23 @@ export const productNameHeader = (
   export const brandBodyTemplate = (rowData: Asset| undefined): React.ReactNode => {
     return (
       <div className="flex align-items-center gap-2">
-        {(rowData?.properties?.brand_image && rowData?.properties?.brand_image !== "NULL") ? (
+        {(rowData?.modelObject?.properties?.brand_image && rowData?.modelObject?.properties?.brand_image !== "NULL") ? (
           <img
-            src={rowData?.properties?.brand_image}
+            src={rowData?.modelObject?.properties?.brand_image}
             alt="profile-image"
             className="profile-picture"
           />
         ) : (
-          rowData?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.properties["eclass:brand"][0].toUpperCase()} </div> 
+          rowData?.modelObject?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.modelObject?.properties["eclass:brand"][0].toUpperCase()} </div> 
         )}
-        <p className="overview-black-text">{getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")}</p>
+        <p className="overview-black-text">{getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")}</p>
       </div>
     );
   };
 
   
   export const createdAtBodyTemplate = (rowData: Asset): React.ReactNode => {
-    return <p className="tr-text">{rowData?.properties?.creation_date}</p>;
+    return <p className="tr-text">{rowData?.modelObject?.properties?.creation_date}</p>;
   };
   
   export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {

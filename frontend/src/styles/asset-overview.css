@@ -905,7 +905,7 @@ svg.p-icon {
 /* Style for screens smaller than 1440px */
 .pagination-range-display {
   position: relative;
-  bottom: 7rem;
+  bottom: 2rem;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;

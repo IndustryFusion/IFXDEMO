@@ -290,10 +290,9 @@ const ModelTable:React.FC<any> = ({
     {
       label: t("overview:menu_item_7"),
       icon: <IoEyeOutline />,
-      command: () => {
-        router.push(`/asset-series-details/${encodeProductName}`);
-        
-      },
+      // command: () => {
+      //   router.push(`/asset-series-details/${encodeProductName}`); 
+      // },
       template: customAccessTemplate(t("overview:menu_item_7"),
       <IoEyeOutline />,
       accessgroupIndexDb?.access_group?.read

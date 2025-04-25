@@ -52,7 +52,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     brandName = Array.from(
       new Set<string>(
         tableData
-          .map((model ) => model?.properties['eclass:brand'] ?? "")
+          .map((model ) => model?.modelObject?.properties['eclass:brand'] ?? "")
           .filter((owner) => owner) // Remove empty values
       )
     );

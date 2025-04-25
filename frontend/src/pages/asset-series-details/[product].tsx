@@ -57,20 +57,14 @@ import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
 import { createRoot } from "react-dom/client";
 import Image from "next/image";
 import { fetchModelByProductName } from "@/utility/asset-series";
-import QrBulkDialog from "@/components/assetOverview/qrBulk-dialog";
 import { copyToClipboard, formatString } from "@/utility/products-table";
 import { BiImage } from "react-icons/bi";
-import { InputSwitch } from "primereact/inputswitch";
-import InfoElement from "@/components/dashboard/info";
-import EventTimeline from "@/components/model-details/event-timeline";
-import QRCustomization from "@/components/model-details/qr-customization";
-import Certification from "@/components/model-details/certification";
 import { getCompanySubscriptionAndDppAccess } from "@/utility/auth";
 import { Button } from "primereact/button";
 import { createStyledQrCode, fetchGlobalQrCodeMetadata, fetchQrCodeImage, fetchQrCodeMetadata, generateStyledQrCodeBlob, getAssetQrUrl, getModelQrUrl } from "@/utility/qrCodes";
-import { fetchCompanyBatchesByModel } from "@/utility/batch";
-import { Batch } from "@/interfaces/batchesTypes";
-import BatchesTable from "@/components/batches/batches-table";
+import "../../styles/asset-overview/model-table.css"
+
+
 import { customAccessTemplate } from "@/utility/restriction";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
@@ -156,9 +150,9 @@ const AssetSeries = () => {
       command: () => { handleCreateAssetClick() },
       template: customAccessTemplate(t("overview:menu_item_9"),
       <Image src="/menu-model/product-icon.svg" width={18} height={18} alt="Create Product" />,
-      accessgroupIndexDb?.access_group_DPP?.create
+      accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create,
     },
     {
       label: t("overview:menu_item_10"),
@@ -166,9 +160,9 @@ const AssetSeries = () => {
       command: () => { handleCreateModelClick() },
       template: customAccessTemplate(t("overview:menu_item_10"),
       <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
-      accessgroupIndexDb?.access_group_DPP?.create
+      accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create,
     },
     {
       label: t("overview:action_item_4"),
@@ -183,9 +177,9 @@ const AssetSeries = () => {
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
-      accessgroupIndexDb?.access_group_DPP?.read
+      accessgroupIndexDb?.access_group?.read
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.read,
+      disabled: !accessgroupIndexDb?.access_group?.read,
     },
     { 
       label: t("overview:menu_item_3"),
@@ -193,9 +187,9 @@ const AssetSeries = () => {
       command :() => { router.push(`/model-object/edit/${encodedProductName}`) },
       template: customAccessTemplate(t("overview:menu_item_3"),
       <FiEdit3 />,
-      accessgroupIndexDb?.access_group_DPP?.update
+      accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group_DPP?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update,
     }
     ];
     const [currentTab, setCurrentTab] = useState("products");
@@ -793,7 +787,7 @@ const AssetSeries = () => {
       icon: <FiEdit3 />,
       command: () => {
     
-          if (accessgroupIndexDb?.access_group_DPP?.update) {
+          if (accessgroupIndexDb?.access_group?.update) {
             if (selectedProduct && selectedProduct?.id) {
               router.push(`/asset/edit/${selectedProduct?.id}`);
             } else {
@@ -808,13 +802,13 @@ const AssetSeries = () => {
             );
           }
       },
-      disabled: !accessgroupIndexDb?.access_group_DPP?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update,
     },
     {
       label: "Clone",
       icon: <FiCopy />,
       command: () => {
-        if (selectedProduct && accessgroupIndexDb?.access_group_DPP?.create) {
+        if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
           setSelectedClone(selectedProduct);
           setCloneDialog(true);
         } else {
@@ -826,7 +820,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group_DPP?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create,
     },
     {
       label: "View",
@@ -859,7 +853,7 @@ const AssetSeries = () => {
         label: "Delete",
         icon: <RiDeleteBinLine />,
         command: () => {
-          if (accessgroupIndexDb?.access_group_DPP?.delete) {
+          if (accessgroupIndexDb?.access_group?.delete) {
             if (selectedProduct) {
                 setDeleteDialog(true);
                 setSelectedDeleteName(selectedProduct.product_name);
@@ -875,7 +869,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group_DPP?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete,
     },
   ];
 
@@ -1053,25 +1047,8 @@ const handleTabChange = (tab: string)=>{
             <div className="model_details_tab">
               <div className="model_details_tab_header">
                 <button className={`global-button is-link model_details_tab_trigger ${currentTab === "products" ? "active" : ""}`} onClick={() => { handleTabChange("products") }}>Products</button>
-                <Button className={`global-button is-link model_details_tab_trigger ${currentTab === "batches" ? "active" : ""}`} onClick={() => { handleTabChange("batches") }} 
-                  tooltip={t("navigation:sidebar.comingSoon")} 
-                  tooltipOptions={{ position: "bottom", event: "both", showOnDisabled: true, disabled: environment !== "production" }} 
-                  disabled={environment === "production" ? true : false}
-                >Batches</Button>
-                <button className={`global-button is-link model_details_tab_trigger ${currentTab === "certification" ? "active" : ""}`} onClick={() => { handleTabChange("certification") }}>Certification</button>
-                <Button className={`global-button is-link model_details_tab_trigger ${currentTab === "events" ? "active" : ""}`} onClick={() => { handleTabChange("events") }} 
-                  tooltip={t("navigation:sidebar.comingSoon")} 
-                  tooltipOptions={{ position: "bottom", event: "both", showOnDisabled: true, disabled: environment !== "production" }} 
-                  disabled={environment === "production" ? true : false}
-                >Events</Button>
-                <Button className={`global-button is-link model_details_tab_trigger ${currentTab === "customization" ? "active" : ""}`} onClick={() => { handleTabChange("customization") }} 
-                  tooltip={t("navigation:sidebar.comingSoon")} 
-                  tooltipOptions={{ position: "bottom", event: "both", showOnDisabled: true, disabled: environment !== "production"}} 
-                  disabled={environment === "production" ? true : false}
-                >Customization</Button>
               </div>
               <div className="model_details_tab_content">
-                {currentTab === "products" && (
                   <div className="model_details_tab_panel">
                     <div className="create_asset_div">
                       <div className="asset_table_div">
@@ -1135,64 +1112,78 @@ const handleTabChange = (tab: string)=>{
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-                {currentTab === "batches" && (
+                  </div> 
+              </div>
+            </div>
+            <div>
+              <div className="model_details_tab_heading">
+               <button className="global-button is-link model_details_tab_trigger "> Retofit PDTs</button>
+              </div>
+              <div className="model_details_tab_content">
                   <div className="model_details_tab_panel">
                     <div className="create_asset_div">
                       <div className="asset_table_div">
-                        <p className="asset_table_count">{batchData ? batchData.length : 0}</p>
-                        <h1 className="asset_heading">{t("overview:multiple_batches")}</h1>
+                        <p className="asset_table_count">{modelAssets.length}</p>
+                        <h1 className="asset_heading">{t("overview:second_header_text")}</h1>
                       </div>
                       <div className="asset_table">
-                      <div
+                        <AssetSeriesTableHeader
+                          enableReordering={enableReordering}
+                          setEnableReordering={setEnableReordering}
+                          globalFilterValue={globalFilterValue}
+                          onFilter={(e: React.ChangeEvent<HTMLInputElement>) =>
+                            handleCommonSearch(e.target.value)
+                          }
+                          selectedProduct={selectedProduct}
+                          filterBatches={filterBatches}
+                          setFilterBatches={setFilterBatches}
+                          dropdownOptions={dropdownOptions}
+                        />
+                        <div
                           style={{
                             position: "relative",
+                            display: "flex",
                             height: "calc(100svh - 247px)",
                             marginRight: "-24px"
                           }}
                           className="details_page_table_wrapper"
                         >
-                      <BatchesTable
-                        batchesData={batchData}
-                        activeTab={"Active"}
-                        currentPage={batchesPagination.currentPage}
-                        selectedRowsPerPage={Number(batchesPagination.selectedRowsPerPage)}
-                        accessgroupIndexDb={accessgroupIndexDb?.access_group_DPP}
-                        fetchBatchData={fetchBatchData}
-                        paginatorDropdown={
-                          <PaginatorDropdown
-                            selectedRowsPerPage={batchesPagination.selectedRowsPerPage}
-                            onRowsPerPageChange={(value) => {
-                              console.log("value", value);
-                              setBatchesPagination((prev) => ({ ...prev, selectedRowsPerPage: value }));
-                            }}
-                          />
-                        }
-                        onPage={onPage}
-                        loading={tableLoading}
-                        batchDataLength={batchData.length ?? 0}
-                      />
+                          <div
+                            className="mt-4"
+                            style={{ ...dataTableStyle, width: dataTableCardWidth }}
+                          >
+                            <AssetSeriesTable
+                              currentPage={productModelPagination.currentPage}
+                              selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
+                              enableReordering={enableReordering}
+                              cm={cm}
+                              selectedGroupOption={selectedGroupOption}
+                              t={t}
+                              qrCodeTemplate={qrCodeTemplate}
+                              toggleColor={toggleColor}
+                              isBlue={isBlue}
+                              assetIdBodyTemplate={assetIdBodyTemplate}
+                              assetsData={modelAssets}
+                              assetStatusBodyTemplate={assetStatusBodyTemplate}
+                              actionItemsTemplate={actionItemsTemplate}
+                              setSelectedProduct={setSelectedProduct}
+                              loading={tableLoading}
+                              onPage={onPage}
+                              paginatorDropdown={
+                                <PaginatorDropdown
+                                  selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
+                                  onRowsPerPageChange={(value) => {
+                                    setProductModelPagination((prev) => ({ ...prev, selectedRowsPerPage: value }));
+                                  }}
+                                />
+                              }
+                              filterBatches={filterBatches}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    </div>
-                  </div>
-                )}
-                {currentTab === "certification" && (
-                  <div className="model_details_tab_panel">
-                    <Certification handleCertifyAll={handleCertifyAll} modelAssets={modelAssets} isFocused={isFocused} handleFocusChange={handleFocusChange} subscriptionDppAccess={subscriptionDppAccess}/>
-                  </div>
-                )}
-                {currentTab === "events" && (
-                  <div className="model_details_tab_panel">
-                    <EventTimeline productName={productName}/>
-                  </div>
-                )}
-                {currentTab === "customization" && (
-                  <div className="model_details_tab_panel">
-                    <QRCustomization accessgroupIndexDb={accessgroupIndexDb} modelData={encodedProductName}/>
-                  </div>
-                )}
+                  </div> 
               </div>
             </div>
           </div>
@@ -1217,24 +1208,6 @@ const handleTabChange = (tab: string)=>{
           deleteItemName={selectedDeleteName}
           />
           }
-      <QRCodeDialog
-        qrCodeLink={qrCodeLink}
-        dialogProp={isDialogVisible}
-        setDialogProp={setIsDialogVisible}
-        qrCodeDialogRef={qrCodeDialogRef}
-        isS3image={isS3image}
-        originalQRCode={originalQRCode}
-        saveToS3={saveToS3}
-        isQrLoading={isQrLoading} 
-        assetDataId={assetDataId}
-      />
-      {qrDialogVisible && (
-        <QrBulkDialog
-        qrBulkDialog={qrDialogVisible}
-        setQrBulkDialog={setQrDialogVisible}
-        modelAsset={selectedModel}
-      />
-      )}
        <AssetSeriesDetailsNavigationTour> </AssetSeriesDetailsNavigationTour>
     </div>
   );

@@ -190,7 +190,7 @@ export const archiveAsset = async (asset_ifric_id: string) => {
   try {
     const indexedDbData = await getAccessGroup();
     return await api.patch(
-      BACKEND_API_URL + `/asset-cache/archive/${indexedDbData.company_ifric_id}/${asset_ifric_id}`,{
+      BACKEND_API_URL + `/pdt-asset-cache/archive/${indexedDbData.company_ifric_id}/${asset_ifric_id}`,{
         user_email: indexedDbData.user_email
       },
       {
@@ -235,7 +235,7 @@ export const archiveSelectedAssets = async (assetIds: string[]) => {
   try {
     const indexedDbData = await getAccessGroup();
     return await api.patch(
-      BACKEND_API_URL + `/asset-cache/archive-selected-assets/${indexedDbData.company_ifric_id}`, assetIds,
+      BACKEND_API_URL + `/pdt-asset-cache/archive-selected-assets/${indexedDbData.company_ifric_id}`, assetIds,
       {
         params: {
           user_email: indexedDbData.user_email
@@ -259,7 +259,7 @@ export const archiveSelectedAssets = async (assetIds: string[]) => {
 export const unarchiveSelectedAssets = async (assetIds: string[]) => {
   try {
     return await api.patch(
-      BACKEND_API_URL + '/asset-cache/unarchive-selected-assets', assetIds,
+      BACKEND_API_URL + '/pdt-asset-cache/unarchive-selected-assets', assetIds,
       {
         headers: {
           "Content-Type": "application/json",

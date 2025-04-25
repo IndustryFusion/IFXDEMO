@@ -17,7 +17,7 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
     try {
       const companyIfricId = await getCompanyIfricId();
       const response = await api.get(
-        `${BACKEND_API_URL}/model-object/get-all-asset-series-card/${companyIfricId}`,
+        `${BACKEND_API_URL}/pdt-model/get-all-asset-series-card/${companyIfricId}`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -64,7 +64,7 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
   }
 }
 
-export const filterProductModels = (
+  export const filterProductModels = (
   sortedassets: any,
   selectedFilters: { [key: string]: { [key: string]: boolean } },
   activeTab:string
@@ -103,4 +103,32 @@ export const filterProductModels = (
     });
   });
   
+};
+
+  export const fetchModelByProductName = async (product_name: string) => {
+  try {
+    const companyIfricId = await getCompanyIfricId();
+    const response = await api.get(
+      `${BACKEND_API_URL}/pdt-model/find-by-product-name/${companyIfricId}/${product_name}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      }
+    );
+    if (response.data) {
+      return response.data[0];
+    }
+    
+    return null;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return null;
+    } else {
+      throw error;
+    }
+  }
 };
