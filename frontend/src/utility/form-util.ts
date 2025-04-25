@@ -9,6 +9,7 @@ import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
 import DOMPurify from 'dompurify';
 import { getAccessGroup } from "./indexed-db";
+import { generateQrCodeBlob } from "./qrCodes";
 
 interface FileOperationConfig {
   API_URL: string;
@@ -21,7 +22,7 @@ interface FileOperationResponse {
   error?: string;
 }
 
-
+const environment = process.env.NEXT_PUBLIC_ENVIRONMENT
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 export const handleFocus = (key: string, setFocusedFields: Function) => {
   setFocusedFields((prev: any) => ({ ...prev, [key]: true }));
@@ -514,7 +515,8 @@ export const getAllModelsByCompanyIfricId = async (API_URL: string | undefined,t
       },
       withCredentials: true,
     });
-
+    console.log("response here is in drafts", response);
+    
     if (response.status === 200) {
       return response.data; 
     }
@@ -692,4 +694,51 @@ export const getNonModelProperties = (schema: Schema | null) => {
 
 export const getModelProperties = (schema: Schema, keys: string[]) => {
   return keys.filter((key) => schema.properties[key].model !== false);
+};
+
+export const generateQrCode = async (assetId: string, API_URL: string, toast: RefObject<Toast>) => {
+  const baseUrl = environment === 'production'? 'https://passport.ifric.org' : 'https://dev-passport.ifric.org';
+  const qrCodeLink = `${baseUrl}/${assetId}`;
+  try {
+    const blob = await generateQrCodeBlob(
+      qrCodeLink,
+      "#000000", // dotsColor
+      "#ffffff", // backgroundColor
+      "#000000", // markerBorderColor
+      "#000000", // markerCenterColor
+      "square", // style
+      300, // size
+      ""
+    );
+    if (!blob) {
+      throw new Error("Failed to generate QR code blob");
+    }
+    const fileName = `QRCode_${assetId}.png`;
+    const file = new File([blob], fileName, { type: "image/png" });
+    const formFileData = new FormData();
+    formFileData.append("file", file, fileName);
+    const response = await api.post(API_URL + "/file", formFileData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    if (response.status === 201) {
+      return {
+        url: response.data,
+        fileName: fileName,
+        status: response.status,
+      };
+    }
+  } catch (error: any) {
+    if (axios.isAxiosError(error)) {
+      if (error?.response && error?.response?.status === 401) {
+        updatePopupVisible(true);
+      } else {
+        showToast(toast, "error", "Error", error?.response?.data.message );
+      }
+    } else {
+      showToast(toast, "error", "Error", error.message || "Failed to generate QR code");
+    }
+    return null;
+  }
 };

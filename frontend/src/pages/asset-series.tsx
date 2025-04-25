@@ -17,26 +17,24 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { fetchTemplates } from "@/redux/templates/templatesSlice";
 import SeriesCardHeader from "@/components/model-overview/series-card-header";
 import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
-// import { getCompanyModelObject, deleteModelObject, archiveModelObject } from "@/utility/asset";
+import { getCompanyModelObject, deleteModelObject, archiveModelObject } from "@/utility/asset";
 import { AssetSeriesNavigationTour } from "@/components/ui-navigation-guide/asset-series-tour";
 import { fetchAssetSeriesAsync , selectAssetSeries, selectAssetSeriesLoading, updateAssetSeries } from "@/redux/asset-series/assetSeriesSlice";
 import LoadingScreen from "@/components/loader/block-ui-loader";
 import OverviewCards from "@/components/model-overview/overview-cards";
 import ModelTable from "@/components/model-objects/model-table";
-// import { fetchModelDrafts, updateModelDraft } from "@/redux/draft/modelDraftByCompanyIfricId";
+import { fetchModelDrafts, updateModelDraft } from "@/redux/draft/modelDraftByCompanyIfricId";
 import DraftsTable from "@/components/model-overview/drafts-table";
 import {
   fetchAssets,
   getCompanyIfricId,
 } from "@/utility/asset";
-//import FileImportDialog from "@/components/import-asset/file-mode";
 import { Dialog } from "primereact/dialog";
 import ErpSettings from "@/components/settings/erp-settings";
-// import { getAllModelsByCompanyIfricId } from "@/utility/form-util";
-// import ModelDraftHeader from "@/components/tableHeaders/model-draft-header";
- import { fetchAllAssetSeries, filterProductModels} from "@/utility/asset-series";
-// import { deleteModelDraftByName, deleteSelectedModelDrafts } from "@/utility/product-drafts";
-//import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
+import { getAllModelsByCompanyIfricId } from "@/utility/form-util";
+import ModelDraftHeader from "@/components/tableHeaders/model-draft-header";
+ import { fetchAllAssetSeries, fetchModelArchiveData, filterDraftProducts, filterProductModels} from "@/utility/asset-series";
+import { deleteModelDraftByName, deleteSelectedModelDrafts } from "@/utility/product-drafts";
 import { createRoot } from "react-dom/client";
 import ArchiveTable from "@/components/model-overview/archive-table";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
@@ -56,11 +54,11 @@ type Model = {
   type: string;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL || '';
+const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || '';
 
 const AssetSeries = () => {
   const dispatch = useDispatch<AppDispatch>();
-  //const { drafts, status } = useSelector((state: RootState) => state.modelDrafts);
+  const { drafts, status } = useSelector((state: RootState) => state.modelDrafts);
   const seriesData = useSelector(selectAssetSeries);
   const [isSettingsDialogVisible, setIsSettingsDialogVisible] = useState(false);
   const [assetSeriesCount, setAssetSeriesCount] = useState(0);
@@ -125,6 +123,7 @@ const AssetSeries = () => {
   const isAssetSeriesPresent = useSelector((state: RootState) => state.assetSeries.isDataPresent);
   const [archiveData, setArchiveData] = useState([]);
 
+  
   const fetchDraftModels = async () => {
     setIsLoading(true);
     setError(null);
@@ -209,12 +208,6 @@ const AssetSeries = () => {
           style={{ width: "271px" }}
         > 
           <p className={key ? "expand-id-text" : "id-text1"}>{formatId(rowData.id)}</p>
-          {/* <button
-            onClick={() => toggleExpansion(rowData?.id)}
-            className="transparent-btn"
-          >
-            <i className="pi pi-angle-down"></i>
-          </button> */}
         </div>
       </div>
     );
@@ -322,32 +315,32 @@ const AssetSeries = () => {
   //   fetchQuota();
   // }, [assets]);
 
-  // useEffect(() => {
-  //   setModelDraftsCount(drafts.length);
-  //   setModelDraftsData(drafts);
-  //   setOriginalModelDraftsData(drafts);
-  // }, [drafts])
+  useEffect(() => {
+    setModelDraftsCount(drafts.length);
+    setModelDraftsData(drafts);
+    setOriginalModelDraftsData(drafts);
+  }, [drafts])
 
-  // const fetchArchiveData = async () => {
-  //   try {
-  //     setIsLoading(true);
-  //     const response = await fetchModelArchiveData();
-  //     if(response){
-  //       setArchiveData(response);
-  //       setArchivesCount(response?.length);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching modelArchives", error);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
+  const fetchArchiveData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await fetchModelArchiveData();
+      if(response){
+        setArchiveData(response);
+        setArchivesCount(response?.length);
+      }
+    } catch (error) {
+      console.error("Error fetching modelArchives", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  // useEffect(() => {
-  //   if(activeTab === 'Archive') {
-  //     fetchArchiveData();
-  //   }
-  // }, [activeTab])
+  useEffect(() => {
+    if(activeTab === 'Archive') {
+      fetchArchiveData();
+    }
+  }, [activeTab])
 
   useEffect(() => {
     const storedModelPaginatorValue = localStorage.getItem("modelPaginationValue");
@@ -371,9 +364,9 @@ const AssetSeries = () => {
       }));
     }
 
-      // if(drafts.length === 0){
-      //   fetchDraftModels();
-      // }
+      if(drafts.length === 0){
+        fetchDraftModels();
+      }
 
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape" ) {
@@ -389,102 +382,104 @@ const AssetSeries = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   localStorage.setItem("modelPaginationValue", String(modelPagination.selectedRowsPerPage));
-  //   localStorage.setItem("draftpaginatorValue", String(modelDraftPagination.selectedRowsPerPage));
+  useEffect(() => {
+    localStorage.setItem("modelPaginationValue", String(modelPagination.selectedRowsPerPage));
+    localStorage.setItem("draftpaginatorValue", String(modelDraftPagination.selectedRowsPerPage));
+    localStorage.setItem("modelArchivepaginatorValue", String(modelArchivePagination.selectedRowsPerPage));
   
-  //   const paginator = document.querySelector(".p-paginator");
-  //   if (paginator) {
-  //     let dropdownContainer = paginator.querySelector(".custom-paginator-dropdown");
+    const paginator = document.querySelector(".p-paginator");
+    if (paginator) {
+      let dropdownContainer = paginator.querySelector(".custom-paginator-dropdown");
   
-  //     if (!dropdownContainer) {
-  //       dropdownContainer = document.createElement("div");
-  //       dropdownContainer.classList.add("custom-paginator-dropdown");
-  //       paginator.appendChild(dropdownContainer);
-  //     }
+      if (!dropdownContainer) {
+        dropdownContainer = document.createElement("div");
+        dropdownContainer.classList.add("custom-paginator-dropdown");
+        paginator.appendChild(dropdownContainer);
+      }
   
-  //       let root = dropdownContainer._reactRoot;
-  //       if (!root) {
-  //         root = createRoot(dropdownContainer);
-  //         dropdownContainer._reactRoot = root; // Store the root reference in the container
-  //       }
+        let root = dropdownContainer._reactRoot;
+        if (!root) {
+          root = createRoot(dropdownContainer);
+          dropdownContainer._reactRoot = root; // Store the root reference in the container
+        }
 
-  //       const selectedRowsPerPage = activeTabIndex === 0 ? modelPagination.selectedRowsPerPage : 
-  //       activeTabIndex === 1 ? modelDraftPagination.selectedRowsPerPage : 
-  //       modelArchivePagination.selectedRowsPerPage;
+        const selectedRowsPerPage = activeTabIndex === 0 ? modelPagination.selectedRowsPerPage : 
+        activeTabIndex === 1 ? modelDraftPagination.selectedRowsPerPage : 
+        modelArchivePagination.selectedRowsPerPage;
 
-  //       root.render(
-  //         <PaginatorDropdown
-  //           selectedRowsPerPage={selectedRowsPerPage}
-  //           onRowsPerPageChange={(value) => {
-  //             if (activeTabIndex === 0) { // Assets
-  //               setModelPagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             } else if (activeTabIndex === 1) { // Draft
-  //               setModelDraftPagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             } else if (activeTabIndex === 2) { // Archive
-  //               setModelArchivePagination({ currentPage: 0, selectedRowsPerPage: value });
-  //             }
-  //           }}
-  //         />
-  //       );
-  //   }
-  // }, [modelPagination.selectedRowsPerPage, modelDraftPagination.selectedRowsPerPage,
-  //   modelArchivePagination.selectedRowsPerPage, activeTab]);
+        root.render(
+          <PaginatorDropdown
+            selectedRowsPerPage={selectedRowsPerPage}
+            onRowsPerPageChange={(value) => {
+              if (activeTabIndex === 0) { // Assets
+                setModelPagination({ currentPage: 0, selectedRowsPerPage: value });
+              } else if (activeTabIndex === 1) { // Draft
+                setModelDraftPagination({ currentPage: 0, selectedRowsPerPage: value });
+              } else if (activeTabIndex === 2) { // Archive
+                setModelArchivePagination({ currentPage: 0, selectedRowsPerPage: value });
+              }
+            }}
+          />
+        );
+    }
+  }, [modelPagination.selectedRowsPerPage, modelDraftPagination.selectedRowsPerPage,
+    modelArchivePagination.selectedRowsPerPage, activeTab]);
   
 
-  // const handleDeleteModelObjectByProductName = async (product_name: string) => {
-  //   try {
-  //      if(activeTab==="Active") {
-  //       const response = await archiveModelObject(product_name);
-  //       if (response?.data) {
-  //         // update redux data after deletion
-  //         const updatedData = seriesData.filter((value) => value.product_name !== product_name);
-  //         dispatch(updateAssetSeries(updatedData));
-  //         showToast(
-  //           "success",
-  //           "Deleted success",
-  //           "Model Object deleted successfully"
-  //         );
-  //       }
-  //     } else if(activeTab==="Draft") {
-  //       const companyIfricId = await getCompanyIfricId();
-  //       if(selectedProduct) {
-  //         const response = await deleteModelDraftByName(companyIfricId, selectedProduct.draft_name);
-  //         if (response?.data.acknowledged) {
-  //           if(drafts.length) {
-  //             // update redux data after deletion
-  //             const updatedData = drafts.filter((value : AssetDraft) => value.draft_name !== selectedProduct.draft_name);
-  //             dispatch(updateModelDraft(updatedData));
-  //           } else {
-  //             dispatch(fetchModelDrafts({ toast }));
-  //           }
+  const handleDeleteModelObjectByProductName = async (product_name: string) => {
+    try {
+       if(activeTab==="Active") {
+        const response = await archiveModelObject(product_name);
+
+        if (response?.data) {
+          // update redux data after deletion
+          const updatedData = seriesData.filter((value) => value.product_name !== product_name);
+          dispatch(updateAssetSeries(updatedData));
+          showToast(
+            "success",
+            "Deleted success",
+            "Model Object deleted successfully"
+          );
+        }
+      } else if(activeTab==="Draft") {
+        const companyIfricId = await getCompanyIfricId();
+        if(selectedProduct) {
+          const response = await deleteModelDraftByName(companyIfricId, selectedProduct.draft_name);
+          if (response?.data.acknowledged) {
+            if(drafts.length) {
+              // update redux data after deletion
+              const updatedData = drafts.filter((value : AssetDraft) => value.draft_name !== selectedProduct.draft_name);
+              dispatch(updateModelDraft(updatedData));
+            } else {
+              dispatch(fetchModelDrafts({ toast }));
+            }
             
-  //           showToast(
-  //             "success",
-  //             "Deleted success",
-  //             "Model Draft deleted successfully"
-  //           );
-  //         }
-  //       }
-  //     } else {
-  //       const response = await deleteModelObject(product_name);
-  //       if (response?.data.acknowledged === true) {
-  //         showToast(
-  //           "success",
-  //           "Deleted success",
-  //           "Model Object deleted successfully"
-  //         );
-  //         await fetchArchiveData();
-  //       }
-  //     }
-  //   } catch (error: any) {
-  //     if (axios.isAxiosError(error) && error.response) {
-  //       showToast("error", "Error", error.response.data.message );
-  //     } else {
-  //       showToast("error", "Error", "Failed to delete model object" );
-  //     }
-  //   }
-  // };
+            showToast(
+              "success",
+              "Deleted success",
+              "Model Draft deleted successfully"
+            );
+          }
+        }
+      } else {
+        const response = await deleteModelObject(product_name);
+        if (response?.data.acknowledged === true) {
+          showToast(
+            "success",
+            "Deleted success",
+            "Model Object deleted successfully"
+          );
+          await fetchArchiveData();
+        }
+      }
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast("error", "Error", error.response.data.message );
+      } else {
+        showToast("error", "Error", "Failed to delete model object" );
+      }
+    }
+  };
 
   const handleCommonSearch = (value: string) => {
     if(activeTab === "Active"){
@@ -545,11 +540,11 @@ const AssetSeries = () => {
     activeTab
   );
 
-  // const filterDraftModels = filterDraftProducts(
-  //   sortedDraftModelsData,
-  //   draftSelectedFilters,
-  //   activeTab
-  // );
+  const filterDraftModels = filterDraftProducts(
+    sortedDraftModelsData,
+    draftSelectedFilters,
+    activeTab
+  );
    
   const certifiedAssets = filterModelAssets.length > 0 ? filterModelAssets.filter(asset => asset?.asset_cert_valid) : [];
   const uncertifiedAssets =filterModelAssets.length > 0 ? filterModelAssets.filter(asset => !asset?.asset_cert_valid) : [];
@@ -665,7 +660,7 @@ const AssetSeries = () => {
               setEnableReordering={setEnableReordering}
             />
                }
-               {/* {activeTab==="Draft" && 
+               {activeTab==="Draft" && 
                 <ModelDraftHeader
                 globalFilterValue={draftFilterValue}
                 onFilter={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -681,7 +676,7 @@ const AssetSeries = () => {
                 enableDraftReordering={enableDraftReordering}
                 setEnableDraftReordering={setEnableDraftReordering}
               />
-                } */}
+                }
             <div
              className={`${showOverviewCards ? "model-table-container-hide":"model-table-container-show"}`}
             >
@@ -711,6 +706,7 @@ const AssetSeries = () => {
               activeTab="Active"
               actionItemsTemplate={actionItemsTemplate}
               accessgroupIndexDb={accessgroupIndexDb}
+              handleDeleteModelObject={handleDeleteModelObjectByProductName}
               onPage={onPage}
               toast={toast}
               showOverviewCards={showOverviewCards}
@@ -725,7 +721,7 @@ const AssetSeries = () => {
               seriesDataLength = {assetSeriesData.length}
             />
              }
-            {/* { activeTab === "Draft" && 
+             { activeTab === "Draft" && 
              <DraftsTable
               currentPage={modelDraftPagination.currentPage}
               selectedRowsPerPage={modelDraftPagination.selectedRowsPerPage}
@@ -758,7 +754,7 @@ const AssetSeries = () => {
               draftsDataLength = {ModelsCount.get(activeTab) ?? 0}
             />
              }
-               {
+              {
               activeTab === "Archive" &&
               <ArchiveTable
               activeTab={activeTab}
@@ -779,7 +775,7 @@ const AssetSeries = () => {
              toast={toast}
              archiveDataLength = {ModelsCount.get(activeTab) ?? 0}
               />
-             } */}
+             } 
             </>
               )}
             </div>

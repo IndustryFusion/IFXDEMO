@@ -42,7 +42,6 @@ import RenderCard from "@/components/render-field/render-card";
 import { fetchModelDrafts } from "@/redux/draft/modelDraftByCompanyIfricId";
 const API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL || "";
 import { CreateModelObjectTour } from "@/components/ui-navigation-guide/model-object-tour";
-import { getSubDppAccessByIfricId } from "@/utility/auth";
 import { Message } from "primereact/message";
 import { capitalizeAfterSpace } from "@/utility/asset-series";
 import LoadingCircle from "@/components/loading-circle";

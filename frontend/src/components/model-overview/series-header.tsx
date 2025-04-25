@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { getAccessGroup } from "@/utility/indexed-db";
-import { getSubDppAccessByIfricId } from "@/utility/auth";
+//import { getSubDppAccessByIfricId } from "@/utility/auth";
 import { Toast } from "primereact/toast";
 import { useTranslation } from "next-i18next";
 import { customDataTableTemplate } from "@/utility/restriction";
@@ -28,7 +28,6 @@ const SeriesHeader: React.FC<any> = (
 
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
-    { label: t("overview:create_item_2"), value: "batch", image: "/menu-model/batch.svg", hasPermission: accessgroupIndexDb?.create },
     { label: t("overview:create_item_3"), value: "model", image: "/menu-model/product-model.svg", hasPermission: accessgroupIndexDb?.create }
   ];
 
@@ -59,9 +58,7 @@ const SeriesHeader: React.FC<any> = (
     const selectedValue = e.value?.value || e.value;
     if (selectedValue === "single") {
       router.push("/asset/create/create-asset");
-    } else if (selectedValue === "batch") {
-      router.push("/asset/create/create-batch-assets");
-    } else if(selectedValue === "model"){
+    }  else if(selectedValue === "model"){
       router.push("model-object/create");
     }
   };
@@ -75,18 +72,18 @@ const SeriesHeader: React.FC<any> = (
 
   useEffect(() => {
     try{
-      const checkSubDppAccess = async () => {
-        const data = await getAccessGroup();
-        if (data) { 
-          const company_ifric_id = data.company_ifric_id
-          const result = await getSubDppAccessByIfricId(company_ifric_id);
-          if (result && result.data.asset_series_base_remaining == 0) {
-           // setIsSubmitDisabled(true);
-          }
-        };
-      };
+      // const checkSubDppAccess = async () => {
+      //   const data = await getAccessGroup();
+      //   if (data) { 
+      //     const company_ifric_id = data.company_ifric_id
+      //     const result = await getSubDppAccessByIfricId(company_ifric_id);
+      //     if (result && result.data.asset_series_base_remaining == 0) {
+      //      // setIsSubmitDisabled(true);
+      //     }
+      //   };
+      // };
 
-      checkSubDppAccess();
+      // checkSubDppAccess();
     }
     catch(error: any) {
       if (axios.isAxiosError(error)) {
