@@ -136,7 +136,7 @@ const AssetTable: React.FC<any> = ({
   useEffect(() => {
     // Calculate the range of rows for the current page
     const startRow = currentPage * selectedRowsPerPage + 1;
-    const endRow = Math.min(startRow + selectedRowsPerPage - 1, assetsData.length);
+    const endRow = Math.min(startRow + selectedRowsPerPage - 1, assetsData?.length);
     setRangeDisplay(`${startRow}-${endRow}`);
   }, [currentPage, selectedRowsPerPage, assetsData]);
 

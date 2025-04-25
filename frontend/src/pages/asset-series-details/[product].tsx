@@ -66,6 +66,7 @@ import "../../styles/asset-overview/model-table.css"
 
 
 import { customAccessTemplate } from "@/utility/restriction";
+import EventTimeline from "@/components/model-details/event-timeline";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
 const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
@@ -289,8 +290,8 @@ const AssetSeries = () => {
 
         setModelAssets(sortedAsset);
         setOriginalAssets(sortedAsset);
-        // setCompanyTwinCount(response.companyTwinCount);
-        // setProductType(response.modelAsset.length > 0 ? response.modelAsset[0]?.asset_category || "" : "");
+        setCompanyTwinCount(response.companyTwinCount);
+        setProductType(response.modelAsset.length > 0 ? response.modelAsset[0]?.asset_category || "" : "");
       }
       setTableLoading(false);
     } catch (error) {
@@ -913,6 +914,8 @@ const AssetSeries = () => {
       } else {
         showToast(toast, "error", "Error", "Failed to delete asset");
       }
+    }finally {
+      fetchAsset()
     }
   };
   
@@ -1047,8 +1050,15 @@ const handleTabChange = (tab: string)=>{
             <div className="model_details_tab">
               <div className="model_details_tab_header">
                 <button className={`global-button is-link model_details_tab_trigger ${currentTab === "products" ? "active" : ""}`} onClick={() => { handleTabChange("products") }}>Products</button>
+                <Button className={`global-button is-link model_details_tab_trigger ${currentTab === "events" ? "active" : ""}`} onClick={() => { handleTabChange("events") }} 
+                  tooltip={t("navigation:sidebar.comingSoon")} 
+                  tooltipOptions={{ position: "bottom", event: "both", showOnDisabled: true, disabled: environment !== "production" }} 
+                  disabled={environment === "production" ? true : false}
+                >Events</Button>
               </div>
               <div className="model_details_tab_content">
+              {currentTab === "products" && (
+                   <>
                   <div className="model_details_tab_panel">
                     <div className="create_asset_div">
                       <div className="asset_table_div">
@@ -1113,77 +1123,84 @@ const handleTabChange = (tab: string)=>{
                       </div>
                     </div>
                   </div> 
-              </div>
-            </div>
-            <div>
-              <div className="model_details_tab_heading">
-               <button className="global-button is-link model_details_tab_trigger "> Retofit PDTs</button>
-              </div>
-              <div className="model_details_tab_content">
-                  <div className="model_details_tab_panel">
-                    <div className="create_asset_div">
-                      <div className="asset_table_div">
-                        <p className="asset_table_count">{modelAssets.length}</p>
-                        <h1 className="asset_heading">{t("overview:second_header_text")}</h1>
-                      </div>
-                      <div className="asset_table">
-                        <AssetSeriesTableHeader
-                          enableReordering={enableReordering}
-                          setEnableReordering={setEnableReordering}
-                          globalFilterValue={globalFilterValue}
-                          onFilter={(e: React.ChangeEvent<HTMLInputElement>) =>
-                            handleCommonSearch(e.target.value)
-                          }
-                          selectedProduct={selectedProduct}
-                          filterBatches={filterBatches}
-                          setFilterBatches={setFilterBatches}
-                          dropdownOptions={dropdownOptions}
-                        />
-                        <div
-                          style={{
-                            position: "relative",
-                            display: "flex",
-                            height: "calc(100svh - 247px)",
-                            marginRight: "-24px"
-                          }}
-                          className="details_page_table_wrapper"
-                        >
-                          <div
-                            className="mt-4"
-                            style={{ ...dataTableStyle, width: dataTableCardWidth }}
-                          >
-                            <AssetSeriesTable
-                              currentPage={productModelPagination.currentPage}
-                              selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
+                  <div>
+                  <div className="model_details_tab_heading">
+                   <button className="global-button is-link model_details_tab_trigger "> Retofit PDTs</button>
+                  </div>
+                  <div className="model_details_tab_content">
+                      <div className="model_details_tab_panel">
+                        <div className="create_asset_div">
+                          <div className="asset_table_div">
+                            <p className="asset_table_count">{modelAssets.length}</p>
+                            <h1 className="asset_heading">{t("overview:second_header_text")}</h1>
+                          </div>
+                          <div className="asset_table">
+                            <AssetSeriesTableHeader
                               enableReordering={enableReordering}
-                              cm={cm}
-                              selectedGroupOption={selectedGroupOption}
-                              t={t}
-                              qrCodeTemplate={qrCodeTemplate}
-                              toggleColor={toggleColor}
-                              isBlue={isBlue}
-                              assetIdBodyTemplate={assetIdBodyTemplate}
-                              assetsData={modelAssets}
-                              assetStatusBodyTemplate={assetStatusBodyTemplate}
-                              actionItemsTemplate={actionItemsTemplate}
-                              setSelectedProduct={setSelectedProduct}
-                              loading={tableLoading}
-                              onPage={onPage}
-                              paginatorDropdown={
-                                <PaginatorDropdown
-                                  selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
-                                  onRowsPerPageChange={(value) => {
-                                    setProductModelPagination((prev) => ({ ...prev, selectedRowsPerPage: value }));
-                                  }}
-                                />
+                              setEnableReordering={setEnableReordering}
+                              globalFilterValue={globalFilterValue}
+                              onFilter={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                handleCommonSearch(e.target.value)
                               }
+                              selectedProduct={selectedProduct}
                               filterBatches={filterBatches}
+                              setFilterBatches={setFilterBatches}
+                              dropdownOptions={dropdownOptions}
                             />
+                            <div
+                              style={{
+                                position: "relative",
+                                display: "flex",
+                                height: "calc(100svh - 247px)",
+                                marginRight: "-24px"
+                              }}
+                              className="details_page_table_wrapper"
+                            >
+                              <div
+                                className="mt-4"
+                                style={{ ...dataTableStyle, width: dataTableCardWidth }}
+                              >
+                                <AssetSeriesTable
+                                  currentPage={productModelPagination.currentPage}
+                                  selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
+                                  enableReordering={enableReordering}
+                                  cm={cm}
+                                  selectedGroupOption={selectedGroupOption}
+                                  t={t}
+                                  qrCodeTemplate={qrCodeTemplate}
+                                  toggleColor={toggleColor}
+                                  isBlue={isBlue}
+                                  assetIdBodyTemplate={assetIdBodyTemplate}
+                                  assetsData={modelAssets}
+                                  assetStatusBodyTemplate={assetStatusBodyTemplate}
+                                  actionItemsTemplate={actionItemsTemplate}
+                                  setSelectedProduct={setSelectedProduct}
+                                  loading={tableLoading}
+                                  onPage={onPage}
+                                  paginatorDropdown={
+                                    <PaginatorDropdown
+                                      selectedRowsPerPage={productModelPagination.selectedRowsPerPage}
+                                      onRowsPerPageChange={(value) => {
+                                        setProductModelPagination((prev) => ({ ...prev, selectedRowsPerPage: value }));
+                                      }}
+                                    />
+                                  }
+                                  filterBatches={filterBatches}
+                                />
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  </div> 
+                      </div> 
+                  </div>
+                  </div>
+                  </>
+                  )}
+              {currentTab === "events" && (
+                  <div className="model_details_tab_panel">
+                    <EventTimeline productName={productName}/>
+                  </div>
+                )}
               </div>
             </div>
           </div>
