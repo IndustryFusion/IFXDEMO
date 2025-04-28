@@ -48,7 +48,6 @@ import OverviewHeader from "@/components/assetOverview/overview-header";
 import { checkboxContainer, copyToClipboard, filterAssets } from "@/utility/products-table";
 import AssetTable from "@/components/assetOverview/asset-table";
 import TableHeader from "@/components/tableHeaders/table-header";
-import FileImportDialog from "@/components/import-asset/file-mode";
 import { fetchTemplates } from "@/redux/templates/templatesSlice";
 import { AppDispatch, RootState, store } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
@@ -183,10 +182,6 @@ const AssetOverView: React.FC = () => {
     {label: "Unique Batch number Products ", value: "Batch without Serial Number"}
   ]
   const [filterBatches, setFilterBatches] = useState(dropdownOptions[0].label);
-
-
-  console.log("assetData here is", assetData);
-  
 
   useEffect(() => {
     const fetchAccessGroup = async () => {
@@ -626,21 +621,8 @@ const handleRefresh = ()=>{
       </div>
     );
   };
-  const qrCodeTemplate = (rowData: Asset) => {
-    const handleQrCodeClick = () => {
-      setAssetDataId(rowData?.id);
-      fetchQRCode(rowData?.id, rowData?.product_name,accessgroupIndexDb); 
-      setIsDialogVisible(true);
-    };
 
-    return (
-      <button onClick={handleQrCodeClick} className="transparent-btn">
-        {rowData.asset_cert_valid ?
-          <img src="/qr-code-certified.svg" alt="qr-icon" style={{ cursor: "pointer" }} />
-          : <img src="/qr-code-2.svg" alt="qr-icon" style={{ cursor: "pointer" }} />}
-      </button>
-    );
-  };
+
   const showToast = (
     severity: ToastMessage["severity"],
     summary: string,
@@ -854,7 +836,6 @@ const handleRefresh = ()=>{
                         cm={cm}
                         selectedGroupOption={selectedGroupOption}
                         t={t}
-                        qrCodeTemplate={qrCodeTemplate}
                         toggleColor={toggleColor}
                         isBlue={isBlue}
                         assetIdBodyTemplate={assetIdBodyTemplate}
@@ -889,7 +870,6 @@ const handleRefresh = ()=>{
                         cm={cm}
                         selectedGroupOption={draftSelectedGroupOption}
                         t={t}
-                        qrCodeTemplate={qrCodeTemplate}
                         toggleColor={toggleColor}
                         isBlue={isBlue}
                         assetIdBodyTemplate={assetIdBodyTemplate}
@@ -915,7 +895,6 @@ const handleRefresh = ()=>{
                       selectedRowsPerPage={archivePagination.selectedRowsPerPage}
                       archiveData={archiveData}
                       activeTab ={activeTab}
-                      qrCodeTemplate={qrCodeTemplate}
                       assetIdBodyTemplate={assetIdBodyTemplate}
                       accessgroupIndexDb={accessgroupIndexDb}
                       fetchArchivedData={fetchArchivedData}

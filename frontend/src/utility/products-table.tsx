@@ -289,7 +289,6 @@ export const checkboxContainer = (
   setSelectedDeleteName: React.Dispatch<React.SetStateAction<string | null>>,
   setCloneDialog?: React.Dispatch<React.SetStateAction<boolean>>,
   setSelectedClone?: React.Dispatch<React.SetStateAction<Asset | null>>,
-  setQrBulkDialog?: React.Dispatch<React.SetStateAction<boolean>>,
   active?: string,
   router?: any,
   setIsAssetClone?: React.Dispatch<React.SetStateAction<boolean>>,
@@ -348,6 +347,7 @@ export const checkboxContainer = (
     }
   }
 
+
   if (!showAssetSelected) {
     return null; // Early return if showSelectedAsset is false
   } else if (assetsSelected.length > 0) {
@@ -376,7 +376,7 @@ export const checkboxContainer = (
                     <RiDeleteBinLine className="mr-4 delete-checkbox-container" onClick={() => setDeleteAllDialog(true)}/>
                     <ImportAssetDropdown 
                     assetsSelected={assetsSelected}
-                    setQrBulkDialog={setQrBulkDialog}
+                
                     />
                   </div>
                 ) : (
@@ -388,7 +388,6 @@ export const checkboxContainer = (
                     <RiDeleteBinLine className="mr-4 delete-checkbox-container" onClick={() => handleDeleteAssetById()}/>
                     <ImportAssetDropdown 
                     assetsSelected={assetsSelected}
-                    setQrBulkDialog={setQrBulkDialog}
                     />
                   </div>
                 )

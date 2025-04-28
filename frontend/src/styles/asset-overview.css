@@ -838,13 +838,21 @@ svg.p-icon {
 .custom-row-padding .p-checkbox .p-checkbox-box:hover {
   border-color: #c6d4da;
 }
-.custom-row-padding .p-checkbox.p-highlight .p-checkbox-box {
-  background: #000;
+/* .p-checkbox.p-highlight .p-checkbox-box */
+.custom-row-padding .p-checkbox .p-checkbox-box.p-highlight{
+  background: #2b2b2b;
   color: #ffffff;
   visibility: visible;
-  border-color: #95989a;
+  border-color: transparent;
 }
-
+.p-checkbox .p-checkbox-box.p-highlight {
+  border-color: transparent;
+  background: #2b2b2b !important;
+}
+.p-checkbox .p-checkbox-box .p-checkbox-icon {
+  transition-duration: 0.15s;
+  color: #fff !important;
+}
 .asset-heading {
   font-size: 22px;
   margin-top: 16px;

@@ -7,13 +7,11 @@ import { Tooltip } from "primereact/tooltip";
 
 interface ImportAssetDropdownProps {
   assetsSelected: Asset[];
-  setQrBulkDialog?: React.Dispatch<React.SetStateAction<boolean>>; // Optional
 }
 
-const ImportAssetDropdown:React.FC<ImportAssetDropdownProps> = ({assetsSelected, setQrBulkDialog }) => {
+const ImportAssetDropdown:React.FC<ImportAssetDropdownProps> = ({assetsSelected}) => {
   const [downloadOptions, setDownloadOptions] = useState([
-    { label: "Export DPPs", value: "DPP" },
-    { label: "Export QR", value: "QR" },
+    { label: "Export DPPs", value: "DPP" }
   ]);
   const [dialogVisible, setDialogVisible] = useState(false);
 
@@ -29,12 +27,12 @@ const ImportAssetDropdown:React.FC<ImportAssetDropdownProps> = ({assetsSelected,
   };
   console.log("assetsSelected",assetsSelected)
   const handleDropdownChange = (e) => {
-    if (e.value === "QR") {
-      //setDialogVisible(true);
-      if (setQrBulkDialog) {
-        setQrBulkDialog(true);
-      }
-    }
+    // if (e.value === "QR") {
+    //   //setDialogVisible(true);
+    //   if (setQrBulkDialog) {
+    //     setQrBulkDialog(true);
+    //   }
+    // }
   };
   return (
     <>
