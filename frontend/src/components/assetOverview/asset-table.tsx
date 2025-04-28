@@ -68,7 +68,6 @@ const AssetTable: React.FC<any> = ({
   paginatorDropdown,
   accessgroupIndexDb,
   setIsAssetLoading,
-  setQrBulkDialog,
   filterBatches
 }) => {
 
@@ -377,11 +376,6 @@ const AssetTable: React.FC<any> = ({
       }
     },
     {
-      field: "qr-code",
-      body: qrCodeTemplate,
-      columnKey: "qrCode",
-    },
-    {
       columnKey: "actions",
       body: actionItemsTemplate,
     },
@@ -559,7 +553,6 @@ const AssetTable: React.FC<any> = ({
         setSelectedDeleteName,
         setCloneDialog,
         setSelectedClone,
-        setQrBulkDialog,
         activeTab,
         router,
         setIsAssetClone

@@ -66,7 +66,6 @@ import { fetchAssetSeriesAsync, selectAssetSeries, updateAssetSeries } from "@/r
 // import { fetchModelByProductName } from "@/utility/asset-series";
 import DraftsTable from "@/components/assetOverview/drafts-table";
 import { fetchDrafts, updateAssetDraft } from "@/redux/draft/assetDraftByCompanyIfricId";
-import QrBulkDialog from "@/components/assetOverview/qrBulk-dialog";
 import ProductsDraftTableHeader from "@/components/tableHeaders/asset-draft-header";
 import { FilterMatchMode } from "primereact/api";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
@@ -138,7 +137,6 @@ const AssetOverView: React.FC = () => {
   const [isAssetLoading, setIsAssetLoading] = useState(false);
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [initialFetchDone, setInitialFetchDone] = useState(false);
-  const [qrBulkDialog, setQrBulkDialog] = useState(false)
   const [activeOverviewCard, setActiveOverviewCard] = useState({
     "allAssets": true,
     "certifiedAssets": false,
@@ -877,7 +875,6 @@ const handleRefresh = ()=>{
                         assetDataLength = {assetCount}
                         accessgroupIndexDb={accessgroupIndexDb}
                         setIsAssetLoading={setIsAssetLoading}
-                        setQrBulkDialog={setQrBulkDialog}
                         filterBatches={filterBatches}
                       />
                     )}
@@ -964,14 +961,6 @@ const handleRefresh = ()=>{
               accessgroupIndexDb={accessgroupIndexDb}
               productName={assets.find(asset => asset.id === assetDataId)?.product_name}
             />
-            {qrBulkDialog && (
-              <QrBulkDialog
-                qrBulkDialog={qrBulkDialog}
-                setQrBulkDialog={setQrBulkDialog}
-                assetsSelected={selectedAssets}
-                accessgroupIndexDb={accessgroupIndexDb}
-              />
-            )}
           </div>
           
         </div>
