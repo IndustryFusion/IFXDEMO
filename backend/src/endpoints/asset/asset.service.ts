@@ -1481,7 +1481,7 @@ export class AssetService {
 
         try {
           // Delete assetId in mongo
-          await axios.delete(`${this.registryUrl}/auth/delete-bulk-company-assets`, {
+          await axios.delete(`${this.registryUrl}/auth/delete-bulk-company-twins`, {
             data: batch,
             headers: registryHeaders
           });
