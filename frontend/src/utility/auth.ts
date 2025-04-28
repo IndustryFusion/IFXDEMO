@@ -398,25 +398,6 @@ export const addCompanyProductByCompanyIfricId = async (data:any, jwt: string) =
     }
 };
 
-export const getSubDppAccessByIfricId = async (company_ifric_id: string) => {
-    try {
-        const response = await api.get(
-          `${REGISTRY_API_URL}/auth/get-subscription-dpp-access-by-company-ifric-id/${company_ifric_id}`,
-          {
-            headers: {
-                "Content-Type": "application/json",
-            }
-          }
-        );
-        return response
-      } catch (error: any) {
-          if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
-              updatePopupVisible(true); 
-          } else {
-              throw error;
-          }
-      }
-  };
 
 // export const getSubDppAccessByIfricId = async (company_ifric_id: string) => {
 //   try {

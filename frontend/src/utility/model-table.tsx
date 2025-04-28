@@ -121,7 +121,7 @@ export const productNameHeader = (
   };
 
 
-  export const productNameBodyTemplate = (rowData: Asset|undefined): React.ReactNode => {
+  export const productNameBodyTemplate = (rowData: Asset|undefined): React.ReactNode => {  
     return (
       <div className="flex align-items-center gap-2">
          {rowData?.asset_status === "complete" ? (
@@ -189,7 +189,7 @@ export const productNameHeader = (
     const router = useRouter();
     return (
       <div>
-        {rowData?.properties?.asset_cert_valid ? 
+        {rowData?.modelObject?.properties?.asset_cert_valid ? 
           <p 
             className="overview-cert" 
             style={{ color: "white", backgroundColor: "#3874C9", width: "85px" }}

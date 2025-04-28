@@ -68,10 +68,10 @@ export class LogController {
     return this.logService.create(createLogDto);
   }
 
-  // @Get('model-logs/:company_ifric_id/:product_name/:count')
-  // getModelLogs(@Param('company_ifric_id') company_ifric_id: string, @Param('product_name') product_name: string, @Param('count') count: string) {
-  //   return this.logService.getModelLogs(company_ifric_id, product_name, +count);
-  // }
+  @Get('model-logs/:company_ifric_id/:product_name/:count')
+  getModelLogs(@Param('company_ifric_id') company_ifric_id: string, @Param('product_name') product_name: string, @Param('count') count: string) {
+    return this.logService.getModelLogs(company_ifric_id, product_name, +count);
+  }
 
   // @Get('batch-logs/:company_ifric_id/:batch_number/:count')
   // getBatchLogs(@Param('company_ifric_id') company_ifric_id: string, @Param('batch_number') batch_number: string, @Param('count') count: string) {

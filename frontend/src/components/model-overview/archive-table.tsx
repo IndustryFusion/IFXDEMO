@@ -9,7 +9,9 @@ import "@/styles/asset-overview.css"
 import "@/styles/asset-overview/model-table.css"
 import { productNameHeader, productTypeHeader, brandHeader, 
   certificateHeader, createdHeader,
-   ProductsHeader,  skuHeader, 
+   ProductsHeader,  skuHeader,
+   PdtHeader,
+   pdtFlagBodyTemplate, 
    } from '@/utility/model-table';
 
 import { Column } from 'primereact/column';
@@ -27,6 +29,7 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import { unarchiveModelObject } from '@/utility/asset';
+import { createRoot } from 'react-dom/client';
 import Image from 'next/image';
 import { customAccessTemplate } from "@/utility/restriction";
 
@@ -61,6 +64,22 @@ const ArchiveTable:React.FC<any> = ({activeTab,archiveData,
   const [unarchiveDialogVisible, setUnArchiveDialogVisible] = useState<boolean>(false);
   const seriesData = useSelector(selectAssetSeries);
   const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    const paginator = document.querySelector(".p-paginator");
+    if (paginator) {
+      let dropdownContainer = paginator.querySelector(".custom-paginator-dropdown");
+  
+      if (!dropdownContainer) {   
+        dropdownContainer = document.createElement("div");
+        dropdownContainer.classList.add("custom-paginator-dropdown");
+        paginator.appendChild(dropdownContainer);
+      }
+  
+     createRoot(dropdownContainer).render(paginatorDropdown);
+    
+    }
+  }, []);
 
   const sortedArchiveModelsData = [...archiveData].sort((a: any, b: any) => {
     if (a?.type < b.type) return -1;
@@ -171,6 +190,13 @@ const archiveColumnConfig = [
       });
       return sortedData;
     }
+  },
+  {
+    columnKey: "pdtFlag",
+    field: "pdt_flag",
+    header: PdtHeader(t),
+    body: pdtFlagBodyTemplate,
+    sortable: true
   },
   {
     columnKey: "Products",

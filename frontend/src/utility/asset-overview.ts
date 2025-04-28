@@ -128,9 +128,11 @@ export const postAsset = async (base64TemplateID: string, obj: Record<string,any
 };
 
 export const cloneAsset = async (asset_ifric_id: string, asset_serial_number: string, ) => {
+  
   try {
       const indexedDbData = await getAccessGroup();
-      return await api.post(
+
+      const response = await api.post(
         BACKEND_API_URL + `/asset/clone-asset/${asset_ifric_id}`,
         {
           asset_serial_number,
@@ -147,6 +149,9 @@ export const cloneAsset = async (asset_ifric_id: string, asset_serial_number: st
           withCredentials: true,
         }
       );
+      console.log("response here is", response);
+      
+      return response
   } catch (error: any) {
       if (error?.response && error?.response?.status === 401) {
         updatePopupVisible(true);

@@ -44,7 +44,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     assetTypes = Array.from(
       new Set<string>(
         tableData
-          .map((model) => model?.type) // Use optional chaining
+          .map((model) => model?.modelObject?.type) // Use optional chaining
           .filter((type): type is string => Boolean(type)) // Remove undefined/null values
       )
     ).map((item) => item?.split("/").pop() as string);
@@ -179,7 +179,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
   };
   
   const groupTemplate = (category: any) =>{
-    return ( 
+    return (
         <div className="filter_dropdown_group_title">{category.category}</div>
     )
   }
@@ -187,7 +187,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
   const groupedOptionTemplate =  (option: any) => {
     return (
       <>
-        <label className="filter_dropdown_item">
+        <label style={{ marginLeft: "0.5em" }} className="filter_dropdown_item">
         <input
           type="checkbox"
           value={option.type}

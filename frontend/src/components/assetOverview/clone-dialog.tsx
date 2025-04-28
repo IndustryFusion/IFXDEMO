@@ -189,13 +189,15 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
         }
       else if (modelClone ){
         const data = await getAccessGroup();
-       
         const response = await cloneModelObject({
           clone_product_name:selectedProduct.modelObject.product_name,
           new_product_name:selectedProduct.product_name.trim(),
           company_ifric_id: data.company_ifric_id,
           user_email: data.user_email,
         });
+
+        console.log("response here is", response);
+        
         
         if (response?.status === 201) {
           showToast(toast, "success", "Success", "model cloned successfully");

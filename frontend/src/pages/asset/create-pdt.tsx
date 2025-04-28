@@ -40,7 +40,6 @@ import { fetchDrafts } from "@/redux/draft/assetDraftByCompanyIfricId";
 import { CreateAssetTour } from "@/components/ui-navigation-guide/create-asset-tour";
 import { Message } from "primereact/message";
 import { getAccessGroup } from "@/utility/indexed-db";
-import { getSubDppAccessByIfricId } from "@/utility/auth";
 import LoadingCircle from "@/components/loading-circle";
 import { capitalizeAfterSpace } from "@/utility/asset-series";
 import { updateAssetData } from "@/redux/asset/assetsSlice";
@@ -133,37 +132,37 @@ const CreateAssetForm: React.FC = () => {
 
   useEffect(() => {
     try {
-      const checkSubDppAccess = async () => {
-        const data = await getAccessGroup();
-        if (data) {
-          const company_ifric_id = data.company_ifric_id
-          const result = await getSubDppAccessByIfricId(company_ifric_id);
-          if (result && result.data.asset_series_base_remaining == 0) {
-            setIsModelZero(true);
-            setIsSubmitDisabled(true);
-            setMessage({ severity: "warn", text:  t("asset:productLimitWarn")});
-          }
-          if(result && result.data.product_cert_base_remaining <= 0 && (result.data.product_cert_addon_limit > 0 && result.data.product_cert_addon_remaining <= 0)) {
-            setIsProductCertCountZero(true);
-          }
+      // const checkSubDppAccess = async () => {
+      //   const data = await getAccessGroup();
+      //   if (data) {
+      //     const company_ifric_id = data.company_ifric_id
+      //     const result = await getSubDppAccessByIfricId(company_ifric_id);
+      //     if (result && result.data.asset_series_base_remaining == 0) {
+      //       setIsModelZero(true);
+      //       setIsSubmitDisabled(true);
+      //       setMessage({ severity: "warn", text:  t("asset:productLimitWarn")});
+      //     }
+      //     if(result && result.data.product_cert_base_remaining <= 0 && (result.data.product_cert_addon_limit > 0 && result.data.product_cert_addon_remaining <= 0)) {
+      //       setIsProductCertCountZero(true);
+      //     }
           
-          if (result && result.data.company_cert_valid_till === null) {
-            setIsCompanyCertified(false);
-          }
-          else if (result) {
-            const companyCertTillDate = new Date(result.data.company_cert_valid_till);
-            const today = new Date();
+      //     if (result && result.data.company_cert_valid_till === null) {
+      //       setIsCompanyCertified(false);
+      //     }
+      //     else if (result) {
+      //       const companyCertTillDate = new Date(result.data.company_cert_valid_till);
+      //       const today = new Date();
 
-            if (companyCertTillDate >= today) {
-              setIsCompanyCertified(true);
-            } else {
-              setIsCompanyCertified(false);
-            }
-          }
-        };
-      };
+      //       if (companyCertTillDate >= today) {
+      //         setIsCompanyCertified(true);
+      //       } else {
+      //         setIsCompanyCertified(false);
+      //       }
+      //     }
+      //   };
+      // };
 
-      checkSubDppAccess();
+      // checkSubDppAccess();
     }
     catch (error: any) {
       if (axios.isAxiosError(error) && error.response) {

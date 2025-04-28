@@ -16,7 +16,7 @@ import { FiCopy, FiEdit3 } from 'react-icons/fi';
 import { RiDeleteBinLine } from 'react-icons/ri';
 import { IoEyeOutline } from 'react-icons/io5';
 import { Asset } from '@/interfaces/assetTypes';
-//import CloneDialogAssetSeries from '../assetSeries/clone-asset-series-dialog';
+// import CloneDialogAssetSeries from '../assetSeries/clone-asset-series-dialog';
 import DeleteDialog from '../assetOverview/delete-dialog';
 import { showToast } from '@/utility/toast';
 import { createRoot } from 'react-dom/client';
@@ -58,8 +58,7 @@ const ModelTable:React.FC<any> = ({
   const [deleteDialog, setDeleteDialog] = useState(false);
   const router = useRouter();
   const encodedProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
- 
-  
+
   useEffect(() => {
     const startRow = currentPage * selectedRowsPerPage + 1;
     const endRow =  selectedRowsPerPage *(currentPage + 1 );
@@ -172,6 +171,7 @@ const ModelTable:React.FC<any> = ({
       body: actionItemsTemplate,
     }
   ];
+  
   const encodeProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
 
   const menuModel = [
@@ -189,24 +189,6 @@ const ModelTable:React.FC<any> = ({
       },
       template: customAccessTemplate(t("overview:menu_item_9"),
       <img src="/menu-model/product-icon.svg" alt="Edit"  />,
-      accessgroupIndexDb?.access_group?.create
-      ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
-    },
-    {
-      label:t("overview:menu_item_10"),
-      icon: <img src="/menu-model/batch.svg" alt="Edit"  />,
-      command :()=>{
-        router.push({
-          pathname: "/asset/create/create-batch-assets",
-          query: { 
-            type: selectedProduct?.modelObject?.type,
-            product_name: selectedProduct?.product_name
-          }
-        });
-      },
-      template: customAccessTemplate(t("overview:menu_item_10"),
-      <img src="/menu-model/batch.svg" alt="Edit"  />,
       accessgroupIndexDb?.access_group?.create
       ),
       disabled: !accessgroupIndexDb?.access_group?.create,
@@ -368,11 +350,11 @@ const ModelTable:React.FC<any> = ({
           if (!selectedGroupOption) return null;
           let rowHeader;
           if (selectedGroupOption === "type") {
-            rowHeader = data[selectedGroupOption]?.split("/").pop();
+            rowHeader = data?.modelObject[selectedGroupOption]?.split("/").pop();
           } else if (
             selectedGroupOption === "eclass:brand"
           ) {
-            rowHeader = data?.properties?.[selectedGroupOption];
+            rowHeader = data?.modelObject?.properties?.[selectedGroupOption];
           }
           return <>{selectedGroupOption !== null && rowHeader}</>;
         }}

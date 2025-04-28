@@ -23,17 +23,17 @@ import {
   certificateHeader,
   createdAtBodyTemplate,
   createdHeader,
-  groupIdHeader,
-  groupIdBodyTemplate,
 } from "@/utility/products-table";
 import { Column } from "primereact/column";
+
 import { DataTable } from "primereact/datatable";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "../../styles/asset-series-details.css"; 
 import LoadingScreen  from "@/components/loader/block-ui-loader"
 import { useRouter } from 'next/navigation';
 import { createRoot } from "react-dom/client";
-
+import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
+import { PdtHeader } from "@/utility/model-table";
 
 const AssetSeriesTable: React.FC<any> = ({
   currentPage,
@@ -133,7 +133,13 @@ const AssetSeriesTable: React.FC<any> = ({
       body: batchNumberBodyTemplate,
       sortable: true
     },
-   
+    {
+      columnKey: "pdtFlag",
+      field: "pdt_flag",
+      header: PdtHeader(t),
+      // body: pdtFlagBodyTemplate,
+      sortable: true
+    },
     ...(filterBatches === "Batch with Serial Number" ?
      [ {
       columnKey: "serialNumber",
