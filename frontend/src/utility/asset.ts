@@ -647,3 +647,49 @@ export const modelObjectDataForTranslation = (data: any, schema: any) => {
   
   return transformed;
 };
+
+export const mapFilteredAsset = (backendData: any[]): Asset[] => {
+  return backendData.map((item: any) => {
+    const newItem: any = {};
+    Object.keys(item).forEach((key) => {
+      if (!key.includes("context")) {
+        if(key == 'id' || key === 'type') {
+          newItem[key] = item[key]
+        } else if(typeof item[key] === "object" && "value" in item[key]){
+          newItem[key] = item[key].value;
+        } else {
+          newItem[key] = item[key];
+        }
+      }  
+    });
+    return newItem;
+  });
+}
+
+export const fetchAssetsByProduct = async (productName: string) => {
+  try {
+    const companyIfricId = await  getCompanyIfricId()
+    const response = await api.get(BACKEND_API_URL + "/asset/get-asset-by-product" ,
+       {
+        params: { product_name: productName, company_ifric_id: companyIfricId },
+        headers: {
+          "Content-Type": "application/ld+json",
+          "Accept": "application/ld+json"
+        }
+    });
+    const responseData = response.data;
+    console.log("responseData here is", responseData);
+    
+    const mappedData = mapFilteredAsset(responseData.modelAsset);
+    return {
+      modelAsset: mappedData,
+      companyTwinCount: response.data.companyTwinCount
+    }
+  } catch (error:any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    } 
+  }
+};

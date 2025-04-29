@@ -33,6 +33,7 @@ import LoadingScreen  from "@/components/loader/block-ui-loader"
 import { useRouter } from 'next/navigation';
 import { createRoot } from "react-dom/client";
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
+import { PdtHeader } from "@/utility/model-table";
 
 const AssetSeriesTable: React.FC<any> = ({
   currentPage,
@@ -41,7 +42,6 @@ const AssetSeriesTable: React.FC<any> = ({
   cm,
   t,
   selectedGroupOption,
-  qrCodeTemplate,
   toggleColor,
   isBlue,
   assetIdBodyTemplate,
@@ -58,6 +58,9 @@ const AssetSeriesTable: React.FC<any> = ({
 
   const [rangeDisplay, setRangeDisplay] = useState('');
   const router = useRouter();
+
+  console.log("assetsData here is", assetsData);
+  
 
   useEffect(() => {
     // Calculate the range of rows for the current page
@@ -129,7 +132,13 @@ const AssetSeriesTable: React.FC<any> = ({
       body: batchNumberBodyTemplate,
       sortable: true
     },
-   
+    {
+      columnKey: "pdtFlag",
+      field: "pdt_flag",
+      header: PdtHeader(t),
+      // body: pdtFlagBodyTemplate,
+      sortable: true
+    },
     ...(filterBatches === "Batch with Serial Number" ?
      [ {
       columnKey: "serialNumber",
@@ -206,11 +215,6 @@ const AssetSeriesTable: React.FC<any> = ({
       return e.data;
     }
   },
-    {
-      field: "qr-code",
-      body: qrCodeTemplate,
-      columnKey: "qrCode",
-    },
     {
       columnKey: "actions",
       body: actionItemsTemplate,

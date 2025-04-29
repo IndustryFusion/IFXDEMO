@@ -64,9 +64,9 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
       throw error;
     }
   }
-}
+  };
 
-export const filterProductModels = (
+  export const filterProductModels = (
   sortedassets: any,
   selectedFilters: { [key: string]: { [key: string]: boolean } },
   activeTab:string
@@ -178,8 +178,8 @@ export const filterArchiveProducts = (
         const isFilterEnabled = filters[filterKey];
         if (isFilterEnabled) {
           if (
-            (filterCategory === "type" && asset?.type?.split("/").pop() === filterKey) ||
-            String(asset?.properties[filterCategory]) === String(filterKey) || (asset?.properties && String(asset?.properties[filterCategory]) === String(filterKey))
+            (filterCategory === "type" && asset?.modelObject?.type?.split("/").pop() === filterKey) ||
+            String(asset?.modelObject?.[filterCategory]) === String(filterKey) || (asset?.modelObject?.properties && String(asset?.modelObject?.properties[filterCategory]) === String(filterKey))
           ) {
             return true;
           }
@@ -189,6 +189,64 @@ export const filterArchiveProducts = (
     });
   });
   
+};
+
+
+
+  export const fetchModelByProductName = async (product_name: string) => {
+  try {
+    const companyIfricId = await getCompanyIfricId();
+    const response = await api.get(
+      `${BACKEND_API_URL}/pdt-model/find-by-product-name/${companyIfricId}/${product_name}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      }
+    );
+    if (response.data) {
+      return response.data[0];
+    }
+    
+    return null;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return null;
+    } else {
+      throw error;
+    }
+  }
+  };
+
+export const fetchLogByModel = async (product_name: string, count: number) => {
+  console.log("product name, count here",product_name, count );
+  
+  try {
+    const companyIfricId = await getCompanyIfricId();
+    const response = await api.get(
+      `${BACKEND_API_URL}/log/model-logs/${companyIfricId}/${product_name}/${count}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      }
+    );
+    console.log("response from log endpoint", response);
+    
+    return response.data;
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return null;
+    } else {
+      throw error;
+    }
+  }
 };
 
 export const fetchModelArchiveData = async() =>{

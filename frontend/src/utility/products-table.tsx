@@ -5,7 +5,7 @@ import { Asset, AssetDraft } from "@/interfaces/assetTypes";
 import "../styles/asset-overview.css"
 import { Checkbox } from "primereact/checkbox";
 import { NextRouter, useRouter } from "next/router";
-import ImportAssetDropdown from "@/components/assetOverview/download-asset";
+
 import { showToast } from "./toast";
 import axios from "axios";
 import { useTranslation } from "next-i18next";
@@ -130,6 +130,17 @@ export const modelTypeHeader = (
   );
 };
 
+export const groupIdHeader = (
+  t: (key: string) => string
+): React.ReactNode => {
+  return (
+    <div className="flex gap-1 align-items-center">
+      <p>Group Id</p>
+      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+    </div>
+  );
+};
+
 
 //all body templates of table
 
@@ -201,6 +212,14 @@ export const productNameBodyTemplate = (rowData: Asset): React.ReactNode => {
       <p className="tr-text-black">{rowData.product_name}</p>
     </div>
   );
+};
+
+export const groupIdBodyTemplate = (rowData: any): React.ReactNode => {
+  const {batch_group_id}= rowData;
+  const batchGroupId= batch_group_id === "NULL" || !batch_group_id ? "--" : batch_group_id ;
+  return (
+  <p className="tr-text-grey">{batchGroupId}</p>
+  )
 };
 
 export const brandBodyTemplate = (rowData: Asset): React.ReactNode => {

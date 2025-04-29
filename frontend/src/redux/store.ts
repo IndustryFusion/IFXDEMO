@@ -24,6 +24,7 @@ import assetSeriesReducer from "./asset-series/assetSeriesSlice";
 import assetDraftsReducer from "./draft/assetDraftByCompanyIfricId";
 import modelDraftsReducer from "./draft/modelDraftByCompanyIfricId";
 import modelObjectsReducer from './model-objects/modelObjectsSlice';
+import productAssetsReducer from "./productAssets/productAssetsSlice";
 import dashboardReducer from "./dashboard/dashboardSlice";
 
 export const store = configureStore({
@@ -38,6 +39,7 @@ export const store = configureStore({
         modelDrafts: modelDraftsReducer,
         modelObjects: modelObjectsReducer,
         dashboardSlice: dashboardReducer,
+        productAssets: productAssetsReducer,
     }
 });
 
