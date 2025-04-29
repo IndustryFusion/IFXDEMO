@@ -218,7 +218,7 @@ export const archiveAsset = async (asset_ifric_id: string) => {
 export const unArchiveAsset = async (asset_ifric_id: string) => {
   try {
     return await api.patch(
-      BACKEND_API_URL + `/asset-cache/unarchive/${asset_ifric_id}`,
+      BACKEND_API_URL + `/pdt-asset-cache/unarchive/${asset_ifric_id}`,
       {
         headers: {
           "Content-Type": "application/json",

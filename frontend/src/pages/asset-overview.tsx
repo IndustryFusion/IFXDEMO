@@ -48,7 +48,6 @@ import OverviewHeader from "@/components/assetOverview/overview-header";
 import { checkboxContainer, copyToClipboard, filterAssets } from "@/utility/products-table";
 import AssetTable from "@/components/assetOverview/asset-table";
 import TableHeader from "@/components/tableHeaders/table-header";
-import FileImportDialog from "@/components/import-asset/file-mode";
 import { fetchTemplates } from "@/redux/templates/templatesSlice";
 import { AppDispatch, RootState, store } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
@@ -66,7 +65,6 @@ import { fetchAssetSeriesAsync, selectAssetSeries, updateAssetSeries } from "@/r
 // import { fetchModelByProductName } from "@/utility/asset-series";
 import DraftsTable from "@/components/assetOverview/drafts-table";
 import { fetchDrafts, updateAssetDraft } from "@/redux/draft/assetDraftByCompanyIfricId";
-import QrBulkDialog from "@/components/assetOverview/qrBulk-dialog";
 import ProductsDraftTableHeader from "@/components/tableHeaders/asset-draft-header";
 import { FilterMatchMode } from "primereact/api";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
@@ -138,7 +136,6 @@ const AssetOverView: React.FC = () => {
   const [isAssetLoading, setIsAssetLoading] = useState(false);
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [initialFetchDone, setInitialFetchDone] = useState(false);
-  const [qrBulkDialog, setQrBulkDialog] = useState(false)
   const [activeOverviewCard, setActiveOverviewCard] = useState({
     "allAssets": true,
     "certifiedAssets": false,
@@ -185,10 +182,6 @@ const AssetOverView: React.FC = () => {
     {label: "Unique Batch number Products ", value: "Batch without Serial Number"}
   ]
   const [filterBatches, setFilterBatches] = useState(dropdownOptions[0].label);
-
-
-  console.log("assetData here is", assetData);
-  
 
   useEffect(() => {
     const fetchAccessGroup = async () => {
@@ -628,21 +621,8 @@ const handleRefresh = ()=>{
       </div>
     );
   };
-  const qrCodeTemplate = (rowData: Asset) => {
-    const handleQrCodeClick = () => {
-      setAssetDataId(rowData?.id);
-      fetchQRCode(rowData?.id, rowData?.product_name,accessgroupIndexDb); 
-      setIsDialogVisible(true);
-    };
 
-    return (
-      <button onClick={handleQrCodeClick} className="transparent-btn">
-        {rowData.asset_cert_valid ?
-          <img src="/qr-code-certified.svg" alt="qr-icon" style={{ cursor: "pointer" }} />
-          : <img src="/qr-code-2.svg" alt="qr-icon" style={{ cursor: "pointer" }} />}
-      </button>
-    );
-  };
+
   const showToast = (
     severity: ToastMessage["severity"],
     summary: string,
@@ -856,7 +836,6 @@ const handleRefresh = ()=>{
                         cm={cm}
                         selectedGroupOption={selectedGroupOption}
                         t={t}
-                        qrCodeTemplate={qrCodeTemplate}
                         toggleColor={toggleColor}
                         isBlue={isBlue}
                         assetIdBodyTemplate={assetIdBodyTemplate}
@@ -877,7 +856,6 @@ const handleRefresh = ()=>{
                         assetDataLength = {assetCount}
                         accessgroupIndexDb={accessgroupIndexDb}
                         setIsAssetLoading={setIsAssetLoading}
-                        setQrBulkDialog={setQrBulkDialog}
                         filterBatches={filterBatches}
                       />
                     )}
@@ -892,7 +870,6 @@ const handleRefresh = ()=>{
                         cm={cm}
                         selectedGroupOption={draftSelectedGroupOption}
                         t={t}
-                        qrCodeTemplate={qrCodeTemplate}
                         toggleColor={toggleColor}
                         isBlue={isBlue}
                         assetIdBodyTemplate={assetIdBodyTemplate}
@@ -918,7 +895,6 @@ const handleRefresh = ()=>{
                       selectedRowsPerPage={archivePagination.selectedRowsPerPage}
                       archiveData={archiveData}
                       activeTab ={activeTab}
-                      qrCodeTemplate={qrCodeTemplate}
                       assetIdBodyTemplate={assetIdBodyTemplate}
                       accessgroupIndexDb={accessgroupIndexDb}
                       fetchArchivedData={fetchArchivedData}
@@ -964,14 +940,6 @@ const handleRefresh = ()=>{
               accessgroupIndexDb={accessgroupIndexDb}
               productName={assets.find(asset => asset.id === assetDataId)?.product_name}
             />
-            {qrBulkDialog && (
-              <QrBulkDialog
-                qrBulkDialog={qrBulkDialog}
-                setQrBulkDialog={setQrBulkDialog}
-                assetsSelected={selectedAssets}
-                accessgroupIndexDb={accessgroupIndexDb}
-              />
-            )}
           </div>
           
         </div>
