@@ -328,7 +328,6 @@ export const checkboxContainer = (
   setSelectedDeleteName: React.Dispatch<React.SetStateAction<string | null>>,
   setCloneDialog?: React.Dispatch<React.SetStateAction<boolean>>,
   setSelectedClone?: React.Dispatch<React.SetStateAction<Asset | null>>,
-  setQrBulkDialog?: React.Dispatch<React.SetStateAction<boolean>>,
   active?: string,
   router?: any,
   setIsAssetClone?: React.Dispatch<React.SetStateAction<boolean>>,
@@ -336,6 +335,9 @@ export const checkboxContainer = (
   setUnArchiveAllDialogVisible?: React.Dispatch<React.SetStateAction<boolean>>,
   setSelectedArchiveId?: React.Dispatch<React.SetStateAction<string>>
 ): React.ReactNode | null => {
+
+  console.log("setUnArchiveAllDialogVisible here is", setUnArchiveAllDialogVisible);
+  
   
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
@@ -384,9 +386,12 @@ export const checkboxContainer = (
     }
   }
 
+
   if (!showAssetSelected) {
     return null; // Early return if showSelectedAsset is false
   } else if (assetsSelected.length > 0) {
+    console.log("assetsSelected here", assetsSelected?.length);
+    
     return (
       <>
         <div className={`flex checkbox-container batches-checkbox-container ${active === "Archive" ? "archive-class" : ""}`}>
@@ -410,7 +415,7 @@ export const checkboxContainer = (
                     <RiDeleteBinLine className="mr-4 delete-checkbox-container" onClick={() => setDeleteAllDialog(true)}/>
                     <ImportAssetDropdown 
                     assetsSelected={assetsSelected}
-                    setQrBulkDialog={setQrBulkDialog}
+                
                     />
                   </div>
                 ) : (
@@ -422,7 +427,6 @@ export const checkboxContainer = (
                     <RiDeleteBinLine className="mr-4 delete-checkbox-container" onClick={() => handleDeleteAssetById()}/>
                     <ImportAssetDropdown 
                     assetsSelected={assetsSelected}
-                    setQrBulkDialog={setQrBulkDialog}
                     />
                   </div>
                 )

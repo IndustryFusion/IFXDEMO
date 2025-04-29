@@ -41,6 +41,7 @@ import axios from "axios";
 import { useRouter } from 'next/router';
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { customAccessTemplate } from "@/utility/restriction";
+import { PdtHeader } from "@/utility/model-table";
 
 
 const AssetTable: React.FC<any> = ({
@@ -56,7 +57,6 @@ const AssetTable: React.FC<any> = ({
   cm,
   t,
   selectedGroupOption,
-  qrCodeTemplate,
   toggleColor,
   isBlue,
   assetIdBodyTemplate,
@@ -70,7 +70,6 @@ const AssetTable: React.FC<any> = ({
   paginatorDropdown,
   accessgroupIndexDb,
   setIsAssetLoading,
-  setQrBulkDialog,
   filterBatches
 }) => {
 
@@ -89,6 +88,9 @@ const AssetTable: React.FC<any> = ({
   const seriesData = useSelector(selectAssetSeries);
   const assetData = useSelector((state: RootState) => state.assetsSlice.assets);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
+
+  console.log("activeTab here is", activeTab);
+  
 
   const customTemplate = (label, icon) => {
     return (
@@ -258,8 +260,7 @@ const AssetTable: React.FC<any> = ({
       field: `product_name`,
       header: productNameHeader(t, toggleColor, isBlue),
       body: productNameBodyTemplate,
-      sortable: true,
-      headerStyle: { width: "19rem" },
+      sortable: true
     },
     {
       columnKey: "type",
@@ -308,7 +309,13 @@ const AssetTable: React.FC<any> = ({
       header: batchNumberHeader(t),
       body: batchNumberBodyTemplate,
       sortable: true,
-      headerStyle: { width: "7rem" },
+    },
+    {
+      columnKey: "pdtFlag",
+      field: "pdt_flag",
+      header: PdtHeader(t),
+      //body: pdtFlagBodyTemplate,
+      sortable: true
     },
     ...(filterBatches === "Batch with Serial Number" ? [{
       columnKey: "serialNumber",
@@ -384,11 +391,6 @@ const AssetTable: React.FC<any> = ({
         });
         return e.data;
       }
-    },
-    {
-      field: "qr-code",
-      body: qrCodeTemplate,
-      columnKey: "qrCode",
     },
     {
       columnKey: "actions",
@@ -568,7 +570,6 @@ const AssetTable: React.FC<any> = ({
         setSelectedDeleteName,
         setCloneDialog,
         setSelectedClone,
-        setQrBulkDialog,
         activeTab,
         router,
         setIsAssetClone

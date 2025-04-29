@@ -41,8 +41,9 @@ import Image from 'next/image';
 import DeleteDialog from "@/components/assetOverview/delete-dialog";
 import { deleteAsset } from "@/utility/asset-overview";
 import { customAccessTemplate } from "@/utility/restriction";
+import { PdtHeader } from '@/utility/model-table';
 
-const ArchiveTable:React.FC<any> = ({archiveData,activeTab, qrCodeTemplate, assetIdBodyTemplate, selectedRowsPerPage,
+const ArchiveTable:React.FC<any> = ({archiveData,activeTab, assetIdBodyTemplate, selectedRowsPerPage,
    currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength
   }) => {
   const [enableReordering, setEnableReordering] = useState(false);
@@ -235,6 +236,13 @@ const archiveColumnConfig = [
     sortable: true,
   },
   {
+    columnKey: "pdtFlag",
+    field: "pdt_flag",
+    header: PdtHeader(t),
+    //body: pdtFlagBodyTemplate,
+    sortable: true
+  },
+  {
     columnKey: "created",
     field: `created`,
     header: createdHeader(t),
@@ -277,11 +285,6 @@ const archiveColumnConfig = [
       });
       return e.data;
     }
-  },
-  {
-    field: "qr-code",
-    body: qrCodeTemplate,
-    columnKey: "qrCode",
   },
   {
     columnKey: "actions",

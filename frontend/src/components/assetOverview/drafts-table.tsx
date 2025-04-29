@@ -46,7 +46,6 @@ const DraftsTable: React.FC<any> = (
         selectedProduct,
         t,
         selectedGroupOption,
-        qrCodeTemplate,
         toggleColor,
         isBlue,
         draftData,

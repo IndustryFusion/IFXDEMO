@@ -81,7 +81,7 @@ export const productNameHeader = (
   ) => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p className="m-0">PDT Flag </p>
+        <p className="m-0">PDT</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
