@@ -63,6 +63,7 @@ import { getCompanySubscriptionAndDppAccess } from "@/utility/auth";
 import { Button } from "primereact/button";
 import { createStyledQrCode, fetchGlobalQrCodeMetadata, fetchQrCodeImage, fetchQrCodeMetadata, generateStyledQrCodeBlob, getAssetQrUrl, getModelQrUrl } from "@/utility/qrCodes";
 import "../../styles/asset-overview/model-table.css"
+import "../../styles/render-field/render-card.css"
 
 
 import { customAccessTemplate } from "@/utility/restriction";
@@ -545,20 +546,6 @@ const AssetSeries = () => {
           showToast(toast, "error", "Error", "Failed to fetch QR code");
         }
       }
-  };
-
-  const qrCodeTemplate = (rowData: Asset) => {
-    const handleQrCodeClick = () => {
-      setAssetDataId(rowData?.id);
-      fetchQRCode(rowData?.id, rowData?.product_name,accessgroupIndexDb); 
-      setIsDialogVisible(true);
-    };
-
-    return (
-      <button onClick={handleQrCodeClick} className="transparent-btn">
-        <img src="/qr-code-2.svg" alt="qr-icon" style={{ cursor: "pointer" }} />
-      </button>
-    );
   };
 
   const toggleColor = () => {
@@ -1098,7 +1085,6 @@ const handleTabChange = (tab: string)=>{
                               cm={cm}
                               selectedGroupOption={selectedGroupOption}
                               t={t}
-                              qrCodeTemplate={qrCodeTemplate}
                               toggleColor={toggleColor}
                               isBlue={isBlue}
                               assetIdBodyTemplate={assetIdBodyTemplate}
@@ -1124,15 +1110,13 @@ const handleTabChange = (tab: string)=>{
                     </div>
                   </div> 
                   <div>
-                  <div className="model_details_tab_heading">
-                   <button className="global-button is-link model_details_tab_trigger "> Retofit PDTs</button>
-                  </div>
+                  <div className="custom-card-title highlight mt-5">{t("overview:retrofit_header_text")}</div>
                   <div className="model_details_tab_content">
-                      <div className="model_details_tab_panel">
+                      <div className="model_details_tab_panel p-0">
                         <div className="create_asset_div">
-                          <div className="asset_table_div">
+                          <div className="asset_table_div mt-5">
                             <p className="asset_table_count">{modelAssets.length}</p>
-                            <h1 className="asset_heading">{t("overview:second_header_text")}</h1>
+                            <h1 className="asset_heading">{t("overview:retrofit_header_text")}</h1>
                           </div>
                           <div className="asset_table">
                             <AssetSeriesTableHeader
@@ -1167,7 +1151,6 @@ const handleTabChange = (tab: string)=>{
                                   cm={cm}
                                   selectedGroupOption={selectedGroupOption}
                                   t={t}
-                                  qrCodeTemplate={qrCodeTemplate}
                                   toggleColor={toggleColor}
                                   isBlue={isBlue}
                                   assetIdBodyTemplate={assetIdBodyTemplate}

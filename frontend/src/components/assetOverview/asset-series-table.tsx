@@ -42,7 +42,6 @@ const AssetSeriesTable: React.FC<any> = ({
   cm,
   t,
   selectedGroupOption,
-  qrCodeTemplate,
   toggleColor,
   isBlue,
   assetIdBodyTemplate,
@@ -216,11 +215,6 @@ const AssetSeriesTable: React.FC<any> = ({
       return e.data;
     }
   },
-    {
-      field: "qr-code",
-      body: qrCodeTemplate,
-      columnKey: "qrCode",
-    },
     {
       columnKey: "actions",
       body: actionItemsTemplate,
