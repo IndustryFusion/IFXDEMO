@@ -48,7 +48,6 @@ import OverviewHeader from "@/components/assetOverview/overview-header";
 import { checkboxContainer, copyToClipboard, filterAssets } from "@/utility/products-table";
 import AssetTable from "@/components/assetOverview/asset-table";
 import TableHeader from "@/components/tableHeaders/table-header";
-import FileImportDialog from "@/components/import-asset/file-mode";
 import { fetchTemplates } from "@/redux/templates/templatesSlice";
 import { AppDispatch, RootState, store } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";

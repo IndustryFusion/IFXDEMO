@@ -1222,6 +1222,31 @@ svg.p-icon {
   border: none;
   box-shadow: none;
 }
+.pdt-text-container{
+  width: 40px;
+}
+.pdt-text{
+  border-radius: 4px;
+  background: #3874C9;
+  color: #FFF;
+  font-family: "League Spartan";
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 10px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tag-text{
+  color:  #2B2B2B;
+  font-family: "League Spartan";
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 10px;
+}
 .edit-asset-type{
   font-size: 20px;
   margin-bottom: 0;

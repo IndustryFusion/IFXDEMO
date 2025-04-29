@@ -23,6 +23,8 @@ import {
   certificateHeader,
   createdAtBodyTemplate,
   createdHeader,
+  typeHeader,
+  typeBodyTemplate,
 } from "@/utility/products-table";
 import { Column } from "primereact/column";
 
@@ -97,6 +99,13 @@ const AssetSeriesTable: React.FC<any> = ({
         header: productTypeHeader(t),
         body: assetTypeBodyTemplate,
         sortable: true
+    },
+    {
+      columnKey: "isPDT",
+      field: "isPDT",
+      header: typeHeader,
+      body: typeBodyTemplate,
+      sortable: true,
     },
     {
       columnKey: "brand",
