@@ -19,7 +19,9 @@ import {
   certificateHeader,
   certificateBodyTemplate,
   filterAssets,
-  checkboxContainer
+  checkboxContainer,
+  typeHeader,
+  typeBodyTemplate
 } from "@/utility/products-table";
 import { getCompanyIfricId, deleteSelectedAsset } from '@/utility/asset';
 import { useTranslation } from 'react-i18next';
@@ -199,6 +201,13 @@ const archiveColumnConfig = [
     field: "type",
     header: productTypeHeader(t),
     body: assetTypeBodyTemplate,
+    sortable: true,
+  },
+  {
+    columnKey: "isPDT",
+    field: "isPDT",
+    header: typeHeader,
+    body: typeBodyTemplate,
     sortable: true,
   },
   {

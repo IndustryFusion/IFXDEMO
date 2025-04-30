@@ -106,6 +106,15 @@ export const productNameHeader = (
   );
 };
 
+export const typeHeader =()=>{
+  return(
+    <div className="flex gap-1 align-items-center">
+      <p>Type</p>
+      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+    </div>
+  )
+}
+
 export const brandHeader = (
   t: (key: string) => string,
   toggleColor: () => void,
@@ -140,6 +149,7 @@ export const groupIdHeader = (
     </div>
   );
 };
+
 
 
 //all body templates of table
@@ -295,6 +305,16 @@ export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {
    </div>
   )
 };
+
+export const typeBodyTemplate = (rowData: any):React.ReactNode =>{
+return(
+  <div className="pdt-text-container">
+    {rowData?.isNewPdt ?
+     <p className="pdt-text">PDT</p> : 
+     <p className="tag-text">DPP</p>}
+  </div>
+)
+}
 
 export const checkboxContainer = (
   t: any,
