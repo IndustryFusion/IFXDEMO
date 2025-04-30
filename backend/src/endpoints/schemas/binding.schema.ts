@@ -46,6 +46,18 @@ export class Binding {
   
     @Prop()
     provider_company_certificate_data: string;
+
+    @Prop()
+    binding_mongo_url: string;
+
+    @Prop()
+    binding_mongo_username: string;
+
+    @Prop()
+    binding_mongo_password: string;
+
+    @Prop()
+    binding_mongo_database: string;
     
     @Prop({ type: Object })
     meta_data: Record<string, any>;

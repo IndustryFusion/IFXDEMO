@@ -34,7 +34,7 @@ export class BindingService {
       const checkResponse = await this.bindingModel.find({asset_ifric_id: data.asset_ifric_id, contract_id: contractData[0]._id})
       if(checkResponse.length) {
         throw new HttpException("Binding for selected asset already exist for the selected contract", HttpStatus.CONFLICT);
-      } 
+      }
       
       const bindingData = new this.bindingModel({
         contract_id: contractData[0]._id,
@@ -45,6 +45,10 @@ export class BindingService {
         contract_binding_valid_till: new Date(data.contract_binding_valid_till),
         asset_certificate_data: data.asset_certificate_data,
         provider_company_certificate_data: data.provider_company_certificate_data,
+        binding_mongo_url: data.binding_mongo_url,
+        binding_mongo_username: data.binding_mongo_username,
+        binding_mongo_password: data.binding_mongo_password,
+        binding_mongo_database: data.binding_mongo_database,
         meta_data:{
           created_at: new Date(data.meta_data.create_at),
           created_user: data.meta_data.created_user,
