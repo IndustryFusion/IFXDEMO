@@ -37,6 +37,9 @@ export class Binding {
   
     @Prop()
     data_provider_company_ifric_id: string;
+
+    @Prop()
+    data_consumer_company_ifric_id: string;
   
     @Prop()
     contract_binding_valid_till: Date;

@@ -33,6 +33,11 @@ export class BindingController {
     return this.bindingService.create(createBindingDto);
   }
 
+  @Patch()
+  patch(@Body() updateBindingDto: UpdateBindingDto) {
+    return this.bindingService.patch(updateBindingDto);
+  }
+
   @Get('get-company-binding/:company_ifric_id')
   findAll(@Param('company_ifric_id') company_ifric_id: string) {
     return this.bindingService.findAll(company_ifric_id);
