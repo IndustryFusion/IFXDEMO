@@ -43,6 +43,11 @@ export class BindingController {
     return this.bindingService.findAll(company_ifric_id);
   }
 
+  @Get('get-consumer-company-binding/:company_ifric_id')
+  findAllByConsumer(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.bindingService.findAllByConsumer(company_ifric_id);
+  }
+
   @Get('get-signed-company-by-binding-id/:contract_binding_ifric_id')
   getAllBindingByContractId(@Param('contract_binding_ifric_id') contract_binding_ifric_id: string) {
     return this.bindingService.getAllBindingByContractId(contract_binding_ifric_id);

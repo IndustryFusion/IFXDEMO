@@ -100,6 +100,20 @@ export class BindingService {
     }
   }
 
+  async findAllByConsumer(company_ifric_id: string) {
+    try {
+      return await this.bindingModel.find({ data_consumer_company_ifric_id: company_ifric_id }).sort({ "meta_data.created_at": -1 });
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async findOne(contract_binding_ifric_id: string) {
     try {
       return await this.bindingModel.find({ contract_binding_ifric_id })
