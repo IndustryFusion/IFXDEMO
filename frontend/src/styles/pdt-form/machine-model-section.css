@@ -1,0 +1,56 @@
+
+.section-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;           
+    margin-bottom: 2rem;
+    width: 90%;
+    margin-left: 5%;
+    overflow-y: auto;
+
+  }
+  
+
+  .render-card {
+    border: 1px solid #202a3c;
+    border-radius: 8px;
+    background: #111827;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  }
+  
+
+  .render-card .card-title,
+  .render-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #202a3c;
+    background: #162030;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  
+
+  .render-card .card-body,
+  .render-card .p-card-content {
+    padding: 16px;
+  }
+  
+
+  .render-card label {
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  
+  .render-card input,
+  .render-card .p-inputtext {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    border-radius: 4px;
+  }
+  
+  
+  

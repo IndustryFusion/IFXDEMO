@@ -1,0 +1,97 @@
+
+
+.if-stepper {
+    display: flex;
+    align-items: flex-end;    
+    gap: 8px;
+    width: 90%;
+    margin: 2% 5% 0;
+    padding: 8px 12px;             
+    border-radius: 10px;
+    background: #1d2939;       
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  
+
+  .if-step {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;    
+    align-items: center;
+    gap: 4px;
+    color: #d3d9e8;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: color .2s;
+    position: relative;
+  }
+  
+  .if-step:hover { color: #fff; }
+  
+
+
+  
+
+  .if-step:first-child::before {
+    content: none;
+  }
+  
+
+  .if-step.is-active::before,
+  .if-step.is-done::before {
+    background: #3CA0C9;
+  }
+  
+  .if-step-prefix {
+    color: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+    text-align: center;
+    font-family: "League Spartan";
+    font-size: 8px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+  
+
+  .if-step-content {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+
+  .if-step-num {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2a3448;
+    color: #fff;
+    font-family: "League Spartan", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+
+  .if-step-alert {
+    width: 14px;
+    height: 14px;
+  }
+  
+
+  .if-step.is-active .if-step-num,
+  .if-step.is-done  .if-step-num { background: #3CA0C9; }
+  
+  .if-step.is-active .if-step-label,
+  .if-step.is-done  .if-step-label,
+  .if-step.is-active .if-step-prefix,
+  .if-step.is-done  .if-step-prefix { color: #fff; }
+  
+
+  .if-step:not(.is-active):not(.is-done):hover .if-step-num {
+    background: #334155;
+  }
+  

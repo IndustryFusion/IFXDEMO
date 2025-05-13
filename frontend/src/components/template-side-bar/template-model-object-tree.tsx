@@ -76,9 +76,10 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   const { t } = useTranslation(["overview"]);
   const transformModelObjects = (
     templateType: string,
-    nodes: any[],
+    nodes: any[] | undefined,    
     templateData: any
   ): TreeNode[] => {
+    if (!Array.isArray(nodes) || nodes.length === 0) return []; 
     return nodes
       .filter((node) => node.type === templateType)
       .map((node) => ({
@@ -131,7 +132,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
         label: createIFXReadyAndTemplateNameLabel(template),
         data: { type: "template", ...template, parsedData },
         type: "template",
-        selectable: currentPath.includes('model-object/create') ? true : false,
+        selectable: currentPath.includes('model-object/create') ? true : false || currentPath.includes('model-object/pdt-model') ? true : false,
         children,
       };
     });
