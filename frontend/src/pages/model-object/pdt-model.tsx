@@ -2,8 +2,14 @@ import type { GetServerSideProps, NextPage } from 'next';
 import React from 'react';
 import CreateModelPDT from '@/components/pdt-form';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import '@/styles/pdt-form/index.css'
 
-const ModelObjectCreatePage: NextPage = () => <CreateModelPDT />;
+const ModelObjectCreatePage: NextPage = () => (
+  <div className="model-page-scroll-container">
+    <CreateModelPDT />
+  </div>
+);
+
 
 export async function getServerSideProps({ locale }: { locale: string }) {
   return {

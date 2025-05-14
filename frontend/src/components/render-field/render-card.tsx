@@ -148,53 +148,57 @@ const RenderCard: React.FC<RenderCardProps> = ({
 
   return (
     <div className="custom-card-wrapper" ref={sectionRef}>
-      <div className="custom-card-header" onClick={() => setIsExpanded(!isExpanded)}>
-        <div className="custom-header-content">
-          <h3 className="custom-card-title">{title}</h3>
-          <div className="custom-card-status">
-            {
-              categoryStatus ? 
-              <p 
-                className="completion-status" 
-                style={{ color: "white", backgroundColor: "#3874C9", width: "80px" }}
+      {/* Only show header if title exists */}
+      {title && (
+        <div className="custom-card-header" onClick={() => setIsExpanded(!isExpanded)}>
+          <div className="custom-header-content">
+            <h3 className="custom-card-title">{title}</h3>
+            <div className="custom-card-status">
+              {categoryStatus ? (
+                <p
+                  className="completion-status"
+                  style={{ color: "white", backgroundColor: "#3874C9", width: "80px" }}
                 >
                   {t("overview:complete")}
-              </p>
-              :
-              <p 
-                className="completion-status"
-                style={{color: "black", backgroundColor: "#eae7e7", width: "80px" }}
+                </p>
+              ) : (
+                <p
+                  className="completion-status"
+                  style={{ color: "black", backgroundColor: "#eae7e7", width: "80px" }}
+                >
+                  {t("overview:in_progress")}
+                </p>
+              )}
+              <button
+                className="custom-expand-button"
+                type="button"
+                aria-expanded={isExpanded}
               >
-                {t("overview:in_progress")}
-              </p>
-            }
-            <button 
-              className="custom-expand-button"
-              type="button"
-              aria-expanded={isExpanded}
-            >
-              <img
-                src="/render-form/form_panel_icon.svg"
-                alt={isExpanded ? "Collapse" : "Expand"}
-                className={`custom-expand-icon ${isExpanded ? 'rotate-180' : ''}`}
-              />
-            </button>
+                <img
+                  src="/render-form/form_panel_icon.svg"
+                  alt={isExpanded ? "Collapse" : "Expand"}
+                  className={`custom-expand-icon ${isExpanded ? 'rotate-180' : ''}`}
+                />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
+      )}
+  
       <div className={`custom-card-content ${isExpanded ? 'expanded' : 'collapsed'}`}>
         <div className="custom-fields-wrapper">
           {keys.length > 0 ? (
             <>
-              {hasDimensions && (title.toLowerCase().includes("packaging") || title.toLowerCase().includes("verpackung"))  && (
-                <DimensionsField
-                  formData={cleanFormData}
-                  setFormData={setFormData}
-                  schema={schema}
-                  handleChange={handleChange}
-                />
-              )}
+              {hasDimensions &&
+                (title?.toLowerCase().includes("packaging") ||
+                  title?.toLowerCase().includes("verpackung")) && (
+                  <DimensionsField
+                    formData={cleanFormData}
+                    setFormData={setFormData}
+                    schema={schema}
+                    handleChange={handleChange}
+                  />
+                )}
               {nonDimensionKeys.map((key) => (
                 <RenderField
                   key={key}

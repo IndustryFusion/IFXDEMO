@@ -536,7 +536,7 @@ const AssetTable: React.FC<any> = ({
           </div>
           {assetDataLength === 0 && seriesDataLength === 0 ? (
             <div className="flex justify-center">
-            <button className="global-button" onClick={() => router.push("/model-object/create")}>{t("overview:create_model")}</button>
+            <button className="global-button" onClick={() => router.push("/model-object/pdt-model")}>{t("overview:create_model")}</button>
           </div>
           ) : assetDataLength === 0 && seriesDataLength !== 0 ? (
             <div className="flex justify-center gap-2">

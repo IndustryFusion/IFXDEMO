@@ -16,6 +16,7 @@ import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util'
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
+import "../../styles/model-object.css";
 export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -33,12 +34,12 @@ export const MainForm: React.FC<SectionProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const steps = [
-    { label: 'Machine Model' },
+    { label: 'Model Info' },
     { label: 'Connectivity' },
-    { label: 'Operational Parameters' },
-    { label: 'Real-Time Parameters' },
+    { label: 'Operating Conditions' },
+    { label: 'Live data' },
     { label: 'Relationships' },
-    { label: 'Review' },
+    { label: 'Summary' },
   ];
   const dispatch = useDispatch<AppDispatch>();
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
@@ -105,29 +106,32 @@ export const MainForm: React.FC<SectionProps> = ({
   return (
     <div className='pdt-model-main-container'>
       <Toast ref={toast} />
-
-      <DarkStepper
-        items={steps}
-        activeIndex={activeIndex}
-        onSelect={setActiveIndex}
-      />
-      <div className="custom-cards-container product-type-dropdown ">
-        <TemplateDropdown
-          templates={templates}
-          modelObjects={modelObjects}
-          onNodeSelect={onNodeSelect}
-          templateName=""
-          disableTemplateSelection={false}
-          onDraftSelect={onDraftSelect}
-          source={source}
+      <div className="pdt-scroll-area">
+        <DarkStepper
+          items={steps}
+          activeIndex={activeIndex}
+          onSelect={setActiveIndex}
         />
+      {activeIndex === 0 && (
+          <div className="product-type-dropdown label-and-input-wrapper">
+            <TemplateDropdown
+              templates={templates}
+              modelObjects={modelObjects}
+              onNodeSelect={onNodeSelect}
+              templateName=""
+              disableTemplateSelection={false}
+              onDraftSelect={onDraftSelect}
+              source={source}
+            />
+          </div>
+        )}
+
+
+        {renderSection()}
+
       </div>
 
-      {renderSection()}
-
-    
-
-        <div className="form-btn-container mb-6 flex justify-content-end align-items-center sticky_button_wrapper " style={{ borderTop: '1px solid #f3f3f5' }}>
+        <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
             <Button
               className="global-button is-grey mr-2"
               type="button"

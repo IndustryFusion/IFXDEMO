@@ -2,3 +2,28 @@
     width: 90%;
     margin-left: 5%;
 }
+
+.pdt-model-main-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;   
+    width: 100%;          
+  }
+  .pdt-scroll-area {
+    flex: 1 1 auto;
+    overflow-y: auto;  
+    padding-bottom: 96px; 
+  }
+  
+  .sticky_button_wrapper-pdt {
+    position: fixed; 
+    bottom: 0;
+    right: 0;
+    left: 0;
+    background: #fff;
+    padding: 12px 5%;
+    z-index: 100;
+    border-top: 1px solid #f3f3f5;
+    gap: 1rem;
+  }
+  

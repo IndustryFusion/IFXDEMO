@@ -1,3 +1,22 @@
-.main_content_wrapper-pdt-form-model{
-    width: 100%;
+.main_content_wrapper-pdt-form-model {
+    width: 70%;
+    margin-left: 25%; 
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+
+.model-page-scroll-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden; 
 }
+  .model-page-scroll-container > div {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+  }
+  

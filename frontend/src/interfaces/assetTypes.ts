@@ -59,6 +59,7 @@ export interface Asset {
   }
   
   export interface Property {
+    class: string;
     model: boolean;
     segment: string;
     type: string;
