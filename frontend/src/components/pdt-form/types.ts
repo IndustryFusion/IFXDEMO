@@ -21,6 +21,10 @@ export interface SectionProps {
   toast: RefObject<Toast>;
   assetCategory?: string;
   setAllComponentStatus: Dispatch<SetStateAction<Record<string, string>>>;
+  isDraftMode: boolean;
+  selectedDraft: any | null;
+  modelObjecType: string;
+  setDraftCreated: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 

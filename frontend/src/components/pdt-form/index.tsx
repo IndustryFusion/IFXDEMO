@@ -35,6 +35,7 @@ const CreateModelPDT: React.FC = () => {
   const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
   const [isDraftMode,        setIsDraftMode]        = useState(true);
+  const [draftCreated, setDraftCreated] = useState(false); 
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = (
@@ -132,6 +133,10 @@ const CreateModelPDT: React.FC = () => {
             onNodeSelect={handleNodeSelect}
             onDraftSelect={handleDraftSelect}
             source="fromProductModelPage"
+            isDraftMode={isDraftMode}
+            selectedDraft={selectedDraft}
+            modelObjecType={modelObjecType}
+            setDraftCreated={setDraftCreated}
           />
         </div>
       </div>
