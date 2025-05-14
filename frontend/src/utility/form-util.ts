@@ -62,7 +62,6 @@ export const handleUpload = async (
   const formFileData = new FormData();
   formFileData.append("file", file);
   try {
-    console.log("API_URL",API_URL)
     const response = await fetch(API_URL + "/file", {
       method: "POST",
       body: formFileData,
@@ -126,7 +125,7 @@ export const handleDraftSave =async(
             },
             withCredentials: true,
           })
-          console.log("response here for draft", response?.data);
+          console.log("response here for draft", response);
           if(response?.data){
             showToast(toast, "success", "Success", "Draft created successfully");
             setDraftCreated(true);
@@ -372,7 +371,7 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
 export const handleModelDraftSave = async (
   API_URL: string,
   toast: RefObject<Toast>,
-  setDraftDialog: Dispatch<SetStateAction<boolean>>,
+  setDraftDialog: Dispatch<SetStateAction<boolean>> | undefined,
   formData: any,
   setDraftCreated: Dispatch<SetStateAction<boolean>>,
   modelObjecType: string | null
@@ -392,18 +391,13 @@ export const handleModelDraftSave = async (
     const response = await axios.post(`${API_URL}/model-draft`, draftData, {
       headers: { "Content-Type": "application/json" },
     });
-
+    console.log("response",response)
     if (response.status === 201 || response.status === 200) {
       showToast(toast, "success", "Success", "Draft saved successfully");
-      setDraftDialog(false);
+      setDraftDialog?.(false); 
       setDraftCreated(true);
-      return true;
-    } else {
-      showToast(toast, "error", "Error", "Failed to save draft");
-      return false;
     }
   } catch (error) {
-
     if (axios.isAxiosError(error)) {
       if (error?.response && error?.response?.status === 401) {
         updatePopupVisible(true);
@@ -460,9 +454,10 @@ export const getModelDraftById = async (id: string) => {
  * @param id Draft ID
  * @param data Updated draft data
  */
-export const updateModelDraftById = async (id: string, data: any) => {
+export const updateModelDraftById = async (id: string, data: any, toast: RefObject<Toast>) => {
   try {
     const response = await axios.patch(`${API_URL}/model-draft/update-draft-by-id/${id}`, data);
+    console.log("response",response)
     return response.data;
   } catch (error) {
     throw error;

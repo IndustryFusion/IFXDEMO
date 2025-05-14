@@ -29,6 +29,7 @@ interface ModelObject {
 }
 
 interface ModelObjectsState {
+  items: any;
   modelObjects: ModelObject[];
   modelObjectCount: number;
   status: string;
@@ -40,6 +41,7 @@ const initialState: ModelObjectsState = {
   modelObjectCount: 0,
   status: "idle",
   error: null,
+  items: undefined
 };
 
 export const fetchModelObjects = createAsyncThunk<
