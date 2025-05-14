@@ -1,9 +1,16 @@
+:root {
+  --step-pill        : 22px;   /* circle diameter                       */
+  --step-gap         : 5rem;   /* flexbox gap between steps (keep)      */
+  --line-pad-start   : 6px;    /* space after the current pill          */
+  --line-pad-end     : 6px;    /* space before the next pill            */
+  --line-thickness   : 2px;
+}
 
 
 .if-stepper {
     display: flex;
     align-items: flex-end;    
-    gap: 8px;
+    gap: var(--step-gap);  
     width: 90%;
     margin: 2% 5% 0;
     padding: 8px 12px;             
@@ -29,10 +36,6 @@
   }
   
   .if-step:hover { color: #fff; }
-  
-
-
-  
 
   .if-step:first-child::before {
     content: none;
@@ -77,11 +80,41 @@
   
 
   .if-step-alert {
+    position: absolute;
+    top: calc(-1 * var(--line-pad-start) + 0.4rem);
+  
+
+    left: calc(
+      100% + var(--line-pad-start) + (var(--step-gap) - var(--line-pad-start) - var(--line-pad-end)) / 2 - 3.5rem
+    );
+  
     width: 14px;
     height: 14px;
   }
   
 
+  
+
+  .if-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(50% + 2px);
+    transform: translateY(-50%);
+    left: calc(100% + var(--line-pad-start));
+    width: calc(var(--step-gap) - var(--line-pad-start) - var(--line-pad-end));
+  
+    height: var(--line-thickness);
+    background: #334155;
+  }
+  .if-step.is-done:not(:last-child)::after {
+    background: #3ca0c9;  
+  }
+  
+  
+
+.if-step.is-done:not(:last-child)::after {
+  background: #3CA0C9;  /* teal line */
+}
   .if-step.is-active .if-step-num,
   .if-step.is-done  .if-step-num { background: #3CA0C9; }
   

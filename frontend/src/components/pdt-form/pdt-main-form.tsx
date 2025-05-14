@@ -2,8 +2,7 @@
 import React, { useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
-import DarkStepper from './dark-stepper';         
-import '@/styles/dark-stepper.css';                             
+import DarkStepper from './dark-stepper';                                
 import type { SectionProps } from './types';
 import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
@@ -56,7 +55,7 @@ export const MainForm: React.FC<SectionProps> = ({
   };
 
   return (
-    <>
+    <div className='pdt-model-main-container'>
       <Toast ref={toast} />
 
       <DarkStepper
@@ -81,11 +80,11 @@ export const MainForm: React.FC<SectionProps> = ({
 
     
 
-        <div className="form-btn-container mb-6 flex justify-content-end align-items-center sticky_button_wrapper button-position" style={{ borderTop: '1px solid #f3f3f5' }}>
+        <div className="form-btn-container mb-6 flex justify-content-end align-items-center sticky_button_wrapper " style={{ borderTop: '1px solid #f3f3f5' }}>
             <Button className="global-button is-grey" type="button" 
             >
             <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="Preview icon" />
-                <div>Save and Close</div>
+                <div>Save and Close Draft</div>
                 </Button>
                 <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
                 <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div>
@@ -96,6 +95,6 @@ export const MainForm: React.FC<SectionProps> = ({
                 onClick={goNext}
             ><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
         </div>
-    </>
+    </div>
   );
 };

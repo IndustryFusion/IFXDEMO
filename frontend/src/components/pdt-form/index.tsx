@@ -1,9 +1,8 @@
-import dynamic from 'next/dynamic';
+
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
-import Navbar from '@/components/navbar';
 import { MainForm } from './pdt-main-form';
 import type { AppDispatch, RootState } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
@@ -11,9 +10,7 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
-
-const Sidebar = dynamic(() => import('@/components/sidebar'), { ssr: false });
-
+import '@/styles/pdt-form/index.css'
 const CreateModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -115,11 +112,7 @@ const CreateModelPDT: React.FC = () => {
 
   return (
     <div className="flex">
-      <Sidebar />
-
-      <div className="main_content_wrapper">
-        <Navbar navHeader="Create Model Object" />
-
+      <div className="main_content_wrapper-pdt-form-model">
         <div className="model-create-container">
           <MainForm
             schema={schema}

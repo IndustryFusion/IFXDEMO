@@ -1,5 +1,5 @@
 import React from 'react';
-import '@/styles/dark-stepper.css';
+import '@/styles/pdt-form/dark-stepper.css';
 
 export interface DarkStepperItem {
   label: string;
