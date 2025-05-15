@@ -106,12 +106,13 @@ export const MainForm: React.FC<SectionProps> = ({
 
 
   return (
-    <div className='flex'>
-      <Sidebar/>
+    <div className='flex '>
+      <div className='side-bar-sticky'><Sidebar/></div>
       <div className='pdt-model-main-container'>
         <Toast ref={toast} />
-      <div className=''>
+        <div className="navbar_wrapper">
         <Navbar navHeader='Create Digital Twin' />
+        </div>
         <div className="pdt-scroll-area">
           <DarkStepper
             items={steps}
@@ -154,7 +155,6 @@ export const MainForm: React.FC<SectionProps> = ({
           <Button type="submit"className="global-button " onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
         </div>
       </div>
-    </div>
     </div>
   );
 };
