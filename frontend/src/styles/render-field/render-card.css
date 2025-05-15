@@ -30,6 +30,11 @@
   /* margin-left: -20px; */
   margin: 0px;
 }
+.custom-card-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px; 
+}
 .custom-card-title.highlight{
   border-left: 3px solid var(--fusion-blue);
   padding-left: 12px;

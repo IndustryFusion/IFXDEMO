@@ -1,6 +1,5 @@
 .main_content_wrapper-pdt-form-model {
-    width: 70%;
-    margin-left: 25%; 
+    width: 100%;
     margin-right: auto;
     display: flex;
     flex-direction: column;

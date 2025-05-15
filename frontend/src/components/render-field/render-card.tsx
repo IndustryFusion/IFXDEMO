@@ -4,6 +4,7 @@ import DimensionsField from '@/components/render-field/dimensions';
 import "@/styles/render-field/render-card.css";
 import { handleChange } from "@/utility/form-util";  
 import { useTranslation } from 'next-i18next';
+import { Button } from 'primereact/button';
 
 interface RenderCardProps {
   title: string;
@@ -52,40 +53,40 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const batchWithoutSerialNumberExcludedKeys = ["items_per_group","","batch_group_id","asset_serial_number"];
   const batchTypeNullExcludedKeys =["batch_type","items_per_batch","items_per_group","batch_group_id"];
 
-  useEffect(() => {
-    const count = keys.reduce((acc, key) => {
-      const value = formData[key];
-      if (
-        value &&
-        !(typeof value === "string" && value === "NULL") &&
-        !(Array.isArray(value) && !value.length) &&
-        !(
-          typeof value === "object" &&
-          Object.values(value).some(
-            (item) => typeof item === "object" && item.default === true && item.value === ""
-          )
-        )
-      ) {
-        return acc + 1; // Only count valid values
-      }
-      return acc;
-    }, 0);
+  // useEffect(() => {
+  //   const count = keys.reduce((acc, key) => {
+  //     const value = formData[key];
+  //     if (
+  //       value &&
+  //       !(typeof value === "string" && value === "NULL") &&
+  //       !(Array.isArray(value) && !value.length) &&
+  //       !(
+  //         typeof value === "object" &&
+  //         Object.values(value).some(
+  //           (item) => typeof item === "object" && item.default === true && item.value === ""
+  //         )
+  //       )
+  //     ) {
+  //       return acc + 1; // Only count valid values
+  //     }
+  //     return acc;
+  //   }, 0);
 
-    const newStatus = count > 0 && count === keys.length;
-    const newComponentStatus = newStatus ? "complete" : "inComplete";
+  //   const newStatus = count > 0 && count === keys.length;
+  //   const newComponentStatus = newStatus ? "complete" : "inComplete";
 
-    setCategoryStatus((prev) => {
-      if (prev !== newStatus) return newStatus;
-      return prev;
-    });
+  //   setCategoryStatus((prev) => {
+  //     if (prev !== newStatus) return newStatus;
+  //     return prev;
+  //   });
 
-    setAllComponentStatus((prev) => {
-      if (prev[title] !== newComponentStatus) {
-        return { ...prev, [title]: newComponentStatus };
-      }
-      return prev;
-    });
-  }, [keys, formData]);
+  //   setAllComponentStatus((prev) => {
+  //     if (prev[title] !== newComponentStatus) {
+  //       return { ...prev, [title]: newComponentStatus };
+  //     }
+  //     return prev;
+  //   });
+  // }, [keys, formData]);
   
   // Clean form data by removing NULL and NaN values
   const cleanFormData = useMemo(() => {
@@ -152,8 +153,35 @@ const RenderCard: React.FC<RenderCardProps> = ({
       {title && (
         <div className="custom-card-header" onClick={() => setIsExpanded(!isExpanded)}>
           <div className="custom-header-content">
+          <div className="custom-card-title-wrapper">
             <h3 className="custom-card-title">{title}</h3>
-            <div className="custom-card-status">
+            <img
+              src="/button_icons/checkmark-circle-02.svg"
+              alt="Verified"
+              className="checkmark-icon"
+            />
+          </div>
+          <div className='custom-card-title-wrapper'>
+            <Button
+              className='global-button is-grey add-custom-field-button'
+              raised
+              ref={(submitButtonRef) => {
+                submitButtonRef = submitButtonRef;
+              }}
+            >
+              <img
+                src="/button_icons/add-01.svg"
+                width={12}
+                height={12}
+                alt="Add"
+                className="button-icon"
+              />
+              <span>Add Custom Field</span>
+            </Button>
+          </div>
+
+           
+            {/* <div className="custom-card-status">
               {categoryStatus ? (
                 <p
                   className="completion-status"
@@ -180,7 +208,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   className={`custom-expand-icon ${isExpanded ? 'rotate-180' : ''}`}
                 />
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       )}

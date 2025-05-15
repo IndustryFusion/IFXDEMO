@@ -17,6 +17,8 @@ import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
+import Sidebar from '../sidebar';
+import Navbar from '../navbar';
 export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -104,48 +106,55 @@ export const MainForm: React.FC<SectionProps> = ({
 
 
   return (
-    <div className='pdt-model-main-container'>
-      <Toast ref={toast} />
-      <div className="pdt-scroll-area">
-        <DarkStepper
-          items={steps}
-          activeIndex={activeIndex}
-          onSelect={setActiveIndex}
-        />
-      {activeIndex === 0 && (
-          <div className="product-type-dropdown label-and-input-wrapper">
-            <TemplateDropdown
-              templates={templates}
-              modelObjects={modelObjects}
-              onNodeSelect={onNodeSelect}
-              templateName=""
-              disableTemplateSelection={false}
-              onDraftSelect={onDraftSelect}
-              source={source}
-            />
-          </div>
-        )}
+    <div className='flex'>
+      <Sidebar/>
+      <div className='pdt-model-main-container'>
+        <Toast ref={toast} />
+      <div className=''>
+        <Navbar navHeader='Create Digital Twin' />
+        <div className="pdt-scroll-area">
+          <DarkStepper
+            items={steps}
+            activeIndex={activeIndex}
+            onSelect={setActiveIndex}
+          />
+          {activeIndex === 0 && (
+            <div className="product-type-dropdown label-and-input-wrapper">
+              <TemplateDropdown
+                templates={templates}
+                modelObjects={modelObjects}
+                onNodeSelect={onNodeSelect}
+                templateName=""
+                disableTemplateSelection={false}
+                onDraftSelect={onDraftSelect}
+                source={source}
+              />
+            </div>
+          )}
 
 
-        {renderSection()}
+          {renderSection()}
 
-      </div>
-
+        </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-            <Button
-              className="global-button is-grey mr-2"
-              type="button"
-              onClick={handleSaveAndCloseDraft}
-            >
-              <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-              <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-            </Button>
+          <Button
+            className="global-button is-grey mr-2"
+            type="button"
+            onClick={handleSaveAndCloseDraft}
+            disabled={!modelObjecType || Object.keys(restProps.formData).length === 0}
+          >
+            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
+            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
+          </Button>
 
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
-            <Button type="submit"className="global-button " onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
+
+          <Button type="submit"className="global-button " onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
         </div>
+      </div>
+    </div>
     </div>
   );
 };
