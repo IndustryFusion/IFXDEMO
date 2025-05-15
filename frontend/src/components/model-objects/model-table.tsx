@@ -295,7 +295,7 @@ const ModelTable:React.FC<any> = ({
           </div>
           {seriesDataLength === 0 ?
             <div className="flex justify-center">
-              <button className="global-button" onClick={()=>router.push("/model-object/create")}>{t("overview:create_model")}</button>
+              <button className="global-button" onClick={()=>router.push("/model-object/pdt-model")}>{t("overview:create_model")}</button>
             </div> : <p style={{fontSize: '16px', fontWeight: '400', color: '#95989A', marginTop: '-12px'}}>{t("overview:adjust_filter")}</p>
           }
         </div>

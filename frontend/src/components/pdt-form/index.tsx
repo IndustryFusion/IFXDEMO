@@ -112,34 +112,30 @@ const CreateModelPDT: React.FC = () => {
 
 
   return (
-    <div className="flex">
-      <div className="main_content_wrapper-pdt-form-model">
-        <div className="model-create-container">
-          <MainForm
-            schema={schema}
-            formData={formData}
-            setFormData={setFormData}
-            focusedFields={focusedFields}
-            setFocusedFields={setFocusedFields}
-            fileUploadKey={fileUploadKey}
-            setFileLoading={setFileLoading}
-            fileLoading={fileLoading}
-            API_URL={process.env.NEXT_PUBLIC_IFX_BACKEND_URL!}
-            toast={toastRef}
-            assetCategory={assetCategory}
-            setAllComponentStatus={setAllComponentStatus}
-            templates={templates}
-            modelObjects={modelObjects}
-            onNodeSelect={handleNodeSelect}
-            onDraftSelect={handleDraftSelect}
-            source="fromProductModelPage"
-            isDraftMode={isDraftMode}
-            selectedDraft={selectedDraft}
-            modelObjecType={modelObjecType}
-            setDraftCreated={setDraftCreated}
-          />
-        </div>
-      </div>
+    <div className="main_content_wrapper-pdt-form-model">
+        <MainForm
+          schema={schema}
+          formData={formData}
+          setFormData={setFormData}
+          focusedFields={focusedFields}
+          setFocusedFields={setFocusedFields}
+          fileUploadKey={fileUploadKey}
+          setFileLoading={setFileLoading}
+          fileLoading={fileLoading}
+          API_URL={process.env.NEXT_PUBLIC_IFX_BACKEND_URL!}
+          toast={toastRef}
+          assetCategory={assetCategory}
+          setAllComponentStatus={setAllComponentStatus}
+          templates={templates}
+          modelObjects={modelObjects}
+          onNodeSelect={handleNodeSelect}
+          onDraftSelect={handleDraftSelect}
+          source="fromProductModelPage"
+          isDraftMode={isDraftMode}
+          selectedDraft={selectedDraft}
+          modelObjecType={modelObjecType}
+          setDraftCreated={setDraftCreated}
+        />
     </div>
   );
 };

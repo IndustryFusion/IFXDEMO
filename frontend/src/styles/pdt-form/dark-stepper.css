@@ -1,5 +1,5 @@
 :root {
-  --step-pill        : 22px;   /* circle diameter                       */
+  --step-pill        : 24px;   /* circle diameter                       */
   --step-gap         : 5rem;   /* flexbox gap between steps (keep)      */
   --line-pad-start   : 6px;    /* space after the current pill          */
   --line-pad-end     : 6px;    /* space before the next pill            */
@@ -9,7 +9,6 @@
 
 .if-stepper {
     display: flex;
-    align-items: flex-end;    
     gap: var(--step-gap);  
     width: 90%;
     margin: 2% 5% 0;
@@ -17,6 +16,9 @@
     border-radius: 10px;
     background: #1d2939;       
     overflow-x: auto;
+    flex-shrink: 0;
+    height: 52px;
+    align-items: center;
     flex-shrink: 0;
   }
   
@@ -49,12 +51,16 @@
   
   .if-step-prefix {
     color: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
-    text-align: center;
+    text-align: left;
     font-family: "League Spartan";
     font-size: 8px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+    justify-content: left;
+    align-items: left;
+    gap: 8px;
+    left: 0;
   }
   
 
@@ -68,20 +74,21 @@
   .if-step-num {
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: var(--step-pill);     
+    height: var(--step-pill);    
     border-radius: 50%;
     background: #2a3448;
     color: #fff;
     font-family: "League Spartan", sans-serif;
     font-size: 14px;
     font-weight: 500;
+    margin-top: -11px;
   }
   
 
   .if-step-alert {
     position: absolute;
-    top: calc(-1 * var(--line-pad-start) + 0.4rem);
+    top: calc(-1 * var(--line-pad-start) + 0.1rem);
   
 
     left: calc(
@@ -110,7 +117,14 @@
     background: #3ca0c9;  
   }
   
-  
+.if-step-label{
+  text-align: center;
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
 
 .if-step.is-done:not(:last-child)::after {
   background: #3CA0C9;  /* teal line */
@@ -120,8 +134,8 @@
   
   .if-step.is-active .if-step-label,
   .if-step.is-done  .if-step-label,
-  .if-step.is-active .if-step-prefix,
-  .if-step.is-done  .if-step-prefix { color: #fff; }
+  .if-step.is-active
+  .if-step.is-done  { color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);}
   
 
   .if-step:not(.is-active):not(.is-done):hover .if-step-num {

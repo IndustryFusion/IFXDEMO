@@ -96,7 +96,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
     } else if (selectedValue === "batch") {
       router.push("/asset/create/create-batch-assets");
     } else if(selectedValue === "model"){
-      router.push("model-object/create");
+      router.push("model-object/pdt-model");
     }
   };
   const tabNames = ["Assets", "Draft", "Archive"]
