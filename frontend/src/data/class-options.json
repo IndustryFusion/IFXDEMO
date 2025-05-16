@@ -1,0 +1,7 @@
+[
+    { "label": "Subsystem", "value": "subsystem" },
+    { "label": "Machine",   "value": "machine"   },
+    { "label": "Sensor",    "value": "sensor"    },
+    { "label": "Material",  "value": "material"  }
+  ]
+  
