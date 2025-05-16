@@ -353,10 +353,10 @@ user-select: none;
 }
 
 .global-required-asterisk{
-  color: var(--red, #A73737);
+  color: var(--Red, #A73737);
   font-family: "League Spartan";
-  font-size: 14px;
+  font-size: 20px;
   font-style: normal;
-  font-weight: 700;
-  line-height: normal;
+  font-weight: 600;
+  line-height: 28px;
 }

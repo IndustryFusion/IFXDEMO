@@ -41,7 +41,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
         key =>
           props[key]?.segment === 'model' &&
           props[key]?.model === true &&
-          !props[key]?.readOnly &&
+          !props[key]?.readOnly  && !key.includes('product_image') &&
           !segregatedFieldKeys.includes(key),
       ),
     [allKeys, props],
@@ -88,21 +88,37 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
     setAllComponentStatus,
   } as const;
 
+
   return (
     <div className="section-wrapper">
-      <RenderCard title="Basic Info"      keys={iffKeys}              {...shared} />
+      {iffKeys.length > 0 && (
+        <RenderCard title="Basic Info" keys={iffKeys} {...shared} />
+      )}
 
       {modelDescriptionFields.length > 0 && (
-        <RenderCard title="Model Description" keys={modelDescriptionFields} {...shared} />
+        <RenderCard
+          title="Model Description"
+          keys={modelDescriptionFields}
+          {...shared}
+        />
       )}
 
       {resourceFields.length > 0 && (
-        <RenderCard title="Resource and Documentation"          keys={resourceFields}       {...shared} />
+        <RenderCard
+          title="Resource and Documentation"
+          keys={resourceFields}
+          {...shared}
+        />
       )}
 
       {instructionFields.length > 0 && (
-        <RenderCard title="Safety and Usage Instruction"      keys={instructionFields}    {...shared} />
+        <RenderCard
+          title="Safety and Usage Instruction"
+          keys={instructionFields}
+          {...shared}
+        />
       )}
     </div>
   );
+
 };

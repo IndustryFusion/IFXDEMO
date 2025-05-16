@@ -59,7 +59,7 @@ const SeriesHeader: React.FC<any> = (
     if (selectedValue === "single") {
       router.push("/asset/create/create-asset");
     }  else if(selectedValue === "model"){
-      router.push("model-object/create");
+      router.push("model-object/pdt-model");
     }
   };
 

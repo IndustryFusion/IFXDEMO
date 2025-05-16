@@ -630,6 +630,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
   background-color: white !important;
   border-radius: 8px;
   height: 36px;
