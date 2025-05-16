@@ -1,0 +1,188 @@
+
+.custom-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+  
+  .dialog-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--Common-Text-Grey-900, #10182B);
+    font-family: "League Spartan";
+  }
+  
+  .field-group {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: "League Spartan";
+    font-size: 14px;
+  }
+  
+  .dialog-footer {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+  
+  .sub-schema-all-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.9rem;
+    margin-bottom: -10px;
+  }
+  
+
+  .dropdown-with-icon { position: relative; }
+  .dropdown-with-icon .p-dropdown { width: 100%; }
+  
+  .dropdown-trailing-icon{
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    opacity: .6;
+  }
+  
+
+  .property-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+
+    margin-bottom: 1.5rem;
+  }
+  
+
+  .property-type-box {
+    display: flex;
+    flex-direction: column;
+    height: 124px;
+    border: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+    border-radius: 10px;
+    background: var(--White, #FFF);
+    transition: border-color .2s ease, box-shadow .2s ease;
+    cursor: pointer;
+  }
+  
+ 
+  .property-type-header{
+    width: 100%;                                           
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--Common-Text-Grey-100, #F2F4F7);
+    border-top-left-radius : 10px;
+    border-top-right-radius: 10px;
+    font-family: "League Spartan";
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--Common-Text-Grey-900, #10182B);
+  }
+  
+ 
+  .type-radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFF;
+    border: 4px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+    box-sizing: border-box;
+  }
+  .type-radio.checked {
+    border-color: var(--IFX-Shades-900, #3CA0C9);
+  }
+  
+
+  .property-type-body {
+    flex: 1 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    font-family: "League Spartan";
+    font-size: 12px;
+  }
+  .example-label { color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9); }
+  .example-text  { color: var(--Common-Text-Grey-900, #10182B); }
+  
+
+  .property-type-box:hover {
+    box-shadow: 0 0 0 2px rgba(60, 160, 201, .25);
+  }
+  .property-type-box.selected {
+    border-color: var(--IFX-Shades-900, #3CA0C9);
+  }
+  .property-type-box.selected .type-radio { border-color: var(--IFX-Shades-900, #3CA0C9); }
+
+  .property-type-box.selected .property-type-header{
+    background: var(--Common-Text-Grey-100, #F2F4F7);
+  }
+  
+
+
+.numeric-config-row {
+  display: flex;
+  align-items: center;   
+  gap: 24px;            
+}
+
+.numeric-config-col {
+  display: flex;          
+  align-items: center;   
+  gap: 8px;               
+}
+
+  .numeric-unit-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 160px;
+  }
+  
+
+  .radio-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 1rem;
+  }
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "League Spartan";
+    font-size: 14px;
+  }
+  
+
+  .field-preview-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    margin-bottom: 1.5rem;
+  }
+  
+  .field-preview-item { display: flex; flex-direction: column; gap: 4px; }
+  
+
+  .boolean-preview .bool-chip {
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--Common-Text-Grey-100, #F2F4F7);
+    font-weight: 600;
+    width: fit-content;
+  }
+  
+
+  .dialog-subtitle{
+    margin: 1.25rem 0 0.5rem;
+    font-family:"League Spartan";
+    font-weight:600;
+    color:var(--Common-Text-Grey-900,#10182B);
+  }
+  

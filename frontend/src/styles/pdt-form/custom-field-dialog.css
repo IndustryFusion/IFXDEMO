@@ -1,0 +1,304 @@
+.custom-field-dialog .custom-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  
+  .custom-dialog-header .tag-custom {
+    background: #e4e7ec;
+    color: #667085;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .dialog-subtitle {
+    color: var(--Common-Text-Grey-900, #10182B);
+
+    font-family: "League Spartan";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 28px; 
+  }
+  
+  .property-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  
+  .property-type-box {
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #f9fafb;
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .property-type-box.selected {
+    border-color: #3874c9;
+    background: #eff6ff;
+  }
+  
+  .property-type-label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  
+  .property-type-example {
+    font-size: 0.85rem;
+    color: #667085;
+  }
+  
+  .field-preview-grid1 {
+    display: grid;
+    padding: 16px;
+    flex-direction: column;
+    grid-template-columns: repeat(2, 1fr); 
+    align-items: flex-start;
+    gap: 1rem;        
+    align-self: stretch;
+    border-radius: 12px;
+    background: var(--Common-Text-Grey-100, #F2F4F7);
+  }
+  
+  .field-preview-item label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    width: 100%;
+    color: #344054;
+  }
+  
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+.numeric-preview-row{
+  display:flex;
+  gap:12px;
+  margin-bottom:12px;
+}
+.numeric-check-group{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  flex:1 0 0;
+}
+.numeric-checkbox{
+  width:18px;
+  height:18px;
+  border-radius:8px;
+  border:1px solid var(--Common-Text-Grey-400,#98A2B3);
+  background:#FFF;
+}
+.numeric-value-input{ flex:1 1 120px; }
+
+.unit-row {
+  display: flex;
+  justify-content: flex-start;  
+  gap: 19px;
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
+.numeric-preview-row {
+  display: flex;
+  gap: 1rem;      
+  align-items: flex-end;
+}
+
+.numeric-input-block {
+  flex: 1;        
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.numeric-input {
+  width: 100%;
+  height: 36px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--White, #FFF);
+  box-shadow: 0px 1px 6px rgba(0,0,0,0.1);
+  border: 1px solid var(--Common-Text-Grey-100, #F2F4F7);
+}
+
+.required-asterisk {
+  color: red;
+  margin-left: 0.25rem;
+}
+
+.unit-input {
+  display: flex;
+  height: 36px;
+  padding: 6px 12px;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 10%;           
+  width: 10%;           
+  border-radius: 8px;
+  border: 1px solid var(--Common-Text-Grey-100, #F2F4F7);
+  background: var(--White, #FFF);
+  box-sizing: border-box;  
+}
+
+.field-preview-input-Text{
+  display: flex;
+height: 36px;
+padding: 10px;
+align-items: center;
+gap: 10px;
+align-self: stretch;
+border-radius: 8px;
+border: 1px dashed var(--Common-Text-Grey-300, #D0D5DD);
+background: #FFF;
+}
+
+.string-config-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;               
+  margin-bottom: 1rem;     
+}
+
+
+.string-config-label {
+  font-weight: 600;
+  white-space: nowrap;     
+}
+
+
+.string-config-input {
+  flex: 1;                 
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--Common-Text-Grey-300, #D0D5DD);
+  background: #FFF;
+}
+.boolean-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;           
+}
+
+.boolean-wrapper .p-radiobutton {
+
+  margin: 0;
+}
+
+.boolean-wrapper .p-inputtext {
+
+  flex: 1;
+  margin: 0;            
+}
+
+
+.field-preview-item.boolean-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+
+.field-preview-item.boolean-preview > label {
+  display: inline-block;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.field-preview-item.boolean-preview .p-inputtext {
+  margin-top: 0;
+}
+.custom-radio-hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-radio-wrapper {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 0.5rem;
+}
+
+.unit-checkbox .p-checkbox-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.unit-checkbox .p-checkbox-box.p-highlight {
+  background: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);
+  border-color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);
+}
+.unit-checkbox-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+.unit-row .p-checkbox {
+  margin-right: 0.5rem;
+  
+}
+.unit-text{
+  margin-top: 13px;
+  margin-left: -20px;
+}
+
+@keyframes fadeSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.fade-slide-in {
+  animation: fadeSlideIn 0.4s ease-out forwards;
+}
+
+.fade-slide-out {
+  animation: fadeSlideOut 0.3s ease-in forwards;
+}
+.collapse-panel {
+  overflow: hidden;
+  transition:
+  max-height 0.8s ease-in-out,   
+  opacity    0.8s ease-in-out;    
+  opacity: 0;
+  max-height: 0;
+}
+
+.collapse-panel.expand {
+  opacity: 1;
+  max-height: 1000px;
+}

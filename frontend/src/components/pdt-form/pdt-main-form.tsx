@@ -46,7 +46,8 @@ export const MainForm: React.FC<SectionProps> = ({
   const dispatch = useDispatch<AppDispatch>();
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
-  const closeDialog = (_: boolean) => {};   
+  const closeDialog = (_: boolean) => {};  
+
   const renderSection = () => {
     switch (activeIndex) {
       case 0:
@@ -58,7 +59,7 @@ export const MainForm: React.FC<SectionProps> = ({
       case 3:
         return <RealTimeSection {...restProps} toast={toast} />;
       case 4:
-        return <RelationshipsSection {...restProps} toast={toast} />;
+        return <RelationshipsSection {...restProps} toast={toast} templates={templates} />;
       case 5:
         return <ReviewSection {...restProps} toast={toast} />;
       default:
@@ -68,7 +69,6 @@ export const MainForm: React.FC<SectionProps> = ({
   const handleSaveAndCloseDraft = async () => {
     try {
       if (selectedDraft) {
-        console.log("called")
         await updateModelDraftById(
           selectedDraft._id,
           {
@@ -80,7 +80,6 @@ export const MainForm: React.FC<SectionProps> = ({
           toast
         );
       } else {
-        console.log("called 2")
         await handleModelDraftSave(
           restProps.API_URL,
           toast,

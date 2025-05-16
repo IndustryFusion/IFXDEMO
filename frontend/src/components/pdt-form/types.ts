@@ -44,3 +44,19 @@ export type MachineModelSectionProps = Pick<
   | 'assetCategory'
   | 'setAllComponentStatus'
 >;
+export type RelationshipSectionProps = Pick<
+  SectionProps,
+  | 'schema'
+  | 'formData'
+  | 'setFormData'
+  | 'focusedFields'
+  | 'setFocusedFields'
+  | 'fileUploadKey'
+  | 'setFileLoading'
+  | 'fileLoading'
+  | 'API_URL'
+  | 'toast'
+  | 'assetCategory'
+  | 'setAllComponentStatus'
+  | 'templates'
+>;
