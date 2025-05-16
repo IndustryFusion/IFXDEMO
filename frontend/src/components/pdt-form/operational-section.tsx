@@ -1,8 +1,8 @@
-
 import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
-////sample copy pasted data from machine-model
+
+
 export const OperationalSection: React.FC<MachineModelSectionProps> = ({
   schema,
   formData,
@@ -17,60 +17,21 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
   assetCategory,
   setAllComponentStatus,
 }) => {
-  const segregatedFieldKeys: string[] = []; 
+  const segregatedFieldKeys: string[] = [];
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
 
-
-  const iffKeys = useMemo(
+  const operationParameter = useMemo(
     () =>
       allKeys.filter(
         key =>
-          props[key]?.segment === 'identification' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !key.includes('asset_serial_number') &&
-          !segregatedFieldKeys.includes(key),
-      ),
-    [allKeys, props],
-  );
-
-  const modelDescriptionFields = useMemo(
-    () =>
-      allKeys.filter(
-        key =>
-          props[key]?.segment === 'model' &&
+          props[key]?.segment === 'parameter' &&
           props[key]?.model === true &&
           !props[key]?.readOnly &&
           !segregatedFieldKeys.includes(key),
       ),
     [allKeys, props],
   );
-
-  const resourceFields = useMemo(
-    () =>
-      allKeys.filter(
-        key =>
-          props[key]?.segment === 'resource' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !segregatedFieldKeys.includes(key),
-      ),
-    [allKeys, props],
-  );
-
-  const instructionFields = useMemo(
-    () =>
-      allKeys.filter(
-        key =>
-          props[key]?.segment === 'instruction' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !segregatedFieldKeys.includes(key),
-      ),
-    [allKeys, props],
-  );
-
 
   const shared = {
     schema,
@@ -90,24 +51,19 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
 
   return (
     <div className="section-wrapper">
-      <h2 className="section-title">Operational Parameter</h2>
-
-      {/* Identification */}
-      <RenderCard title="Machine Model"      keys={iffKeys}              {...shared} />
-
-      {/* Model description */}
-      {modelDescriptionFields.length > 0 && (
-        <RenderCard title="Model Description" keys={modelDescriptionFields} {...shared} />
-      )}
-
-      {/* Resource */}
-      {resourceFields.length > 0 && (
-        <RenderCard title="Resource"          keys={resourceFields}       {...shared} />
-      )}
-
-      {/* Instructions */}
-      {instructionFields.length > 0 && (
-        <RenderCard title="Instructions"      keys={instructionFields}    {...shared} />
+      {operationParameter.length > 0 && (
+        <>
+          <div className="relationships-header-wrapper">
+            <p className="section-title-relationships">Operating Conditions</p>
+            <span className="global-required-asterisk">*</span>
+            <img
+              src="/button_icons/alert-circle-orange.svg"
+              alt="Verified"
+              className="checkmark-icon"
+            />
+          </div>
+          <RenderCard title="" keys={operationParameter} {...shared} />
+        </>
       )}
     </div>
   );

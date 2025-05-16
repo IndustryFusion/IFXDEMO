@@ -1,0 +1,88 @@
+.relationships-table-wrapper {
+    overflow-x: auto;
+  }
+  
+  .relationships-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "League Spartan", sans-serif;
+    font-size: 14px;
+  }
+  
+  .relationships-table thead {
+    background: #f5f6f8;
+    text-align: left;
+  }
+  
+  .relationships-table th,
+  .relationships-table td {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  
+  .relationships-table tr:not(:last-child) td {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .tag-standard {
+    display: flex;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    background: var(--IF-X-Tint-Blue-100, #D8ECF4);
+    color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);
+    width: auto;
+    font-family: "League Spartan";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    position: relative;
+  }
+  .tag-standard::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+  .section-title-relationships{
+    color: var(--Common-Text-Grey-900, #10182B);
+    font-family: "League Spartan";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 28px; 
+  }
+
+  .relationships-header-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+
+  .checkmark-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+  }
+  .component-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+
+.tag-column-narrow {
+  padding-left: 0 !important;
+  padding-right: 4px !important;
+  width: 1%;
+  white-space: nowrap;
+}
+.relationships-datatable .p-datatable-thead > tr {
+  background-color: var(--Common-Text-Grey-100, #F2F4F7);
+}
+.relationships-datatable .p-datatable-tbody > tr {
+  background-color: white;
+}
