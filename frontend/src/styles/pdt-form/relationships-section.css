@@ -86,3 +86,96 @@
 .relationships-datatable .p-datatable-tbody > tr {
   background-color: white;
 }
+.tag-custom {
+  display: flex;
+  padding: 5px 6px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+  color: var(--Common-Text-Grey-900, #101828);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: "League Spartan", sans-serif;
+  width: auto;
+  position: relative;
+}
+
+.tag-custom::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--Common-Text-Grey-500, #667085); 
+  margin-right: 3px;
+}
+
+.add-relationships-btn {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.tag-wrapper-with-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+}
+
+.tag-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 🖊 Edit Button */
+.edit-icon-button {
+  display: flex;
+  padding: 4px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 4px;
+  background: var(--White, #FFF);
+
+}
+
+/* 🗑 Delete Button */
+.delete-icon-button {
+  display: flex;
+  padding: 4px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 4px;
+  background: var(--Red, #A73737);
+
+}
+.edit-icon-button,
+.delete-icon-button {
+  display: flex;
+  padding: 4px;
+  align-items: center;
+  gap: 10px;
+  border: none;            
+  outline: none;          
+  border-radius: 4px;
+  box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.10);
+  cursor: pointer;
+}
+
+.delete-icon-button img,
+.edit-icon-button img {
+  width: 14px;
+  height: 14px;
+}

@@ -5,6 +5,8 @@ import "@/styles/render-field/render-card.css";
 import { handleChange } from "@/utility/form-util";  
 import { useTranslation } from 'next-i18next';
 import { Button } from 'primereact/button';
+import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
+import { buildCustomProperty } from '@/utility/pdt-form/utils';
 
 interface RenderCardProps {
   title: string;
@@ -45,13 +47,18 @@ const RenderCard: React.FC<RenderCardProps> = ({
   sectionRef,
   setAllComponentStatus
 }) => {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [ categoryStatus, setCategoryStatus ] = useState<boolean>(false);
   const { t } = useTranslation(["overview"]);
   const batchWithGroupExcludedKeys = ["items_per_batch","asset_serial_number"];
   const batchWithSerialNumberExcludedKeys = ["items_per_batch","items_per_group","batch_group_id"];
   const batchWithoutSerialNumberExcludedKeys = ["items_per_group","","batch_group_id","asset_serial_number"];
   const batchTypeNullExcludedKeys =["batch_type","items_per_batch","items_per_group","batch_group_id"];
+  const [showCustomFieldDialog, setShowCustomFieldDialog] = useState(false);
+
+  const [localKeys, setLocalKeys] = useState<string[]>(keys);   
+  const [localSchema, setLocalSchema] = useState<any>(schema);  
+
 
   // useEffect(() => {
   //   const count = keys.reduce((acc, key) => {
@@ -126,16 +133,16 @@ const RenderCard: React.FC<RenderCardProps> = ({
 
   const filteredKeys = useMemo(() => {
     if (formData.batch_type === "Batch with Group") {
-      return keys.filter((key) => !batchWithGroupExcludedKeys.includes(key));
+      return localKeys.filter((key) => !batchWithGroupExcludedKeys.includes(key));
     }else if(formData.batch_type === "Batch with Serial Number"){
-      return keys.filter((key) => !batchWithSerialNumberExcludedKeys.includes(key));
+      return localKeys.filter((key) => !batchWithSerialNumberExcludedKeys.includes(key));
     }else if(formData.batch_type === "Batch without Serial Number"){
-      return keys.filter((key) => !batchWithoutSerialNumberExcludedKeys.includes(key));
+      return localKeys.filter((key) => !batchWithoutSerialNumberExcludedKeys.includes(key));
     }else if(formData.batch_type === "NULL" || formData.batch_type === ""|| !formData.batch_type ){
-      return keys.filter((key) => !batchTypeNullExcludedKeys.includes(key));
+      return localKeys.filter((key) => !batchTypeNullExcludedKeys.includes(key));
     }
-    return keys;
-  }, [keys, formData.batch_type]);
+    return localKeys;
+  }, [localKeys,formData.batch_type]);
 
 
   const nonDimensionKeys = filteredKeys.filter(key => 
@@ -151,7 +158,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
     <div className="custom-card-wrapper" ref={sectionRef}>
       {/* Only show header if title exists */}
       {title && (
-        <div className="custom-card-header" onClick={() => setIsExpanded(!isExpanded)}>
+        <div className="custom-card-header" >
           <div className="custom-header-content">
           <div className="custom-card-title-wrapper">
             <h3 className="custom-card-title">{title}</h3>
@@ -168,6 +175,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
               ref={(submitButtonRef) => {
                 submitButtonRef = submitButtonRef;
               }}
+              onClick={() => setShowCustomFieldDialog(true)}
             >
               <img
                 src="/button_icons/add-01.svg"
@@ -179,43 +187,13 @@ const RenderCard: React.FC<RenderCardProps> = ({
               <span>Add Custom Field</span>
             </Button>
           </div>
-
-           
-            {/* <div className="custom-card-status">
-              {categoryStatus ? (
-                <p
-                  className="completion-status"
-                  style={{ color: "white", backgroundColor: "#3874C9", width: "80px" }}
-                >
-                  {t("overview:complete")}
-                </p>
-              ) : (
-                <p
-                  className="completion-status"
-                  style={{ color: "black", backgroundColor: "#eae7e7", width: "80px" }}
-                >
-                  {t("overview:in_progress")}
-                </p>
-              )}
-              <button
-                className="custom-expand-button"
-                type="button"
-                aria-expanded={isExpanded}
-              >
-                <img
-                  src="/render-form/form_panel_icon.svg"
-                  alt={isExpanded ? "Collapse" : "Expand"}
-                  className={`custom-expand-icon ${isExpanded ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </div> */}
           </div>
         </div>
       )}
   
       <div className={`custom-card-content ${isExpanded ? 'expanded' : 'collapsed'}`}>
         <div className="custom-fields-wrapper">
-          {keys.length > 0 ? (
+          {localKeys.length > 0 ? (
             <>
               {hasDimensions &&
                 (title?.toLowerCase().includes("packaging") ||
@@ -231,7 +209,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                 <RenderField
                   key={key}
                   fieldKey={key}
-                  property={schema?.properties[key]}
+                  property={localSchema?.properties[key]} 
                   formData={cleanFormData}
                   setFormData={setFormData}
                   focusedFields={focusedFields}
@@ -241,7 +219,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   fileLoading={fileLoading}
                   API_URL={API_URL}
                   toast={toast}
-                  schema={schema}
+                  schema={localSchema}
                   assetCategory={assetCategory}
                 />
               ))}
@@ -251,6 +229,35 @@ const RenderCard: React.FC<RenderCardProps> = ({
           )}
         </div>
       </div>
+
+
+
+      <CustomFieldDialog
+        visible={showCustomFieldDialog}
+        onHide={() => setShowCustomFieldDialog(false)}
+        onSave={(payload) => {
+          const result = buildCustomProperty(payload);
+          if (!Array.isArray(result) || result.length !== 2) return;
+          const [propertyDef, initialValue] = result;
+          const rawLabel = payload.label ?? 'custom_field';
+          const base = String(rawLabel)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_|_$/g, '');
+          let newKey = base;
+          let i = 1;
+          while (localSchema.properties[newKey]) newKey = `${base}_${i++}`;
+          setLocalSchema(prev => ({
+            ...prev,
+            properties: { ...prev.properties, [newKey]: propertyDef }
+          }));
+          setLocalKeys(prev => [...prev, newKey]);
+          setFormData(prev => ({ ...prev, [newKey]: initialValue }));
+          setShowCustomFieldDialog(false);
+        }}
+
+      />
+
     </div>
   );
 };

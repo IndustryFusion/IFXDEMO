@@ -1,0 +1,7 @@
+[
+    { "label": "Contains",     "value": "contains"     },
+    { "label": "Connected",    "value": "connected"    },
+    { "label": "MonitoredBy",  "value": "monitoredBy"  },
+    { "label": "Controls",     "value": "controls"     }
+  ]
+  
