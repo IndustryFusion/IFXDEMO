@@ -52,15 +52,21 @@ export function buildCustomProperty(payload:any) {
         enum : ['True', 'False']
       }, payload.boolean?.value ? 'True' : 'False'];
 
-    case 'attachments':
-      return [{
-        title            : label,
-        type             : 'string',
-        contentMediaType :
-          payload.attachments.format === 'image'
-            ? 'image/png'
-            : 'application/pdf'
-      }, ''];
+    case 'attachments': {
+      const cmType =
+        payload.contentMediaType ||
+        (payload.attachments?.format === 'image' ? 'image/png' : 'application/pdf');
+    
+      return [
+        {
+          title           : label,
+          type            : 'string',
+          contentMediaType: cmType
+        },
+        ''
+      ];
+    }
+      
 
     case 'enum':
       return [{

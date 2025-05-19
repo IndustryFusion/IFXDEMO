@@ -59,6 +59,8 @@ export interface Asset {
   }
   
   export interface Property {
+    maxLength: number;
+    format: string;
     class: string;
     model: boolean;
     segment: string;
