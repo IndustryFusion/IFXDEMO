@@ -789,7 +789,7 @@ const CreateAssetForm: React.FC = () => {
   const instruction = Object.keys(schema.properties).filter((key) => schema.properties[key].segment === "instruction" && !segregatedFieldKeys.includes(key));
 
   //add new sections
-  const compAndCert = Object.keys(schema.properties).filter((key) => schema.properties[key].segment === "Compliance&Certification" && !schema?.properties[key].readOnly && !segregatedFieldKeys.includes(key));
+  const compAndCert = Object.keys(schema.properties).filter((key) => ( schema?.properties[key].segment === "Compliance&Certification" || schema?.properties[key].segment === "compliance" ) && !schema?.properties[key].readOnly && !segregatedFieldKeys.includes(key));
 
   const componentKeys = Object.keys(schema.properties).filter((key) => schema.properties[key].segment === "component" && !schema?.properties[key].readOnly && !segregatedFieldKeys.includes(key));
 

@@ -153,7 +153,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
     key !== 'https://industry-fusion.org/base/v0.1/height' &&
     key !== 'https://industry-fusion.org/base/v0.1/depth'
   );
-
+  
   return (
     <div className="custom-card-wrapper" ref={sectionRef}>
       {/* Only show header if title exists */}
@@ -230,12 +230,13 @@ const RenderCard: React.FC<RenderCardProps> = ({
         </div>
       </div>
 
-
+          
 
       <CustomFieldDialog
         visible={showCustomFieldDialog}
         onHide={() => setShowCustomFieldDialog(false)}
         onSave={(payload) => {
+          
           const result = buildCustomProperty(payload);
           if (!Array.isArray(result) || result.length !== 2) return;
           const [propertyDef, initialValue] = result;
@@ -247,12 +248,24 @@ const RenderCard: React.FC<RenderCardProps> = ({
           let newKey = base;
           let i = 1;
           while (localSchema.properties[newKey]) newKey = `${base}_${i++}`;
-          setLocalSchema(prev => ({
+          const descKey = `${newKey}_description`;
+          const descValue = payload[`${payload.label}_description`] || '';
+
+          setLocalSchema((prev:any) => ({
             ...prev,
-            properties: { ...prev.properties, [newKey]: propertyDef }
+            properties: { 
+              ...prev.properties, [newKey]: propertyDef ,
+              [descKey]: {        
+                title   : `${payload.label} Description`,
+                type    : 'string',
+                format  : 'textarea',
+                maxLength: 5000
+              }
+
+            }
           }));
           setLocalKeys(prev => [...prev, newKey]);
-          setFormData(prev => ({ ...prev, [newKey]: initialValue }));
+          setFormData(prev => ({ ...prev, [newKey]: initialValue,[descKey] : descValue }));
           setShowCustomFieldDialog(false);
         }}
 

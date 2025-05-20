@@ -32,11 +32,15 @@ export function buildCustomProperty(payload:any) {
       return [{ title: label, type: 'string' }, ''];
 
     case 'text':
-      return [{
-        title : label,
-        type  : 'string',
-        format: payload.textField.mode === 'rich' ? 'textarea' : 'text'
-      }, ''];
+      return [
+        {
+          title     : label,
+          type      : 'string',
+          format    : 'textarea',
+          maxLength : payload.textField.mode === 'rich' ? 5000 : 200
+        },
+        ''
+      ];
 
     case 'datetime':
       return [{
@@ -52,30 +56,59 @@ export function buildCustomProperty(payload:any) {
         enum : ['True', 'False']
       }, payload.boolean?.value ? 'True' : 'False'];
 
-    case 'attachments':
-      return [{
-        title            : label,
-        type             : 'string',
-        contentMediaType :
-          payload.attachments.format === 'image'
-            ? 'image/png'
-            : 'application/pdf'
-      }, ''];
+    case 'attachments': {
+      const cmType = payload.attachFormat === 'pdf'
+        ? 'application/pdf'
+        : 'image/*';
+    
+      return [
+        {
+          title           : label,
+          type            : 'string',
+          contentMediaType: cmType,
+        },
+        ''
+      ];
+    }
+    
+    case 'enum': {
+      const options = payload.enumeration.options
+        .map((o: string) => o.trim())
+        .filter((o: string) => o !== '');
+      console.log("options",options)
+      if (payload.enumeration.mode === 'multi') {
+        return [
+          {
+            title: label,
+            type: 'array',
+            items: {
+              type:
+                payload.enumeration.dataType === 'numeric'
+                  ? 'number'
+                  : 'string',
+              enum: options
+            },
+            uniqueItems: true,
+            maxItems: options.length
+          },
+          [] 
+        ];
+      } else {
+        return [
+          {
+            title: label,
+            type:
+              payload.enumeration.dataType === 'numeric'
+                ? 'number'
+                : 'string',
+            enum: options,
+            maxItems: 1
+          },
+          '' 
+        ];
+      }
+    }
+    
 
-    case 'enum':
-      return [{
-        title : label,
-        type  : payload.enumeration.dataType === 'numeric' ? 'number' : 'string',
-        enum  : payload.enumeration.options.filter((o:any )=> o.trim() !== ''),
-        maxItems: payload.enumeration.mode === 'multi' ? undefined : 1
-      }, payload.enumeration.mode === 'multi' ? [] : ''];
-
-    case 'description':
-      return [{
-        title     : label,
-        type      : 'string',
-        format    : 'textarea',
-        maxLength : 5000
-      }, payload.description?.html ?? ''];
   }
 }

@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
-import { Dialog }   from 'primereact/dialog';
+import React, { ReactNode, useState } from 'react';
+import { Dialog }    from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Button }    from 'primereact/button';
 import { Calendar }  from 'primereact/calendar';
+import { Checkbox }  from 'primereact/checkbox';
 import '@/styles/pdt-form/custom-field-dialog.css';
-import { Checkbox } from 'primereact/checkbox';
-import {AnimateOnShow} from "./animation"
+import { AnimateOnShow } from './animation';
+import { Editor } from 'primereact/editor';
+import { InputTextarea } from 'primereact/inputtextarea';
+
 
 type RadioProps = {
   id: string;
@@ -17,7 +20,7 @@ type RadioProps = {
 };
 
 const CustomRadio: React.FC<RadioProps> = ({
-  id, name, value, checked, onChange, label
+  id, name, value, checked, onChange, label,
 }) => (
   <div className="custom-radio-wrapper" onClick={() => onChange(value)}>
     <input
@@ -32,58 +35,136 @@ const CustomRadio: React.FC<RadioProps> = ({
     <label htmlFor={id}>{label}</label>
   </div>
 );
+type PropertyType = {
+  key: string;
+  label: string;
+  example: ReactNode;
+};
 
-
-const propertyTypes = [
-  { key: 'numeric',     label: 'Numeric',      example: 'Min Value -15°C / Max Value 25°C' },
-  { key: 'string',      label: 'String',       example: 'Lorem Ipsum, 32 Orour' },
-  { key: 'text',        label: 'Text Field',   example: 'Simple / Rich' },
-  { key: 'datetime',    label: 'Date and time',example: '13-06-2005 04:34:53' },
-  { key: 'boolean',     label: 'Boolean',      example: 'True / False' },
-  { key: 'attachments', label: 'Attachments', example: 'PDF / Image' },
-  { key: 'enum',        label: 'Enumeration',  example: 'MyValue.01 / MyValue.02' },
-  { key: 'description', label: 'Description',  example: 'Long rich text...' }
+const propertyTypes: PropertyType[] = [
+  {
+    key: 'numeric',
+    label: 'Numeric',
+    example: (
+      <div className="example-numeric">
+        <div>
+          <span className="example-numeric-label">Min Value</span>{' '}
+          <span className="example-numeric-value">-15 °C</span> 
+        </div>
+        <div>
+          <span className="example-numeric-label">Max Value</span>{' '}
+          <span className="example-numeric-value">25°C</span> 
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'string',
+    label: 'String',
+    example: <span>Lorem Ipsum, 32 Orour</span>
+  },
+  {
+    key: 'text',
+    label: 'Text Field',
+    example: (
+      <div className="example-textfield">
+        <div className="example-textfield-row">
+          <span className="example-simple-label">Simple</span>
+          <span className="example-simple-text">Lorem ipsum </span>
+        </div>
+        <div className="example-textfield-row">
+          <span className="example-rich-label">Rich</span>
+          <span className="example-rich-text"><strong>Lorem</strong> ipsum</span>
+        </div>
+      </div>
+    )
+  },
+  
+  {
+    key: 'datetime',
+    label: 'Date & Time',
+    example: <span>13-06-2005 04:34:53</span>
+  },
+  {
+    key: 'boolean',
+    label: 'Boolean',
+    example: (
+      <div className="example-boolean">
+        <div className="example-boolean-row">
+          <img src="/button_icons/radio-active.svg" alt="selected" className="example-bool-icon" />
+          <span>True</span>
+        </div>
+        <div className="example-boolean-row">
+          <img src="/button_icons/radio-inactive.svg" alt="unselected" className="example-bool-icon" />
+          <span>False</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'attachments',
+    label: 'Attachments',
+    example: (
+      <div className="example-attachments">
+        <div><img src="/button_icons/document-attachment.svg" alt="PDF" /> PDF</div>
+        <div><img src="/button_icons/image-03.svg" alt="Image" /> Image</div>
+      </div>
+    )
+  },
+  {
+    key: 'enum',
+    label: 'Enumeration',
+    example: (
+      <div className="example-enum">
+        <div><span className="example-enum-item">MyValue.01</span></div>
+        <div><span className="example-enum-item">MyValue.02</span></div>
+      </div>
+    )
+  }
 ];
+interface Props {
+  visible: boolean;
+  onHide: () => void;
+  onSave: (payload: any) => void;
+}
 
+const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
 
-const CustomFieldDialog = ({ visible, onHide, onSave }) => {
-
-  const [selectedType, setSelectedType] = useState('');
-  const [label,        setLabel]        = useState('');
-  const [content,      setContent]      = useState('');
+  const [selectedType,     setSelectedType]     = useState('');
+  const [label,            setLabel]            = useState('');
+  const [labelDescription, setLabelDescription] = useState('');
 
   /* numeric */
-  const [minValue, setMinValue] = useState('');
-  const [maxValue, setMaxValue] = useState('');
-  const [unit,     setUnit]     = useState('°C');
-  const [useUnit,  setUseUnit]  = useState(false);
-  const [selectedMinMax, setSelectedMinMax] = useState<'min'|'max'|''>('');
+  const [minValue, setMinValue]           = useState('');
+  const [maxValue, setMaxValue]           = useState('');
+  const [unit,     setUnit]               = useState('°C');
+  const [useUnit,  setUseUnit]            = useState(false);
+  const [selectedMinMax, setSelectedMinMax] = useState<'min' | 'max' | ''>('');
 
   /* text */
-  const [textMode, setTextMode] = useState<'simple'|'rich'>('simple');
+  const [textMode, setTextMode] = useState<'simple' | 'rich'>('simple');
 
   /* datetime */
-  const [dtFormat,  setDtFormat]  = useState<'date'|'datetime'>('date');
+  const [dtFormat,  setDtFormat]  = useState<'date' | 'datetime'>('date');
   const [dateValue, setDateValue] = useState<Date | null>(null);
 
   /* boolean */
   const [boolVal, setBoolVal] = useState(true);
 
-  /* string */
-  const [stringValue, setStringValue] = useState('');
+  /* string / generic content */
+  const [content,      setContent]      = useState('');
+  const [stringValue,  setStringValue]  = useState('');
 
   /* attachments */
-  const [attachFormat, setAttachFormat] = useState<'image'|'pdf'>('image');
+  const [attachFormat, setAttachFormat] = useState<'image' | 'pdf'>('image');
 
   /* enumeration */
-  const [enumDataType,   setEnumDataType]   = useState<'string'|'numeric'>('string');
-  const [enumSelectMode, setEnumSelectMode] = useState<'multi'|'single'>('multi');
+  const [enumDataType,   setEnumDataType]   = useState<'string' | 'numeric'>('string');
+  const [enumSelectMode, setEnumSelectMode] = useState<'multi' | 'single'>('multi');
   const [enumOptions,    setEnumOptions]    = useState<string[]>(['']);
-
-  /* description */
-  const [descriptionContent, setDescriptionContent] = useState('');
-
-
+  const [descriptionContent, setDescriptionContent] = useState<{ html: string }>({ html: '' });
+  
+  /* ---------------------------------------------------------------- */
   const resetContent = () => {
     setContent('');
     setMinValue('');
@@ -97,17 +178,35 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
     setSelectedType(key);
     resetContent();
   };
-
+  
   const handleSave = () => {
     if (!selectedType || !label.trim()) return;
-    const payload: any = { type: selectedType, label: label.trim(), content };
-
+    
+    const baseLabel = label.trim();
+    // if numeric + a choice, append suffix
+    const finalLabel =
+      selectedType === 'numeric' && selectedMinMax
+        ? `${baseLabel}_${selectedMinMax}`
+        : baseLabel;
+  
+    const payload: any = {
+      type: selectedType,
+      label: finalLabel,
+      labelDescription: labelDescription.trim(),
+    };
+    payload[`${finalLabel}_description`] = labelDescription.trim();
+    console.log("payload",payload)
     switch (selectedType) {
       case 'numeric':
         payload.numeric = { minValue, maxValue, unit };
         break;
       case 'text':
+        payload.format = 'textarea';
+        payload.maxLength = textMode === 'rich' ? 5000 : 200;
         payload.textField = { mode: textMode };
+        if (textMode === 'rich') {
+          payload.textField.html = descriptionContent.html;
+        }
         break;
       case 'datetime':
         payload.dateTime = { format: dtFormat, value: dateValue };
@@ -116,22 +215,21 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
         payload.boolean = { value: boolVal };
         break;
       case 'attachments':
-        payload.attachments = { format: attachFormat };
+        payload.contentMediaType =
+             attachFormat === 'pdf'
+               ? 'application/pdf'
+              : 'image/*';
         break;
       case 'enum':
         payload.enumeration = {
           dataType: enumDataType,
           mode    : enumSelectMode,
-          options : enumOptions
+          options : enumOptions,
         };
-        break;
-      case 'description':
-        payload.description = { html: descriptionContent };
         break;
     }
     onSave(payload);
   };
-
 
 
   const renderNumericConfig = () => (
@@ -139,6 +237,7 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
       <p className="dialog-subtitle">Numeric</p>
 
       <div className="numeric-config-row">
+      <div className="radio-with-info">
         <CustomRadio
           id="rbMin"
           name="minMax"
@@ -147,6 +246,14 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           onChange={setSelectedMinMax}
           label="Min Value"
         />
+        <img
+          src="/button_icons/information-circle-grey.svg"
+          alt="Info"
+          className="info-icon-small"
+        />
+      </div>
+
+      <div className="radio-with-info">
         <CustomRadio
           id="rbMax"
           name="minMax"
@@ -155,6 +262,12 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           onChange={setSelectedMinMax}
           label="Max Value"
         />
+        <img
+          src="/button_icons/information-circle-grey.svg"
+          alt="Info"
+          className="info-icon-small"
+        />
+      </div>
       </div>
 
       <div className="unit-row">
@@ -174,7 +287,13 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           />
         )}
 
-        <label className="unit-text" htmlFor="unit-input">Unit</label>
+      <label className="unit-text" htmlFor="unit-input">Unit</label>
+        <img
+          src="/button_icons/information-circle-blue.svg"
+          alt="Info"
+          className="info-icon-small -ml-2"
+        />
+
         <InputText
           id="unit-input"
           className="unit-input"
@@ -185,8 +304,6 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
       </div>
     </>
   );
-
-
 
   const renderAttachmentsConfig = () => (
     <>
@@ -220,7 +337,8 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           id="txtString"
           placeholder="Enter text"
           className="string-config-input"
-          value={stringValue}
+          value={"String"}
+          readOnly={true}
           onChange={e => setStringValue(e.target.value)}
         />
       </div>
@@ -266,13 +384,6 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           label="Single select"
         />
       </div>
-    </>
-  );
-
-  const renderDescriptionConfig = () => (
-    <>
-      <p className="dialog-subtitle">Description</p>
-      <p className="example-text">Allows up to 2000 characters, rich formatting.</p>
     </>
   );
 
@@ -366,11 +477,7 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
 
   return (
     <Dialog
-      header={
-        <div className="custom-dialog-header">
-          <span className="dialog-title">Add Custom Field</span>
-        </div>
-      }
+      header={<div className="custom-dialog-header"><span className="dialog-title">Add Custom Field</span></div>}
       visible={visible}
       onHide={onHide}
       footer={footer}
@@ -379,7 +486,7 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
       className="custom-field-dialog"
       modal
     >
-      {/* Property Select */}
+      {/* ───── property picker ───── */}
       <p className="dialog-subtitle">Select Field Property</p>
       <div
         className="property-grid"
@@ -396,34 +503,31 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
               <span>{label}</span>
             </div>
             <div className="property-type-body">
-              <span className="example-label">Example:</span>
+              <span className="example-label mb-2">Example:</span>
               <span className="example-text">{example}</span>
             </div>
           </div>
         ))}
       </div>
 
+      {/* ───── per-type config section ───── */}
       {[
-        ['numeric', renderNumericConfig],
-        ['string', renderStringConfig],
-        ['text', renderTextConfig],
-        ['datetime', renderDateTimeConfig],
-        ['boolean', renderBooleanConfig],
+        ['numeric',     renderNumericConfig],
+        ['string',      renderStringConfig],
+        ['text',        renderTextConfig],
+        ['datetime',    renderDateTimeConfig],
+        ['boolean',     renderBooleanConfig],
         ['attachments', renderAttachmentsConfig],
-        ['enum', renderEnumConfig],
-        ['description', renderDescriptionConfig]
+        ['enum',        renderEnumConfig],
       ].map(([key, renderFn]) => (
-        <AnimateOnShow show={selectedType === key} key={key}>
-          {selectedType === key && (renderFn as Function)()}
+        <AnimateOnShow show={selectedType === key} key={key as string}>
+          {selectedType === key && (renderFn as () => JSX.Element)()}
         </AnimateOnShow>
       ))}
 
 
-
-      {/* Field Preview */}
       <p className="dialog-subtitle">Field Preview</p>
       <div className="field-preview-grid1">
-        {/* Label Preview */}
         <div className="field-preview-item">
           <label>Property Label</label>
           <InputText
@@ -434,72 +538,65 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           />
         </div>
 
-      
         {selectedType === 'numeric' && (
-          <>
-
-            <div className="field-preview-item -mt-1">
-              <div className="numeric-preview-row">
-                {/* Min */}
-                <div className="numeric-input-block">
-                  <label>
-                    Min Value<span className="required-asterisk">*</span>
-                  </label>
-                  <InputText
-                    className="numeric-input field-preview-input-Text"
-                    placeholder="Min"
-                    value={minValue}
-                    onChange={e => setMinValue(e.target.value)}
-                  />
-                </div>
-                {/* Max */}
-                <div className="numeric-input-block">
-                  <label>
-                    Max Value<span className="required-asterisk">*</span>
-                  </label>
-                  <InputText
-                    className="numeric-input field-preview-input-Text"
-                    placeholder="Max"
-                    value={maxValue}
-                    onChange={e => setMaxValue(e.target.value)}
-                  />
-                </div>
-              </div>
-            </div>
-          </>
+         <div className="field-preview-item">
+         <label>Property Content</label>
+         <div className="numeric-preview-row">
+           <label className='min-max-label'>
+             {selectedMinMax === 'min' ? 'Min Value' : 'Max Value'}
+           </label>
+           <span className="global-required-asterisk -ml-3">*</span>
+       
+           <div className="input-with-unit">
+             <InputText
+               className="numeric-input field-preview-input-Text"
+               placeholder={selectedMinMax === 'min' ? 'Min' : 'Max'}
+               value={selectedMinMax === 'min' ? '-15' : '25'}
+               readOnly
+             />
+             {useUnit && <span className="unit-inside">{unit}</span>}
+           </div>
+         </div>
+       
+       
+          </div>
         )}
-
-
 
         {selectedType === 'boolean' && (
           <div className="field-preview-item boolean-preview">
             <label>Property Content</label>
-            <CustomRadio
-              id="previewBool"
-              name="previewBool"
-              value={true}
-              checked={boolVal}
-              onChange={() => setBoolVal(!boolVal)}
-              label=""
-            />
-            <InputText
-              className="field-preview-input-Text"
-              placeholder="Property Content"
-              value={content}
-              onChange={e => setContent(e.target.value)}
-            />
+            <div className="boolean-container">
+              <Checkbox
+                inputId="boolCheck"
+                checked={boolVal}
+                onChange={e => setBoolVal(e.checked!)}
+              />
+              <InputText
+                className="w-full field-preview-input-Text"
+                placeholder="Property Content"
+                value={"Contains animal-derived substance"}
+                readOnly={true}
+                onChange={e => setContent(e.target.value)}
+              />
+            </div>
           </div>
         )}
-
+        
         {selectedType === 'attachments' && (
           <div className="field-preview-item">
             <label>Property Content</label>
-            <InputText
-              className="w-full field-preview-input-Text"
-              placeholder="Property Content"
-              value={content}
-              onChange={e => setContent(e.target.value)}
-            />
+            <div className="input-with-icon">
+              <img
+                src="/button_icons/file-upload.svg"
+                alt="upload"
+                className="upload-icon"
+              />
+              <InputText
+                className="w-full field-preview-input-Text"
+                value="Display Name Upload File"
+                readOnly
+              />
+            </div>
           </div>
         )}
 
@@ -507,11 +604,12 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           <div className="field-preview-item enum-preview">
             <label>Property Content</label>
             {enumOptions.map((opt, idx) => (
-              <div key={idx} style={{ display: 'flex', gap: '0.5rem', marginBottom: '4px' }}>
+              <div key={idx} style={{ display: 'flex', gap: '.5rem', marginBottom: 4 }}>
                 <InputText
                   value={opt}
                   className="flex-1 field-preview-input-Text"
                   placeholder={`Option ${idx + 1}`}
+                
                   onChange={e => {
                     const arr = [...enumOptions];
                     arr[idx] = e.target.value;
@@ -527,25 +625,10 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
                 )}
               </div>
             ))}
-            <Button className="global-button" onClick={() => setEnumOptions([...enumOptions, ''])}>
-              <img
-                src="/button_icons/add-circle.svg"
-                alt="Add"
-                style={{ marginRight: '0.5rem' }}
-              />
+            <Button className="global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
+              <img src="/button_icons/add-circle.svg" alt="Add" style={{ marginRight: '.5rem' }} />
               Add Field
             </Button>
-          </div>
-        )}
-
-        {selectedType === 'description' && (
-          <div className="field-preview-item description-preview">
-            <label>Property Content</label>
-            <img
-              src="/pdt-form/input%20fields%20%26%20dropdowns.svg"
-              alt="Rich Text Editor Preview"
-              className="w-full"
-            />
           </div>
         )}
 
@@ -555,8 +638,9 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
             <InputText
               className="w-full field-preview-input-Text"
               placeholder="Property Content"
-              value={content}
+              value={"Property Content"}
               onChange={e => setContent(e.target.value)}
+              readOnly={true}
             />
           </div>
         )}
@@ -565,35 +649,75 @@ const CustomFieldDialog = ({ visible, onHide, onSave }) => {
           <div className="field-preview-item">
             <label>Property Content</label>
             {textMode === 'rich' ? (
-              <img
-                src="/pdt-form/input%20fields%20%26%20dropdowns.svg"
-                alt="Rich Preview"
-                className="w-full"
-              />
-            ) : (
-              <InputText
-                className="w-full field-preview-input-Text"
-                placeholder="Property Content"
-                value={content}
-                onChange={e => setContent(e.target.value)}
-              />
-            )}
+              <img src='/pdt-form/inputfields&dropdowns.svg'></img>
+            // <Editor
+            //   className="text-editor-dialog"
+            //   value={descriptionContent.html}
+            //   onTextChange={e => setDescriptionContent({ html: e.htmlValue })}
+            //   readOnly={true}
+            // />
+          ) : (
+            <InputText
+              className="w-full field-preview-input-Text"
+              placeholder="Property Content"
+              value={descriptionContent.html}
+              onChange={e => setDescriptionContent({ html: e.target.value })}
+              readOnly={true}
+            />
+          )}
           </div>
         )}
 
         {selectedType === 'datetime' && (
           <div className="field-preview-item">
             <label>Property Content</label>
-            <Calendar
-              value={dateValue}
-              onChange={e => setDateValue(e.value)}
-              showIcon
-              className="w-full field-preview-input-Text"
-              showTime={dtFormat === 'datetime'}
-              dateFormat="dd-mm-yy"
-            />
+            <div className="calendar-preview-wrapper">
+              <img
+                src="/button_icons/calendar-02.svg"
+                alt="calendar"
+                className="calendar-preview-icon"
+              />
+              <InputText                className="w-full field-preview-input-Text"
+                style={{ paddingLeft: '2rem' }}
+                value={
+                  dtFormat === 'date'
+                    ? '13-06-2005'
+                    : '13-06-2005 04:34:53'
+                }
+                readOnly
+              />
+            </div>
           </div>
         )}
+       <div className="field-preview-item">
+          {!selectedType ? (
+            <>
+              <label>Property Content</label>
+              <InputText
+                className="w-full field-preview-input-Text"
+                value="Property Content"
+                readOnly
+              />
+            </>
+          ) : (
+            <>
+              <div className="label-desc-wrapper mb-2 mt-1">
+                <img
+                  src="/button_icons/information-circle-grey.svg"
+                  alt="info"
+                  className="info-icon"
+                />
+                <label>Property Label Description</label>
+              </div>
+              <InputTextarea
+                className="field-preview-input-TextArea"
+                placeholder="Enter your Property Label Description"
+                value={labelDescription}
+                onChange={e => setLabelDescription(e.target.value)}
+              />
+            </>
+          )}
+        </div>
       </div>
     </Dialog>
   );
