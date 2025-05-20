@@ -572,34 +572,38 @@ const RenderField: React.FC<RenderFieldProps> = ({
         return new Date(value);
       }
     };
+    const isDateTime = property.format === 'datetime';
 
     return (
       <div className="custom-calendar-wrapper">
         <Calendar
-          id={fieldKey}  
+          id={fieldKey}
           value={fieldValue ? parseDateValue(fieldValue) : null}
           onChange={(e) => {
             if (e.value) {
-              const date = new Date(e.value);
-              const year = date.getFullYear();
-              const month = String(date.getMonth() + 1).padStart(2, "0");
-              const day = String(date.getDate()).padStart(2, "0");
-              const formattedDate = `${year}-${month}-${day}`;
-              handleChange(fieldKey, formattedDate, setFormData, formData, schema);
+              const d = new Date(e.value);
+              const Y = d.getFullYear();
+              const M = String(d.getMonth() + 1).padStart(2, '0');
+              const D = String(d.getDate()).padStart(2, '0');
+              const h = String(d.getHours()).padStart(2, '0');
+              const m = String(d.getMinutes()).padStart(2, '0');
+              const s = String(d.getSeconds()).padStart(2, '0');
+              const formatted = isDateTime
+                ? `${Y}-${M}-${D}T${h}:${m}:${s}`
+                : `${Y}-${M}-${D}`;
+              handleChange(fieldKey, formatted, setFormData, formData, schema);
             } else {
               handleChange(fieldKey, null, setFormData, formData, schema);
             }
           }}
           disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
-          dateFormat="yy-mm-dd"
-          placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : t("asset:chooseDate")}
+          dateFormat={isDateTime ? "yy-mm-dd" : "yy-mm-dd"}
+          showTime={isDateTime}
+          showSeconds={isDateTime}
+          showIcon
+          placeholder={isDateTime ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD"}
           className="custom-calendar-wrapper custom-calendar"
           panelClassName="custom_calendar_panel"
-          // tooltip={property.description}
-          showTime={false}
-          showSeconds={false}
-          showMillisec={false}
-          showIcon
         />
       </div>
     );
@@ -998,13 +1002,13 @@ useEffect(() => {
       );
     }
 
-
+    const enumOptionsRaw: string[] = Array.isArray(property.enum) ? property.enum : Array.isArray(property.items?.enum)? property.items!.enum : [];
     return (
       <div className="custom-multiselect-wrapper">
         <MultiSelect
           id={normalizedKey}
           value={currentValue}
-          options={property.enum}
+          options={enumOptionsRaw}
           filter
           onChange={(e) =>
             handleChange(normalizedKey, e.value, setFormData, formData, schema)
@@ -1344,7 +1348,7 @@ useEffect(() => {
             renderNumberOrYear()
           ) : property?.type === "date" ? (
            renderDateField()
-          ) : property?.enum || isMultiPdfUpload ? (
+          ) : property?.enum ||  (property?.type === 'array' && Array.isArray(property.items?.enum)) || isMultiPdfUpload ? (
             renderEnumField()
           ) : property?.type === "label" ? (
             <label className="custom-field-label-above">

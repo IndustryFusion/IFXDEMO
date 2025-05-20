@@ -7,6 +7,7 @@ import { Checkbox }  from 'primereact/checkbox';
 import '@/styles/pdt-form/custom-field-dialog.css';
 import { AnimateOnShow } from './animation';
 import { Editor } from 'primereact/editor';
+import { InputTextarea } from 'primereact/inputtextarea';
 
 
 type RadioProps = {
@@ -124,6 +125,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         payload.numeric = { minValue, maxValue, unit };
         break;
       case 'text':
+        payload.format = 'textarea';
+        payload.maxLength = textMode === 'rich' ? 5000 : 200;
         payload.textField = { mode: textMode };
         if (textMode === 'rich') {
           payload.textField.html = descriptionContent.html;
@@ -158,6 +161,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
       <p className="dialog-subtitle">Numeric</p>
 
       <div className="numeric-config-row">
+      <div className="radio-with-info">
         <CustomRadio
           id="rbMin"
           name="minMax"
@@ -166,6 +170,14 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           onChange={setSelectedMinMax}
           label="Min Value"
         />
+        <img
+          src="/button_icons/information-circle-grey.svg"
+          alt="Info"
+          className="info-icon-small"
+        />
+      </div>
+
+      <div className="radio-with-info">
         <CustomRadio
           id="rbMax"
           name="minMax"
@@ -174,6 +186,12 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           onChange={setSelectedMinMax}
           label="Max Value"
         />
+        <img
+          src="/button_icons/information-circle-grey.svg"
+          alt="Info"
+          className="info-icon-small"
+        />
+      </div>
       </div>
 
       <div className="unit-row">
@@ -193,7 +211,13 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           />
         )}
 
-        <label className="unit-text" htmlFor="unit-input">Unit</label>
+      <label className="unit-text" htmlFor="unit-input">Unit</label>
+        <img
+          src="/button_icons/information-circle-blue.svg"
+          alt="Info"
+          className="info-icon-small -ml-2"
+        />
+
         <InputText
           id="unit-input"
           className="unit-input"
@@ -237,7 +261,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           id="txtString"
           placeholder="Enter text"
           className="string-config-input"
-          value={stringValue}
+          value={"String"}
+          readOnly={true}
           onChange={e => setStringValue(e.target.value)}
         />
       </div>
@@ -438,23 +463,26 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         </div>
 
         {selectedType === 'numeric' && (
-          <div className="field-preview-item">
-            <label>Property Content</label>
-            <div className="numeric-preview-row">
-              <label className='min-max-label'>{selectedMinMax === 'min' ? 'Min Value' : 'Max Value'}</label>
-              <span className="global-required-asterisk">*</span>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <InputText
-                className="numeric-input field-preview-input-Text"
-                placeholder={selectedMinMax === 'min' ? 'Min' : 'Max'}
-                value={selectedMinMax === 'min' ? minValue : maxValue}
-                onChange={e => selectedMinMax === 'min' ? setMinValue(e.target.value) : setMaxValue(e.target.value)}
-              />
-              {useUnit && (
-                <span className='unit-inside-inputetext'>{unit}</span>
-              )}
-            </div>
-          </div>
+         <div className="field-preview-item">
+         <label>Property Content</label>
+         <div className="numeric-preview-row">
+           <label className='min-max-label'>
+             {selectedMinMax === 'min' ? 'Min Value' : 'Max Value'}
+           </label>
+           <span className="global-required-asterisk -ml-3">*</span>
+       
+           <div className="input-with-unit">
+             <InputText
+               className="numeric-input field-preview-input-Text"
+               placeholder={selectedMinMax === 'min' ? 'Min' : 'Max'}
+               value={selectedMinMax === 'min' ? '-15' : '25'}
+               readOnly
+             />
+             {useUnit && <span className="unit-inside">{unit}</span>}
+           </div>
+         </div>
+       
+       
           </div>
         )}
 
@@ -470,7 +498,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
               <InputText
                 className="w-full field-preview-input-Text"
                 placeholder="Property Content"
-                value={content}
+                value={"Contains animal-derived substance"}
+                readOnly={true}
                 onChange={e => setContent(e.target.value)}
               />
             </div>
@@ -480,12 +509,18 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         {selectedType === 'attachments' && (
           <div className="field-preview-item">
             <label>Property Content</label>
-            <InputText
-              className="w-full field-preview-input-Text"
-              placeholder="Property Content"
-              value={content}
-              onChange={e => setContent(e.target.value)}
-            />
+            <div className="input-with-icon">
+              <img
+                src="/button_icons/file-upload.svg"
+                alt="upload"
+                className="upload-icon"
+              />
+              <InputText
+                className="w-full field-preview-input-Text"
+                value="Display Name Upload File"
+                readOnly
+              />
+            </div>
           </div>
         )}
 
@@ -498,6 +533,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                   value={opt}
                   className="flex-1 field-preview-input-Text"
                   placeholder={`Option ${idx + 1}`}
+                
                   onChange={e => {
                     const arr = [...enumOptions];
                     arr[idx] = e.target.value;
@@ -513,7 +549,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                 )}
               </div>
             ))}
-            <Button className="global-button" onClick={() => setEnumOptions([...enumOptions, ''])}>
+            <Button className="global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
               <img src="/button_icons/add-circle.svg" alt="Add" style={{ marginRight: '.5rem' }} />
               Add Field
             </Button>
@@ -526,8 +562,9 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
             <InputText
               className="w-full field-preview-input-Text"
               placeholder="Property Content"
-              value={content}
+              value={"Property Content"}
               onChange={e => setContent(e.target.value)}
+              readOnly={true}
             />
           </div>
         )}
@@ -536,17 +573,20 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           <div className="field-preview-item">
             <label>Property Content</label>
             {textMode === 'rich' ? (
-            <Editor
-              className="text-editor-dialog"
-              value={descriptionContent.html}
-              onTextChange={e => setDescriptionContent({ html: e.htmlValue })}
-            />
+              <img src='/pdt-form/inputfields&dropdowns.svg'></img>
+            // <Editor
+            //   className="text-editor-dialog"
+            //   value={descriptionContent.html}
+            //   onTextChange={e => setDescriptionContent({ html: e.htmlValue })}
+            //   readOnly={true}
+            // />
           ) : (
             <InputText
               className="w-full field-preview-input-Text"
               placeholder="Property Content"
               value={descriptionContent.html}
               onChange={e => setDescriptionContent({ html: e.target.value })}
+              readOnly={true}
             />
           )}
           </div>
@@ -555,24 +595,52 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         {selectedType === 'datetime' && (
           <div className="field-preview-item">
             <label>Property Content</label>
-            <Calendar
-              value={dateValue}
-              onChange={e => setDateValue(e.value)}
-              showIcon
-              className="w-full field-preview-input-Text"
-              showTime={dtFormat === 'datetime'}
-              dateFormat="dd-mm-yy"
-            />
+            <div className="calendar-preview-wrapper">
+              <img
+                src="/button_icons/calendar-02.svg"
+                alt="calendar"
+                className="calendar-preview-icon"
+              />
+              <InputText                className="w-full field-preview-input-Text"
+                style={{ paddingLeft: '2rem' }}
+                value={
+                  dtFormat === 'date'
+                    ? '13-06-2005'
+                    : '13-06-2005 04:34:53'
+                }
+                readOnly
+              />
+            </div>
           </div>
         )}
-        <div className="field-preview-item">
-          <label>Property Label Description</label>
-          <InputText
-            className="w-full field-preview-input-TextArea"
-            placeholder="Enter your Property Label Description"
-            value={labelDescription}
-            onChange={e => setLabelDescription(e.target.value)}
-          />
+       <div className="field-preview-item">
+          {!selectedType ? (
+            <>
+              <label>Property Content</label>
+              <InputText
+                className="w-full field-preview-input-Text"
+                value="Property Content"
+                readOnly
+              />
+            </>
+          ) : (
+            <>
+              <div className="label-desc-wrapper mb-2 mt-1">
+                <img
+                  src="/button_icons/information-circle-grey.svg"
+                  alt="info"
+                  className="info-icon"
+                />
+                <label>Property Label Description</label>
+              </div>
+              <InputTextarea
+                className="field-preview-input-TextArea"
+                placeholder="Enter your Property Label Description"
+                value={labelDescription}
+                onChange={e => setLabelDescription(e.target.value)}
+              />
+            </>
+          )}
         </div>
       </div>
     </Dialog>
