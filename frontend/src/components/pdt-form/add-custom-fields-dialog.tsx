@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { Dialog }    from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Button }    from 'primereact/button';
@@ -35,17 +35,93 @@ const CustomRadio: React.FC<RadioProps> = ({
     <label htmlFor={id}>{label}</label>
   </div>
 );
+type PropertyType = {
+  key: string;
+  label: string;
+  example: ReactNode;
+};
 
-const propertyTypes = [
-  { key: 'numeric',     label: 'Numeric',      example: 'Min Value -15°C / Max Value 25°C' },
-  { key: 'string',      label: 'String',       example: 'Lorem Ipsum, 32 Orour' },
-  { key: 'text',        label: 'Text Field',   example: 'Simple / Rich' },
-  { key: 'datetime',    label: 'Date & Time',  example: '13-06-2005 04:34:53' },
-  { key: 'boolean',     label: 'Boolean',      example: 'True / False' },
-  { key: 'attachments', label: 'Attachments', example: 'PDF / Image' },
-  { key: 'enum',        label: 'Enumeration',  example: 'MyValue.01 / MyValue.02' },
+const propertyTypes: PropertyType[] = [
+  {
+    key: 'numeric',
+    label: 'Numeric',
+    example: (
+      <div className="example-numeric">
+        <div>
+          <span className="example-numeric-label">Min Value</span>{' '}
+          <span className="example-numeric-value">-15 °C</span> 
+        </div>
+        <div>
+          <span className="example-numeric-label">Max Value</span>{' '}
+          <span className="example-numeric-value">25°C</span> 
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'string',
+    label: 'String',
+    example: <span>Lorem Ipsum, 32 Orour</span>
+  },
+  {
+    key: 'text',
+    label: 'Text Field',
+    example: (
+      <div className="example-textfield">
+        <div className="example-textfield-row">
+          <span className="example-simple-label">Simple</span>
+          <span className="example-simple-text">Lorem ipsum </span>
+        </div>
+        <div className="example-textfield-row">
+          <span className="example-rich-label">Rich</span>
+          <span className="example-rich-text"><strong>Lorem</strong> ipsum</span>
+        </div>
+      </div>
+    )
+  },
+  
+  {
+    key: 'datetime',
+    label: 'Date & Time',
+    example: <span>13-06-2005 04:34:53</span>
+  },
+  {
+    key: 'boolean',
+    label: 'Boolean',
+    example: (
+      <div className="example-boolean">
+        <div className="example-boolean-row">
+          <img src="/button_icons/radio-active.svg" alt="selected" className="example-bool-icon" />
+          <span>True</span>
+        </div>
+        <div className="example-boolean-row">
+          <img src="/button_icons/radio-inactive.svg" alt="unselected" className="example-bool-icon" />
+          <span>False</span>
+        </div>
+      </div>
+    )
+  },
+  {
+    key: 'attachments',
+    label: 'Attachments',
+    example: (
+      <div className="example-attachments">
+        <div><img src="/button_icons/document-attachment.svg" alt="PDF" /> PDF</div>
+        <div><img src="/button_icons/image-03.svg" alt="Image" /> Image</div>
+      </div>
+    )
+  },
+  {
+    key: 'enum',
+    label: 'Enumeration',
+    example: (
+      <div className="example-enum">
+        <div><span className="example-enum-item">MyValue.01</span></div>
+        <div><span className="example-enum-item">MyValue.02</span></div>
+      </div>
+    )
+  }
 ];
-
 interface Props {
   visible: boolean;
   onHide: () => void;
@@ -427,7 +503,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
               <span>{label}</span>
             </div>
             <div className="property-type-body">
-              <span className="example-label">Example:</span>
+              <span className="example-label mb-2">Example:</span>
               <span className="example-text">{example}</span>
             </div>
           </div>
