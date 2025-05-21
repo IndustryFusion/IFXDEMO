@@ -16,6 +16,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
+  templates
 }) => {
   const segregatedFieldKeys: string[] = [];
   const props = schema.properties || {};
@@ -47,6 +48,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
+    templates
   } as const;
 
   return (
@@ -62,7 +64,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
               className="checkmark-icon"
             />
           </div>
-          <RenderCard title="" keys={operationParameter} {...shared} />
+          <RenderCard title="Operational Parameter" keys={operationParameter} {...shared} />
         </>
       )}
     </div>

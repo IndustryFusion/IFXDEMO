@@ -81,3 +81,42 @@ export const getMongoTemplateByType = async(templateId: string) => {
         }
     }
 }
+
+export const getModelCreationCustomProperties = async(company_ifric_id: string, template_id: string) => {
+    try {
+        return await api.get(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/model-creation/${company_ifric_id}/${template_id}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const createCustomProperties = async(data: Record<string,any>) => {
+    try {
+        return await api.post(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties`, data,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}

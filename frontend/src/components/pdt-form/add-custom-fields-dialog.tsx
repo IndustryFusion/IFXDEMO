@@ -186,7 +186,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
     // if numeric + a choice, append suffix
     const finalLabel =
       selectedType === 'numeric' && selectedMinMax
-        ? `${baseLabel}_${selectedMinMax}`
+        ? `${baseLabel} ${selectedMinMax}`
         : baseLabel;
   
     const payload: any = {

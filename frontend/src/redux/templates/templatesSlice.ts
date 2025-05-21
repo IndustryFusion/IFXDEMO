@@ -15,8 +15,8 @@
 //
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { getMongoTemplateByTtile, getMongoTemplates } from "@/utility/templates";
-
+import { getMongoTemplateByTtile, getMongoTemplates, getModelCreationCustomProperties } from "@/utility/templates";
+import { getAccessGroup } from "@/utility/indexed-db";
 interface Template {
   title: any;
   type(type: any): unknown;
@@ -76,12 +76,14 @@ export const fetchTemplates = createAsyncThunk(
               throw new Error("Invalid detailed template data");
             }
             const parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
+            const getAccessData = await getAccessGroup();
+            const customProperties = await getModelCreationCustomProperties(getAccessData.company_ifric_id, detailedTemplate._id);
             return {
               id: detailedTemplate._id,
               title: template.title,
               description: template.description,
               templateId: template.templateId,
-              parsedData: parsedData,
+              parsedData: customProperties?.data.length ? { ...parsedData, properties: { ...parsedData.properties, ...JSON.parse(customProperties?.data[0].properties)} } : parsedData,
             };
           } catch (error) {
             console.error(`Error fetching or parsing template data for ${template.title}:`, error);

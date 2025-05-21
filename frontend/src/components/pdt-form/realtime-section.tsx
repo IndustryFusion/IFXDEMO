@@ -16,6 +16,7 @@ export const RealTimeSection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
+  templates
 }) => {
   const segregatedFieldKeys: string[] = [];
   const props = schema.properties || {};
@@ -85,6 +86,7 @@ export const RealTimeSection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
+    templates
   } as const;
 
   return (

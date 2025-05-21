@@ -59,6 +59,7 @@ export interface Asset {
   }
   
   export interface Property {
+    isCustom?: boolean;
     enumSelect?: unknown;
     quantity: any;
     items: any;
@@ -81,6 +82,7 @@ export interface Asset {
   }
   
   export interface Schema {
+    $id: string;
     type: string;
     title: string;
     description: string;
