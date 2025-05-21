@@ -15,6 +15,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
+  templates
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
@@ -32,6 +33,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
+    templates
   } as const;
 
 

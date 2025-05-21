@@ -12,12 +12,12 @@ export const formatProductType = (uri: string): string => {
 
 export function buildCustomProperty(payload:any) {
   const { type, label } = payload;
-
+  const title = label.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   switch (type) {
     case 'numeric':
       return [
         {
-          title : label,
+          title,
           type  : 'number',
           minimum: payload.numeric?.minValue
             ? Number(payload.numeric.minValue) : undefined,
@@ -29,12 +29,12 @@ export function buildCustomProperty(payload:any) {
       ];
 
     case 'string':
-      return [{ title: label, type: 'string' }, ''];
+      return [{ title, type: 'string' }, ''];
 
     case 'text':
       return [
         {
-          title     : label,
+          title,
           type      : 'string',
           format    : 'textarea',
           maxLength : payload.textField.mode === 'rich' ? 5000 : 200
@@ -44,14 +44,14 @@ export function buildCustomProperty(payload:any) {
 
     case 'datetime':
       return [{
-        title : label,
+        title,
         type  : 'date',
         format: payload.dateTime.format
       }, ''];
 
     case 'boolean':
       return [{
-        title: label,
+        title,
         type : 'string',
         enum : ['True', 'False']
       }, payload.boolean?.value ? 'True' : 'False'];
@@ -63,7 +63,7 @@ export function buildCustomProperty(payload:any) {
     
       return [
         {
-          title           : label,
+          title,
           type            : 'string',
           contentMediaType: cmType,
         },
@@ -79,7 +79,7 @@ export function buildCustomProperty(payload:any) {
       if (payload.enumeration.mode === 'multi') {
         return [
           {
-            title: label,
+            title,
             type: 'array',
             items: {
               type:
@@ -96,7 +96,7 @@ export function buildCustomProperty(payload:any) {
       } else {
         return [
           {
-            title: label,
+            title,
             type:
               payload.enumeration.dataType === 'numeric'
                 ? 'number'

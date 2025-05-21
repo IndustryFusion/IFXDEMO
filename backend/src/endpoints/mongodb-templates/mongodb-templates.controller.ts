@@ -14,7 +14,7 @@
 // limitations under the License. 
 // 
 
-import { Controller, Get, NotFoundException, Query, Param, Patch, Body } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Query, Param, Patch, Body, Post } from '@nestjs/common';
 import { MongodbTemplatesService } from './mongodb-templates.service';
 
 @Controller('mongodb-templates')
@@ -25,6 +25,15 @@ export class MongodbTemplatesController {
   async getTemplates() {
     try {
       return await this.mongodbTemplatesService.getTemplates();
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
+  async getModelCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string) {
+    try {
+      return await this.mongodbTemplatesService.getModelCreationCustomProperties(company_ifric_id, template_id);
     } catch (err) {
       throw err;
     }
@@ -43,6 +52,15 @@ export class MongodbTemplatesController {
   async getTemplateById(@Param('id') id: string){
     try {
       return await this.mongodbTemplatesService.getTemplateById(id);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Post('/custom-properties')
+  async createCustomProperties(@Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.createCustomProperties(data);
     } catch (err) {
       throw err;
     }

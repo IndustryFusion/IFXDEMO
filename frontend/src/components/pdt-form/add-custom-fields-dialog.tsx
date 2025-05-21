@@ -186,7 +186,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
     // if numeric + a choice, append suffix
     const finalLabel =
       selectedType === 'numeric' && selectedMinMax
-        ? `${baseLabel}_${selectedMinMax}`
+        ? `${baseLabel} ${selectedMinMax}`
         : baseLabel;
   
     const payload: any = {
@@ -213,6 +213,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         break;
       case 'boolean':
         payload.boolean = { value: boolVal };
+        payload.labelDescription = content;
         break;
       case 'attachments':
         payload.contentMediaType =

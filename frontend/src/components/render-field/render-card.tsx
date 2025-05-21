@@ -7,6 +7,8 @@ import { useTranslation } from 'next-i18next';
 import { Button } from 'primereact/button';
 import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
+import { getAccessGroup } from "@/utility/indexed-db";
+import { createCustomProperties } from '@/utility/templates';
 
 interface RenderCardProps {
   title: string;
@@ -26,6 +28,24 @@ interface RenderCardProps {
   changedFields?: Record<string, any>;
   setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   sectionRef?: React.RefObject<HTMLDivElement>; 
+  templates: any;
+}
+
+interface PropertiesType {
+  segment: string;
+  model: boolean;
+  owner_ref: string;
+  title: string;
+  description: string;
+  unit?: string;
+  type: string;
+  translation?: boolean;
+  format?: string;
+  maxLength?: number;
+  contentMediaType?:string;
+  contentEncoding?:string;
+  enum?: string[];
+  isCustom: boolean;
 }
 
 const RenderCard: React.FC<RenderCardProps> = ({
@@ -45,7 +65,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
   defaultExpanded = true,
   changedFields,
   sectionRef,
-  setAllComponentStatus
+  setAllComponentStatus,
+  templates
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [ categoryStatus, setCategoryStatus ] = useState<boolean>(false);
@@ -118,6 +139,100 @@ const RenderCard: React.FC<RenderCardProps> = ({
     key !== 'https://industry-fusion.org/base/v0.1/height' &&
     key !== 'https://industry-fusion.org/base/v0.1/depth'
   );
+
+  const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string) => {
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      const customPropertyData = {
+        company_ifric_id: companyData.company_ifric_id,
+        product_type: schema["$id"],
+        template_id: selectedTemplate.id,
+        apply_to_template: true,
+        properties: ""
+      }
+      
+
+      // set segment value
+      let segment = "";
+      switch(title) {
+        case "Basic Info": 
+          segment = "identification";
+          break;
+        case "Model Description":
+          segment = "model";
+          break;
+        case "Resource and Documentation":
+          segment = "resource";
+          break;
+        case "Safety and Usage Instruction": 
+          segment = "instruction";
+          break;
+        case "Operational Parameter": 
+          segment = "parameter";
+          break;
+        case "Connectivity Protocol":
+        case "Communication Protocol": 
+          segment = "connectivity";
+          break;
+        case "Live Data": 
+          segment = "realtime"; 
+          break;
+      }
+      const key = payload.label.split(" ").map((w: string) => w.charAt(0).toLowerCase() + w.slice(1)).join("_")
+      const properties: Record<string, PropertiesType> = {
+        [newKey]: {
+          segment,
+          model: true,
+          owner_ref: "manufacturer",
+          title: payload.label.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+          description: payload.labelDescription,
+          type: "",
+          isCustom: true,
+        }
+      };
+      switch (payload.type) {
+        case 'numeric':
+          properties[newKey].type = "number";
+          properties[newKey].unit = payload.numeric.unit;
+          break;
+        case 'text':
+          properties[newKey].type = "string";
+          properties[newKey].format = 'textarea';
+          properties[newKey].maxLength = payload.maxLength;
+          properties[newKey].translation = true;
+          break;
+        case 'string':
+          properties[newKey].type = "string";
+        case 'datetime':
+          properties[newKey].type = "date";
+          break;
+        case 'boolean':
+          properties[newKey].type = "boolean";
+          properties[newKey].enum = ['True', 'False']
+          break;
+        case 'attachments':
+          properties[newKey].type = "object";
+          properties[newKey].contentEncoding = "base64";
+          properties[newKey].contentMediaType = payload.contentMediaType
+          properties[newKey].enum = [];
+          break;
+        case 'enum':
+          properties[newKey].type = payload.enumeration.dataType === 'numeric' ? 'number' : 'string';
+          properties[newKey].enum = payload.enumeration.options;
+          break;
+      }
+      
+      customPropertyData.properties = JSON.stringify(properties);
+      return await createCustomProperties(customPropertyData);
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property save failed',
+      });
+    }
+  }
   
   return (
     <div className="custom-card-wrapper" ref={sectionRef}>
@@ -200,7 +315,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       <CustomFieldDialog
         visible={showCustomFieldDialog}
         onHide={() => setShowCustomFieldDialog(false)}
-        onSave={(payload) => {
+        onSave={async (payload) => {
           
           const result = buildCustomProperty(payload);
           if (!Array.isArray(result) || result.length !== 2) return;
@@ -213,24 +328,15 @@ const RenderCard: React.FC<RenderCardProps> = ({
           let newKey = base;
           let i = 1;
           while (localSchema.properties[newKey]) newKey = `${base}_${i++}`;
-          const descKey = `${newKey}_description`;
-          const descValue = payload[`${payload.label}_description`] || '';
-
+          const response = await handleCustomPropertySave(payload, newKey);
           setLocalSchema((prev:any) => ({
             ...prev,
             properties: { 
-              ...prev.properties, [newKey]: propertyDef ,
-              [descKey]: {        
-                title   : `${payload.label} Description`,
-                type    : 'string',
-                format  : 'textarea',
-                maxLength: 5000
-              }
-
+              ...prev.properties, [newKey]: propertyDef
             }
           }));
           setLocalKeys(prev => [...prev, newKey]);
-          setFormData(prev => ({ ...prev, [newKey]: initialValue,[descKey] : descValue }));
+          setFormData(prev => ({ ...prev, [newKey]: initialValue }));
           setShowCustomFieldDialog(false);
         }}
 
