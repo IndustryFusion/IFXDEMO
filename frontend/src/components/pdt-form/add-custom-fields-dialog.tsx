@@ -516,7 +516,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         ['string',      renderStringConfig],
         ['text',        renderTextConfig],
         ['datetime',    renderDateTimeConfig],
-        ['boolean',     renderBooleanConfig],
+        // ['boolean',     renderBooleanConfig],
         ['attachments', renderAttachmentsConfig],
         ['enum',        renderEnumConfig],
       ].map(([key, renderFn]) => (
@@ -570,17 +570,18 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                 inputId="boolCheck"
                 checked={boolVal}
                 onChange={e => setBoolVal(e.checked!)}
+                className='bool-check'
               />
-              <InputText
-                className="w-full field-preview-input-Text"
-                placeholder="Property Content"
-                value={"Contains animal-derived substance"}
-                readOnly={true}
+              <InputTextarea
+                className="field-preview-input-TextArea"
+                placeholder="Is cooling unit present ?"
+                value={content}
                 onChange={e => setContent(e.target.value)}
               />
             </div>
           </div>
         )}
+
         
         {selectedType === 'attachments' && (
           <div className="field-preview-item">
@@ -638,7 +639,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
             <InputText
               className="w-full field-preview-input-Text"
               placeholder="Property Content"
-              value={"Property Content"}
+              value={"Brand Company Name"}
               onChange={e => setContent(e.target.value)}
               readOnly={true}
             />
@@ -649,18 +650,18 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
           <div className="field-preview-item">
             <label>Property Content</label>
             {textMode === 'rich' ? (
-              <img src='/pdt-form/inputfields&dropdowns.svg'></img>
-            // <Editor
-            //   className="text-editor-dialog"
-            //   value={descriptionContent.html}
-            //   onTextChange={e => setDescriptionContent({ html: e.htmlValue })}
-            //   readOnly={true}
-            // />
+              // <img src='/pdt-form/inputfields&dropdowns.svg'></img>
+            <Editor
+              className="text-editor-dialog"
+              value={"descriptionContent.html"}
+              onTextChange={e => setDescriptionContent({ html: e.htmlValue })}
+              readOnly={true}
+            />
           ) : (
             <InputText
               className="w-full field-preview-input-Text"
               placeholder="Property Content"
-              value={descriptionContent.html}
+              value={"Brand Company Address"}
               onChange={e => setDescriptionContent({ html: e.target.value })}
               readOnly={true}
             />
@@ -689,35 +690,38 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
             </div>
           </div>
         )}
-       <div className="field-preview-item">
-          {!selectedType ? (
-            <>
-              <label>Property Content</label>
-              <InputText
-                className="w-full field-preview-input-Text"
-                value="Property Content"
-                readOnly
-              />
-            </>
-          ) : (
-            <>
-              <div className="label-desc-wrapper mb-2 mt-1">
-                <img
-                  src="/button_icons/information-circle-grey.svg"
-                  alt="info"
-                  className="info-icon"
+        {selectedType !== 'boolean' && (
+          <div className="field-preview-item">
+            {!selectedType ? (
+              <>
+                <label>Property Content</label>
+                <InputText
+                  className="w-full field-preview-input-Text"
+                  value="Property Content"
+                  readOnly
                 />
-                <label>Property Label Description</label>
-              </div>
-              <InputTextarea
-                className="field-preview-input-TextArea"
-                placeholder="Enter your Property Label Description"
-                value={labelDescription}
-                onChange={e => setLabelDescription(e.target.value)}
-              />
-            </>
-          )}
-        </div>
+              </>
+            ) : (
+              <>
+                <div className="label-desc-wrapper mb-2 mt-1">
+                  <img
+                    src="/button_icons/information-circle-grey.svg"
+                    alt="info"
+                    className="info-icon"
+                  />
+                  <label>Property Label Description</label>
+                </div>
+                <InputTextarea
+                  className="field-preview-input-TextArea"
+                  placeholder="Enter your Property Label Description"
+                  value={labelDescription}
+                  onChange={e => setLabelDescription(e.target.value)}
+                />
+              </>
+            )}
+          </div>
+        )}
+
       </div>
     </Dialog>
   );
