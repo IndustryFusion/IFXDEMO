@@ -7,7 +7,7 @@ import type { SectionProps } from './types';
 import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
 import { OperationalSection } from './operational-section';
-import { RealTimeSection } from './realtime-section';
+import LiveDataSection from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
@@ -57,7 +57,7 @@ export const MainForm: React.FC<SectionProps> = ({
       case 2:
         return <OperationalSection {...restProps} toast={toast} />;
       case 3:
-        return <RealTimeSection {...restProps} toast={toast} />;
+        return <LiveDataSection {...restProps}  />;
       case 4:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates} />;
       case 5:

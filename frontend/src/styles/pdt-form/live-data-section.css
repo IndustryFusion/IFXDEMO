@@ -1,0 +1,6 @@
+.p-inputtext.borderless-input,
+.p-inputnumber-input.borderless-input {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent;
+}
