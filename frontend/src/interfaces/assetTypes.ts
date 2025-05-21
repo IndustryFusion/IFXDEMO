@@ -59,6 +59,7 @@ export interface Asset {
   }
   
   export interface Property {
+    boolean: Boolean;
     enumSelect?: unknown;
     quantity: any;
     items: any;

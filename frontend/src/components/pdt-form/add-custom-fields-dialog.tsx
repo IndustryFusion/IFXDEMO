@@ -181,7 +181,6 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
   
   const handleSave = () => {
     if (!selectedType || !label.trim()) return;
-    
     const baseLabel = label.trim();
     // if numeric + a choice, append suffix
     const finalLabel =
@@ -564,7 +563,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
 
         {selectedType === 'boolean' && (
           <div className="field-preview-item boolean-preview">
-            <label>Property Content</label>
+            <label>Property Label Description</label>
             <div className="boolean-container">
               <Checkbox
                 inputId="boolCheck"
@@ -575,8 +574,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
               <InputTextarea
                 className="field-preview-input-TextArea"
                 placeholder="Is cooling unit present ?"
-                value={content}
-                onChange={e => setContent(e.target.value)}
+                value={labelDescription}
+                onChange={e => setLabelDescription(e.target.value)}
               />
             </div>
           </div>

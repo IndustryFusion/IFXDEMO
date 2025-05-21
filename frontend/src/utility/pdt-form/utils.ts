@@ -52,7 +52,7 @@ export function buildCustomProperty(payload:any) {
     case 'boolean':
       return [{
         title: label,
-        type : 'string',
+        type : 'boolean',
         enum : ['True', 'False']
       }, payload.boolean?.value ? 'True' : 'False'];
 

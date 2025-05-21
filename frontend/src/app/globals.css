@@ -315,7 +315,7 @@ user-select: none;
 .global-input-checkbox .p-checkbox-box .p-icon.p-checkbox-icon{
   display: none;
 }
-.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box::before{
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box::before, .global-input-checkbox.p-checkbox-checked .p-checkbox-box::before{
   content: "";
   width: 12px;
   height: 12px;
@@ -335,7 +335,7 @@ user-select: none;
   }
 }
 
-.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box {
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box,.global-input-checkbox.p-checkbox-checked .p-checkbox-box {
   background-color: var(--fusion-blue) !important;
   border-color: var(--fusion-blue) !important;
 }
