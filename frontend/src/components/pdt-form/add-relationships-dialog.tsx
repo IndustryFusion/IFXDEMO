@@ -100,26 +100,37 @@ const AddRelationshipDialog: React.FC<Props> = ({
       onHide={onHide}
       footer={footer}
       breakpoints={{ "960px": "90vw" }}
-      style={{ width: "32rem" }}
+      style={{ width: "37rem" }}
       className="custom-relationship-dialog"
       modal
     >
       {/* PRODUCT TYPE -------------------------------------------------- */}
+
       <div className="field-group">
         <label>Product Type</label>
-        <div className="dropdown-with-icon">
-          <Dropdown
+        <div className="product-type-row">
+          <div className="dropdown-with-icon flex-1">
+            <Dropdown
+              value={productType}
+              options={productOptions}
+              onChange={e => handleProductChange(e.value)}
+              placeholder="Select Product Type"
+              filter
+              className="w-full"
+            />
+            <img
+              src="/render-form/form_panel_icon.svg"
+              alt=""
+              className="dropdown-trailing-icon"
+            />
+          </div>
+
+          <p className="or-separator">OR</p>
+          <InputText
             value={productType}
-            options={productOptions}
-            onChange={e => handleProductChange(e.value)}
-            placeholder="Select Product Type"
-            filter
-            className="w-full"
-          />
-          <img
-            src="/render-form/form_panel_icon.svg"
-            alt=""
-            className="dropdown-trailing-icon"
+            onChange={e => handleProductChange(e.target.value)}
+            placeholder="Enter here Product Type if not found "
+            className="w-full flex-1"
           />
         </div>
       </div>

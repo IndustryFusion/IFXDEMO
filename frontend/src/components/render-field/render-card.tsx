@@ -60,41 +60,6 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const [localSchema, setLocalSchema] = useState<any>(schema);  
 
 
-  // useEffect(() => {
-  //   const count = keys.reduce((acc, key) => {
-  //     const value = formData[key];
-  //     if (
-  //       value &&
-  //       !(typeof value === "string" && value === "NULL") &&
-  //       !(Array.isArray(value) && !value.length) &&
-  //       !(
-  //         typeof value === "object" &&
-  //         Object.values(value).some(
-  //           (item) => typeof item === "object" && item.default === true && item.value === ""
-  //         )
-  //       )
-  //     ) {
-  //       return acc + 1; // Only count valid values
-  //     }
-  //     return acc;
-  //   }, 0);
-
-  //   const newStatus = count > 0 && count === keys.length;
-  //   const newComponentStatus = newStatus ? "complete" : "inComplete";
-
-  //   setCategoryStatus((prev) => {
-  //     if (prev !== newStatus) return newStatus;
-  //     return prev;
-  //   });
-
-  //   setAllComponentStatus((prev) => {
-  //     if (prev[title] !== newComponentStatus) {
-  //       return { ...prev, [title]: newComponentStatus };
-  //     }
-  //     return prev;
-  //   });
-  // }, [keys, formData]);
-  
   // Clean form data by removing NULL and NaN values
   const cleanFormData = useMemo(() => {
     const cleaned: Record<string, any> = {};

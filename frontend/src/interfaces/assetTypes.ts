@@ -59,6 +59,7 @@ export interface Asset {
   }
   
   export interface Property {
+    enumSelect?: unknown;
     quantity: any;
     items: any;
     maxLength: number;
