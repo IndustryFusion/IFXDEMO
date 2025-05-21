@@ -213,6 +213,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         break;
       case 'boolean':
         payload.boolean = { value: boolVal };
+        payload.labelDescription = content;
         break;
       case 'attachments':
         payload.contentMediaType =
