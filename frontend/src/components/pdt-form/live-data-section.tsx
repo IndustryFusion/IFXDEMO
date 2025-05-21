@@ -1,4 +1,3 @@
-// src/components/pdt-form/live-data-section.tsx
 import React, { useMemo } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
@@ -62,25 +61,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const props = schema?.properties ?? {};
   const allKeys = Object.keys(props);
 
-  const topicsMap = useMemo(() => {
-    const map: Record<TopicKey, string[]> = {
-      'Eqaas': [], 'Production Sharing': [], 'Predictive Maintenance': []
-    };
-    allKeys.forEach(k => {
-      const p = props[k];
-      if (p?.segment !== 'realtime') return;
-      const topics: string[] = Array.isArray(p.functionTopic)
-        ? p.functionTopic
-        : (typeof p.functionTopic === 'string' ? [p.functionTopic] : []);
-
-      FUNCTION_TOPICS.forEach(t => {
-        if (topics.map(x => x.toLowerCase()).includes(t.key.toLowerCase()) || topics.length === 0) {
-          map[t.key].push(k);
-        }
-      });
-    });
-    return map;
-  }, [schema]);
+ 
 
   const unitOptions = useMemo(() => {
     const schemaUnits = allKeys
@@ -96,8 +77,37 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
   const updateField = (key: string, patch: Partial<any>) =>
     setFormData(prev => ({ ...prev, [key]: { ...prev[key], ...patch } }));
+  const dynamicTopics: string[] = useMemo(() => {
+    const topics = new Set<string>();
+    allKeys.forEach((k) => {
+      const ft = props[k]?.functionTopic;
+      if (Array.isArray(ft)) {
+        ft.forEach((t) => topics.add(t));
+      } else if (typeof ft === "string") {
+        topics.add(ft);
+      }
+    });
+    return Array.from(topics);
+  }, [schema]);
 
-  const renderTable = (topic: TopicKey, label: string) => {
+  // 2) Group your keys by topic exactly as before, but using your dynamicTopics:
+  const topicsMap = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    dynamicTopics.forEach((t) => (map[t] = []));
+    allKeys.forEach((k) => {
+      const seg = props[k]?.segment;
+      if (seg !== "realtime") return;
+      let fts: string[] = [];
+      if (Array.isArray(props[k].functionTopic)) fts = props[k].functionTopic;
+      else if (typeof props[k].functionTopic === "string") fts = [props[k].functionTopic];
+
+      fts.forEach((topic) => {
+        if (map[topic]) map[topic].push(k);
+      });
+    });
+    return map;
+  }, [schema, dynamicTopics]);
+  const renderTable = (topic: string) => {
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
 
@@ -105,50 +115,106 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
     return (
       <div className="live-data-table" key={topic}>
-        <h3 className="table-title">{label}</h3>
+        <h3 className="funtion-topic" id={`${topic}-binding`}>
+          Function Topic:
+          <div className="topic-name">{topic}</div>
+          <img
+            src="/button_icons/information-circle-grey.svg"
+            alt="info"
+            className="topic-outside-icon"
+          />
+        </h3>
+
+
+
         <DataTable value={valueList} className="p-datatable-sm">
-          <Column header="Data Name" body={(d) => (
-            <InputText value={props[d.key]?.title ?? d.key} readOnly className="w-full borderless-input" />
-          )} />
+          <Column
+            header="Data Name"
+            body={(d) => {
+
+            const isTemplate = !!props[d.key];
+            const title = props[d.key]?.title ?? d.key
+            return (
+              <div className="data-name-cell">
+                <img
+                  src={isTemplate
+                    ? "/button_icons/Group-blue.svg"
+                    : "/button_icons/Group-grey.svg"}
+                  alt="group-icon"
+                  className="cell-icon"
+                />
+                <InputText
+                  value={title}
+                  readOnly
+                  className="ifx-input-text"
+                />
+              </div>
+              );
+            }}
+          />
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
               onChange={e => updateField(d.key, { dataType: e.value })}
-              className="w-full" />
+              className="ifx-dropdown-with-icon" />
           )} />
           <Column header={bindingHeader} body={(d) => (
             <InputText placeholder={bindingHeader} value={d.row.bindingPoint ?? ''}
               onChange={e => updateField(d.key, { bindingPoint: e.target.value })}
-              className="w-full borderless-input" />
+              className="ifx-input-text" />
           )} />
           <Column header="Accuracy" body={(d) => (
             <InputNumber value={d.row.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
-              onValueChange={e => updateField(d.key, { accuracy: e.value ?? 0 })}
-              className="w-full borderless-input" />
+              onValueChange={e => updateField(d.key, { accuracy: e.value ?? 0 })}      
+              inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
             <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
-              filter showClear onChange={e => updateField(d.key, { unit: e.value })}
-              className="w-full" />
+              filter onChange={e => updateField(d.key, { unit: e.value })}
+              className="ifx-dropdown-with-icon" />
           )} />
+          <Column
+            headerStyle={{ width: "3em" }}
+            body={(d) => {
+              const isTemplate = !!props[d.key];
+              return (
+                <img
+                  src={isTemplate
+                    ? "/button_icons/math-blue.svg"
+                    : "/button_icons/math-grey.svg"}
+                  alt="math-icon"
+                  className="cell-icon-code"
+                />
+              );
+            }}
+          />
         </DataTable>
         <div className="text-center my-2">
           <Button icon="pi pi-plus" label="Add Custom Data Point"
-            className="p-button-outlined p-button-sm"
-            onClick={() => {
-              const id = `custom_dp_${Date.now()}`;
-              props[id] = { title: 'Custom Data Point', unit: '' };
-              updateField(id, { dataType: 'literal', accuracy: 0 });
-              topicsMap[topic].push(id);
-            }} />
+            className="global-button is-grey add-custom-live-data"
+            // onClick={() => {
+            //   const id = `custom_dp_${Date.now()}`;
+            //   props[id] = { title: 'Custom Data Point', unit: '' };
+            //   updateField(id, { dataType: 'literal', accuracy: 0 });
+            //   topicsMap[topic].push(id);
+            // }} 
+            
+            />
         </div>
       </div>
     );
   };
 
   return (
-    <section className="section-wrapper">
-      <h2 className="section-title">Live Data</h2>
-      {FUNCTION_TOPICS.map(t => renderTable(t.key, t.label))}
+    <section className="section-wrapper m-7">
+      <h2 className="global-header-with-icon">
+        Live Data
+        <img
+          src="/button_icons/alert-circle.svg"
+          alt="alert"
+          className="global-header-icon"
+        />
+      </h2>
+      {dynamicTopics.map((topic) => renderTable(topic))}
       <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
     </section>
   );

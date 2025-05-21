@@ -1,6 +1,56 @@
-.p-inputtext.borderless-input,
-.p-inputnumber-input.borderless-input {
-  border: none !important;
-  box-shadow: none !important;
-  background-color: transparent;
+.add-custom-live-data {
+  display: inline-flex; 
+  justify-content: center;
+  align-items: center;
+}
+
+.data-name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cell-icon {
+  width: 10px;
+  height: 10px;
+  aspect-ratio: 1 / 1;
+  margin-right: 15px;
+}
+.cell-icon-code {
+  width: 20x;
+  height: 20px;
+  aspect-ratio: 1 / 1;
+}
+
+.funtion-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  
+  color: var(--Common-Text-Grey-600, #475467);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.topic-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 4px;
+  background: var(--IF-X-Tint-Blue-100, #D8ECF4);
+  color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);
+
+  font-family: "League Spartan";
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.topic-icon {
+  width: 16px;
+  height: 16px;
+  aspect-ratio: 1 / 1;
 }
