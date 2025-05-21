@@ -51,17 +51,17 @@ export const MainForm: React.FC<SectionProps> = ({
   const renderSection = () => {
     switch (activeIndex) {
       case 0:
-        return <MachineModelSection {...restProps} toast={toast} />;
+        return <MachineModelSection {...restProps} toast={toast} templates={templates}/>;
       case 1:
-        return <ConnectivitySection {...restProps} toast={toast} />;
+        return <ConnectivitySection {...restProps} toast={toast} templates={templates}/>;
       case 2:
-        return <OperationalSection {...restProps} toast={toast} />;
+        return <OperationalSection {...restProps} toast={toast} templates={templates}/>;
       case 3:
-        return <LiveDataSection {...restProps}  />;
+        return <LiveDataSection {...restProps} toast={toast} templates={templates} />;
       case 4:
-        return <RelationshipsSection {...restProps} toast={toast} templates={templates} />;
+        return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 5:
-        return <ReviewSection {...restProps} toast={toast} />;
+        return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       default:
         return null;
     }

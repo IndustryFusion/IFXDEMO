@@ -100,4 +100,34 @@ export class MongodbTemplatesService {
       }
     }
   }
+
+  async getModelCreationCustomProperties(company_ifric_id: string, template_id: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/custom-properties/${company_ifric_id}/${template_id}/model-creation`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async createCustomProperties(data: Record<string, any>) {
+    try {
+      const response = await axios.post(`${templateSandboxUrl}/custom-properties`, data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
 }

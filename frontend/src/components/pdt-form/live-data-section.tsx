@@ -31,7 +31,6 @@ const FUNCTION_TOPICS = [
   { key: 'Production Sharing', label: 'Production Sharing' },
   { key: 'Predictive Maintenance', label: 'Predictive Maintenance' }
 ] as const;
-type TopicKey = (typeof FUNCTION_TOPICS)[number]['key'];
 
 const DATA_TYPE_OPTIONS = [
   { label: 'Literal', value: 'literal' },
@@ -90,7 +89,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     return Array.from(topics);
   }, [schema]);
 
-  // 2) Group your keys by topic exactly as before, but using your dynamicTopics:
+
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
     dynamicTopics.forEach((t) => (map[t] = []));

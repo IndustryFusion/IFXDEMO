@@ -43,6 +43,7 @@ export type MachineModelSectionProps = Pick<
   | 'toast'
   | 'assetCategory'
   | 'setAllComponentStatus'
+  | 'templates'
 >;
 export type RelationshipSectionProps = Pick<
   SectionProps,

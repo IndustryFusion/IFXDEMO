@@ -10,11 +10,13 @@ import type { RelationshipSectionProps } from './types';
 
 import { formatProductType } from '@/utility/pdt-form/utils';
 import '@/styles/pdt-form/relationships-section.css';
-
+import { createCustomProperties } from '@/utility/templates';
+import { getAccessGroup } from "@/utility/indexed-db";
 
 export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   schema,
-  templates
+  templates,
+  toast
 }) => {
 
   const [showDialog,        setShowDialog]        = useState(false);
@@ -23,7 +25,6 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   const [componentName,     setComponentName]     = useState('');
   const [relationshipType,  setRelationshipType]  = useState('');
   const [componentCode,     setComponentCode]     = useState('');
-
 
   const [rows, setRows] = useState(() => {
     const props = schema.properties ?? {};
@@ -42,11 +43,11 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
           componentName : title,               
           className     : prop.class ?? '-',
           relationType  : prop.relationship_type ?? '-',
-          component     : title                
+          component     : prop.description ?? '-',   
+          isCustom      : prop.isCustom ?? false              
         };
       });
   });
-
 
   const componentNameBody = (row: any) => (
     <div className="component-cell">{row.componentName}</div>
@@ -57,16 +58,14 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   );
 
   const TagSection = (row: any) => {
-    const isCustom = row.id.toString().startsWith('custom_');
-
     return (
       <div className="tag-wrapper-with-actions">
         <Tag
-          value={isCustom ? 'Custom' : 'Standard'}
-          className={isCustom ? 'tag-custom' : 'tag-standard'}
+          value={row.isCustom ? 'Custom' : 'Standard'}
+          className={row.isCustom ? 'tag-custom' : 'tag-standard'}
         />
 
-        {isCustom && (
+        {row.isCustom && (
           <div className="tag-actions">
             <button
               className="edit-icon-button"
@@ -90,29 +89,63 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   };
 
   /* ───────────── add-row handler from the dialog ────── */
-  const handleAddRelationship = () => {
-    if (!productType || !classType || !componentName || !relationshipType)
+  const handleAddRelationship = async () => {
+    try {
+      if (!productType || !classType || !componentName || !relationshipType)
       return;
 
-    setRows(prev => [
-      ...prev,
-      {
-        id           : `custom_${Date.now()}`,
-        productType,
-        componentName,
-        className     : classType,
-        relationType  : 'Custom',
-        component     : componentCode         
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      const selectedProductTypeTemplate = templates.find((data) => data.title === productType);
+      const key = `has${componentName.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}`;
+      const createData = {
+        company_ifric_id: companyData.company_ifric_id,
+        product_type: schema["$id"],
+        template_id: selectedTemplate.id,
+        apply_to_template: true,
+        properties: JSON.stringify({
+          [key]: {
+          relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.parsedData["$id"] : componentName,
+          class: classType,
+          relationship_type: relationshipType,
+          title: componentName,
+          description: componentCode,
+          segment: "component",
+          model: false,
+          isCustom: true,
+          owner_ref: "application"
+        }})
       }
-    ]);
+
+      await createCustomProperties(createData);
+
+      setRows(prev => [
+        ...prev,
+        {
+          id           : `custom_${Date.now()}`,
+          productType,
+          componentName,
+          className     : classType,
+          relationType  : relationshipType,
+          component     : componentCode,
+          isCustom      : true         
+        }
+      ]);
 
 
-    setProductType('');
-    setClassType('');
-    setComponentName('');
-    setRelationshipType('');
-    setComponentCode('');
-    setShowDialog(false);
+      setProductType('');
+      setClassType('');
+      setComponentName('');
+      setRelationshipType('');
+      setComponentCode('');
+      setShowDialog(false);
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Add Relation failed',
+      });
+    }
   };
 
   return (

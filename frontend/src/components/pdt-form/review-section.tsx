@@ -16,6 +16,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
+  templates
 }) => {
   const segregatedFieldKeys: string[] = []; 
   const props = schema.properties || {};
@@ -86,6 +87,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
+    templates
   } as const;
 
   return (
