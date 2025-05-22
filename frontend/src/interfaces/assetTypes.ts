@@ -60,6 +60,7 @@ export interface Asset {
   
   export interface Property {
     isCustom?: boolean;
+    boolean: Boolean;
     enumSelect?: unknown;
     quantity: any;
     items: any;

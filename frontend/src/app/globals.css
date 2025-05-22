@@ -15,6 +15,7 @@
   --white: #ffffff;
   --fusion-yellow: #FCA82B;
   --dividers: #E6E6E6;
+  --Grey-Box:#F3F3F5
 }
 
 .footer-container {
@@ -315,7 +316,7 @@ user-select: none;
 .global-input-checkbox .p-checkbox-box .p-icon.p-checkbox-icon{
   display: none;
 }
-.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box::before{
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box::before, .global-input-checkbox.p-checkbox-checked .p-checkbox-box::before{
   content: "";
   width: 12px;
   height: 12px;
@@ -335,7 +336,7 @@ user-select: none;
   }
 }
 
-.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box {
+.global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box,.global-input-checkbox.p-checkbox-checked .p-checkbox-box {
   background-color: var(--fusion-blue) !important;
   border-color: var(--fusion-blue) !important;
 }
@@ -360,3 +361,139 @@ user-select: none;
   font-weight: 600;
   line-height: 28px;
 }
+
+
+
+.ifx-dropdown-with-icon {
+  display: flex;
+  height: 36px;
+  padding: 6px 12px;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+
+  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border-radius: 8px;
+
+  background-image: url('/button_icons/arrow-down-01.svg');
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;        
+
+  padding-right: 36px;
+}
+.ifx-dropdown-with-icon.p-focus,
+.ifx-dropdown-with-icon:hover {
+  border-radius: 8px;
+  border: 2px solid var(--Common-Text-Grey-600, #475467);
+  background-image: url('/button_icons/arrow-up-01.svg');
+}
+
+
+.ifx-input-text{
+  display: flex;
+  height: 36px;
+  padding: 6px 24px 6px 12px;
+  align-items: center;
+  gap: 114px;
+  border-radius: 8px;
+  border: 1px solid var(--Grey-Box, #F3F3F5);
+  background: var(--White, #FFF);
+  width: auto;
+}
+.ifx-input-text[readonly] {
+  border: none !important;        
+  background: transparent !important;
+  box-shadow: none !important;    
+  padding-left: 0;               
+  cursor: default;                
+}
+.ifx-input-text:focus,.ifx-input-number:focus{
+  border-radius: 8px;
+  border: 2px solid var(--Common-Text-Grey-600, #475467);
+}
+.ifx-input-number{
+  display: flex;
+  height: 36px;
+  padding: 6px 12px;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 1px solid var(--Grey-Box, #F3F3F5);
+  background: var(--White, #FFF);
+  width: auto;
+}
+
+.global-header-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; 
+
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.global-header-icon {
+  width: 16px;
+  height: 16px;
+  aspect-ratio: 1 / 1;
+}
+
+/* ───────────── editable pill with built-in left icon ───────────── */
+.global-pill-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px 4px 20px;   
+  border-radius: 4px;
+  background: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+  top: -2px;  
+
+  outline: none;               
+  font: inherit;               
+
+  white-space: pre-wrap;       
+  cursor: text;
+  position: relative;          
+  color: var(--Common-Text-Grey-500, #667085);
+  font-family: "League Spartan";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+.global-pill-input::before {
+  content: "";
+  position: absolute;
+  left: 6px;               
+  top: 50%;
+  translate: 0 -50%;
+  width: 8px;
+  height: 8px;
+  background: url("/button_icons/Ellipse.svg") center / contain no-repeat;
+  pointer-events: none;        
+  color: var(--Common-Text-Grey-500, #667085);
+}
+.ifx-global-button{
+  display: flex;
+  height: 32px;
+  padding: 0px 18px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--Common-Text-Grey-900, #10182B);
+  color: var(--White, #FFF);
+  border: none;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+

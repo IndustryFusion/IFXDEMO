@@ -181,7 +181,6 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
   
   const handleSave = () => {
     if (!selectedType || !label.trim()) return;
-    
     const baseLabel = label.trim();
     // if numeric + a choice, append suffix
     const finalLabel =
@@ -213,7 +212,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         break;
       case 'boolean':
         payload.boolean = { value: boolVal };
-        payload.labelDescription = content;
+        payload.description = labelDescription.trim();
         break;
       case 'attachments':
         payload.contentMediaType =
@@ -467,7 +466,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
       </Button>
       <Button
-        className="global-button"
+        className="ifx-global-button"
         onClick={handleSave}
         disabled={!selectedType || !label.trim()}
       >
@@ -478,7 +477,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
 
   return (
     <Dialog
-      header={<div className="custom-dialog-header"><span className="dialog-title">Add Custom Field</span></div>}
+      header={< ><span className="dialog-title">Add Custom Field</span> <span className="global-pill-input">Custom</span></>}
       visible={visible}
       onHide={onHide}
       footer={footer}
@@ -486,6 +485,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
       style={{ width: '50rem' }}
       className="custom-field-dialog"
       modal
+      dismissableMask
+      closeOnEscape
     >
       {/* ───── property picker ───── */}
       <p className="dialog-subtitle">Select Field Property</p>
@@ -565,7 +566,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
 
         {selectedType === 'boolean' && (
           <div className="field-preview-item boolean-preview">
-            <label>Property Content</label>
+            <label>Property Label Description</label>
             <div className="boolean-container">
               <Checkbox
                 inputId="boolCheck"
@@ -576,8 +577,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
               <InputTextarea
                 className="field-preview-input-TextArea"
                 placeholder="Is cooling unit present ?"
-                value={content}
-                onChange={e => setContent(e.target.value)}
+                value={labelDescription}
+                onChange={e => setLabelDescription(e.target.value)}
               />
             </div>
           </div>
@@ -627,7 +628,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                 )}
               </div>
             ))}
-            <Button className="global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
+            <Button className="ifx-global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
               <img src="/button_icons/add-circle.svg" alt="Add" style={{ marginRight: '.5rem' }} />
               Add Field
             </Button>

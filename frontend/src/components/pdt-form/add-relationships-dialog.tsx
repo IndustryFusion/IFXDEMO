@@ -81,7 +81,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
       </Button>
 
       <Button
-        className="global-button"
+        className="ifx-global-button"
         onClick={onSave}
         disabled={
           !productType || !componentName || !classType || !relationshipType
@@ -95,7 +95,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
 
   return (
     <Dialog
-      header={<span className="dialog-title">Add Relationship</span>}
+      header={<><span className="dialog-title">Add Relationship</span> <span className="global-pill-input">Custom</span></>}
       visible={visible}
       onHide={onHide}
       footer={footer}
@@ -103,6 +103,8 @@ const AddRelationshipDialog: React.FC<Props> = ({
       style={{ width: "37rem" }}
       className="custom-relationship-dialog"
       modal
+      dismissableMask
+      closeOnEscape
     >
       {/* PRODUCT TYPE -------------------------------------------------- */}
 
@@ -116,21 +118,17 @@ const AddRelationshipDialog: React.FC<Props> = ({
               onChange={e => handleProductChange(e.value)}
               placeholder="Select Product Type"
               filter
-              className="w-full"
+              className="ifx-dropdown-with-icon w-full"
             />
-            <img
-              src="/render-form/form_panel_icon.svg"
-              alt=""
-              className="dropdown-trailing-icon"
-            />
+  
           </div>
 
           <p className="or-separator">OR</p>
           <InputText
             value={productType}
             onChange={e => handleProductChange(e.target.value)}
-            placeholder="Enter here Product Type if not found "
-            className="w-full flex-1"
+            placeholder="Enter here if Product Type not found"
+            className="w-full ifx-input-text"
           />
         </div>
       </div>
@@ -141,7 +139,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
         <InputText
           value={componentName}
           onChange={e => setComponentName(e.target.value)}
-          className="w-full"
+          className="w-full ifx-input-text"
         />
       </div>
 
@@ -154,12 +152,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
             options={classOptions as DropdownOption[]}
             onChange={e => setClassType(e.value)}
             placeholder="Select Class"
-            className="w-full"
-          />
-          <img
-            src="/render-form/form_panel_icon.svg"
-            alt=""
-            className="dropdown-trailing-icon"
+            className="ifx-dropdown-with-icon"
           />
         </div>
       </div>
@@ -173,12 +166,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
             options={relationshipOptions as DropdownOption[]}
             onChange={e => setRelationshipType(e.value)}
             placeholder="Select Relationship"
-            className="w-full"
-          />
-          <img
-            src="/render-form/form_panel_icon.svg"
-            alt=""
-            className="dropdown-trailing-icon"
+            className="ifx-dropdown-with-icon"
           />
         </div>
       </div>
@@ -189,7 +177,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
           value={componentCode}
           onChange={e => setComponentCode(e.target.value)}
           placeholder="Enter Component"
-          className="w-full"
+          className="w-full ifx-input-text"
         />
       </div>
 

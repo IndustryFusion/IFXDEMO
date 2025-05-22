@@ -1,0 +1,66 @@
+
+.acd-dialog .p-dialog-header {
+    border-bottom: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+}
+.acd-header { 
+    display:flex; 
+    align-items:center;
+    gap:8px; }
+
+.acd-header .title { 
+    font:600 20px/28px "League Spartan",sans-serif; 
+}
+
+.acd-header .pill  {
+  font:500 12px/1 "League Spartan",sans-serif;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#E4E7EC;
+  color:#667085;
+}
+
+.acd-grid{ 
+    display:flex; 
+    gap:20px; 
+    margin-bottom:20px; 
+}
+.acd-grid.single{
+    align-items:center; 
+}
+.acd-grid .col  { 
+    flex:1; display:flex; 
+    flex-direction:column; 
+    gap:6px; 
+}
+.cv-two-cols { width:100%; }
+
+
+.cv-two-cols .ifx-input-text { flex: 1 1 0; }
+
+
+.remove-btn-live-custom-data { align-self: center; }
+
+
+.add-btn-live-data-custom-data{
+    display: flex;
+    width: 30px;
+    height: 30px;
+    padding: 16px;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: 8px;
+    border: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+    background: var(--Common-Text-Grey-100, #F2F4F7);
+    width: 16px;
+    height: 16px;
+    outline: none;
+}
+.add-btn-live-data-custom-data:focus,
+.add-btn-live-data-custom-data:focus-visible,
+.add-btn-live-data-custom-data.p-focus {
+  outline: none;                  
+  box-shadow: none;               
+  border: 2px solid var(--Common-Text-Grey-600, #475467); 
+}

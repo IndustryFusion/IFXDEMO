@@ -7,7 +7,7 @@ import type { SectionProps } from './types';
 import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
 import { OperationalSection } from './operational-section';
-import { RealTimeSection } from './realtime-section';
+import LiveDataSection from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
@@ -57,7 +57,7 @@ export const MainForm: React.FC<SectionProps> = ({
       case 2:
         return <OperationalSection {...restProps} toast={toast} templates={templates}/>;
       case 3:
-        return <RealTimeSection {...restProps} toast={toast} templates={templates}/>;
+        return <LiveDataSection {...restProps} toast={toast} templates={templates} />;
       case 4:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 5:
@@ -151,7 +151,7 @@ export const MainForm: React.FC<SectionProps> = ({
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
 
-          <Button type="submit"className="global-button " onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
+          <Button type="submit"className="ifx-global-button" onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
         </div>
       </div>
     </div>

@@ -1,8 +1,12 @@
 import type { GetServerSideProps, NextPage } from 'next';
 import React from 'react';
-import CreateModelPDT from '@/components/pdt-form';
+const CreateModelPDT = dynamic(() => import('@/components/pdt-form'), {
+  ssr: false,
+});
+
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import '@/styles/pdt-form/index.css'
+import dynamic from 'next/dynamic';
 
 const ModelObjectCreatePage: NextPage = () => (
   <div className="model-page-scroll-container">

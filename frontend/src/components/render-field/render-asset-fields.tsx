@@ -37,6 +37,7 @@ const QuillEditor = dynamic(() => import('./quil-editor'), { ssr: false });
 import { InputTextarea } from 'primereact/inputtextarea';
 import { sanitizePlainText,sanitizeHtml } from "@/utility/form-util";
 import { useTranslation } from 'next-i18next';
+import { Checkbox } from 'primereact/checkbox';
 
 interface RenderFieldProps {
   fieldKey: string;
@@ -122,7 +123,33 @@ const RenderField: React.FC<RenderFieldProps> = ({
       setUploadedFiles(existingFiles);
     }
   }, [value, isProductImage, property?.contentMediaType, isMultiPdfUpload]);  
-
+  const RenderNonEnumBooleanField = () => {
+    const normalizeEclassKey = (key: string) => {
+      if (key.startsWith('eclass#')) {
+        return `eclass:${key.split('eclass#')[1]}`;
+      }
+      if (key.startsWith('eclass:')) {
+        return key;
+      }
+      return key;
+    };
+    const checkedValue =value !== undefined ? value : property.boolean?.value ?? false;
+    const normalizedKey = normalizeEclassKey(fieldKey);
+    const desc = formData[`${fieldKey}_description`] ?? property.description ?? '';
+    return (
+      <div className='flex align-items-center gap-2'>
+        <Checkbox className='global-input-checkbox'  checked={checkedValue} inputId={property?.title} onChange={(e) => handleChange(normalizedKey, e.checked, setFormData, formData, schema)} />
+        {desc && (
+        <label
+          htmlFor={fieldKey}
+          style={{ fontSize: 16, color: 'var(--black)' }}
+        >
+          {desc}
+        </label>
+      )}
+      </div>
+    )
+  }
   const normalizeEclassKey = (key: string) => {
     if (key.startsWith('eclass#') || key.startsWith('eclass:')) {
       return `eclass:${key.split(/eclass[:#]/)[1]}`;
@@ -191,7 +218,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
         valueTemplate={(option) => (
           <span>{(option?.label || (property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")) ? "--" : t("asset:selectOption")))}</span>
         )}
-        className="boolean-dropdown"
+        className="boolean-dropdown ifx-dropdown-with-icon"
 
         placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : t("asset:selectOption")}
 
@@ -1348,9 +1375,11 @@ useEffect(() => {
             renderNumberOrYear()
           ) : property?.type === "date" ? (
            renderDateField()
+          ): property?.type === "boolean" ? (
+            RenderNonEnumBooleanField()
           ) : property?.enum ||  (property?.type === 'array' && Array.isArray(property.items?.enum)) || isMultiPdfUpload ? (
             renderEnumField()
-          ) : property?.type === "label" ? (
+          ): property?.type === "label" ? (
             <label className="custom-field-label-above">
             {property?.title}
           </label>
