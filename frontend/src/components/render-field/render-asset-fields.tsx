@@ -218,7 +218,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
         valueTemplate={(option) => (
           <span>{(option?.label || (property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")) ? "--" : t("asset:selectOption")))}</span>
         )}
-        className="boolean-dropdown"
+        className="boolean-dropdown ifx-dropdown-with-icon"
 
         placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : t("asset:selectOption")}
 

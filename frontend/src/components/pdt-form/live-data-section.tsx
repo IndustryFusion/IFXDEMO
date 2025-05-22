@@ -285,7 +285,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               onChange={(e) =>
                 updateField(topic, d.key, { conversionUnit: e.value })
               }
-              className="ifx-dropdown-with-icon" />
+              className="ifx-dropdown-with-icon" filter/>
           )} />
          <Column
             headerStyle={{ width: '3em' }}
