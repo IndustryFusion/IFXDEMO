@@ -123,7 +123,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
       setUploadedFiles(existingFiles);
     }
   }, [value, isProductImage, property?.contentMediaType, isMultiPdfUpload]);  
-  
   const RenderNonEnumBooleanField = () => {
     const normalizeEclassKey = (key: string) => {
       if (key.startsWith('eclass#')) {

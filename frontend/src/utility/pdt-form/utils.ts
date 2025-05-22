@@ -50,10 +50,13 @@ export function buildCustomProperty(payload:any) {
       }, ''];
 
     case 'boolean':
+      const description = payload[`${label}_description`] ?? '';
       return [{
         title: label,
         type : 'boolean',
-        enum : ['True', 'False']
+        enum : ['True', 'False'],
+        description                       
+       
       }, payload.boolean?.value ? 'True' : 'False'];
 
     case 'attachments': {

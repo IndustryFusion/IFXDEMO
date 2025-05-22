@@ -71,9 +71,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
   
 
-  const onOpenEditor = (key: string) => {
-    setEditKey(key);
-    const current = formData[key]?.expressionHtml ?? '';
+  const onOpenEditor = (topic: string, key: string) => {
+    setEditKey(`${topic}::${key}`);                
+    const current = formData[topic]?.[key]?.expressionHtml ?? '';
     setEditHtml(current);
     setEditorOpen(true);
   };
@@ -108,18 +108,57 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     }
   };
 
+  function buildLiveDataPayload(
+    props: Record<string, any>,
+    formData: Record<string, any>
+  ) {
+ 
+    const payload: Record<string, any[]> = {};
+    FUNCTION_TOPICS.forEach(t => (payload[t.key] = []));
+
+    Object.keys(props).forEach(key => {
+      const row = formData[key];
+      if (!row) return;                        
+
+
+      let ft = props[key]?.functionTopic;
+      const topics: string[] = Array.isArray(ft)
+        ? ft
+        : typeof ft === 'string'
+          ? [ft]
+          : [];
+
+      topics.forEach(tp => {
+        if (payload[tp]) {
+          payload[tp].push({
+            propertyKey: key,
+            dataType: row.dataType,
+            bindingPoint: row.bindingPoint,
+            accuracy: row.accuracy,
+            unit: row.unit,
+            expressionHtml: row.expressionHtml ?? ''
+          });
+        }
+      });
+    });
+
+    return payload;
+  }
+
   const onSave = () => {
     if (editKey) {
-      setFormData(prev => ({
-        ...prev,
-        [editKey]: {
-          ...prev[editKey],
-          expressionHtml: editHtml
-        }
-      }));
+      const [t, k] = editKey.split('::');
+      updateField(t, k, { expressionHtml: editHtml });
+    
     }
+
+    const payload = buildLiveDataPayload(props, formData);
+
+    console.log('Live-data payload ready to POST:', payload);
+
     setEditorOpen(false);
   };
+
   const unitOptions = useMemo(() => {
     const schemaUnits = allKeys
       .map(k => props[k]?.unit)
@@ -132,8 +171,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const protocolChoice = formData['asset_communication_protocol'] as string | undefined;
   const { header: bindingHeader, tip: bindingTip } = bindingMeta(protocolChoice);
 
-  const updateField = (key: string, patch: Partial<any>) =>
-    setFormData(prev => ({ ...prev, [key]: { ...prev[key], ...patch } }));
+  const updateField = (topic: string, key: string, patch: Partial<any>) =>
+    setFormData(prev => ({
+      ...prev,
+      [topic]: {
+        ...prev[topic],              
+        [key]: {                    
+          ...(prev[topic]?.[key] || {}),
+          ...patch
+        }
+      }
+    }));
+  
   const dynamicTopics: string[] = useMemo(() => {
     const topics = new Set<string>();
     allKeys.forEach((k) => {
@@ -168,7 +217,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
 
-    const valueList = rows.map(k => ({ key: k, row: formData[k] ?? {} }));
+    const valueList = rows.map(k => ({
+      key: k,
+      row: formData[topic]?.[k] ?? {}
+    }));
 
     return (
       <div className="live-data-table" key={topic}>
@@ -211,22 +263,28 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           />
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
-              onChange={e => updateField(d.key, { dataType: e.value })}
+              onChange={e => updateField(topic, d.key, { dataType: e.value })}
               className="ifx-dropdown-with-icon" />
           )} />
           <Column header={bindingHeader} body={(d) => (
             <InputText placeholder={bindingHeader} value={d.row.bindingPoint ?? ''}
-              onChange={e => updateField(d.key, { bindingPoint: e.target.value })}
+              onChange={(e) =>
+                updateField(topic, d.key, { bindingPoint: e.target.value })
+              }
               className="ifx-input-text" />
           )} />
           <Column header="Accuracy" body={(d) => (
             <InputNumber value={d.row.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
-              onValueChange={e => updateField(d.key, { accuracy: e.value ?? 0 })}      
+              onValueChange={(e) =>
+              updateField(topic, d.key, { accuracy: e.value ?? 0 })
+              }
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
             <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
-              filter onChange={e => updateField(d.key, { unit: e.value })}
+              onChange={(e) =>
+                updateField(topic, d.key, { unit: e.value })
+              }
               className="ifx-dropdown-with-icon" />
           )} />
          <Column
@@ -243,7 +301,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                   alt="math-icon"
                   className="cell-icon-code"
                   style={{ cursor: 'pointer' }}
-                  onClick={() => onOpenEditor(d.key)}
+                  onClick={() => onOpenEditor(topic, d.key)}
                 />
               );
             }}
@@ -272,7 +330,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
       </Button>
       <Button
-        className="global-button"
+        className="ifx-global-button"
         onClick={onSave} 
       >
         <span>Save</span>

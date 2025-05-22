@@ -427,3 +427,56 @@ user-select: none;
   height: 16px;
   aspect-ratio: 1 / 1;
 }
+
+/* ───────────── editable pill with built-in left icon ───────────── */
+.global-pill-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 22px;   
+  border-radius: 4px;
+  background: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+
+
+  outline: none;               
+  font: inherit;               
+
+  white-space: pre-wrap;       
+  cursor: text;
+  position: relative;          
+  color: var(--Common-Text-Grey-500, #667085);
+  font-family: "League Spartan";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.ifx-global-button{
+  display: flex;
+  height: 30px;
+  padding: 0px 18px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--Common-Text-Grey-900, #10182B);
+  color: var(--White, #FFF);
+  border: none;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.global-pill-input::before {
+  content: "";
+  position: absolute;
+  left: 6px;               
+  top: 50%;
+  translate: 0 -50%;
+  width: 8px;
+  height: 8px;
+  background: url("/button_icons/Group-grey.svg") center / contain no-repeat;
+  pointer-events: none;        
+}

@@ -212,7 +212,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         break;
       case 'boolean':
         payload.boolean = { value: boolVal };
-        payload.labelDescription = content;
+        payload.description = labelDescription.trim();
         break;
       case 'attachments':
         payload.contentMediaType =
@@ -466,7 +466,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
       </Button>
       <Button
-        className="global-button"
+        className="ifx-global-button"
         onClick={handleSave}
         disabled={!selectedType || !label.trim()}
       >
@@ -628,7 +628,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                 )}
               </div>
             ))}
-            <Button className="global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
+            <Button className="ifx-global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
               <img src="/button_icons/add-circle.svg" alt="Add" style={{ marginRight: '.5rem' }} />
               Add Field
             </Button>
