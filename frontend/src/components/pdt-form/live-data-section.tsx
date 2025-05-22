@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
@@ -7,6 +7,10 @@ import { Button } from 'primereact/button';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as SafeUnits from 'safe-units';
+import Quill from 'quill'; 
+import 'quill/dist/quill.snow.css';              
+import { Dialog } from 'primereact/dialog';
+
 import "@/styles/pdt-form/live-data-section.css";
 
 const SAFE_UNIT_SYMBOLS: string[] = (() => {
@@ -59,9 +63,63 @@ interface LiveDataSectionProps {
 const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData }) => {
   const props = schema?.properties ?? {};
   const allKeys = Object.keys(props);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editKey, setEditKey]     = useState<string | null>(null);
+  const [editHtml, setEditHtml]   = useState<string>('');
+  const quillContainerRef = useRef<HTMLDivElement | null>(null);
+  const quillInstanceRef  = useRef<Quill | null>(null);
 
- 
+  
 
+  const onOpenEditor = (key: string) => {
+    setEditKey(key);
+    const current = formData[key]?.expressionHtml ?? '';
+    setEditHtml(current);
+    setEditorOpen(true);
+  };
+  const handleDialogShow = () => {
+    if (quillContainerRef.current && !quillInstanceRef.current) {
+      const quill = new Quill(quillContainerRef.current, {
+        theme: 'snow',
+        modules: { toolbar: false }
+      });
+      quillInstanceRef.current = quill;
+      quill.on('text-change', () =>
+        setEditHtml(quill.root.innerHTML)
+      );
+      quill.keyboard.addBinding(
+        { key: 13, format: ['code-block'] },  
+        (range) => {
+          quill.insertText(range.index, '\n', Quill.sources.USER);
+          quill.setSelection(range.index + 1, Quill.sources.SILENT);
+        }
+      );
+    }
+    quillInstanceRef.current!.root.innerHTML = editHtml || '';
+    quillInstanceRef.current!.format('code-block', true);
+    quillInstanceRef.current!.focus();
+  };
+  
+  const handleDialogHide = () => {
+    setEditorOpen(false);
+    if (quillInstanceRef.current) {
+      quillInstanceRef.current.off('text-change');
+      quillInstanceRef.current = null;
+    }
+  };
+
+  const onSave = () => {
+    if (editKey) {
+      setFormData(prev => ({
+        ...prev,
+        [editKey]: {
+          ...prev[editKey],
+          expressionHtml: editHtml
+        }
+      }));
+    }
+    setEditorOpen(false);
+  };
   const unitOptions = useMemo(() => {
     const schemaUnits = allKeys
       .map(k => props[k]?.unit)
@@ -171,21 +229,26 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               filter onChange={e => updateField(d.key, { unit: e.value })}
               className="ifx-dropdown-with-icon" />
           )} />
-          <Column
-            headerStyle={{ width: "3em" }}
+         <Column
+            headerStyle={{ width: '3em' }}
             body={(d) => {
               const isTemplate = !!props[d.key];
               return (
                 <img
-                  src={isTemplate
-                    ? "/button_icons/math-blue.svg"
-                    : "/button_icons/math-grey.svg"}
+                  src={
+                    isTemplate
+                      ? '/button_icons/math-blue.svg'
+                      : '/button_icons/math-grey.svg'
+                  }
                   alt="math-icon"
                   className="cell-icon-code"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => onOpenEditor(d.key)}
                 />
               );
             }}
           />
+
         </DataTable>
         <div className="text-center my-2">
           <Button icon="pi pi-plus" label="Add Custom Data Point"
@@ -202,20 +265,53 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       </div>
     );
   };
-
+  const footer = (
+    <div className="sub-schema-all-footer -mt-2">
+      <Button className="global-button is-grey" onClick={handleDialogHide} >
+        <span>Discard</span>
+        <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
+      </Button>
+      <Button
+        className="global-button"
+        onClick={onSave} 
+      >
+        <span>Save</span>
+      </Button>
+    </div>
+  );
   return (
-    <section className="section-wrapper m-7">
-      <h2 className="global-header-with-icon">
-        Live Data
-        <img
-          src="/button_icons/alert-circle.svg"
-          alt="alert"
-          className="global-header-icon"
+    <>
+      <section className="section-wrapper m-7">
+        <h2 className="global-header-with-icon">
+          Live Data
+          <img
+            src="/button_icons/alert-circle.svg"
+            alt="alert"
+            className="global-header-icon"
+          />
+        </h2>
+        {dynamicTopics.map((topic) => renderTable(topic))}
+        <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
+      </section>
+      <Dialog
+        header="Edit Expression"
+        visible={editorOpen}
+        footer={footer}
+        modal
+        dismissableMask
+        closeOnEscape
+        style={{ width: '50vw' }}
+        onShow={handleDialogShow}  
+        onHide={handleDialogHide}
+      >
+        <div
+          ref={quillContainerRef}
+          style={{ height: '150px' }}
         />
-      </h2>
-      {dynamicTopics.map((topic) => renderTable(topic))}
-      <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
-    </section>
+      </Dialog>
+
+    </>
+   
   );
 };
 

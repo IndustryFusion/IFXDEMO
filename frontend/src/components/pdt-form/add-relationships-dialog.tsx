@@ -103,6 +103,8 @@ const AddRelationshipDialog: React.FC<Props> = ({
       style={{ width: "37rem" }}
       className="custom-relationship-dialog"
       modal
+      dismissableMask
+      closeOnEscape
     >
       {/* PRODUCT TYPE -------------------------------------------------- */}
 

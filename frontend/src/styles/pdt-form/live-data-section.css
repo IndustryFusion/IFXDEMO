@@ -9,6 +9,21 @@
   align-items: center;
   gap: 4px;
 }
+.ql-container{
+  border-radius: 8px;
+  border: 1px solid var(--Grey-Box, #F3F3F5);
+  background: var(--White, #FFF);
+}
+.ql-snow .ql-editor pre.ql-syntax {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.ql-snow .ql-editor {
+  white-space: pre-wrap;   
+  background: #F5F5F5;     
+  min-height: 100%;       
+}
 
 .cell-icon {
   width: 10px;
@@ -17,7 +32,7 @@
   margin-right: 15px;
 }
 .cell-icon-code {
-  width: 20x;
+  width: 20px;
   height: 20px;
   aspect-ratio: 1 / 1;
 }

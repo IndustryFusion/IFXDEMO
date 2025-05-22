@@ -485,6 +485,8 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
       style={{ width: '50rem' }}
       className="custom-field-dialog"
       modal
+      dismissableMask
+      closeOnEscape
     >
       {/* ───── property picker ───── */}
       <p className="dialog-subtitle">Select Field Property</p>
