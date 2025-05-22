@@ -1,8 +1,6 @@
-
 import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
-////sample copy pasted data from machine-model
 export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   schema,
   formData,
@@ -16,58 +14,36 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
-  templates
+  templates,
 }) => {
-  const segregatedFieldKeys: string[] = []; 
-  const props = schema.properties || {};
+
+  const segregated: string[] = [];
+
+  const props   = schema.properties ?? {};
   const allKeys = Object.keys(props);
 
 
-  const iffKeys = useMemo(
+  const summaryKeys = useMemo(
     () =>
       allKeys.filter(
-        key =>
-          props[key]?.segment === 'identification' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !key.includes('asset_serial_number') &&
-          !segregatedFieldKeys.includes(key),
+        (k) =>
+          props[k]?.segment === 'identification' &&
+          props[k]?.model === true &&
+          !props[k]?.readOnly &&
+          !k.includes('asset_serial_number') &&
+          !segregated.includes(k),
       ),
     [allKeys, props],
   );
 
-  const modelDescriptionFields = useMemo(
+  const modelKeys = useMemo(
     () =>
       allKeys.filter(
-        key =>
-          props[key]?.segment === 'model' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !segregatedFieldKeys.includes(key),
-      ),
-    [allKeys, props],
-  );
-
-  const resourceFields = useMemo(
-    () =>
-      allKeys.filter(
-        key =>
-          props[key]?.segment === 'resource' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !segregatedFieldKeys.includes(key),
-      ),
-    [allKeys, props],
-  );
-
-  const instructionFields = useMemo(
-    () =>
-      allKeys.filter(
-        key =>
-          props[key]?.segment === 'instruction' &&
-          props[key]?.model === true &&
-          !props[key]?.readOnly &&
-          !segregatedFieldKeys.includes(key),
+        (k) =>
+          props[k]?.segment === 'model' &&
+          props[k]?.model === true &&
+          !props[k]?.readOnly &&
+          !segregated.includes(k),
       ),
     [allKeys, props],
   );
@@ -87,30 +63,59 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
-    templates
+    templates,
   } as const;
+
 
   return (
     <div className="section-wrapper">
-      <h2 className="section-title">Review</h2>
 
-      {/* Identification */}
-      <RenderCard title="Machine Model"      keys={iffKeys}              {...shared} />
+      <h2 className="summary-header">
+        Summary
+        <img
+          src="/button_icons/checkmark-circle-02.svg"
+          alt="verified"
+          className="summary-header-icon ml-2"
+        />
+      </h2>
 
-      {/* Model description */}
-      {modelDescriptionFields.length > 0 && (
-        <RenderCard title="Model Description" keys={modelDescriptionFields} {...shared} />
-      )}
 
-      {/* Resource */}
-      {resourceFields.length > 0 && (
-        <RenderCard title="Resource"          keys={resourceFields}       {...shared} />
-      )}
+      <RenderCard title="" keys={summaryKeys} {...shared} />
 
-      {/* Instructions */}
-      {instructionFields.length > 0 && (
-        <RenderCard title="Instructions"      keys={instructionFields}    {...shared} />
-      )}
+      <div className="save-custom-row">
+        <span className="pill small">Custom</span>
+        <span className="save-label">
+          Save custom fields for future Process Data Twins?
+        </span>
+
+        <div className="radio-pair">
+          <label>
+            <input
+              type="radio"
+              name="saveCustom"
+              value="yes"
+              checked={formData.saveCustom === 'yes'}
+              onChange={() =>
+                setFormData((prev) => ({ ...prev, saveCustom: 'yes' }))
+              }
+            />
+            <span>Yes</span>
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="saveCustom"
+              value="no"
+              checked={formData.saveCustom === 'no'}
+              onChange={() =>
+                setFormData((prev) => ({ ...prev, saveCustom: 'no' }))
+              }
+            />
+            <span>No</span>
+          </label>
+        </div>
+      </div>
     </div>
   );
 };

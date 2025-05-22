@@ -401,6 +401,13 @@ user-select: none;
   background: var(--White, #FFF);
   width: auto;
 }
+.ifx-input-text[readonly] {
+  border: none !important;        
+  background: transparent !important;
+  box-shadow: none !important;    
+  padding-left: 0;               
+  cursor: default;                
+}
 .ifx-input-text:focus,.ifx-input-number:focus{
   border-radius: 8px;
   border: 2px solid var(--Common-Text-Grey-600, #475467);

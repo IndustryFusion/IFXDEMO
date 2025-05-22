@@ -12,6 +12,7 @@ import 'quill/dist/quill.snow.css';
 import { Dialog } from 'primereact/dialog';
 
 import "@/styles/pdt-form/live-data-section.css";
+import AddCustomDataPointDialog from './live-data-add-data-point';
 
 const SAFE_UNIT_SYMBOLS: string[] = (() => {
   const symbols = new Set<string>();
@@ -68,8 +69,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const [editHtml, setEditHtml]   = useState<string>('');
   const quillContainerRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef  = useRef<Quill | null>(null);
-
-  
+  const [addDlgVisible, setAddDlgVisible] = useState(false);
+  const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
@@ -197,6 +198,38 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   }, [schema]);
 
 
+  const handleAddCustom = (payload: {
+    dataName:  string;
+    dataType:  string | null;
+    commVars:  string[];
+    accuracy:  string | null;
+    unit:      string | null;
+  }) => {
+    if (!dlgTopic) return;                             
+
+  
+    // const id = `custom_dp_${Date.now()}`;
+
+    // /* 2. extend *schema.properties* in-place so the table picks it up */
+    // schema.properties[id] = {
+    //   title        : payload.dataName || 'Custom Data Point',
+    //   segment      : 'realtime',
+    //   functionTopic: dlgTopic,
+    //   unit         : payload.unit ?? '',
+    // };
+
+    // /* 3. put an *initial* row object into formData so the table shows values */
+    // updateField(dlgTopic, id, {
+    //   dataType    : payload.dataType ?? 'literal',
+    //   bindingPoint: payload.commVars[0] ?? '',
+    //   accuracy    : Number(payload.accuracy ?? 0),
+    //   customUnit  : payload.unit ?? ''
+    // });
+
+    // /* 4. close dialog */
+    setAddDlgVisible(false);
+  };
+
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
     dynamicTopics.forEach((t) => (map[t] = []));
@@ -266,13 +299,42 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               onChange={e => updateField(topic, d.key, { dataType: e.value })}
               className="ifx-dropdown-with-icon" />
           )} />
-          <Column header={bindingHeader} body={(d) => (
-            <InputText placeholder={bindingHeader} value={d.row.bindingPoint ?? ''}
-              onChange={(e) =>
-                updateField(topic, d.key, { bindingPoint: e.target.value })
+          <Column
+            header={bindingHeader}
+            body={(d) => {
+              const bpTemplate = props[d.key]?.bindingPoint;
+              if (Array.isArray(bpTemplate) && bpTemplate.length > 0) {
+                const bpOptions = bpTemplate.map((o: any) => ({
+                  label: o.state ?? o.path ?? '',
+                  value: o.state ?? o.path ?? ''
+                }));
+
+                return (
+                  <Dropdown
+                    value={d.row.bindingPoint ?? ''}            
+                    options={bpOptions}                           
+                    placeholder={bindingHeader}
+                    className="ifx-dropdown-with-icon"
+                    onChange={(e) =>
+                      updateField(topic, d.key, { bindingPoint: e.value })
+                    }
+                    filter
+                  />
+                );
               }
-              className="ifx-input-text" />
-          )} />
+              return (
+                <InputText
+                  placeholder={bindingHeader}
+                  value={d.row.bindingPoint ?? ''}
+                  className="ifx-input-text w-full"
+                  onChange={(e) =>
+                    updateField(topic, d.key, { bindingPoint: e.target.value })
+                  }
+                />
+              );
+            }}
+          />
+
           <Column header="Accuracy" body={(d) => (
             <InputNumber value={d.row.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
               onValueChange={(e) =>
@@ -311,12 +373,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         <div className="text-center my-2">
           <Button icon="pi pi-plus" label="Add Custom Data Point"
             className="global-button is-grey add-custom-live-data"
-            // onClick={() => {
-            //   const id = `custom_dp_${Date.now()}`;
-            //   props[id] = { title: 'Custom Data Point', unit: '' };
-            //   updateField(id, { dataType: 'literal', accuracy: 0 });
-            //   topicsMap[topic].push(id);
-            // }} 
+            onClick={() => {
+              setDlgTopic(topic);         
+              setAddDlgVisible(true);      
+            }}
             
             />
         </div>
@@ -337,6 +397,16 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       </Button>
     </div>
   );
+  const dpcHeader = (
+    <div className="dpc-header">
+      <span>Data Point Configuration</span>
+      <img
+        src="/button_icons/checkmark-circle-02.svg"
+        alt="Verified"
+        className="checkmark-icon-connectivity"
+      />
+    </div>
+  );
   return (
     <>
       <section className="section-wrapper m-7">
@@ -352,7 +422,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
       </section>
       <Dialog
-        header="Edit Expression"
+        header={dpcHeader}      
         visible={editorOpen}
         footer={footer}
         modal
@@ -367,6 +437,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           style={{ height: '150px' }}
         />
       </Dialog>
+      <AddCustomDataPointDialog
+        visible={addDlgVisible}
+        onHide={() => setAddDlgVisible(false)}
+        onSave={handleAddCustom}
+        unitOptions={unitOptions}  
+        data_type_options={DATA_TYPE_OPTIONS}
+      />
 
     </>
    
