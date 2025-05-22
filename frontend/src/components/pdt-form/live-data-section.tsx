@@ -135,7 +135,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             dataType: row.dataType,
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
-            unit: row.unit,
+            conversionUnit: row.customUnit,
             expressionHtml: row.expressionHtml ?? ''
           });
         }
@@ -283,7 +283,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           <Column header="Unit" body={(d) => (
             <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
               onChange={(e) =>
-                updateField(topic, d.key, { unit: e.value })
+                updateField(topic, d.key, { conversionUnit: e.value })
               }
               className="ifx-dropdown-with-icon" />
           )} />

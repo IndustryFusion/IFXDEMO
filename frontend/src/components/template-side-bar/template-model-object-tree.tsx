@@ -177,13 +177,15 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     <div className="template-sidebar-model-object ">
       <div className="product_models_search_input">
         <div className="search-box">
-        <InputText
-          placeholder={t("overview:search_template")}
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full template-search"
-        />
-        <i className="pi pi-search search-icon" />
+        <span className="p-input-icon-left w-full">
+          <InputText
+            placeholder={t("overview:search_template")}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full template-search"
+          />
+          <i className="pi pi-search search-icon" />
+        </span>
         </div>
       </div>
       {isLoading ? (

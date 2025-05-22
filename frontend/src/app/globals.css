@@ -433,10 +433,10 @@ user-select: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 6px 5px 22px;   
+  padding: 4px 5px 4px 20px;   
   border-radius: 4px;
   background: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
-
+  top: -2px;  
 
   outline: none;               
   font: inherit;               
@@ -451,10 +451,21 @@ user-select: none;
   font-weight: 500;
   line-height: normal;
 }
-
+.global-pill-input::before {
+  content: "";
+  position: absolute;
+  left: 6px;               
+  top: 50%;
+  translate: 0 -50%;
+  width: 8px;
+  height: 8px;
+  background: url("/button_icons/Ellipse.svg") center / contain no-repeat;
+  pointer-events: none;        
+  color: var(--Common-Text-Grey-500, #667085);
+}
 .ifx-global-button{
   display: flex;
-  height: 30px;
+  height: 32px;
   padding: 0px 18px;
   align-items: center;
   gap: 6px;
@@ -469,14 +480,4 @@ user-select: none;
   line-height: normal;
 }
 
-.global-pill-input::before {
-  content: "";
-  position: absolute;
-  left: 6px;               
-  top: 50%;
-  translate: 0 -50%;
-  width: 8px;
-  height: 8px;
-  background: url("/button_icons/Group-grey.svg") center / contain no-repeat;
-  pointer-events: none;        
-}
+

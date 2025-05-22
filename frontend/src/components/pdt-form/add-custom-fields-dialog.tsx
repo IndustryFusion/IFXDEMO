@@ -477,7 +477,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
 
   return (
     <Dialog
-      header={<div className="custom-dialog-header"><span className="dialog-title">Add Custom Field</span></div>}
+      header={< ><span className="dialog-title">Add Custom Field</span> <span className="global-pill-input">Custom</span></>}
       visible={visible}
       onHide={onHide}
       footer={footer}

@@ -95,7 +95,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
 
   return (
     <Dialog
-      header={<span className="dialog-title">Add Relationship</span>}
+      header={<><span className="dialog-title">Add Relationship</span> <span className="global-pill-input">Custom</span></>}
       visible={visible}
       onHide={onHide}
       footer={footer}
