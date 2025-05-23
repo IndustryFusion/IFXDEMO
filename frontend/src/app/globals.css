@@ -382,6 +382,18 @@ user-select: none;
 
   padding-right: 36px;
 }
+.ifx-dropdown-with-icon::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: url('/button_icons/arrow-down-01.svg') no-repeat center/contain;
+  z-index: 2;                  
+  pointer-events: none;        
+}
 .ifx-dropdown-with-icon.p-focus,
 .ifx-dropdown-with-icon:hover {
   border-radius: 8px;

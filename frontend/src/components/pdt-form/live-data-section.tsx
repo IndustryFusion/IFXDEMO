@@ -14,6 +14,10 @@ import { Dialog } from 'primereact/dialog';
 import "@/styles/pdt-form/live-data-section.css";
 import AddCustomDataPointDialog from './live-data-add-data-point';
 
+
+type SingleRow = { spType: string; spIndex: string; spText: string };
+type MultiRow  = { label: string; value: string };
+
 const SAFE_UNIT_SYMBOLS: string[] = (() => {
   const symbols = new Set<string>();
   const collect = (obj: unknown): void => {
@@ -50,8 +54,8 @@ function bindingMeta(protocol?: string | string[]) {
     case 'opc-ua': return { header: 'Node ID', tip: 'e.g. ns=2;s=Device/Status/Speed' };
     case 'mqtt':   return { header: 'Topic', tip: 'e.g. plant1/boiler1/pressure' };
     case 'modbus': return { header: 'Register Address', tip: 'e.g. 40001 or [FC=3, Addr=100]' };
-    case 'http':   return { header: 'Endpoint Path', tip: 'e.g. GET /api/status?id=1' };
-    default:       return { header: 'Endpoint Path', tip: 'Choose connectivity protocol first' };
+    case 'http':   return { header: 'Data Point Path', tip: 'e.g. GET /api/status?id=1' };
+    default:       return { header: 'Data Point Path', tip: 'Choose connectivity protocol first' };
   }
 }
 
@@ -62,9 +66,25 @@ interface LiveDataSectionProps {
 }
 
 const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData }) => {
-  const props = schema?.properties ?? {};
+  const [customProps, setCustomProps] = useState<Record<string, any>>({});
+  const props = useMemo(
+    () => ({ ...(schema?.properties ?? {}), ...customProps }),
+    [schema, customProps]
+  );
   const allKeys = Object.keys(props);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [editCustomRow, setEditCustomRow] = useState<{
+    topic: string;
+    key:   string;
+  } | null>(null);
+  const [initialData, setInitialData]     = useState<{
+    dataName: string;
+    dataType: string|null;
+    singleRows: SingleRow[];
+    multiRows: MultiRow[];
+    accuracy: string|null;
+    unit: string|null;
+  } | null>(null);
   const [editKey, setEditKey]     = useState<string | null>(null);
   const [editHtml, setEditHtml]   = useState<string>('');
   const quillContainerRef = useRef<HTMLDivElement | null>(null);
@@ -78,6 +98,46 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setEditHtml(current);
     setEditorOpen(true);
   };
+  const onClickAdd = (topic: string) => {
+    setEditCustomRow(null);
+    setInitialData(null);
+    setDlgTopic(topic);
+    setAddDlgVisible(true);
+  };
+  const onClickEdit = (topic: string, key: string) => {
+    const row        = formData[topic][key]!;
+    const bpTemplate = props[key].bindingPoint;
+    let singleRows: SingleRow[] = [];
+    let multiRows: MultiRow[]   = [];
+  
+    if (!Array.isArray(bpTemplate)) {
+      // single-path: now correctly load path & map
+      singleRows = [{
+        spType:  row.bindingPoint,
+        spIndex: row.path  ?? '',
+        spText:  row.map   ?? ''
+      }];
+    } else {
+      // multi-path
+      multiRows = bpTemplate.map(pt => ({
+        label: pt.state,
+        value: row.bindingPaths?.[pt.state] ?? pt.path
+      }));
+    }
+  
+    setEditCustomRow({ topic, key });
+    setInitialData({
+      dataName:   props[key].title,
+      dataType:   row.dataType,
+      singleRows,
+      multiRows,
+      accuracy:   String(row.accuracy),
+      unit:       row.conversionUnit,
+    });
+    setDlgTopic(topic);
+    setAddDlgVisible(true);
+  };
+  
   const handleDialogShow = () => {
     if (quillContainerRef.current && !quillInstanceRef.current) {
       const quill = new Quill(quillContainerRef.current, {
@@ -182,70 +242,156 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           ...patch
         }
       }
+      
     }));
-  
-  const dynamicTopics: string[] = useMemo(() => {
+  console.log("formData",formData)
+  const dynamicTopics = useMemo(() => {
     const topics = new Set<string>();
-    allKeys.forEach((k) => {
+    Object.keys(props).forEach(k => {
       const ft = props[k]?.functionTopic;
-      if (Array.isArray(ft)) {
-        ft.forEach((t) => topics.add(t));
-      } else if (typeof ft === "string") {
-        topics.add(ft);
-      }
+      if (Array.isArray(ft)) ft.forEach(t => topics.add(t));
+      else if (typeof ft === 'string') topics.add(ft);
     });
     return Array.from(topics);
-  }, [schema]);
+  }, [props]);
 
 
   const handleAddCustom = (payload: {
-    dataName:  string;
-    dataType:  string | null;
-    commVars:  string[];
-    accuracy:  string | null;
-    unit:      string | null;
-  }) => {
-    if (!dlgTopic) return;                             
-
+    dataName:    string;
+    dataType:    string | null;
+     singleRows:  SingleRow[];
+      multiRows:   MultiRow[];
+      accuracy:    string | null;
+        unit:        string | null;
+      }) => {
   
-    // const id = `custom_dp_${Date.now()}`;
+    if (!dlgTopic) return;
+  
 
-    // /* 2. extend *schema.properties* in-place so the table picks it up */
-    // schema.properties[id] = {
-    //   title        : payload.dataName || 'Custom Data Point',
-    //   segment      : 'realtime',
-    //   functionTopic: dlgTopic,
-    //   unit         : payload.unit ?? '',
-    // };
+    if (editCustomRow) {
+      const { topic, key } = editCustomRow;
+      const { spType, spIndex, spText } = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
+  
 
-    // /* 3. put an *initial* row object into formData so the table shows values */
-    // updateField(dlgTopic, id, {
-    //   dataType    : payload.dataType ?? 'literal',
-    //   bindingPoint: payload.commVars[0] ?? '',
-    //   accuracy    : Number(payload.accuracy ?? 0),
-    //   customUnit  : payload.unit ?? ''
-    // });
+      if (spType) {
+        updateField(topic, key, {
+          dataType:       payload.dataType  ?? 'literal',
+          bindingPoint:   spType,
+          path:           spIndex,
+          map:            spText,
+          accuracy:       Number(payload.accuracy ?? 0),
+          conversionUnit: payload.unit      ?? ''
+        });
+      }
 
-    // /* 4. close dialog */
+      else if (payload.multiRows.length > 0) {
+        const bpArray = payload.multiRows
+          .filter(r => r.value)
+          .map(r => ({ state: r.label, path: r.value }));
+  
+
+        setCustomProps(prev => ({
+          ...prev,
+          [key]: {
+            ...prev[key],
+            bindingPoint: bpArray
+          }
+        }));
+
+        updateField(topic, key, {
+          dataType:       payload.dataType ?? 'literal',
+          accuracy:       Number(payload.accuracy ?? 0),
+          conversionUnit: payload.unit      ?? '',
+          bindingPaths:   {}
+        });
+      }
+  
+      setEditCustomRow(null);
+      setAddDlgVisible(false);
+      return;
+    }
+  
+    // ─── CREATE MODE ───────────────────────────────────────────
+    const prefix = payload.dataName
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^\w_]/g, '') || 'custom_dp';
+    let counter = 0;
+  
+    // single-path creation
+    const { spType, spIndex, spText } = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
+    if (spType) {
+      const key = `${prefix}`;
+      setCustomProps(prev => ({
+        ...prev,
+        [key]: {
+          title:         payload.dataName,
+          segment:       'realtime',
+          functionTopic: dlgTopic!,
+          unit:          payload.unit ?? '',
+          isCustom:      true
+        }
+      }));
+      updateField(dlgTopic!, key, {
+        dataType:       payload.dataType ?? 'literal',
+        bindingPoint:   spType,
+        path:           spIndex,
+        map:            spText,
+        accuracy:       Number(payload.accuracy ?? 0),
+        conversionUnit: payload.unit ?? ''
+      });
+    }
+    // multi-path creation
+    else if (payload.multiRows.length > 0) {
+      const key = `${prefix}_${++counter}`;
+      const bpArray = payload.multiRows
+        .filter(r => r.value)
+        .map(r => ({ state: r.label, path: r.value }));
+  
+      setCustomProps(prev => ({
+        ...prev,
+        [key]: {
+          title:         payload.dataName,
+          segment:       'realtime',
+          functionTopic: dlgTopic!,
+          unit:          payload.unit ?? '',
+          isCustom:      true,
+          bindingPoint:  bpArray
+        }
+      }));
+      updateField(dlgTopic!, key, {
+        dataType:       payload.dataType ?? 'literal',
+        accuracy:       Number(payload.accuracy ?? 0),
+        conversionUnit: payload.unit ?? '',
+        bindingPaths:   {}
+      });
+    }
+  
     setAddDlgVisible(false);
+    setDlgTopic(null);
   };
+  
+
 
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
-    dynamicTopics.forEach((t) => (map[t] = []));
-    allKeys.forEach((k) => {
+    dynamicTopics.forEach(t => (map[t] = []));
+    Object.keys(props).forEach(k => {
       const seg = props[k]?.segment;
-      if (seg !== "realtime") return;
-      let fts: string[] = [];
-      if (Array.isArray(props[k].functionTopic)) fts = props[k].functionTopic;
-      else if (typeof props[k].functionTopic === "string") fts = [props[k].functionTopic];
-
-      fts.forEach((topic) => {
-        if (map[topic]) map[topic].push(k);
+      if (seg !== 'realtime') return;
+      const fts = Array.isArray(props[k].functionTopic)
+        ? props[k].functionTopic
+        : typeof props[k].functionTopic === 'string'
+          ? [props[k].functionTopic]
+          : [];
+      fts.forEach(tp => {
+        if (map[tp]) map[tp].push(k);
       });
     });
     return map;
-  }, [schema, dynamicTopics]);
+  }, [props, dynamicTopics]);
+
   const renderTable = (topic: string) => {
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
@@ -254,6 +400,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       key: k,
       row: formData[topic]?.[k] ?? {}
     }));
+
 
     return (
       <div className="live-data-table" key={topic}>
@@ -274,17 +421,14 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             header="Data Name"
             body={(d) => {
 
-            const isTemplate = !!props[d.key];
-            const title = props[d.key]?.title ?? d.key
+              const isCustom = !!props[d.key]?.isCustom;
+              const title    = props[d.key]?.title ?? d.key;
+              const iconSrc  = isCustom
+                ? '/button_icons/Group-grey.svg'
+                : '/button_icons/Group-blue.svg';
             return (
               <div className="data-name-cell">
-                <img
-                  src={isTemplate
-                    ? "/button_icons/Group-blue.svg"
-                    : "/button_icons/Group-grey.svg"}
-                  alt="group-icon"
-                  className="cell-icon"
-                />
+                <img src={iconSrc} alt="group-icon" className="cell-icon" />
                 <InputText
                   value={title}
                   readOnly
@@ -300,40 +444,82 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               className="ifx-dropdown-with-icon" />
           )} />
           <Column
+            headerStyle={{ width: '20%' }}
             header={bindingHeader}
-            body={(d) => {
+            body={d => {
               const bpTemplate = props[d.key]?.bindingPoint;
-              if (Array.isArray(bpTemplate) && bpTemplate.length > 0) {
-                const bpOptions = bpTemplate.map((o: any) => ({
-                  label: o.state ?? o.path ?? '',
-                  value: o.state ?? o.path ?? ''
-                }));
+              const savedPaths = formData[topic]?.[d.key]?.bindingPaths || {};
 
+              // ── multi‐path 
+              if (Array.isArray(bpTemplate) && bpTemplate.length) {
                 return (
-                  <Dropdown
-                    value={d.row.bindingPoint ?? ''}            
-                    options={bpOptions}                           
-                    placeholder={bindingHeader}
-                    className="ifx-dropdown-with-icon"
-                    onChange={(e) =>
-                      updateField(topic, d.key, { bindingPoint: e.value })
-                    }
-                    filter
-                  />
+                  <div className="binding-list">
+                    {bpTemplate.map((pt, idx) => {
+                      const raw   = savedPaths[pt.state] ?? pt.path;
+                      const valid = raw != null && raw !== 'null' && raw !== '';
+                      return (
+                        <div key={idx} className="binding-row">
+                          <InputText
+                            readOnly
+                            value={pt.state}
+                            className="ifx-binding-pill w-full"
+                          />
+                          <InputText
+                            value={valid ? raw : ''}
+                            placeholder={valid ? undefined : 'e.g. Device.Datapoint'}
+                            className="ifx-binding-pill w-full"
+                            onChange={e =>
+                              updateField(topic, d.key, {
+                                bindingPaths: {
+                                  ...savedPaths,
+                                  [pt.state]: e.target.value
+                                }
+                              })
+                            }
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 );
               }
+              if (bpTemplate == null) {
+                return (
+                  <div className="single-binding-row flex gap-2">
+                    <InputText
+                      value={d.row.bindingPoint ?? ''}
+                      placeholder="Binding Point"
+                      className="ifx-input-text w-full"
+                      onChange={e =>
+                        updateField(topic, d.key, { bindingPoint: e.target.value })
+                      }
+                    />
+                    <InputText
+                      value={d.row.path ?? ''}
+                      placeholder="Path"
+                      className="ifx-input-text w-full"
+                      onChange={e =>
+                        updateField(topic, d.key, { path: e.target.value })
+                      }
+                    />
+                  </div>
+                );
+              }
+                
               return (
                 <InputText
-                  placeholder={bindingHeader}
                   value={d.row.bindingPoint ?? ''}
+                  placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
                   className="ifx-input-text w-full"
-                  onChange={(e) =>
+                  onChange={e =>
                     updateField(topic, d.key, { bindingPoint: e.target.value })
                   }
                 />
               );
             }}
           />
+
+
 
           <Column header="Accuracy" body={(d) => (
             <InputNumber value={d.row.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
@@ -351,32 +537,72 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           )} />
          <Column
             headerStyle={{ width: '3em' }}
-            body={(d) => {
-              const isTemplate = !!props[d.key];
+            body={d => {
+              const isCustom = !!props[d.key]?.isCustom;
+              const iconSrc  = isCustom
+                ? '/button_icons/math-grey.svg'
+                : '/button_icons/math-blue.svg';
+              const iconClass = isCustom
+                ? 'cell-icon-code-large'
+                : 'cell-icon-code-small';
+              
               return (
+                <span className='math-icon-background'>
                 <img
-                  src={
-                    isTemplate
-                      ? '/button_icons/math-blue.svg'
-                      : '/button_icons/math-grey.svg'
-                  }
+                  src={iconSrc}
                   alt="math-icon"
-                  className="cell-icon-code"
-                  style={{ cursor: 'pointer' }}
+                  className={iconClass}
                   onClick={() => onOpenEditor(topic, d.key)}
                 />
+                </span>
               );
             }}
           />
 
+          <Column
+            header=""
+            body={(d) => {
+              const isCustom = !!props[d.key]?.isCustom;
+              if (!isCustom) return null;
+              return (
+                <div className="flex gap-2 align-items-center justify-content-center">
+                  <img
+                    src="/button_icons/pencil-edit-01.svg"
+                    alt="Edit"
+                    className="cell-icon-action"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => onClickEdit(topic, d.key)}
+                    
+                  />
+                  <div className="delete-icon-wrapper" onClick={() => {
+                    setFormData(prev => {
+                      const updated = { ...prev };
+                      delete updated[topic]?.[d.key];
+                      return updated;
+                    });
+                    setCustomProps(prev => {
+                      const updated = { ...prev };
+                      delete updated[d.key];
+                      return updated;
+                    });
+                  }}>
+                    <img
+                      src="/button_icons/delete-02.svg"
+                      alt="Delete"
+                      className="cell-icon-action"
+                    />
+                  </div>
+                </div>
+              );
+            }}
+            style={{ width: '10em', textAlign: 'center' }}
+          />
+
         </DataTable>
         <div className="text-center my-2">
-          <Button icon="pi pi-plus" label="Add Custom Data Point"
+          <Button icon="pi pi-plus" label="Add Custom Field"
             className="global-button is-grey add-custom-live-data"
-            onClick={() => {
-              setDlgTopic(topic);         
-              setAddDlgVisible(true);      
-            }}
+            onClick={() => onClickAdd(topic)}
             
             />
         </div>
@@ -428,13 +654,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         modal
         dismissableMask
         closeOnEscape
-        style={{ width: '50vw' }}
+        style={{ width: '50vw',height:"50vh" }}
         onShow={handleDialogShow}  
         onHide={handleDialogHide}
       >
         <div
           ref={quillContainerRef}
-          style={{ height: '150px' }}
+          style={{ height: '25vh' }}
         />
       </Dialog>
       <AddCustomDataPointDialog
@@ -443,6 +669,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         onSave={handleAddCustom}
         unitOptions={unitOptions}  
         data_type_options={DATA_TYPE_OPTIONS}
+        initialData={initialData}
       />
 
     </>

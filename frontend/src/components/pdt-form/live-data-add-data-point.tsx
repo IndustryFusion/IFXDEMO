@@ -1,204 +1,304 @@
-import { useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Dialog }   from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import { Dropdown }  from 'primereact/dropdown';
-import { Button }    from 'primereact/button';
+import { InputNumber } from 'primereact/inputnumber';
+import { Dropdown } from 'primereact/dropdown';
+import { Button } from 'primereact/button';
 import '@/styles/pdt-form/live-data-add-data-point.css';
 
-interface Props {
-    visible: boolean;
-    onHide : () => void;
-    onSave : (payload: {
-    dataName : string;
-    dataType : string | null;
-    commVars : { label: string; value: string }[];
-    accuracy : string | null;
-    unit     : string | null;
-    }) => void;
+export type SingleRow = { spType: string; spIndex: string; spText: string };
+export type MultiRow  = { label: string;  value: string };
 
-    unitOptions      : { label: string; value: string }[];
-    data_type_options: { label: string; value: string }[];
+interface Props {
+  visible: boolean;
+  onHide: () => void;
+  onSave: (payload: {
+    dataName:    string;
+    dataType:    string | null;
+    singleRows:  SingleRow[];
+    multiRows:   MultiRow[];
+    accuracy:    string | null;
+    unit:        string | null;
+  }) => void;
+  initialData: Partial<{
+    dataName:    string;
+    dataType:    string | null;
+    singleRows:  SingleRow[];
+    multiRows:   MultiRow[];
+    accuracy:    string | null;
+    unit:        string | null;
+  }> | null;
+  unitOptions:        { label: string; value: string }[];
+  data_type_options:  { label: string; value: string }[];
 }
 
-type CommVar = { label: string; value: string };
+const makeBlankSingle = (): SingleRow => ({ spType: '', spIndex: '', spText: '' });
+const makeBlankMulti  = (): MultiRow  => ({ label: '', value: '' });
 
-const ACCURACY_OPT = ['0', '0.1', '0.01'].map(a => ({ label: a, value: a }));
+const ADD_SENTINEL = '__add_placeholder__' as const;
+const PATH_MODE_OPT = [
+  { label: 'Add',         value: ADD_SENTINEL, disabled: true },
+  { label: 'Single Path', value: 'single' },
+  { label: 'Multi Path',  value: 'multi'  }
+] as const;
+
+
+const extractInitialSingles = (data: Props['initialData']): SingleRow[] =>
+  Array.isArray(data.singleRows) && data.singleRows.length
+    ? data.singleRows
+    : [makeBlankSingle()];
 
 export default function AddCustomDataPointDialog({
-    visible,
-    onHide,
-    onSave,
-    unitOptions,
-    data_type_options,
+  visible,
+  onHide,
+  onSave,
+  unitOptions,
+  data_type_options,
+  initialData
 }: Props) {
 
-    const [dataName, setDataName] = useState('');
-    const [dataType, setDataType] = useState<string | null>(null);
-    const [commVars, setCommVars] = useState<CommVar[]>([{ label: '', value: '' } ]);
-    const [accuracy, setAccuracy] = useState<string | null>(null);
-    const [unit, setUnit]         = useState<string>('');
+  const [dataName,     setDataName]     = useState('');
+  const [dataType,     setDataType]     = useState<string | null>(null);
+  const [singleRows,   setSingleRows]   = useState<SingleRow[]>([makeBlankSingle()]);
+  const [multiRows,    setMultiRows]    = useState<MultiRow[]>([]);
+  const [accuracy,     setAccuracy]     = useState<string | null>(null);
+  const [unit,         setUnit]         = useState<string | null>(null);
+  const [selectedMode, setSelectedMode] = useState<'single' | 'multi' | null>(null);
+  const [selected,     setSelected]     = useState<typeof ADD_SENTINEL>(ADD_SENTINEL);
+  const lastAddedRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    if (initialData) {
+      setDataName(initialData.dataName ?? '');
+      setDataType(initialData.dataType ?? null);
+      setSingleRows(extractInitialSingles(initialData));
+      setMultiRows(initialData.multiRows ?? []);
+      setAccuracy(initialData.accuracy ?? null);
+      setUnit(initialData.unit ?? null);
+      setSelectedMode((initialData.multiRows?.length ?? 0) > 0 ? 'multi' : 'single');
+    } else {
+      setDataName('');
+      setDataType(null);
+      setSingleRows([makeBlankSingle()]);
+      setMultiRows([]);
+      setAccuracy(null);
+      setUnit(null);
+      setSelectedMode('single');
+      setSelected(ADD_SENTINEL);
+    }
+  }, [visible, initialData]);
 
 
-    const header = (
+  const handlePathSelection = (mode: 'single' | 'multi') => {
+    setSelectedMode(mode);
+    setSelected(ADD_SENTINEL);
+    if (mode === 'single') {
+      setSingleRows(rows => [...rows, makeBlankSingle()]);
+      setMultiRows([]);
+    } else {
+      setMultiRows(rows => [...rows, makeBlankMulti()]);
+      setSingleRows([]);
+    }
+  };
+  const onSelect = (val: typeof ADD_SENTINEL | 'single' | 'multi') => {
+    if (val !== ADD_SENTINEL) handlePathSelection(val);
+  };
+
+
+  useEffect(() => {
+    if (lastAddedRef.current) {
+      lastAddedRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lastAddedRef.current = null;
+    }
+  }, [singleRows, multiRows]);
+
+
+  return (
+    <Dialog
+      visible={visible}
+      onHide={onHide}
+      header={
         <div className="acd-header">
-            <span className="title">Add Custom Data Point</span>
-            <span className="global-pill-input">Custom</span>
+          <span className="title">{initialData ? 'Edit Custom Field' : 'Add Custom Field'}</span>
+          <span className="global-pill-input">Custom</span>
         </div>
-    );
-
-    const footer = (
-    <div className="sub-schema-all-footer -mt-2">
-        <Button className="global-button is-grey" onClick={onHide}>
-        <span>Discard</span>
-        <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
-        </Button>
-        <Button
+      }
+      footer={
+        <div className="sub-schema-all-footer -mt-2">
+          <Button className="global-button is-grey" onClick={onHide}>
+            <span>Discard</span>
+            <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
+          </Button>
+          <Button
             className="ifx-global-button"
-            onClick={() =>
-                onSave({ dataName, dataType, commVars, accuracy, unit })
-            }
+            onClick={() => onSave({ dataName, dataType, singleRows, multiRows, accuracy, unit })}
+          >
+            <span>Save</span>
+          </Button>
+        </div>
+      }
+      style={{ width: '40vw', maxHeight: '80vh' }}
+      className="acd-dialog"
+      modal
+      dismissableMask
+      closeOnEscape
+    >
+
+      <div className="acd-grid">
+        <div className="col">
+          <label>Data Name</label>
+          <InputText
+            className="ifx-input-text"
+            value={dataName}
+            onChange={e => setDataName(e.target.value)}
+            placeholder="Enter Custom Data Point Name"
+          />
+        </div>
+        <div className="col">
+          <label>Data Type</label>
+          <Dropdown
+            className="ifx-dropdown-with-icon"
+            filter
+            value={dataType}
+            options={data_type_options}
+            onChange={e => setDataType(e.value)}
+            placeholder="Select Type"
+          />
+        </div>
+      </div>
+
+
+      <div className="acd-grid single">
+        <label>Communication Variable</label>
+        <Dropdown
+          value={selected}
+          options={PATH_MODE_OPT}
+          onChange={e => onSelect(e.value)}
+          dropdownIcon={null}
+          className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
+          panelClassName="path-dropdown-panel"
+          itemTemplate={opt =>
+            opt.value === ADD_SENTINEL
+              ? null
+              : <span className="add-live-data-label">{opt.label}</span>
+          }
+          valueTemplate={() => (
+            <div className="add-caption flex align-items-center gap-2">
+              <img src="/button_icons/add-01.svg" alt="Add" />
+              <span className="add-live-data-label mr-3">Add</span>
+            </div>
+          )}
+        />
+      </div>
+
+      {/* Single Path Inputs */}
+      {selectedMode === 'single' && singleRows.map((row, i) => (
+        <div
+          className="acd-grid cv-three-cols"
+          key={i}
+          ref={i === singleRows.length - 1 ? lastAddedRef : undefined}
         >
-            <span>Add Data Point</span>
-        </Button>
-    </div>
-    );
+          <InputText
+            className="ifx-input-text"
+            placeholder={`Option ${i + 1}`}
+            value={row.spType}
+            onChange={e => {
+              const copy = [...singleRows];
+              copy[i].spType = e.target.value;
+              setSingleRows(copy);
+            }}
+          />
+          <InputText
+            className="ifx-input-text"
+            placeholder="Example"
+            value={row.spIndex}
+            onChange={e => {
+              const copy = [...singleRows];
+              copy[i].spIndex = e.target.value;
+              setSingleRows(copy);
+            }}
+          />
+          <InputText
+            className="ifx-input-text"
+            placeholder="Value Map"
+            value={row.spText}
+            onChange={e => {
+              const copy = [...singleRows];
+              copy[i].spText = e.target.value;
+              setSingleRows(copy);
+            }}
+          />
+          <Button
+            className="remove-btn-live-custom-data"
+            onClick={() => {
+              setSingleRows(rows => rows.filter((_, idx) => idx !== i));
+            }}
+          >
+            <img src="/button_icons/cancel-circle.svg" alt="Remove" />
+          </Button>
+        </div>
+      ))}
 
-
-    return (
-        <Dialog
-            visible={visible}
-            onHide={onHide}
-            header={header}
-            footer={footer}
-            style={{ width: '40vw' }}
-            className="acd-dialog"
-            draggable={false}
-            modal
-            dismissableMask
-            closeOnEscape
+      {/* Multi Path Inputs */}
+      {selectedMode === 'multi' && multiRows.map((row, i) => (
+        <div
+          className="acd-grid cv-two-cols"
+          key={i}
+          ref={i === multiRows.length - 1 ? lastAddedRef : undefined}
         >
+          <InputText
+            className="ifx-input-text"
+            placeholder={`Option ${i + 1}`}
+            value={row.label}
+            onChange={e => {
+              const copy = [...multiRows]; copy[i].label = e.target.value; setMultiRows(copy);
+            }}
+          />
+          <InputText
+            className="ifx-input-text"
+            placeholder="e.g. Device.Datapoint"
+            value={row.value}
+            onChange={e => {
+              const copy = [...multiRows]; copy[i].value = e.target.value; setMultiRows(copy);
+            }}
+          />
+          <Button
+            className="remove-btn-live-custom-data"
+            onClick={() => setMultiRows(r => r.filter((_, idx) => idx !== i))}
+          >
+            <img src="/button_icons/cancel-circle.svg" alt="Remove" />
+          </Button>
+        </div>
+      ))}
 
-            <div className="acd-grid">
-                <div className="col">
-                    <label>Data Name</label>
-                    <InputText
-                    placeholder="Enter Custom Data Point Name"
-                    className="ifx-input-text"
-                    value={dataName}
-                    onChange={(e) => setDataName(e.target.value)}
-                    />
-                </div>
-
-                <div className="col">
-                    <label>Data Type</label>
-                    <Dropdown
-                    value={dataType}
-                    options={data_type_options}
-                    placeholder="Select Type"
-                    filter
-                    className="ifx-dropdown-with-icon"
-                    onChange={(e) => setDataType(e.value)}
-                    />
-                </div>
-            </div>
-
-
-            <div className="acd-grid single">
-                <label>Communication Variable</label>
-                <Button
-                    className="add-btn-live-data-custom-data"
-                    onClick={() =>
-                    setCommVars((v) => [...v, { label: '', value: '' }])
-                    }
-                >
-                    <img src="/button_icons/add-01.svg" alt="Add" />
-                </Button>
-            </div>
-
-
-            {commVars.length === 1 ? (
-
-                <div className="acd-grid single">
-                    <InputText
-                    placeholder="Option 1"
-                    className="w-full ifx-input-text"
-                    value={commVars[0].label}
-                    onChange={(e) =>
-                        setCommVars([{ ...commVars[0], label: e.target.value }])
-                    }
-                    />
-                </div>
-            ) : (commVars.map((cv, i) => (
-                    <div className="acd-grid cv-two-cols" key={i}>
-
-                        <InputText
-                            placeholder={`Option ${i + 1}`}
-                            className="ifx-input-text"
-                            value={cv.label}
-                            onChange={(e) =>
-                            setCommVars((arr) => {
-                                const copy = [...arr];
-                                copy[i] = { ...copy[i], label: e.target.value };
-                                return copy;
-                            })
-                            }
-                        />
-
-                
-                        <InputText
-                            placeholder="e.g. Device1.Datapoint2"
-                            className="ifx-input-text"
-                            value={cv.value}
-                            onChange={(e) =>
-                            setCommVars((arr) => {
-                                const copy = [...arr];
-                                copy[i] = { ...copy[i], value: e.target.value };
-                                return copy;
-                            })
-                            }
-                        />
-
-
-                        <Button
-                            className="remove-btn-live-custom-data"
-                            onClick={() =>
-                            setCommVars((arr) => {
-                                const next = arr.filter((_, idx) => idx !== i);
-                                return next.length === 0 ? [{ label: '', value: '' }] : next;
-                            })
-                            }
-                        >
-                            <img src="/button_icons/cancel-circle.svg" alt="Remove" />
-                        </Button>
-                    </div>
-                ))
-            )}
-
-            <div className="acd-grid">
-                <div className="col">
-                    <label>Accuracy</label>
-                    <Dropdown
-                        value={accuracy}
-                        options={ACCURACY_OPT}
-                        placeholder="Select or Enter"
-                        filter
-                        className="ifx-dropdown-with-icon"
-                        onChange={(e) => setAccuracy(e.value)}
-                    />
-                </div>
-
-                <div className="col">
-                    <label>Unit</label>
-                    <Dropdown
-                        value={unit}
-                        options={unitOptions}
-                        placeholder="Select or Enter"
-                        filter
-                        className="ifx-dropdown-with-icon"
-                        onChange={(e) => setUnit(e.value)}
-                    />
-                </div>
-            </div>
-        </Dialog>
-    );
+      {/* Accuracy & Unit */}
+      <div className="acd-grid">
+        <div className="col">
+          <label>Accuracy</label>
+          <InputNumber
+            value={accuracy != null ? parseFloat(accuracy) : undefined}
+            mode="decimal"
+            minFractionDigits={0}
+            maxFractionDigits={2}
+            onValueChange={e => setAccuracy(e.value != null ? e.value.toString() : null)}
+            inputClassName="ifx-input-number"
+            placeholder="Enter accuracy"
+          />
+        </div>
+        <div className="col">
+          <label>Unit</label>
+          <Dropdown
+            className="ifx-dropdown-with-icon"
+            filter
+            value={unit}
+            options={unitOptions}
+            onChange={e => setUnit(e.value)}
+            placeholder="Select or Enter"
+          />
+        </div>
+      </div>
+    </Dialog>
+  );
 }
