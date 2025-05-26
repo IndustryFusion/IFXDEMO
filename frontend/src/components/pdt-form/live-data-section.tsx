@@ -257,39 +257,35 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
 
   const handleAddCustom = (payload: {
-    dataName:    string;
-    dataType:    string | null;
-     singleRows:  SingleRow[];
-      multiRows:   MultiRow[];
-      accuracy:    string | null;
-        unit:        string | null;
-      }) => {
-  
+    dataName:   string;
+    dataType:   string | null;
+    singleRows: SingleRow[];
+    multiRows:  MultiRow[];
+    accuracy:   string | null;
+    unit:       string | null;
+  }) => {
     if (!dlgTopic) return;
   
-
+    // ─── EDIT MODE ──────────────────────────────────────────
     if (editCustomRow) {
       const { topic, key } = editCustomRow;
-      const { spType, spIndex, spText } = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
+      const firstSingle = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
   
-
-      if (spType) {
+      if (firstSingle.spType.trim()) {
         updateField(topic, key, {
           dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   spType,
-          path:           spIndex,
-          map:            spText,
+          bindingPoint:   firstSingle.spType,
+          path:           firstSingle.spIndex,
+          map:            firstSingle.spText,
           accuracy:       Number(payload.accuracy ?? 0),
           conversionUnit: payload.unit      ?? ''
         });
       }
-
+      // if they edited as multi-path
       else if (payload.multiRows.length > 0) {
         const bpArray = payload.multiRows
-          .filter(r => r.value)
+          .filter(r => r.value.trim() !== '')
           .map(r => ({ state: r.label, path: r.value }));
-  
-
         setCustomProps(prev => ({
           ...prev,
           [key]: {
@@ -297,7 +293,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             bindingPoint: bpArray
           }
         }));
-
         updateField(topic, key, {
           dataType:       payload.dataType ?? 'literal',
           accuracy:       Number(payload.accuracy ?? 0),
@@ -311,43 +306,20 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       return;
     }
   
-    // ─── CREATE MODE ───────────────────────────────────────────
+       // ─── CREATE MODE ───────────────────────────────────────────
+
     const prefix = payload.dataName
       .trim()
       .toLowerCase()
       .replace(/\s+/g, '_')
       .replace(/[^\w_]/g, '') || 'custom_dp';
-    let counter = 0;
   
-    // single-path creation
-    const { spType, spIndex, spText } = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
-    if (spType) {
-      const key = `${prefix}`;
-      setCustomProps(prev => ({
-        ...prev,
-        [key]: {
-          title:         payload.dataName,
-          segment:       'realtime',
-          functionTopic: dlgTopic!,
-          unit:          payload.unit ?? '',
-          isCustom:      true
-        }
-      }));
-      updateField(dlgTopic!, key, {
-        dataType:       payload.dataType ?? 'literal',
-        bindingPoint:   spType,
-        path:           spIndex,
-        map:            spText,
-        accuracy:       Number(payload.accuracy ?? 0),
-        conversionUnit: payload.unit ?? ''
-      });
-    }
-    // multi-path creation
-    else if (payload.multiRows.length > 0) {
-      const key = `${prefix}_${++counter}`;
-      const bpArray = payload.multiRows
-        .filter(r => r.value)
-        .map(r => ({ state: r.label, path: r.value }));
+
+    if (payload.singleRows.length > 1) {
+      const key = prefix;
+      const bpArray = payload.singleRows
+        .filter(r => r.spType.trim() !== '')
+        .map(r => ({ state: r.spType, path: r.spIndex }));
   
       setCustomProps(prev => ({
         ...prev,
@@ -361,13 +333,63 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         }
       }));
       updateField(dlgTopic!, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        accuracy:       Number(payload.accuracy ?? 0),
+        conversionUnit: payload.unit      ?? '',
+        bindingPaths:   {}
+      });
+    }
+
+    else if (payload.singleRows[0]?.spType.trim()) {
+      const { spType, spIndex, spText } = payload.singleRows[0];
+      const key = prefix;
+  
+      setCustomProps(prev => ({
+        ...prev,
+        [key]: {
+          title:         payload.dataName,
+          segment:       'realtime',
+          functionTopic: dlgTopic!,
+          unit:          payload.unit ?? '',
+          isCustom:      true
+        }
+      }));
+      updateField(dlgTopic!, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        bindingPoint:   spType,
+        path:           spIndex,
+        map:            spText,
+        accuracy:       Number(payload.accuracy ?? 0),
+        conversionUnit: payload.unit      ?? ''
+      });
+    }
+      // multi-path creation
+    else if (payload.multiRows.length > 0) {
+      const key = prefix;
+      const bpArray = payload.multiRows
+        .filter(r => r.value.trim() !== '')
+        .map(r => ({ state: r.label, path: r.value }));
+  
+      setCustomProps(prev => ({
+        ...prev,
+        [key]: {
+          title:         payload.dataName,
+          segment:       'realtime',
+          functionTopic: dlgTopic!,
+          unit:          payload.unit  ?? '',
+          isCustom:      true,
+          bindingPoint:  bpArray
+        }
+      }));
+      updateField(dlgTopic!, key, {
         dataType:       payload.dataType ?? 'literal',
         accuracy:       Number(payload.accuracy ?? 0),
-        conversionUnit: payload.unit ?? '',
+        conversionUnit: payload.unit    ?? '',
         bindingPaths:   {}
       });
     }
   
+
     setAddDlgVisible(false);
     setDlgTopic(null);
   };
