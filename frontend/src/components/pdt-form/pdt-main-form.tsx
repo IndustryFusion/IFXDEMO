@@ -151,7 +151,32 @@ export const MainForm: React.FC<SectionProps> = ({
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
 
-          <Button type="submit"className="ifx-global-button" onClick={goNext}><img src="/button_icons/arrow-right-03.svg" width={18} height={18} alt="Preview icon" /><div>Next</div></Button>
+          {activeIndex < steps.length - 1 ? (
+              <Button
+                type="button"
+                className="ifx-global-button"
+                onClick={goNext}
+              >
+                <img
+                  src="/button_icons/arrow-right-03.svg"
+                  width={18}
+                  height={18}
+                  alt="Next icon"
+                />
+                <div>Next</div>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="ifx-global-button"
+                onClick={() => {
+               
+                }}
+              >
+                <div>Create Process Data Twin</div>
+              </Button>
+            )}
+
         </div>
       </div>
     </div>
