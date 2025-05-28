@@ -170,15 +170,17 @@ export default function AddCustomDataPointDialog({
       </div>
 
 
-      <div className="acd-grid single">
+      <div className="acd-grid single gap-2">
         <label>Communication Variable</label>
+        <div className='global-button dropdown is-grey'>
         <Dropdown
+        style={{width: '35px', paddingBlock: '5px'}}
           value={selected}
           options={PATH_MODE_OPT}
           onChange={e => onSelect(e.value)}
           dropdownIcon={null}
-          className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
-          panelClassName="path-dropdown-panel"
+          // className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
+          panelClassName="global_dropdown_panel"
           itemTemplate={opt =>
             opt.value === ADD_SENTINEL
               ? null
@@ -187,10 +189,12 @@ export default function AddCustomDataPointDialog({
           valueTemplate={() => (
             <div className="add-caption flex align-items-center gap-2">
               <img src="/button_icons/add-01.svg" alt="Add" />
-              <span className="add-live-data-label mr-3">Add</span>
+              <span className="add-live-data-label"></span>
             </div>
           )}
         />
+        {/* <img src="/button_icons/add-01.svg" alt="Add" /> */}
+        </div>
       </div>
 
       {/* Single Path Inputs */}
@@ -302,3 +306,4 @@ export default function AddCustomDataPointDialog({
     </Dialog>
   );
 }
+ 

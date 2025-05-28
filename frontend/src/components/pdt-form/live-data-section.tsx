@@ -463,7 +463,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
               onChange={e => updateField(topic, d.key, { dataType: e.value })}
-              className="ifx-dropdown-with-icon" />
+              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' />
           )} />
           <Column
             headerStyle={{ width: '20%' }}
@@ -555,7 +555,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               onChange={(e) =>
                 updateField(topic, d.key, { conversionUnit: e.value })
               }
-              className="ifx-dropdown-with-icon" filter/>
+              className="ifx-dropdown-with-icon" filter
+              panelClassName='global_dropdown_panel'/>
           )} />
          <Column
             headerStyle={{ width: '3em' }}
@@ -621,7 +622,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           />
 
         </DataTable>
-        <div className="text-center my-2">
+        <div className="text-center mt-3">
           <Button icon="pi pi-plus" label="Add Custom Field"
             className="global-button is-grey add-custom-live-data"
             onClick={() => onClickAdd(topic)}
@@ -632,7 +633,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     );
   };
   const footer = (
-    <div className="sub-schema-all-footer -mt-2">
+    <div className="sub-schema-all-footer">
       <Button className="global-button is-grey" onClick={handleDialogHide} >
         <span>Discard</span>
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
@@ -657,8 +658,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   );
   return (
     <>
-      <section className="section-wrapper m-7">
-        <h2 className="global-header-with-icon">
+      <section className="section-wrapper">
+        <h2 className="global-header-with-icon -mb-4">
           Live Data
           <img
             src="/button_icons/alert-circle.svg"

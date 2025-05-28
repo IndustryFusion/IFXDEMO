@@ -460,7 +460,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
   );
 
   const footer = (
-    <div className="sub-schema-all-footer -mt-2">
+    <div className="sub-schema-all-footer">
       <Button className="global-button is-grey" onClick={onHide}>
         <span>Discard</span>
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />

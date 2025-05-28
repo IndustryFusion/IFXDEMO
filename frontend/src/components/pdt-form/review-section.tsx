@@ -80,7 +80,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   return (
     <div className="section-wrapper">
-      <h2 className="summary-header">
+      <h2 className="summary-header m-0 -mb-2">
         Summary
         <img
           src="/button_icons/checkmark-circle-02.svg"

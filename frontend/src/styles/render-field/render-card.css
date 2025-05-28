@@ -6,7 +6,7 @@
 }
 
 .custom-card-header {
-  padding: 0rem 0rem 1rem;
+  padding: 0rem 0rem 0.5rem;
   border-bottom: none;
   user-select: none;
   cursor: pointer;
@@ -155,6 +155,9 @@
   flex: 1;
   border: none;
   width: 100%;
+}
+.custom-field-row:last-child{
+  margin-bottom: 0px;
 }
 
 .custom-field-label {

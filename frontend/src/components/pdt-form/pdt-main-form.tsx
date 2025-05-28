@@ -36,7 +36,7 @@ export const MainForm: React.FC<SectionProps> = ({
   const steps = [
     { label: 'Model Info' },
     { label: 'Connectivity' },
-    { label: 'Operating Conditions' },
+    { label: 'Operating Parameters' },
     { label: 'Live data' },
     { label: 'Relationships' },
     { label: 'Summary' },
