@@ -18,7 +18,6 @@
   
   .dialog-subtitle {
     color: var(--Common-Text-Grey-900, #10182B);
-
     font-family: "League Spartan";
     font-size: 16px;
     font-style: normal;
@@ -426,7 +425,7 @@
 }
 
 .add-field-enum{
-  width: 50%;
+  width: fit-content;
 }
 
 .example-numeric div {
@@ -477,6 +476,8 @@
   font-family: "League Spartan";
   font-size: 14px;
   font-weight: 400;
+  display: block;
+  margin-bottom: 5px;
 }
 
 

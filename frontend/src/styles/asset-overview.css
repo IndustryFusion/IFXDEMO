@@ -266,6 +266,7 @@ body {
   margin: 0;
   padding: 20px 24px 16px 24px;
   border-right: 1px solid #e6e6e6;
+  min-width: 240px;
 }
 
 .asset-count {
@@ -286,6 +287,10 @@ body {
 
 .asset-text {
   color: var(--black-primary);
+}
+
+.right-content{
+  align-self: center;
 }
 
 .right-content ul li {
@@ -394,7 +399,6 @@ body {
 .asset-overview-header {
   margin-bottom: 13px;
   padding: 0 24px;
-  padding-top: 14px;
 }
 .assetid-content span {
   margin-left: 3px;
@@ -530,9 +534,11 @@ body {
   border: none;
   border-bottom: 1px solid #e6e6e6;
 }
-.p-paginator .p-paginator-last,
+.p-paginator .p-paginator-last {
+  margin-left: -3px !important;
+}
 .p-paginator .p-paginator-first {
-  display: none;
+  margin-right: -3px !important;
 }
 /* 
 .custom-row-padding .p-datatable .p-paginator-bottom {
@@ -641,7 +647,7 @@ body {
 }
 
 .product_table_pagination.p-paginator .p-paginator-next,
-.product_table_pagination.p-paginator .p-paginator-prev {
+.product_table_pagination.p-paginator .p-paginator-prev, .product_table_pagination.p-paginator .p-paginator-first, .product_table_pagination.p-paginator .p-paginator-last{
   height: auto;
   padding: 8px 12px 8px 12px;
   line-height: 16px;
@@ -652,13 +658,13 @@ body {
 }
 
 .product_table_pagination.p-paginator .p-paginator-next svg,
-.product_table_pagination.p-paginator .p-paginator-prev svg{
+.product_table_pagination.p-paginator .p-paginator-prev svg, .product_table_pagination.p-paginator .p-paginator-first svg, .product_table_pagination.p-paginator .p-paginator-last svg{
   width: 20px;
   color: inherit
 }
 
 .product_table_pagination.p-paginator .p-paginator-next:hover,
-.product_table_pagination.p-paginator .p-paginator-prev:hover{
+.product_table_pagination.p-paginator .p-paginator-prev:hover, .product_table_pagination.p-paginator .p-paginator-first:hover, .product_table_pagination.p-paginator .p-paginator-last:hover{
 background-color: var(--grey-box);
 color: var(--black-primary)
 }
@@ -838,21 +844,13 @@ svg.p-icon {
 .custom-row-padding .p-checkbox .p-checkbox-box:hover {
   border-color: #c6d4da;
 }
-/* .p-checkbox.p-highlight .p-checkbox-box */
-.custom-row-padding .p-checkbox .p-checkbox-box.p-highlight{
-  background: #2b2b2b;
+.custom-row-padding .p-checkbox.p-highlight .p-checkbox-box {
+  background: #000;
   color: #ffffff;
   visibility: visible;
-  border-color: transparent;
+  border-color: #95989a;
 }
-.p-checkbox .p-checkbox-box.p-highlight {
-  border-color: transparent;
-  background: #2b2b2b !important;
-}
-.p-checkbox .p-checkbox-box .p-checkbox-icon {
-  transition-duration: 0.15s;
-  color: #fff !important;
-}
+
 .asset-heading {
   font-size: 22px;
   margin-top: 16px;
@@ -1074,11 +1072,11 @@ svg.p-icon {
 
 .p-dropdown .p-dropdown-label {
   padding-left: 36px;
-  color: #2B2B2B;
+  color: var(--black);
   font-family: "League Spartan";
   font-size: 16px;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   line-height: normal;
 }
 .actions-dropdown-panel.p-dropdown-panel{
@@ -1097,8 +1095,8 @@ svg.p-icon {
 }
 /* Style for screens smaller than 1440px */
 .pagination-range-display {
-  position: relative;
-  bottom: 2rem;
+  position: absolute;
+  bottom: 30px;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -1118,12 +1116,34 @@ svg.p-icon {
 }
 .p-dialog-title {
   font-family: "League Spartan";
-  color: var(--black)
+  color: var(--black);
+  font-size: 24px;
+  font-weight: 700;
 }
 .p-dialog-header {
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
-  border-bottom: 1px solid #e6e6e6;
+  border-bottom: 1px solid var(--dividers);
+  padding: 16px 24px;
+}
+.p-dialog-header-close{
+  width: 22px;
+  height: 22px;
+  padding: 0px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.p-dialog-header-close:is(:hover, :focus, :focus-visible){
+  background-color: var(--grey-box);
+}
+.p-dialog-header-close>svg{
+width: 14px;
+height: 14px;
+color: var(--black)
+}
+.p-dialog-content{
+  padding: 32px 24px;
 }
 .p-dialog {
   overflow: hidden;
@@ -1133,6 +1153,7 @@ svg.p-icon {
 .p-dialog .p-dialog-footer {
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
+  padding: 16px 24px;
 }
 .clone-dialog .p-dialog-content {
   padding-top: 17px;
@@ -1230,31 +1251,6 @@ svg.p-icon {
   border: none;
   box-shadow: none;
 }
-.pdt-text-container{
-  width: 40px;
-}
-.pdt-text{
-  border-radius: 4px;
-  background: #3874C9;
-  color: #FFF;
-  font-family: "League Spartan";
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 10px;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tag-text{
-  color:  #2B2B2B;
-  font-family: "League Spartan";
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 10px;
-}
 .edit-asset-type{
   font-size: 20px;
   margin-bottom: 0;
@@ -1264,7 +1260,7 @@ svg.p-icon {
 .asset-table-container-hide{
   padding-left: 24px;
   position: relative;
-  height: calc(100% - 303px);
+  height: calc(100% - 326px);
   flex-grow: 1;
 }
 .asset-table-container-show{
@@ -1277,7 +1273,6 @@ svg.p-icon {
   border-top: 1px solid #f3f3f5;
   padding-block: 20px;
   margin-left: -24px;
-  margin-bottom: 1rem;
 }
 /* Style for screens 1440px */
 @media (min-width: 2250px) {
@@ -1360,8 +1355,21 @@ background-size: 12px 11px;
 }
 
 .filter_dropdown_item:has(input:checked)::before{
-  background-color: #2b2b2b;
-  border-color: #2B2B2B;
+  background-color: var(--black);
+  border-color: var(--black);
+}
+.filter_dropdown_item.p-multiselect-item{
+  outline: none;
+  border: none;
+  background-color: white;
+  box-shadow: none;
+}
+.filter_dropdown_item.p-multiselect-item.p-highlight{
+  background-color: var(--grey-box)
+}
+.filter_dropdown_item.p-multiselect-item.p-highlight::before{
+  background-color: var(--black);
+  border-color: var(--black);
 }
 .table_manage_columns_btn {
   display: flex;
@@ -1413,4 +1421,8 @@ background-size: 12px 11px;
   padding: 0;
   align-items: center;
   display: flex
+
+}
+.table-max-width {
+  max-width: 13rem;
 }

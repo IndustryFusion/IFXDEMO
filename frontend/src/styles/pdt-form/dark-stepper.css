@@ -9,32 +9,32 @@
 
 .if-stepper {
     display: flex;
-    gap: var(--step-gap);  
-    width: 90%;
-    margin: 2% 5% 0;
-    padding: 8px 12px;             
+    gap: 0px;
+    padding: 0px 6px;             
     border-radius: 10px;
     background: #1d2939;       
     overflow-x: auto;
     flex-shrink: 0;
-    height: 52px;
     align-items: center;
     flex-shrink: 0;
+    justify-content: space-between;
   }
   
 
   .if-step {
     all: unset;
     cursor: pointer;
-    display: flex;
-    flex-direction: column;    
+    display: flex;  
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     color: #d3d9e8;
     font-size: 13px;
     white-space: nowrap;
     transition: color .2s;
     position: relative;
+    padding: 16px 12px;
+    min-width: fit-content;
+    flex-shrink: 0;
   }
   
   .if-step:hover { color: #fff; }
@@ -44,9 +44,23 @@
   }
   
 
-  .if-step.is-active::before,
+  /* .if-step.is-active::before,
   .if-step.is-done::before {
     background: #3CA0C9;
+  } */
+  .if-step:is(.is-active, .is-done) + .stepper_line{
+    background-color: #3CA0C9;
+  }
+  .stepper_line{
+    content: '';
+    height: 1px;
+    background-color: #475467;
+    width: 100%;
+    flex-grow: 1;
+    min-width: 20px;
+  }
+  .stepper_line:last-child{
+    display: none;
   }
   
   .if-step-prefix {
@@ -66,7 +80,8 @@
 
   .if-step-content {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: flex-start;
     gap: 6px;
   }
   
@@ -82,19 +97,15 @@
     font-family: "League Spartan", sans-serif;
     font-size: 14px;
     font-weight: 500;
-    margin-top: -11px;
+    /* margin-top: -11px; */
+    padding-top: 2px;
   }
   
 
   .if-step-alert {
     position: absolute;
-    top: calc(-1 * var(--line-pad-start) + 0.1rem);
-  
-
-    left: calc(
-      100% + var(--line-pad-start) + (var(--step-gap) - var(--line-pad-start) - var(--line-pad-end)) / 2 - 3.5rem
-    );
-  
+    top: 13px;
+    right: 0px;
     width: 14px;
     height: 14px;
   }
@@ -102,7 +113,7 @@
 
   
 
-  .if-step:not(:last-child)::after {
+  /* .if-step:not(:last-child)::after {
     content: '';
     position: absolute;
     top: calc(50% + 2px);
@@ -115,20 +126,20 @@
   }
   .if-step.is-done:not(:last-child)::after {
     background: #3ca0c9;  
-  }
+  } */
   
 .if-step-label{
   text-align: center;
   font-family: "League Spartan";
   font-size: 14px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
   line-height: normal;
 }
 
-.if-step.is-done:not(:last-child)::after {
-  background: #3CA0C9;  /* teal line */
-}
+/* .if-step.is-done:not(:last-child)::after {
+  background: #3CA0C9; 
+} */
   .if-step.is-active .if-step-num,
   .if-step.is-done  .if-step-num { background: #3CA0C9; }
   

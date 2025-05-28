@@ -7,10 +7,20 @@ const CreateModelPDT = dynamic(() => import('@/components/pdt-form'), {
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import '@/styles/pdt-form/index.css'
 import dynamic from 'next/dynamic';
+import Sidebar from '@/components/sidebar';
+import Navbar from '@/components/navbar';
 
 const ModelObjectCreatePage: NextPage = () => (
-  <div className="model-page-scroll-container">
-    <CreateModelPDT />
+  <div className="flex">
+    <Sidebar />
+    <div className="main_content_wrapper">
+      <div className="navbar_wrapper">
+        <Navbar navHeader='Create Digital Twin' />
+        <div className='pdt-model-main-container'>
+          <CreateModelPDT />
+        </div>
+      </div>
+    </div>
   </div>
 );
 

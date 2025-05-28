@@ -9,13 +9,18 @@
 
 :root{
   --fusion-blue: #3874C9;
-  --black: #2b2b2b;
+  --black: #10182B;
   --grey-box: #F3F3F5;
   --red: #A73737;
   --white: #ffffff;
   --fusion-yellow: #FCA82B;
   --dividers: #E6E6E6;
-  --Grey-Box:#F3F3F5
+  --Grey-Box:#F3F3F5;
+  --common-text-grey-600: #475467;
+  --common-text-grey-200: #E4E7EC;
+  --common-text-grey-400: #98A2B3;
+  --ifx-shades-900: #3CA0C9;
+
 }
 
 .footer-container {
@@ -216,6 +221,8 @@ user-select: none;
   border: none;
   overflow: hidden;
   margin-top: 6px;
+  max-width: 400px;
+  max-height: 300px;
 }
 .global_dropdown_panel .p-dropdown-items {
   padding: 9px;
@@ -224,14 +231,20 @@ user-select: none;
 .global_dropdown_panel .p-dropdown-items .p-dropdown-item {
   padding: 8px 10px;
   font-size: 16px;
-  color: #2b2b2b;
+  color: var(--black);
   background-color: white;
   border-radius: 8px;
   font-weight: 500;
+  line-height: 18px;
+}
+
+.global_dropdown_panel .p-dropdown-items .p-dropdown-item .p-dropdown-item-label{
+  width: 100%;
+  text-wrap: wrap;
 }
 
 .global_dropdown_panel .p-dropdown-items .p-dropdown-item.p-highlight {
-  color: var(--Fusion-blue, #3874C9);
+  color: var(--fusion-blue) !important;
   background-color: #F3F3F5;
   margin: 0px;
   margin-bottom: 6px;
@@ -242,6 +255,33 @@ user-select: none;
 }
 .global_dropdown_panel .p-dropdown-items .p-dropdown-item:last-child{
   margin-bottom: 0px;
+}
+
+.global_dropdown_panel .p-autocomplete-item{
+  padding: 8px 10px !important;
+  font-size: 16px;
+  color: var(--black);
+  background-color: white;
+  border-radius: 8px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.global_dropdown_panel .p-autocomplete-items{
+  padding: 9px;
+}
+.global_dropdown_panel .p-autocomplete-items .p-autocomplete-item:hover {
+  color: var(--fusion-blue);
+  background-color: #F3F3F5;
+}
+
+.global_dropdown_panel .p-autocomplete-item.p-focus {
+  background-color: #F3F3F5;
+}
+.global_dropdown_panel .p-dropdown-header .p-inputtext{
+  border-radius: 7px !important;
+}
+.global_dropdown_panel .p-dropdown-header .p-inputtext:is(:focus, :hover){
+  border-color: var(--fusion-blue);
 }
 
 /* tooltip styles */
@@ -356,10 +396,10 @@ user-select: none;
 .global-required-asterisk{
   color: var(--Red, #A73737);
   font-family: "League Spartan";
-  font-size: 20px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  line-height: 28px;
+  line-height: normal;
 }
 
 
@@ -372,7 +412,7 @@ user-select: none;
   align-items: center;
   align-self: stretch;
 
-  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border: 2px solid var(--common-text-grey-200);
   border-radius: 8px;
 
   background-image: url('/button_icons/arrow-down-01.svg');
@@ -394,13 +434,20 @@ user-select: none;
   z-index: 2;                  
   pointer-events: none;        
 }
-.ifx-dropdown-with-icon.p-focus,
-.ifx-dropdown-with-icon:hover {
-  border-radius: 8px;
-  border: 2px solid var(--Common-Text-Grey-600, #475467);
+.ifx-dropdown-with-icon.p-inputwrapper-focus{
+  border-color: var(--Common-Text-Grey-600, #475467);
   background-image: url('/button_icons/arrow-up-01.svg');
 }
-
+.ifx-dropdown-with-icon.p-inputwrapper-focus:hover{
+  background-color: white;
+}
+.ifx-dropdown-with-icon:hover{
+  background-color: var(--grey-box);
+}
+.ifx-dropdown-with-icon .p-placeholder{
+  color: var(--common-text-grey-400);
+  font-weight: 400;
+}
 
 .ifx-input-text{
   display: flex;
@@ -409,9 +456,11 @@ user-select: none;
   align-items: center;
   gap: 114px;
   border-radius: 8px;
-  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border: 2px solid var(--common-text-grey-200);
   background: var(--White, #FFF);
   width: auto;
+  font-weight: 400;
+  color: var(--black)
 }
 .ifx-input-text[readonly] {
   border: none !important;        
@@ -422,7 +471,7 @@ user-select: none;
 }
 .ifx-input-text:focus,.ifx-input-number:focus{
   border-radius: 8px;
-  border: 2px solid var(--Common-Text-Grey-600, #475467);
+  border: 2px solid var(--common-text-grey-600);
 }
 .ifx-input-number{
   display: flex;
@@ -432,7 +481,7 @@ user-select: none;
   align-items: center;
   align-self: stretch;
   border-radius: 8px;
-  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border: 2px solid var(--Grey-Box, #F3F3F5);
   background: var(--White, #FFF);
   width: auto;
 }

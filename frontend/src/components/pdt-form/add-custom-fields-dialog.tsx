@@ -69,11 +69,11 @@ const propertyTypes: PropertyType[] = [
     example: (
       <div className="example-textfield">
         <div className="example-textfield-row">
-          <span className="example-simple-label">Simple</span>
+          <span className="example-numeric-label">Simple</span>
           <span className="example-simple-text">Lorem ipsum </span>
         </div>
         <div className="example-textfield-row">
-          <span className="example-rich-label">Rich</span>
+          <span className="example-numeric-label">Rich</span>
           <span className="example-rich-text"><strong>Lorem</strong> ipsum</span>
         </div>
       </div>
@@ -466,7 +466,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
       </Button>
       <Button
-        className="ifx-global-button"
+        className="global-button"
         onClick={handleSave}
         disabled={!selectedType || !label.trim()}
       >
@@ -628,7 +628,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
                 )}
               </div>
             ))}
-            <Button className="ifx-global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
+            <Button className="global-button add-field-enum" onClick={() => setEnumOptions([...enumOptions, ''])}>
               <img src="/button_icons/add-circle.svg" alt="Add" style={{ marginRight: '.5rem' }} />
               Add Field
             </Button>
