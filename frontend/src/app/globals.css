@@ -462,6 +462,9 @@ user-select: none;
   font-weight: 400;
   color: var(--black)
 }
+.ifx-input-text::placeholder{
+  color: var(--common-text-grey-400) !important;
+}
 .ifx-input-text[readonly] {
   border: none !important;        
   background: transparent !important;
