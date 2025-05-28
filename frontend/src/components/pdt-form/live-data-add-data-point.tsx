@@ -132,7 +132,7 @@ export default function AddCustomDataPointDialog({
             <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
           </Button>
           <Button
-            className="ifx-global-button"
+            className="global-button"
             onClick={() => onSave({ dataName, dataType, singleRows, multiRows, accuracy, unit })}
           >
             <span>Save</span>

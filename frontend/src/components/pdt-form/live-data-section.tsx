@@ -638,7 +638,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
       </Button>
       <Button
-        className="ifx-global-button"
+        className="global-button"
         onClick={onSave} 
       >
         <span>Save</span>
