@@ -55,7 +55,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   const summaryKeys = useMemo(
     () =>
-      ['product_name', 'asset_communication_protocol', 'stock_keeping_unit'].filter(
+      ['product_name', 'asset_communication_protocol', 'stock_keeping_unit', 'gtin'].filter(
         k => allKeys.includes(k)
       ),
     [allKeys]
@@ -91,7 +91,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
       <RenderCard title="" keys={summaryKeys} {...shared} />
 
-      {/* <div className="save-custom-row">
+      <div className="save-custom-row">
         <span className="global-pill-input">Custom</span>
 
         <label className="save-label">
@@ -121,7 +121,9 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
             label="No"
           />
         </div>
-      </div> */}
+      </div>
+
+
     </div>
   );
 };

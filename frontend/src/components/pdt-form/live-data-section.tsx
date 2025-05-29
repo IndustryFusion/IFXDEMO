@@ -560,9 +560,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
-              const hasExpression = !!formData[topic]?.[d.key]?.expressionHtml?.trim();
               const isCustom = !!props[d.key]?.isCustom;
-              const iconSrc  = !hasExpression
+              const iconSrc  = isCustom
                 ? '/button_icons/math-grey.svg'
                 : '/button_icons/math-blue.svg';
               const iconClass = isCustom

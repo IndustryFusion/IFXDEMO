@@ -90,7 +90,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
         selectable: true,
       }));
   };
-
+  
   const createIFXReadyAndTemplateNameLabel = (template: any) => {
     const parsedData = template.parsedData || template;
     const labelText = (parsedData.title || template.title || "Unnamed Template").replace("template", "").trim();
@@ -166,8 +166,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
        return; 
       }
       if (node.type === "template") {
-        onNodeSelect('template', node.data, node.data.parsedData.properties);
-
+        onNodeSelect("template", node.data);
       } else {
         onNodeSelect("modelObject", node.data, node.data.templateData);
       }
