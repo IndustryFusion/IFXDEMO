@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
-import { MainForm } from './pdt-main-form';
 import type { AppDispatch, RootState } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
@@ -11,6 +10,10 @@ import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
 import '@/styles/pdt-form/index.css'
+import { ViewMainForm } from './view-pdt-main-form';
+import { useRouter } from 'next/router';
+
+
 const ViewModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -35,7 +38,60 @@ const ViewModelPDT: React.FC = () => {
   const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
   const [isDraftMode,        setIsDraftMode]        = useState(true);
-  const [draftCreated, setDraftCreated] = useState(false); 
+  const [draftCreated, setDraftCreated] = useState(false)
+  const router = useRouter(); 
+  let { value, type } = router.query as {
+    value: string,
+    type: string
+  };
+  const encodedProductName = decodeURIComponent(value);
+
+  useEffect(() => {
+    if(encodedProductName === 'undefined'){
+      return
+    }
+    if(type === "model") {
+      if (templates.length > 0 && !expandedTemplateId && type === "model") {
+        if (encodedProductName && modelObjects.length > 0) {
+          const modelObject = modelObjects.find(
+            (mo) =>
+              mo.product_name === encodedProductName ||
+              mo.product_name === encodedProductName.replace(/_batch$/, "") ||
+              mo.properties?.product_name === encodedProductName ||
+              mo.properties?.product_name ===
+              encodedProductName.replace(/_batch$/, "")
+          );
+
+          if (modelObject) {
+            const template = templates.find(
+              (t) => t.parsedData.$id === modelObject.type
+            );
+            if (template) {
+              const encodedTemplateId = btoa(template.id);
+              setExpandedTemplateId(encodedTemplateId);
+              handleNodeSelect("modelObject", modelObject);
+            } else {
+              showToast(
+                toastRef,
+                "error",
+                "Error",
+                "Template not found for this model object"
+              );
+              router.push("/asset-overview");
+            }
+          } else {
+            showToast(toastRef, "error", "Error", "Model object not found");
+            router.push("/asset-overview");
+          }
+        }
+      }
+    } else if(type === "draft") {
+      // fetchDraftData(encodedProductName);
+    }else if(type === "modelArchive"){
+      
+    }
+  }, [templates, modelObjects, encodedProductName]);
+
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = (
@@ -110,10 +166,16 @@ const ViewModelPDT: React.FC = () => {
     dispatch(fetchModelObjects());
   }, [dispatch]);
 
+  if(encodedProductName === 'undefined'){
+    return (
+      <div className='flex justify-content-center p-4'>Model Data not Found</div>
+    )
+  }
+
 
   return (
     <div className="main_content_wrapper-pdt-form-model">
-        <MainForm
+        <ViewMainForm
           schema={schema}
           formData={formData}
           setFormData={setFormData}
@@ -128,13 +190,10 @@ const ViewModelPDT: React.FC = () => {
           setAllComponentStatus={setAllComponentStatus}
           templates={templates}
           modelObjects={modelObjects}
-          onNodeSelect={handleNodeSelect}
-          onDraftSelect={handleDraftSelect}
           source="fromProductModelPage"
           isDraftMode={isDraftMode}
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}
-          setDraftCreated={setDraftCreated}
         />
     </div>
   );

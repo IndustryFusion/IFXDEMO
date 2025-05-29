@@ -1,8 +1,9 @@
 import type { GetServerSideProps, NextPage } from 'next';
 import React from 'react';
-const ViewModelPDT = dynamic(() => import('@/components/pdt-form'), {
-  ssr: false,
-});
+const ViewModelPDT = dynamic(() =>
+  import('@/components/pdt-form').then(mod => mod.ViewModelPDT),
+  { ssr: false }
+);
 
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import '@/styles/pdt-form/index.css'
@@ -15,7 +16,7 @@ const ModelObjectViewPage: NextPage = () => (
     <Sidebar />
     <div className="main_content_wrapper">
       <div className="navbar_wrapper">
-        <Navbar navHeader='Create Digital Twin' />
+        <Navbar navHeader='Product Model View' />
         <div className='pdt-model-main-container'>
           <ViewModelPDT />
         </div>
