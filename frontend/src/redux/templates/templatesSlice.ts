@@ -62,15 +62,14 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const listResponse = await getMongoTemplates();
-      const templateList = listResponse?.data;
+      const response = await getMongoTemplates();
+      const templateList = response?.data ?? [];
 
       // Fetch detailed data for each template
         const detailedTemplates = await Promise.all(
         templateList.map(async (template: any) => {
           try {
-            const detailResponse = await getMongoTemplateByTtile(template.title);
-            const detailedTemplate = Array.isArray(detailResponse?.data) ? detailResponse.data[0] : detailResponse?.data;
+            const detailedTemplate = template;
             if (!detailedTemplate || typeof detailedTemplate.template_data !== 'string') {
               console.warn(`Invalid detailed template data for ${template.title}`);
               throw new Error("Invalid detailed template data");
