@@ -80,12 +80,13 @@ export default function AddCustomDataPointDialog({
       setSelectedMode((initialData.multiRows?.length ?? 0) > 0 ? 'multi' : 'single');
     } else {
       setDataName('');
+      setSelectedMode(null);
       setDataType(null);
-      setSingleRows([makeBlankSingle()]);
+      setSingleRows([]);
       setMultiRows([]);
       setAccuracy(null);
       setUnit(null);
-      setSelectedMode('single');
+      setSelectedMode(null);
       setSelected(ADD_SENTINEL);
     }
   }, [visible, initialData]);
@@ -196,7 +197,14 @@ export default function AddCustomDataPointDialog({
         {/* <img src="/button_icons/add-01.svg" alt="Add" /> */}
         </div>
       </div>
-
+      {selectedMode === null && (
+        <div className="acd-grid cv-one-col">
+          <InputText
+            className="ifx-input-text w-full"
+            placeholder="eg: ns=2;s=Device1.DataPoint2"
+          />
+        </div>
+      )}
       {/* Single Path Inputs */}
       {selectedMode === 'single' && singleRows.map((row, i) => (
         <div

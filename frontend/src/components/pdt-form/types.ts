@@ -7,7 +7,12 @@ export interface SectionProps {
   source: string;
   onDraftSelect: (draft: any) => void;
   templates: any[];
-  onNodeSelect: (nodeType: "template" | "modelObject", data: any) => void;
+  selectedTemplateName: string;
+  onNodeSelect: (
+    nodeType: 'template' | 'modelObject',
+    data: any,
+    templateData?: any         
+  ) => void;
   modelObjects: any[];
   schema: Schema;
   formData: Record<string, any>;

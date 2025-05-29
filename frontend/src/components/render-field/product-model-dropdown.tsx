@@ -8,7 +8,11 @@ import TemplateDraftTree from './product-draft-tree';
 interface TemplateDropdownProps {
   templates: any[];
   modelObjects: any[];
-  onNodeSelect: (nodeType: 'template' | 'modelObject', data: any) => void;
+  onNodeSelect: (
+    nodeType: 'template' | 'modelObject',
+    data: any,
+    templateData?: any
+  ) => void;
   templateName?: string;
   disableTemplateSelection?: boolean;
   onDraftSelect: (draft: any) => void;
@@ -32,6 +36,9 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (templateName) setSelectedLabel(templateName);
+  }, [templateName]);
+  useEffect(() => {
     if (typeSwitchContainerRef.current) {
       setAppendTarget(typeSwitchContainerRef.current);
     }
@@ -48,11 +55,15 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
     }
     return t("asset:productModel");
   };
-  const handleNodeSelect = (nodeType: 'template' | 'modelObject', data: any) => {
-    const label = data.title || data.product_name || t("common:unnamed");
-    setSelectedLabel(label);
-    onNodeSelect(nodeType, data);
-    overlayPanelRef.current?.hide();
+  const handleNodeSelect = (
+    nodeType: 'template' | 'modelObject',
+    data: any,
+    templateData?: any
+  ) => {
+     const label = data.title || data.product_name || t('common:unnamed');
+     setSelectedLabel(label);
+    onNodeSelect(nodeType, data, templateData);  
+     overlayPanelRef.current?.hide();
   };
 
   return (

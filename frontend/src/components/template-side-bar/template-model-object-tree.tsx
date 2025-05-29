@@ -166,7 +166,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
        return; 
       }
       if (node.type === "template") {
-        onNodeSelect("template", node.data);
+        onNodeSelect('template', node.data, node.data.parsedData.properties);
       } else {
         onNodeSelect("modelObject", node.data, node.data.templateData);
       }

@@ -36,7 +36,8 @@ const CreateModelPDT: React.FC = () => {
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
   const [isDraftMode,        setIsDraftMode]        = useState(true);
   const [draftCreated, setDraftCreated] = useState(false); 
-
+  const [templateKey, setTemplateKey] = useState(0);
+  const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = (
     nodeType: 'template' | 'modelObject',
@@ -46,6 +47,10 @@ const CreateModelPDT: React.FC = () => {
     setIsDraftMode(true);
 
     if (nodeType === 'template') {
+      setTemplateKey(k => k + 1); 
+      setSelectedTemplateName(
+        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
+      );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
 
@@ -117,6 +122,7 @@ const CreateModelPDT: React.FC = () => {
           schema={schema}
           formData={formData}
           setFormData={setFormData}
+          selectedTemplateName={selectedTemplateName}
           focusedFields={focusedFields}
           setFocusedFields={setFocusedFields}
           fileUploadKey={fileUploadKey}
