@@ -23,6 +23,7 @@ export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
   modelObjects,
+  selectedTemplateName,
   onNodeSelect,
   onDraftSelect,
   source,
@@ -47,6 +48,7 @@ export const MainForm: React.FC<SectionProps> = ({
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
   const closeDialog = (_: boolean) => {};  
+  
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -123,8 +125,8 @@ export const MainForm: React.FC<SectionProps> = ({
               <TemplateDropdown
                 templates={templates}
                 modelObjects={modelObjects}
-                onNodeSelect={onNodeSelect}
-                templateName=""
+                templateName={selectedTemplateName}  
+                onNodeSelect={onNodeSelect}   
                 disableTemplateSelection={false}
                 onDraftSelect={onDraftSelect}
                 source={source}
