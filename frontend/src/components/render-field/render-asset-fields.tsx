@@ -730,83 +730,83 @@ useEffect(() => {
   };
   const handleMultiFileSelect = async (files: FileList | null) => {
 
-  if (!files) return;
-
-  const filesArray = Array.from(files);
-  let newUploadedFiles: UploadedFile[] = [];
-    
-    const maxSize = 5 * 1024 * 1024;
-      for (const file of filesArray) {
-        if (file.size > maxSize) {
-          toast.current?.show({ severity: 'error',  summary: t("asset:fileLarge"), detail: t("asset:fileLarge2"),  life: 5000 });
-          return;
+    if (!files) return;
+  
+    const filesArray = Array.from(files);
+    let newUploadedFiles: UploadedFile[] = [];
+      
+      const maxSize = 5 * 1024 * 1024;
+        for (const file of filesArray) {
+          if (file.size > maxSize) {
+            toast.current?.show({ severity: 'error',  summary: t("asset:fileLarge"), detail: t("asset:fileLarge2"),  life: 5000 });
+            return;
+          }
         }
-      }
-      if (isMultiPdfUpload || property?.contentMediaType === 'application/pdf') {
-        const nonPdfFiles = filesArray.filter(file => file.type !== 'application/pdf');
-        if (nonPdfFiles.length > 0) {
-          toast.current?.show({ severity: 'error',  summary: t("asset:invalidType"),  detail: t("asset:uploadFormat2"),  life: 5000   });
-          return;
+        if (isMultiPdfUpload || property?.contentMediaType === 'application/pdf') {
+          const nonPdfFiles = filesArray.filter(file => file.type !== 'application/pdf');
+          if (nonPdfFiles.length > 0) {
+            toast.current?.show({ severity: 'error',  summary: t("asset:invalidType"),  detail: t("asset:uploadFormat2"),  life: 5000   });
+            return;
+          }
         }
-      }
-
-  for (const file of filesArray) {
-    if (file.type === 'application/pdf') {
-      try {
-        setFileLoading(prev => ({ ...prev, [file.name]: true }));
-        // Upload file and get URL
-        const url = await handleUpload(file, fieldKey, setFileLoading, setFormData, formData, API_URL, toast);
-        
-        if (url) {
-          newUploadedFiles.push({
-            name: file.name,
-            url: url
-          });
+  
+    for (const file of filesArray) {
+      if (file.type === 'application/pdf') {
+        try {
+          setFileLoading(prev => ({ ...prev, [file.name]: true }));
+          // Upload file and get URL
+          const url = await handleUpload(file, fieldKey, setFileLoading, setFormData, formData, API_URL, toast);
+          
+          if (url) {
+            newUploadedFiles.push({
+              name: file.name,
+              url: url
+            });
+          }
+        } catch (error) {
+          if (axios.isAxiosError(error) && error.response) {
+            toast.current?.show({severity: 'error',summary: t("asset:downloadFailed"),detail: error.response?.data.message });
+          } else {
+            toast.current?.show({
+              severity: 'error',
+              summary: t("asset:uploadFailed"),
+              detail: t("asset:uploadFailed") + `${file.name}`
+            });
+          }
+        } finally {
+          setFileLoading(prev => ({ ...prev, [file.name]: false }));
         }
-      } catch (error) {
-        if (axios.isAxiosError(error) && error.response) {
-          toast.current?.show({severity: 'error',summary: t("asset:downloadFailed"),detail: error.response?.data.message });
-        } else {
-          toast.current?.show({
-            severity: 'error',
-            summary: t("asset:uploadFailed"),
-            detail: t("asset:uploadFailed") + `${file.name}`
-          });
-        }
-      } finally {
-        setFileLoading(prev => ({ ...prev, [file.name]: false }));
       }
     }
-  }
-
-  // Get existing files
-  const existingFiles = typeof value === 'string' && value && value !== 'NULL'
-    ? [{ name: value.split('/').pop() || 'file', url: value }]
-    : Array.isArray(value) ? value.map((url) => ({
-        name: url.split('/').pop() || 'file',
-        url: url
-      }))
-    : [];
-
-  // Combine existing and new files
-  const combinedFiles = [...existingFiles, ...newUploadedFiles];
   
-  // Update form data with all URLs
-  const allUrls = combinedFiles.map(file => file.url);
-
+    // Get existing files
+    const existingFiles = typeof value === 'string' && value && value !== 'NULL'
+      ? [{ name: value.split('/').pop() || 'file', url: value }]
+      : Array.isArray(value) ? value.map((url) => ({
+          name: url.split('/').pop() || 'file',
+          url: url
+        }))
+      : [];
   
-  // If the field is meant for single files, only keep the latest
-  if (!property?.type || !property?.enum ) {
-    handleChange(fieldKey, allUrls[allUrls.length - 1], setFormData, formData, schema);
-  } else {
-    handleChange(fieldKey, allUrls, setFormData, formData, schema);
-  }
-  if (property?.type=== "object" &&  !property?.enum ) {
-    handleChange(fieldKey, allUrls, setFormData, formData, schema);
-  }
+    // Combine existing and new files
+    const combinedFiles = [...existingFiles, ...newUploadedFiles];
+    
+    // Update form data with all URLs
+    const allUrls = combinedFiles.map(file => file.url);
   
-  setUploadedFiles(combinedFiles);
-};
+    
+    // If the field is meant for single files, only keep the latest
+    if (!property?.type || !property?.enum ) {
+      handleChange(fieldKey, allUrls[allUrls.length - 1], setFormData, formData, schema);
+    } else {
+      handleChange(fieldKey, allUrls, setFormData, formData, schema);
+    }
+    if (property?.type=== "object" &&  !property?.enum ) {
+      handleChange(fieldKey, allUrls, setFormData, formData, schema);
+    }
+    
+    setUploadedFiles(combinedFiles);
+  };
   const handleChangeClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -858,6 +858,7 @@ useEffect(() => {
           url: url
         })) 
       : [];
+      console.log('currentFiles', currentFiles)
 
 
     return (
