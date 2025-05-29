@@ -99,13 +99,13 @@
 }
 
 .custom-fields-wrapper {
-  padding: 1.5rem;
+  padding: 1rem;
 }
 
 .custom-fields-wrapper .p-component[readonly]::placeholder {
   color: var(--black) !important;
 }
-.custom-fields-wrapper .p-component.p-disabled{
+.custom-fields-wrapper .p-component.p-disabled:not(.p-button){
   color: var(--black) !important;
   opacity: 1 !important;
 }
@@ -158,7 +158,7 @@
 }
 
 .custom-field-label {
-  flex: 0 0 200px;
+  flex: 0 0 210px;
 }
 
 .custom-field-input {
@@ -273,8 +273,8 @@
   font-size: 13px;
   font-weight: 600;
   font-family: "League Spartan";
-  align-items: center;
   border: none;
   box-shadow: none;
   margin: 0px;
+  text-align: center;
 }

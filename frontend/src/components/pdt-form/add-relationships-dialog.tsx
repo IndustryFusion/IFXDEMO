@@ -81,7 +81,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
       </Button>
 
       <Button
-        className="ifx-global-button"
+        className="global-button"
         onClick={onSave}
         disabled={
           !productType || !componentName || !classType || !relationshipType
@@ -117,6 +117,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
               options={productOptions}
               onChange={e => handleProductChange(e.value)}
               placeholder="Select Product Type"
+              panelClassName="global_dropdown_panel"
               filter
               className="ifx-dropdown-with-icon w-full"
             />
@@ -153,6 +154,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
             onChange={e => setClassType(e.value)}
             placeholder="Select Class"
             className="ifx-dropdown-with-icon"
+            panelClassName="global_dropdown_panel"
           />
         </div>
       </div>
@@ -167,6 +169,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
             onChange={e => setRelationshipType(e.value)}
             placeholder="Select Relationship"
             className="ifx-dropdown-with-icon"
+            panelClassName="global_dropdown_panel"
           />
         </div>
       </div>

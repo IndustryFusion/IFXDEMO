@@ -24,29 +24,28 @@ const DarkStepper: React.FC<Props> = ({
       const isDone   = idx <  activeIndex;
 
       return (
+        <>
         <button
           key={idx}
           type="button"
           className={`if-step${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}`}
           onClick={() => onSelect(idx)}
         >
-  
-          <span className="if-step-prefix">Step&nbsp;{idx + 1}</span>
-
- 
-          <span className="if-step-content">
-            <span className="if-step-num">{idx + 1}</span>
-            <span className="if-step-label">{it.label}</span>
-
-            {isActive && (
+          <div className="if-step-num">{idx + 1}</div>
+          <div className="if-step-content">
+          {isActive && (
               <img
                 src="/button_icons/alert-circle.svg"
                 alt=""
                 className="if-step-alert"
               />
             )}
-          </span>
+          <span className="if-step-prefix">Step&nbsp;{idx + 1}</span>
+            <span className="if-step-label">{it.label}</span>
+          </div>
         </button>
+        <div className="stepper_line"></div>
+        </>
       );
     })}
   </nav>

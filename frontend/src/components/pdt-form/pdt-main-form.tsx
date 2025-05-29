@@ -17,8 +17,6 @@ import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
-import Sidebar from '../sidebar';
-import Navbar from '../navbar';
 export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -107,36 +105,28 @@ export const MainForm: React.FC<SectionProps> = ({
 
 
   return (
-    <div className='flex '>
-      <div className='side-bar-sticky'><Sidebar/></div>
-      <div className='pdt-model-main-container'>
-        <Toast ref={toast} />
-        <div className="navbar_wrapper">
-        <Navbar navHeader='Create Digital Twin' />
-        </div>
-        <div className="pdt-scroll-area">
-          <DarkStepper
-            items={steps}
-            activeIndex={activeIndex}
-            onSelect={setActiveIndex}
-          />
-          {activeIndex === 0 && (
-            <div className="product-type-dropdown label-and-input-wrapper">
-              <TemplateDropdown
-                templates={templates}
-                modelObjects={modelObjects}
-                templateName={selectedTemplateName}  
-                onNodeSelect={onNodeSelect}   
-                disableTemplateSelection={false}
-                onDraftSelect={onDraftSelect}
-                source={source}
-              />
-            </div>
-          )}
-
-
-          {renderSection()}
-
+    <>
+      <div style={{height: '100%'}} className='content-container'>
+          <Toast ref={toast} />
+            <DarkStepper
+              items={steps}
+              activeIndex={activeIndex}
+              onSelect={setActiveIndex}
+            />
+            {activeIndex === 0 && (
+              <div className="product-type-dropdown label-and-input-wrapper">
+                <TemplateDropdown
+                  templates={templates}
+                  modelObjects={modelObjects}
+                  onNodeSelect={onNodeSelect}
+                  templateName={selectedTemplateName}  
+                  disableTemplateSelection={false}
+                  onDraftSelect={onDraftSelect}
+                  source={source}
+                />
+              </div>
+            )}
+            {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button
@@ -156,7 +146,7 @@ export const MainForm: React.FC<SectionProps> = ({
           {activeIndex < steps.length - 1 ? (
               <Button
                 type="button"
-                className="ifx-global-button"
+                className="global-button"
                 onClick={goNext}
               >
                 <img
@@ -170,7 +160,7 @@ export const MainForm: React.FC<SectionProps> = ({
             ) : (
               <Button
                 type="button"
-                className="ifx-global-button"
+                className="global-button"
                 onClick={() => {
                
                 }}
@@ -178,9 +168,7 @@ export const MainForm: React.FC<SectionProps> = ({
                 <div>Create Process Data Twin</div>
               </Button>
             )}
-
         </div>
-      </div>
-    </div>
+    </>
   );
 };
