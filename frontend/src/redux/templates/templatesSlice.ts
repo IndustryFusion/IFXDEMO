@@ -79,8 +79,8 @@ export const fetchTemplates = createAsyncThunk(
             const customProperties = await getModelCreationCustomProperties(getAccessData.company_ifric_id, detailedTemplate._id);
             return {
               id: detailedTemplate._id,
-              title: template.title,
-              description: template.description,
+              title: parsedData.title,
+              description: parsedData.description,
               templateId: template.templateId,
               parsedData: customProperties?.data.length ? { ...parsedData, properties: { ...parsedData.properties, ...JSON.parse(customProperties?.data[0].properties)} } : parsedData,
             };
