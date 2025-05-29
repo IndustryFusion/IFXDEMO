@@ -224,7 +224,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Example"
+            placeholder="Value Map"
             value={row.spIndex}
             onChange={e => {
               const copy = [...singleRows];
@@ -234,7 +234,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Value Map"
+            placeholder="eg. Device1.dataPoint1"
             value={row.spText}
             onChange={e => {
               const copy = [...singleRows];
