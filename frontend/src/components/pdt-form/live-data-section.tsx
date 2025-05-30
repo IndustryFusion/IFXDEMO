@@ -466,7 +466,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' />
           )} />
           <Column
-            headerStyle={{ width: '20%' }}
+            headerStyle={{ width: '50%' }}
             header={bindingHeader}
             body={d => {
               const bpTemplate = props[d.key]?.bindingPoint;
@@ -477,23 +477,42 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <div className="binding-list">
                     {bpTemplate.map((pt, idx) => {
-                      const raw   = savedPaths[pt.state] ?? pt.path;
-                      const valid = raw != null && raw !== 'null' && raw !== '';
+                      // ── read initial values ─────────────────────────────
+                      const normPath = pt.path === 'null' ? '' : pt.path;
+                      const normMap  = pt.map  === 'null' ? '' : pt.map;
+              
+                      const savedPath =  (formData[topic]?.[d.key]?.bindingPaths ?? {})[pt.state] ?? normPath;
+                      const savedMap  =  (formData[topic]?.[d.key]?.bindingMaps  ?? {})[pt.state] ?? normMap;
+              
                       return (
                         <div key={idx} className="binding-row">
+    
+                          <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" />
+              
+                          {/* path */}
                           <InputText
-                            readOnly
-                            value={pt.state}
-                            className="ifx-binding-pill w-full"
-                          />
-                          <InputText
-                            value={valid ? raw : ''}
-                            placeholder={valid ? undefined : 'e.g. Device.Datapoint'}
+                            value={savedPath}
+                            placeholder="e.g. Device.Datapoint"
                             className="ifx-binding-pill w-full"
                             onChange={e =>
                               updateField(topic, d.key, {
                                 bindingPaths: {
-                                  ...savedPaths,
+                                  ...(formData[topic]?.[d.key]?.bindingPaths ?? {}),
+                                  [pt.state]: e.target.value
+                                }
+                              })
+                            }
+                          />
+              
+                          {/* map */}
+                          <InputText
+                            value={savedMap}
+                            placeholder="Value Map"
+                            className="ifx-binding-pill w-full"
+                            onChange={e =>
+                              updateField(topic, d.key, {
+                                bindingMaps: {
+                                  ...(formData[topic]?.[d.key]?.bindingMaps ?? {}),
                                   [pt.state]: e.target.value
                                 }
                               })
@@ -561,8 +580,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
+              const hasExpression = !!formData[topic]?.[d.key]?.expressionHtml?.trim();
               const isCustom = !!props[d.key]?.isCustom;
-              const iconSrc  = isCustom
+              const iconSrc  = !hasExpression
                 ? '/button_icons/math-grey.svg'
                 : '/button_icons/math-blue.svg';
               const iconClass = isCustom

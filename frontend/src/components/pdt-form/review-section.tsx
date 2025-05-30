@@ -55,7 +55,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   const summaryKeys = useMemo(
     () =>
-      ['product_name', 'asset_communication_protocol', 'stock_keeping_unit', 'gtin'].filter(
+      ['product_name', 'asset_communication_protocol', 'stock_keeping_unit'].filter(
         k => allKeys.includes(k)
       ),
     [allKeys]
@@ -90,40 +90,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
       </h2>
 
       <RenderCard title="" keys={summaryKeys} {...shared} />
-
-      <div className="save-custom-row">
-        <span className="global-pill-input">Custom</span>
-
-        <label className="save-label">
-          Save custom fields for future Process Data Twins?
-          <img
-            src="/button_icons/information-circle-blue.svg"
-            alt="Info"
-            className="info-icon-blue"
-          />
-        </label>
-
-        <div className="radio-pair">
-          <CustomRadio
-            id="saveCustomYes"
-            name="saveCustom"
-            value="yes"
-            checked={formData.saveCustom === 'yes'}
-            onChange={val => setFormData(prev => ({ ...prev, saveCustom: val }))}
-            label="Yes"
-          />
-          <CustomRadio
-            id="saveCustomNo"
-            name="saveCustom"
-            value="no"
-            checked={formData.saveCustom === 'no'}
-            onChange={val => setFormData(prev => ({ ...prev, saveCustom: val }))}
-            label="No"
-          />
-        </div>
-      </div>
-
-
+    
     </div>
   );
 };
