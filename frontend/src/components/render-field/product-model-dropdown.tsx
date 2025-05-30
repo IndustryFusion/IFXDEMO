@@ -1,4 +1,8 @@
 import React, { useRef, useState, MouseEvent, useEffect } from 'react';
+import { Button } from 'primereact/button';
+import { useDispatch } from 'react-redux';
+import { fetchTemplates } from '@/redux/templates/templatesSlice'
+import type { AppDispatch } from '@/redux/store';   
 import { OverlayPanel } from 'primereact/overlaypanel';
 import TemplateSidebar from '@/components/template-side-bar/template-model-object-tree';
 import { useTranslation } from 'next-i18next';
@@ -34,7 +38,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const [activeMode, setActiveMode] = useState<'productType' | 'draft'>('productType');
   const [selectedLabel, setSelectedLabel] = useState<string>("");
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
-
+  const dispatch = useDispatch<AppDispatch>();
   useEffect(() => {
     if (templateName) setSelectedLabel(templateName);
   }, [templateName]);
@@ -66,11 +70,18 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
      overlayPanelRef.current?.hide();
   };
 
+  const handleRefresh = (e: React.MouseEvent<HTMLButtonElement>) => {
+  
+      e.preventDefault();
+      e.stopPropagation();
+      dispatch(fetchTemplates());
+  };
+  
   return (
     <>
       {activeMode === 'productType' && (
         <div className="dropdown-like-container">
-          <div className="label-and-input-wrapper">
+          <div className="label-and-input-wrapper flex align-items-center gap-2">
             <label className="dropdown-label1">
               {getLabelText()}
               <span className="global-required-asterisk">*</span>
@@ -85,7 +96,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
                 style={{ marginLeft: '4px', verticalAlign: 'middle' }}
               />
             </label>
-
+        
             <div
             ref={typeSwitchContainerRef}
               className="dropdown-input"
@@ -94,6 +105,15 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
               <span>{selectedLabel || (source === 'fromProductModelPage' ? t("asset:selectProductType") : t("asset:selectProductModel"))}</span>
               <i className="pi pi-chevron-down dropdown-caret" />
             </div>
+            <Button
+              type="button"
+              className="refresh-asset-btn"
+              tooltip="Refresh templates"
+              tooltipOptions={{ position: 'top' }}
+              onMouseDown={(e: { stopPropagation: () => any; }) => e.stopPropagation()}   /* extra safety */
+              onClick={handleRefresh}
+              aria-label="Refresh templates"
+            >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
           </div>
 
           {!disableTemplateSelection && (
@@ -123,6 +143,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
         appendTo={appendTarget}
         className="global_dropdown_panel match-dropdown-width"
       >
+       
         {activeMode === 'productType' && (
           <TemplateSidebar
             templates={templates}
@@ -132,6 +153,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             disableTemplateSelection={disableTemplateSelection}
           />
         )}
+      
       </OverlayPanel>
     </>
   );
