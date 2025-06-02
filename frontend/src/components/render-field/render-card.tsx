@@ -8,7 +8,7 @@ import { Button } from 'primereact/button';
 import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, deleteCustomProperty, updateCustomProperty } from '@/utility/templates';
+import { createCustomProperties } from '@/utility/templates';
 
 interface RenderCardProps {
   title: string;
@@ -31,7 +31,7 @@ interface RenderCardProps {
   templates: any;
 }
 
-interface PropertiesType {
+export interface PropertiesType {
   segment: string;
   model: boolean;
   owner_ref: string;
@@ -46,6 +46,12 @@ interface PropertiesType {
   contentEncoding?:string;
   enum?: string[];
   isCustom: boolean;
+  dataType?: string;
+  accuracy?: string;
+  bindingPoint?: string | [];
+  functionTopic?: string;
+  path?: string;
+  map?: string;
 }
 
 const RenderCard: React.FC<RenderCardProps> = ({
@@ -355,9 +361,9 @@ const RenderCard: React.FC<RenderCardProps> = ({
         
             if (isEdit && editing?.prop?.customId) {
                       
-              await updateCustomProperty(editing.prop.customId, {
-              properties: JSON.stringify({ [key]: propertyDef })
-            });
+            //   await updateCustomProperty(editing.prop.customId, {
+            //   properties: JSON.stringify({ [key]: propertyDef })
+            // });
           } else {
             
             await handleCustomPropertySave(payload, key);
