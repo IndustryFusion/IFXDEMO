@@ -14,7 +14,7 @@
 // limitations under the License. 
 // 
 
-import { Controller, Get, NotFoundException, Query, Param, Patch, Body, Post } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Query, Param, Patch, Body, Post, Delete } from '@nestjs/common';
 import { MongodbTemplatesService } from './mongodb-templates.service';
 
 @Controller('mongodb-templates')
@@ -61,6 +61,24 @@ export class MongodbTemplatesController {
   async createCustomProperties(@Body() data: Record<string,any>){
     try {
       return await this.mongodbTemplatesService.createCustomProperties(data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Patch('/custom-properties/:company_ifric_id/:template_id/:custom_property_key')
+  async updateCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string, @Param('custom_property_key') custom_property_key: string, @Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.updateCustomProperties(company_ifric_id, template_id, custom_property_key, data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Delete('/custom-properties/:company_ifric_id/:template_id/:custom_property_key')
+  async deleteCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string, @Param('custom_property_key') custom_property_key: string, @Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.deleteCustomProperties(company_ifric_id, template_id, custom_property_key);
     } catch (err) {
       throw err;
     }

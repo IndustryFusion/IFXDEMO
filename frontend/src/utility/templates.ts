@@ -121,9 +121,16 @@ export const createCustomProperties = async(data: Record<string,any>) => {
     }
 }
 
-export async function deleteCustomProperty(id: number) {
+export const updateCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, data: Record<string,any>) => {
     try {
-        return api.delete(`${BACKEND_API_URL}/custom-properties/${id}`);
+        return await api.patch(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${custom_property_key}`, data,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
     } catch(error: any) {
         if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
             updatePopupVisible(true);
@@ -132,11 +139,17 @@ export async function deleteCustomProperty(id: number) {
         }
     }
 }
-export async function updateCustomProperty(id: number, payload: any) {
+
+export const deleteCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string) => {
     try {
-        return api.patch(`${BACKEND_API_URL}/custom-properties/${id}`, payload, {
-            headers: { 'Content-Type': 'application/json' },
-        });
+        return await api.delete(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${custom_property_key}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
     } catch(error: any) {
         if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
             updatePopupVisible(true);
