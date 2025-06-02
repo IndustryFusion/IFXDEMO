@@ -8,7 +8,7 @@ import { Button } from 'primereact/button';
 import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties } from '@/utility/templates';
+import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 
 interface RenderCardProps {
   title: string;
@@ -83,8 +83,6 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const batchTypeNullExcludedKeys =["batch_type","items_per_batch","items_per_group","batch_group_id"];
   const [showCustomFieldDialog, setShowCustomFieldDialog] = useState(false);
   const [editing, setEditing] = useState<null | { key: string; prop: any }>(null);
-  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
-
   const [localKeys, setLocalKeys] = useState<string[]>(keys);   
   const [localSchema, setLocalSchema] = useState<any>(schema);  
 
@@ -244,7 +242,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
       }
       
       customPropertyData.properties = JSON.stringify(properties);
-      return await createCustomProperties(customPropertyData);
+      await createCustomProperties(customPropertyData);
+      return properties;
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -260,7 +259,57 @@ const RenderCard: React.FC<RenderCardProps> = ({
   };
   
   const handleDeleteCustom = async (fieldKey: string) => {
-    setConfirmDeleteKey(fieldKey); 
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey);
+      setLocalSchema(prev => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        delete propertiesCopy[fieldKey];
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy
+          }
+        };
+      });
+      setLocalKeys((prev) => {
+        return prev.filter(value => value !== fieldKey)
+      })
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property delete failed',
+      });
+    }
+  };
+
+  const handleUpdateCustom = async (fieldKey: string, updatedData: Record<string,any>) => {
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData);
+      setLocalSchema(prev => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        if(propertiesCopy[fieldKey]) {
+          delete propertiesCopy[fieldKey];
+        }
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy,
+            ...updatedData
+          }
+        };
+      });
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property update failed',
+      });
+    }
   };
 
   return (
@@ -358,30 +407,32 @@ const RenderCard: React.FC<RenderCardProps> = ({
           const key    = isEdit
              ? editing!.key
              : makeUniqueKey(payload.label ?? 'custom_field', localSchema.properties);
-        
-            if (isEdit && editing?.prop?.customId) {
-                      
-            //   await updateCustomProperty(editing.prop.customId, {
-            //   properties: JSON.stringify({ [key]: propertyDef })
-            // });
+    
+          if (isEdit) {
+            const data = localSchema.properties[key];
+            const rawLabel = payload.label ?? 'custom_field';
+            const base = String(rawLabel)
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '_')
+              .replace(/^_|_$/g, '');
+            if(base !== key) {
+              const newKey = makeUniqueKey(payload.label ?? 'custom_field', localSchema.properties);
+              await handleUpdateCustom(key, { [newKey]: { ...data, ...propertyDef} });
+              setLocalKeys((prev) => {
+                const filteredKeys = prev.filter(value => value !== key);
+                return [...filteredKeys, newKey];
+              })
+            } else {
+              await handleUpdateCustom(key, { [key]: { ...data, ...propertyDef} });
+            }
           } else {
-            
-            await handleCustomPropertySave(payload, key);
+            const response = await handleCustomPropertySave(payload, key);
             setLocalKeys(k => [...k, key]);
+            setLocalSchema((prev:any) => ({
+              ...prev,
+              properties: { ...prev.properties, [key]: { ...response } }
+            }));
           }
-          const rawLabel = payload.label ?? 'custom_field';
-          const base = String(rawLabel)
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '_')
-            .replace(/^_|_$/g, '');
-          let newKey = base;
-          let i = 1;
-          while (localSchema.properties[newKey]) newKey = `${base}_${i++}`;
-          const response = await handleCustomPropertySave(payload, newKey);
-          setLocalSchema((prev:any) => ({
-            ...prev,
-            properties: { ...prev.properties, [key]: { ...(prev.properties[key] ?? {}), ...propertyDef, isCustom: true } }
-          }));
           setShowCustomFieldDialog(false);
           setEditing(null);
         }}

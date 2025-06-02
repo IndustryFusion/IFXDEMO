@@ -861,8 +861,6 @@ useEffect(() => {
           url: url
         })) 
       : [];
-      console.log('currentFiles', currentFiles)
-
 
     return (
       <div className="file_uploader_small">
@@ -1509,6 +1507,7 @@ useEffect(() => {
               alt="edit"
               onClick={() => onEdit?.(fieldKey)}
               className="field-action-icon"
+              style={{ cursor: 'pointer' }}
             />
             </div>
          
@@ -1521,6 +1520,7 @@ useEffect(() => {
               alt="delete"
               onClick={() => onDelete?.(fieldKey)}
               className="field-action-icon"
+              style={{ cursor: 'pointer' }}
             />
              </div>
            
