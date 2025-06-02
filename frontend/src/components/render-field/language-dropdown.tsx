@@ -30,7 +30,8 @@ const LanguageDropdown = ({ value, onSelect, disabled }: LanguageDropdownProps) 
         placeholder="Select Language"
         disabled={disabled}
         className="translation_dropdown"
-        panelClassName="translation_dropdown_panel"
+        panelClassName="global_dropdown_panel"
+        filter
       />
        <img 
         src="/render-form/form_panel_icon.svg"
