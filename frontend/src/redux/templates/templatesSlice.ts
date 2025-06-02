@@ -74,9 +74,23 @@ export const fetchTemplates = createAsyncThunk(
               console.warn(`Invalid detailed template data for ${template.title}`);
               throw new Error("Invalid detailed template data");
             }
-            const parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
+            let parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
             const getAccessData = await getAccessGroup();
             const customProperties = await getModelCreationCustomProperties(getAccessData.company_ifric_id, detailedTemplate._id);
+            if (customProperties?.data.length) {
+          
+              const customPropsObj = JSON.parse(customProperties.data[0].properties);
+            
+              Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {
+                prop.isCustom  = true;                   
+                prop.customId  = customProperties.data[0]._id; 
+              });
+            
+              parsedData = {
+                ...parsedData,
+                properties: { ...parsedData.properties, ...customPropsObj }
+              };
+            }
             return {
               id: detailedTemplate._id,
               title: parsedData.title,

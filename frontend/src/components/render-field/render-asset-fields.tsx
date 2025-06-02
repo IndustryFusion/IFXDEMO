@@ -55,6 +55,8 @@ interface RenderFieldProps {
   schema: any;
   assetCategory?: string;
   action?: string;
+  onEdit?: (key: string) => void;
+  onDelete?: (key: string) => void;
 }
 
 interface UploadedFile {
@@ -76,8 +78,9 @@ const RenderField: React.FC<RenderFieldProps> = ({
   toast,
   schema,
   assetCategory,
-  action
+  action, onEdit, onDelete
 }) => {
+  if (!property) return null;
   const value = formData[fieldKey] || "";
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -1490,9 +1493,39 @@ useEffect(() => {
                 onChange={(e) => handleFileSelect(e.target.files?.[0])}
                 style={{ display: 'none' }}
               />
+              
             </div>
           ) : null}
         </div>
+        
+        {property.isCustom && (
+          <div className="flex gap-2">
+            <div className='flex gap-2 align-items-center justify-content-center'>
+
+            <img
+              src="/button_icons/pencil-edit-01.svg"
+              width={16}
+              height={16}
+              alt="edit"
+              onClick={() => onEdit?.(fieldKey)}
+              className="field-action-icon"
+            />
+            </div>
+         
+            <div className='delete-icon-wrapper'>
+              
+            <img
+              src="/button_icons/delete-02.svg"
+              width={16}
+              height={16}
+              alt="delete"
+              onClick={() => onDelete?.(fieldKey)}
+              className="field-action-icon"
+            />
+             </div>
+           
+          </div>
+        )}
       </div>
     )
   );

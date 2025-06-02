@@ -120,3 +120,28 @@ export const createCustomProperties = async(data: Record<string,any>) => {
         }
     }
 }
+
+export async function deleteCustomProperty(id: number) {
+    try {
+        return api.delete(`${BACKEND_API_URL}/custom-properties/${id}`);
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+export async function updateCustomProperty(id: number, payload: any) {
+    try {
+        return api.patch(`${BACKEND_API_URL}/custom-properties/${id}`, payload, {
+            headers: { 'Content-Type': 'application/json' },
+        });
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
