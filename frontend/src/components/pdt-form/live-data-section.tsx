@@ -487,7 +487,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       return (
                         <div key={idx} className="binding-row">
     
-                          <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" />
+                          <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" tooltip={pt?.state?.length > 4 ? pt.state : undefined} tooltipOptions={{ position: 'top' }}/>
               
                           {/* path */}
                           <InputText
@@ -502,6 +502,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                                 }
                               })
                             }
+                            tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
                           />
               
                           {/* map */}
@@ -517,6 +518,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                                 }
                               })
                             }
+                            tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
                           />
                         </div>
                       );
@@ -534,6 +536,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       onChange={e =>
                         updateField(topic, d.key, { bindingPoint: e.target.value })
                       }
+                      tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
                     />
                     <InputText
                       value={d.row.path ?? ''}
@@ -542,6 +545,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       onChange={e =>
                         updateField(topic, d.key, { path: e.target.value })
                       }
+                      tooltip={d?.row?.path?.length > 4 ? d.row.path : undefined} tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
