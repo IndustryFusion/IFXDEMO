@@ -128,7 +128,7 @@
   align-items: center;
   gap: 114px;
   border-radius: 8px;
-  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border: 2px solid var(--Grey-Box, #F3F3F5);
   background: var(--White, #FFF);
   white-space: nowrap;
 }
