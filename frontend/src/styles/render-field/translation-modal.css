@@ -1,464 +1,478 @@
 .translation_button {
-    height: 30px;
-    width: 30px;
-    background-color: white;
-    padding: 4px;
-    border-radius: 4px;
-    border: none;
-    filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
-    position: relative;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+  height: 24px;
+  width: 24px;
+  background-color: white;
+  padding: 4px;
+  border-radius: 4px;
+  border: none;
+  filter: drop-shadow(0px 1px 6px rgba(0, 0, 0, 0.1));
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.translation_wrapper{
+width: 24px;
+height: 24px;
+position: absolute;
+right: 12px;
+top: 6px;
+z-index: 10;
 }
 
 .translation_remove_button {
-    background-color: transparent;
-    border: none;
-    outline: none;
-    padding: 0px 5px;
-    margin: 10px 0;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0px 5px;
+  margin: 10px 0;
 }
 
 .translation_remove_button:disabled{
-    opacity: 50%;
+  opacity: 50%;
 }
 
 .add_translation_button {
-    color: #3874C9;
-    padding: 0px;
-    background-color: transparent;
-    font-family: "League Spartan";
-    font-weight: 500;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    border: none;
-    box-shadow: none;
-    margin-top: 12px;
-    font-size: 16px;
-    cursor: pointer;
-    width: fit-content;
+  color: #3874C9;
+  padding: 0px;
+  background-color: transparent;
+  font-family: "League Spartan";
+  font-weight: 500;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: none;
+  box-shadow: none;
+  margin-top: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  width: fit-content;
 }
 
 .add_translation_button img {
-    margin-top: -3px;
+  margin-top: -3px;
 }
 
 .translation_count {
-    height: 14px;
-    width: 14px;
-    display: grid;
-    place-items: center;
-    background-color: #3874C9;
-    border-radius: 50%;
-    color: white;
-    font-family: "League Spartan";
-    font-weight: 500;
-    font-size: 10px;
-    position: absolute;
-    bottom: -4px;
-    right: -4px;
-    padding-top: 2px;
+  height: 14px;
+  width: 14px;
+  display: grid;
+  place-items: center;
+  background-color: #3874C9;
+  border-radius: 50%;
+  color: white;
+  font-family: "League Spartan";
+  font-weight: 500;
+  font-size: 10px;
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  padding-top: 2px;
 }
 
 .translation_text_area {
-    border: none;
-    resize: vertical;
-    width: 100%;
-    min-height: 36px;
-    background-color: white;
-    outline: none;
-    font-family: "League Spartan";
-    padding: 12px;
-    font-size: 16px;
-    color: #2b2b2b;
-    line-height: 1.1;
-    max-height: 300px;
-    margin-left:10px;
+  border: none;
+  resize: vertical;
+  width: 100%;
+  min-height: 36px;
+  background-color: white;
+  outline: none;
+  font-family: "League Spartan";
+  padding: 12px;
+  font-size: 16px;
+  color: #2b2b2b;
+  line-height: 1.1;
+  max-height: 300px;
+  margin-left:10px;
 }
 
 .translation_dropdown {
-    padding: 14px;
-    box-shadow: none;
-    border-radius: 0px;
-    width: 129px;
+  padding: 14px;
+  box-shadow: none;
+  border-radius: 0px;
+  width: 129px;
 }
 
 .translation_info_line {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem; 
-  color: var(--Fusion-Blue, #3874C9);
-  font-family: "League Spartan";
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
+display: flex;
+align-items: center;
+gap: 0.5rem; 
+color: var(--Fusion-Blue, #3874C9);
+font-family: "League Spartan";
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
+line-height: normal;
 }
 
 .footer_buttons {
-  display: flex;
-  gap: 1rem;
-  margin-top: 0.75rem;
+display: flex;
+gap: 1rem;
+margin-top: 0.75rem;
 }
 .translation-editor-expanded {
-  margin-top: 8px;
-  margin-bottom: 16px;
-  padding: 16px;
-  background: #FFF;
-  border-radius: 8px;
-  box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.25);
+margin-top: 8px;
+margin-bottom: 16px;
+padding: 16px;
+background: #FFF;
+border-radius: 8px;
+box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.25);
 }
 .dropdown-icon-language {
-  position: absolute;
-  right: 2.5rem;
-  top: 48%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  width: 15px;
-  height: 15px;
-  padding-left: 4px;
-  transition: transform 0.2s ease;
+position: absolute;
+right: 2.5rem;
+top: 48%;
+transform: translateY(-50%);
+pointer-events: none;
+width: 15px;
+height: 15px;
+padding-left: 4px;
+transition: transform 0.2s ease;
 }
 
 .language-dropdown {
-  width: 160px;
-  position: relative;
-  display: inline-block;
+width: 160px;
+position: relative;
+display: inline-block;
 }
 .default-label-text {
-  margin-left: 40px;
-  position: relative;
-  padding-right: 16px; 
+margin-left: 40px;
+position: relative;
+padding-right: 16px; 
 }
 
 .default-label-text::after {
-  content: '';
-  position: absolute;
-  right: -10px;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 100%;
-  width: 1px;
-  background-color: #F3F3F5;
+content: '';
+position: absolute;
+right: -10px;
+top: 50%;
+transform: translateY(-50%);
+height: 100%;
+width: 1px;
+background-color: #F3F3F5;
 }
 .translation_dropdown.p-dropdown .p-dropdown-label {
-    padding: 0px;
-    border-radius: 0px;
+  padding: 0px;
+  border-radius: 0px;
 }
 
 .translation_dropdown.p-dropdown .p-dropdown-label.p-inputtext.p-placeholder {
-    color: #6c757d;
+  color: #6c757d;
 }
 
 .translation_dropdown.p-dropdown .p-dropdown-label.p-inputtext:not(.p-placeholder) {
-    color: #2b2b2b;
+  color: #2b2b2b;
 }
 
 .translation_default_button {
-    background-color: white;
-    padding: 13px 10px;
-    color: #2b2b2b;
-    width: 100px;
-    height: 44px; 
-    font-family: "League Spartan";
-    display: flex;
-    place-items: center;
-    cursor: pointer;
-    border-left: 1px solid #E7EAEE;
-    gap:10px
+  background-color: white;
+  padding: 13px 10px;
+  color: #2b2b2b;
+  width: 100px;
+  height: 44px; 
+  font-family: "League Spartan";
+  display: flex;
+  place-items: center;
+  cursor: pointer;
+  border-left: 1px solid #E7EAEE;
+  gap:10px
 }
 .translation_default_button.is-default {
-  background-color: #3874C9;
-  color: white;
+background-color: #3874C9;
+color: white;
 }
 .translation_default_button.set-default {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  background:  #FFF;
-  color: #3874C9 ;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+background:  #FFF;
+color: #3874C9 ;
 }
 
 .translation_default_button input {
-    display: none;
-    visibility: hidden;
+  display: none;
+  visibility: hidden;
 }
 
 
 
 .translation_row {
-    display: grid;
-    grid-template-columns: 100px 130px 1fr 30px;
-    gap: 2px;
-    border-radius: 8px;
-    border: 2px solid #E7EAEE;
-    align-items: stretch;
-    align-items: stretch;
-    overflow: hidden;
+  display: grid;
+  grid-template-columns: 100px 130px 1fr 30px;
+  gap: 2px;
+  border-radius: 8px;
+  border: 2px solid #E7EAEE;
+  align-items: stretch;
+  align-items: stretch;
+  overflow: hidden;
 }
 
 
 .translation_modal {
 
-    border-radius: 10px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .translation_dropdown_panel {
-    box-shadow: 0px 2px 6px 0px #00000020;
-    border: none;
-    border-radius: 12px;
+  box-shadow: 0px 2px 6px 0px #00000020;
+  border: none;
+  border-radius: 12px;
 }
 
 .translation_dropdown_panel .p-dropdown-item {
-    border-radius: 6px;
-    color: #2b2b2b;
-    padding: 8px 12px;
+  border-radius: 6px;
+  color: #2b2b2b;
+  padding: 8px 12px;
 }
 
 .translation_dropdown_panel .p-dropdown-item.p-highlight {
-    background-color: rgba(56, 116, 201, 0.2);
-    color: #2b2b2b;
+  background-color: rgba(56, 116, 201, 0.2);
+  color: #2b2b2b;
 }
 .textarea-translation-container {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
+display: flex;
+align-items: flex-start;
+width: 100%;
 }
 
 .textarea-container {
-  flex: 1;
-  position: relative;
+flex: 1;
+position: relative;
 }
 
 .translation-button-container {
-  margin-left: 10px;
-  display: flex;
-  align-items: flex-start;
-  padding-top: 8px; 
+margin-left: 10px;
+display: flex;
+align-items: flex-start;
+padding-top: 8px; 
 }
 
 .textarea-container .custom-textarea-full {
-  width: 100%;
+width: 100%;
+padding: 12px 12px !important;
+font-size: 1rem;
+border-radius: 8px !important;
+border: 2px solid var(--grey-box);
+
 }
 
 .language_dialog_footer{
-  display: flex;
-  justify-content: space-between; 
-  align-items: center;        
-  gap: 1rem;                  
+display: flex;
+justify-content: space-between; 
+align-items: center;        
+gap: 1rem;                  
 }
 
 .p-dialog-footer {
-  border-top: 1px solid #E7EAEE;
-  border-radius: 0 0 8px 8px;
+border-top: 1px solid #E7EAEE;
+border-radius: 0 0 8px 8px;
 }
 
 .language_dialog_footer {
-  display: flex;
-  justify-content: space-between; 
-  align-items: center;        
-  gap: 1rem;
-  padding: 0.5rem 0.5rem;
+display: flex;
+justify-content: space-between; 
+align-items: center;        
+gap: 1rem;
+padding: 0.5rem 0.5rem;
 }
 .translation_dropdown_panel .p-dropdown-items-wrapper{
-   width: 120px; 
+ width: 120px; 
 }
 
 .translation_dropdown_panel.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
-    text-wrap: wrap;
-    width: 110px;
+  text-wrap: wrap;
+  width: 110px;
 }
 .p-dropdown-items-wrapper::-webkit-scrollbar {
-    width: 4px; /* Adjust the width of the scrollbar */
+  width: 4px; /* Adjust the width of the scrollbar */
 }
 
 .p-dropdown-items-wrapper::-webkit-scrollbar-thumb {
-    background-color: #999; /* Color of the scrollbar */
-    border-radius: 10px; /* Rounded edges */
+  background-color: #999; /* Color of the scrollbar */
+  border-radius: 10px; /* Rounded edges */
 }
 
 .p-dropdown-items-wrapper::-webkit-scrollbar-thumb:hover {
-    background-color: #777; /* Darker on hover */
+  background-color: #777; /* Darker on hover */
 }
 
 .p-dropdown-items-wrapper::-webkit-scrollbar-track {
-    background: transparent; /* Track background */
+  background: transparent; /* Track background */
 }
 .view_translation_row{
-    display: grid;
-    grid-template-columns: 100px 130px 1fr;
-    gap: 2px;
-    border-radius: 8px;
-    border: 2px solid #E7EAEE;
-    align-items: stretch;
-    background-color: #f3f3f5;
-    overflow: hidden;
+  display: grid;
+  grid-template-columns: 100px 130px 1fr;
+  gap: 2px;
+  border-radius: 8px;
+  border: 2px solid #E7EAEE;
+  align-items: stretch;
+  background-color: #f3f3f5;
+  overflow: hidden;
 
 }
 .view_translation_language{
-    margin: 0;
-    padding: 13px 10px;
-    font-size: 16px;
-    color: #2b2b2b;
-    background-color: #fff;  
+  margin: 0;
+  padding: 13px 10px;
+  font-size: 16px;
+  color: #2b2b2b;
+  background-color: #fff;  
 }
 .view_translation_default_button{
-    background-color: white;
-    padding: 13px 10px;
-    color: #2b2b2b;
-    font-family: "League Spartan";
-    display: grid;
-    place-items: center;
-    border-left: 1px solid #E7EAEE; 
+  background-color: white;
+  padding: 13px 10px;
+  color: #2b2b2b;
+  font-family: "League Spartan";
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #E7EAEE; 
 }
 .view_translation_default_button input {
-    display: none;
-    visibility: hidden;
+  display: none;
+  visibility: hidden;
 }
 
 .view_translation_default_button:has(input:checked) {
-    background-color: #3874C9;
-    color: white;
+  background-color: #3874C9;
+  color: white;
 }
 
 
 .editor-below-row {
-  width: 100%;  
-  clear: both; 
-  margin-top: -10px;
+width: 100%;  
+clear: both; 
+margin-top: -10px;
 }
 
 .expandable-editor-wrapper {
-  display: flex;
-  flex-direction: column;
-  width: 77%;
-  background-color: white;
-  float: right;
+display: flex;
+flex-direction: column;
+width: 77%;
+background-color: white;
+float: right;
 
 }
 
 .input-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
+display: flex;
+align-items: center;
+gap: 8px;
+width: 100%;
 }
 
 .input-container .translation_text_area {
-  flex: 1;
+flex: 1;
 }
 
 .close-editor-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
+position: absolute;
+top: 8px;
+right: 8px;
+background: none;
+border: none;
+cursor: pointer;
+padding: 4px;
+border-radius: 4px;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1;
 }
 .save-editor-btn {
-  position: absolute;
-  top: 8px;
-  right: 30px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1; 
+position: absolute;
+top: 8px;
+right: 30px;
+background: none;
+border: none;
+cursor: pointer;
+padding: 4px;
+border-radius: 4px;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1; 
 }
 .close-editor-btn:hover {
-  background-color: #f0f0f0;
+background-color: #f0f0f0;
 }
 
 .editor-container {
-  display: flex;
-  padding: 14px 16px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  align-self: stretch;
-  border-radius: 8px;
-  background: #FFF;
-  box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.25);
-  margin-top: 8px;
-  min-height: 200px;
-  margin-bottom: 15px;
-  margin-top:15px;
-  position: relative;
+display: flex;
+padding: 14px 16px;
+flex-direction: column;
+align-items: flex-start;
+gap: 16px;
+align-self: stretch;
+border-radius: 8px;
+background: #FFF;
+box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.25);
+margin-top: 8px;
+min-height: 200px;
+margin-bottom: 15px;
+margin-top:15px;
+position: relative;
 }
 
 .editor-container .quill {
-  height: 200px;
-  display: flex;
-  flex-direction: column;
+height: 200px;
+display: flex;
+flex-direction: column;
 }
 
 .editor-container .ql-container {
-  flex: 1;
-  overflow-y: auto;
+flex: 1;
+overflow-y: auto;
 }
 
 
 .editor-container {
-  animation: slideDown 0.2s ease-out;
+animation: slideDown 0.2s ease-out;
 }
 
 @keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+to {
+  opacity: 1;
+  transform: translateY(0);
+}
 }
 
 .editor-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-bottom: 8px;
+display: flex;
+gap: 8px;
+justify-content: flex-end;
+margin-bottom: 8px;
 }
 
 
 
 .expandable-textarea {
-  width: 100%;
-  min-height: 50px;
-  font-family: "League Spartan", sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #2b2b2b;
-  padding: 5px;
-  border: none !important;
-  border-radius: 4px;
-  outline: none;
-  resize: vertical;
-  background-color: white;
-  height: auto;
-  overflow-y: scroll;
-  margin-bottom: 10px;
+width: 100%;
+min-height: 50px;
+font-family: "League Spartan", sans-serif;
+font-size: 16px;
+line-height: 1.5;
+color: #2b2b2b;
+padding: 5px;
+border: none !important;
+border-radius: 4px;
+outline: none;
+resize: vertical;
+background-color: white;
+height: auto;
+overflow-y: scroll;
+margin-bottom: 10px;
 }
 
 .expandable-textarea:focus {
-  outline: none;
-  box-shadow: none;
-  background-color: #f3f3f5;
+outline: none;
+box-shadow: none;
+background-color: #f3f3f5;
 }

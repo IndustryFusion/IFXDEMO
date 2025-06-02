@@ -38,6 +38,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { sanitizePlainText,sanitizeHtml } from "@/utility/form-util";
 import { useTranslation } from 'next-i18next';
 import { Checkbox } from 'primereact/checkbox';
+import InfoElement from '../form-fields/info';
 
 interface RenderFieldProps {
   fieldKey: string;
@@ -54,6 +55,8 @@ interface RenderFieldProps {
   schema: any;
   assetCategory?: string;
   action?: string;
+  onEdit?: (key: string) => void;
+  onDelete?: (key: string) => void;
 }
 
 interface UploadedFile {
@@ -75,8 +78,9 @@ const RenderField: React.FC<RenderFieldProps> = ({
   toast,
   schema,
   assetCategory,
-  action
+  action, onEdit, onDelete
 }) => {
+  if (!property) return null;
   const value = formData[fieldKey] || "";
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -99,6 +103,12 @@ const RenderField: React.FC<RenderFieldProps> = ({
   const router = useRouter();
   const currentPath = router.pathname;
   const { t } = useTranslation(["overview", "asset"]);
+  const [unit, setUnit] = useState("");
+
+  const disableChildComponents =
+  router.asPath.includes('/asset/create/create-asset') ||
+  router.asPath.includes('/asset/edit/') ||
+  router.asPath.includes('/asset/create/create-batch-assets');
 
  useEffect(() => {
     calculateUnitPosition();
@@ -345,14 +355,13 @@ const RenderField: React.FC<RenderFieldProps> = ({
                     currentPath.includes('create-batch-assets') ||
                     currentPath.includes('asset/edit'))
                 }
-                placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : t("asset:enterText")}
+                placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Enter Description"}
                 // tooltip={property.description}
                 rows={5}
                 autoResize={true}
               />
             </div>
             {property?.translation && (
-              <div className="flex align-items-start ml-3 mt-2">
                 <TranslationDialog
                   visible={showTranslationDialog}
                   onHide={() => setShowTranslationDialog(false)}
@@ -367,7 +376,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
                   isEditor={isEditor}
                   isTextArea={isTextArea}
                 />
-              </div>
             )}
           </div>
         </div>
@@ -417,7 +425,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
 
       return (
         <div className="custom_dropdown_wrapper" style={{ height: 'auto', minHeight: '', marginBottom: '' }}>
-          <div className="quill-editor-wrapper" style={{ marginTop: '', marginBottom: '' }}>
             <QuillEditor
               value={getFieldValue()}
               onChange={handleEditorChange}
@@ -429,12 +436,14 @@ const RenderField: React.FC<RenderFieldProps> = ({
                   currentPath.includes('create-batch-assets') ||
                   currentPath.includes('asset/edit'))
               }
-              placeholder="- -"
+              placeholder={currentPath.includes("view") || 
+                (fieldKey === 'product_name' || property.model) &&
+                (currentPath.includes('create-asset') ||
+                  currentPath.includes('create-batch-assets') ||
+                  currentPath.includes('asset/edit')) ? '- -' : 'Enter Description'}
               sanitize={false}
             />
-          </div>
           {property?.translation && (
-            <div className="flex align-items-center" style={{ marginTop: '15px' }}>
               <TranslationDialog
                 visible={showTranslationDialog}
                 onHide={() => setShowTranslationDialog(false)}
@@ -449,7 +458,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
                 isEditor={isEditor}       
                 isTextArea={isTextArea} 
               />
-            </div>
           )}
         </div>
       );
@@ -483,11 +491,13 @@ const RenderField: React.FC<RenderFieldProps> = ({
                 (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))
         )}
           // tooltip={property.description}
-          placeholder="- -"
+          placeholder={currentPath.includes("view") || 
+            (fieldKey === 'product_name' || property.model) &&
+            (currentPath.includes('create-asset') ||
+              currentPath.includes('create-batch-assets') ||
+              currentPath.includes('asset/edit')) ? '- -' : property.title}
         />
         {property?.translation && (
-          <div className="flex align-items-center">
-
             <TranslationDialog
               visible={showTranslationDialog}
               onHide={() => setShowTranslationDialog(false)}
@@ -502,7 +512,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
               isEditor={isEditor}       
               isTextArea={isTextArea} 
             />
-          </div>
         )}
       </div>
     );
@@ -724,83 +733,83 @@ useEffect(() => {
   };
   const handleMultiFileSelect = async (files: FileList | null) => {
 
-  if (!files) return;
-
-  const filesArray = Array.from(files);
-  let newUploadedFiles: UploadedFile[] = [];
-    
-    const maxSize = 5 * 1024 * 1024;
-      for (const file of filesArray) {
-        if (file.size > maxSize) {
-          toast.current?.show({ severity: 'error',  summary: t("asset:fileLarge"), detail: t("asset:fileLarge2"),  life: 5000 });
-          return;
+    if (!files) return;
+  
+    const filesArray = Array.from(files);
+    let newUploadedFiles: UploadedFile[] = [];
+      
+      const maxSize = 5 * 1024 * 1024;
+        for (const file of filesArray) {
+          if (file.size > maxSize) {
+            toast.current?.show({ severity: 'error',  summary: t("asset:fileLarge"), detail: t("asset:fileLarge2"),  life: 5000 });
+            return;
+          }
         }
-      }
-      if (isMultiPdfUpload || property?.contentMediaType === 'application/pdf') {
-        const nonPdfFiles = filesArray.filter(file => file.type !== 'application/pdf');
-        if (nonPdfFiles.length > 0) {
-          toast.current?.show({ severity: 'error',  summary: t("asset:invalidType"),  detail: t("asset:uploadFormat2"),  life: 5000   });
-          return;
+        if (isMultiPdfUpload || property?.contentMediaType === 'application/pdf') {
+          const nonPdfFiles = filesArray.filter(file => file.type !== 'application/pdf');
+          if (nonPdfFiles.length > 0) {
+            toast.current?.show({ severity: 'error',  summary: t("asset:invalidType"),  detail: t("asset:uploadFormat2"),  life: 5000   });
+            return;
+          }
         }
-      }
-
-  for (const file of filesArray) {
-    if (file.type === 'application/pdf') {
-      try {
-        setFileLoading(prev => ({ ...prev, [file.name]: true }));
-        // Upload file and get URL
-        const url = await handleUpload(file, fieldKey, setFileLoading, setFormData, formData, API_URL, toast);
-        
-        if (url) {
-          newUploadedFiles.push({
-            name: file.name,
-            url: url
-          });
+  
+    for (const file of filesArray) {
+      if (file.type === 'application/pdf') {
+        try {
+          setFileLoading(prev => ({ ...prev, [file.name]: true }));
+          // Upload file and get URL
+          const url = await handleUpload(file, fieldKey, setFileLoading, setFormData, formData, API_URL, toast);
+          
+          if (url) {
+            newUploadedFiles.push({
+              name: file.name,
+              url: url
+            });
+          }
+        } catch (error) {
+          if (axios.isAxiosError(error) && error.response) {
+            toast.current?.show({severity: 'error',summary: t("asset:downloadFailed"),detail: error.response?.data.message });
+          } else {
+            toast.current?.show({
+              severity: 'error',
+              summary: t("asset:uploadFailed"),
+              detail: t("asset:uploadFailed") + `${file.name}`
+            });
+          }
+        } finally {
+          setFileLoading(prev => ({ ...prev, [file.name]: false }));
         }
-      } catch (error) {
-        if (axios.isAxiosError(error) && error.response) {
-          toast.current?.show({severity: 'error',summary: t("asset:downloadFailed"),detail: error.response?.data.message });
-        } else {
-          toast.current?.show({
-            severity: 'error',
-            summary: t("asset:uploadFailed"),
-            detail: t("asset:uploadFailed") + `${file.name}`
-          });
-        }
-      } finally {
-        setFileLoading(prev => ({ ...prev, [file.name]: false }));
       }
     }
-  }
-
-  // Get existing files
-  const existingFiles = typeof value === 'string' && value && value !== 'NULL'
-    ? [{ name: value.split('/').pop() || 'file', url: value }]
-    : Array.isArray(value) ? value.map((url) => ({
-        name: url.split('/').pop() || 'file',
-        url: url
-      }))
-    : [];
-
-  // Combine existing and new files
-  const combinedFiles = [...existingFiles, ...newUploadedFiles];
   
-  // Update form data with all URLs
-  const allUrls = combinedFiles.map(file => file.url);
-
+    // Get existing files
+    const existingFiles = typeof value === 'string' && value && value !== 'NULL'
+      ? [{ name: value.split('/').pop() || 'file', url: value }]
+      : Array.isArray(value) ? value.map((url) => ({
+          name: url.split('/').pop() || 'file',
+          url: url
+        }))
+      : [];
   
-  // If the field is meant for single files, only keep the latest
-  if (!property?.type || !property?.enum ) {
-    handleChange(fieldKey, allUrls[allUrls.length - 1], setFormData, formData, schema);
-  } else {
-    handleChange(fieldKey, allUrls, setFormData, formData, schema);
-  }
-  if (property?.type=== "object" &&  !property?.enum ) {
-    handleChange(fieldKey, allUrls, setFormData, formData, schema);
-  }
+    // Combine existing and new files
+    const combinedFiles = [...existingFiles, ...newUploadedFiles];
+    
+    // Update form data with all URLs
+    const allUrls = combinedFiles.map(file => file.url);
   
-  setUploadedFiles(combinedFiles);
-};
+    
+    // If the field is meant for single files, only keep the latest
+    if (!property?.type || !property?.enum ) {
+      handleChange(fieldKey, allUrls[allUrls.length - 1], setFormData, formData, schema);
+    } else {
+      handleChange(fieldKey, allUrls, setFormData, formData, schema);
+    }
+    if (property?.type=== "object" &&  !property?.enum ) {
+      handleChange(fieldKey, allUrls, setFormData, formData, schema);
+    }
+    
+    setUploadedFiles(combinedFiles);
+  };
   const handleChangeClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -852,6 +861,7 @@ useEffect(() => {
           url: url
         })) 
       : [];
+      console.log('currentFiles', currentFiles)
 
 
     return (
@@ -1008,7 +1018,7 @@ useEffect(() => {
             }}
             disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
             className="custom_dropdown w-full"
-            panelClassName="custom_dropdown_panel"
+            panelClassName="global_dropdown_panel"
 
             placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Select options"}
            
@@ -1042,9 +1052,10 @@ useEffect(() => {
           }
           disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
           className="custom_dropdown w-full "
-          panelClassName="custom_dropdown_panel"
+          panelClassName="global_dropdown_panel dynamic_multi_select_field"
           placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Select options"}
          display="chip"
+         itemClassName='filter_dropdown_item'
           // tooltip={property.description}
         />
        <span className="multiselect-icon-wrapper">
@@ -1143,9 +1154,25 @@ useEffect(() => {
         </div>
       );
     }
-
+    const numberTypeReadOnly= (property.segment === "environment" && (!property.parents || property.parents.length === 0 || property.hasChildren)) ||
+      (property.model && (
+        currentPath.includes("create-asset") ||
+        currentPath.includes("create-batch-assets") ||
+        currentPath.includes("asset/edit"))
+      )
+    
+    const unitField = `${fieldKey}_unit`;
+    const unitOpts = property?.unit && Array.isArray(property?.unit) ? property.unit.map((u) => ({ label: u, value: u })): [];
+    
+    const onUnit = (newUnit: string) => {
+      setUnit(newUnit);
+      handleChange(unitField, newUnit, setFormData, formData, schema);
+    };
+     
+  
   return (
-    <div className="custom-number-wrapper" ref={numberInputRef}>
+    <div className={`component_section_link_wrapper ${router?.locale === 'de' ? 'large': ''}`}>
+      <div className="custom-number-wrapper" ref={numberInputRef}>
       <div className="custom-number-input-container">
         <InputNumber
           id={normalizedKey}
@@ -1159,19 +1186,52 @@ useEffect(() => {
           onFocus={handleNumberFocus}
           onBlur={handleNumberBlur}
           className={`custom-input-number ${fieldValue ? 'has-value' : ''}`}
-          readOnly={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+          readOnly={numberTypeReadOnly}
           useGrouping={false}
-          minFractionDigits={isFocused ? 0 : 1}
-          maxFractionDigits={isFocused ? 20 : 1}
+          minFractionDigits={1}
+          maxFractionDigits={6}
           allowEmpty={true}
           mode="decimal"
           // tooltip={property.description}
           placeholder="0.0"
+          // suffix = {property?.unit && !Array.isArray(property.unit) ? ` ${property.unit}` : undefined}
+          inputStyle={{border: 'none !important'}}
         />
+        {Array.isArray(property.unit) ? (
+          <Dropdown
+            value={unit}
+            style={{left: `calc(${String(value).length || 1}ch + 40px)`,  transition: 'left 100ms linear'}}
+            options={unitOpts}
+            onChange={e => onUnit(e.value)}
+            className="unit-dropdown"
+            panelClassName="global_dropdown_panel"
+            readOnly={
+              property.model &&
+              (currentPath.includes('create-asset') ||
+                currentPath.includes('create-batch-assets') ||
+                currentPath.includes('asset/edit'))
+            }
+            disabled={
+              property.model &&
+              (currentPath.includes('create-asset') ||
+                currentPath.includes('create-batch-assets') ||
+                currentPath.includes('asset/edit'))
+            }
+          />
+        ) : ("unit" in property) ? (
+          <span
+            // className={`custom-unit-inside ${fieldValue ? 'has-value' : ''}`}
+            className='unit-dropdown p-dropdown'
+            style={{left: `calc(${String(value).length || 1}ch + 40px)`,  transition: 'left 100ms linear'}}
+          >
+            {property.unit}
+          </span>
+        ) : null }
         {showNumberControls && (
           <div className="custom_input_actions">
             <button
               className="custom_input_reset"
+              type='button'
               onClick={() => {
                 handleCancelNumber();
                 handleChange(normalizedKey, null, setFormData, formData, schema);
@@ -1187,13 +1247,14 @@ useEffect(() => {
             </button>
             <button
               className="number-control-button confirm-button custom_input_save"
+              type='button'
               onClick={() => {
                 handleConfirmNumber();
                 if (tempValue !== '') {
                   const numValue = parseFloat(tempValue);
                   if (!isNaN(numValue)) {
-                    const formattedValue = numValue.toFixed(1);
-                    handleChange(normalizedKey, parseFloat(formattedValue), setFormData, formData, schema);
+                    const formattedValue = numValue > 0 ? Math.floor(numValue * 1e6) / 1e6 : 0.0;
+                    handleChange(normalizedKey, formattedValue, setFormData, formData, schema);
                   }
                 }
               }}
@@ -1208,7 +1269,7 @@ useEffect(() => {
             </button>
           </div>
         )}
-        {property?.unit && (
+        {/* {property?.unit && (
           <span
             ref={unitRef}
             className={`custom-unit-inside ${fieldValue ? 'has-value' : ''}`}
@@ -1218,8 +1279,12 @@ useEffect(() => {
           >
             {property.unit}
           </span>
-        )}
+        )} */}
       </div>
+    </div>
+    {(!disableChildComponents && ['material_level_co2', 'ingredient_level_co2', 'packaging_level_co2'].includes(fieldKey)) && (
+        <button className='global-button is-link' style={{textDecoration: 'underline', textWrap: 'nowrap'}} type='button' onClick={() => handleScroll(fieldKey)}>{fieldKey === "material_level_co2" ? t("overview:edit_materials") : fieldKey === "ingredient_level_co2" ? t("overview:edit_ingredients") : fieldKey === "packaging_level_co2" ? t("overview:edit_packaging") : null}</button>
+    )}
     </div>
   );
 };
@@ -1288,19 +1353,20 @@ useEffect(() => {
       // Main render for all other field types
       <div className="custom-field-row">
       <label className="custom-field-label" htmlFor={fieldKey}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ display: 'inline', alignItems: 'center', gap: '0px' }}>
           {property?.title}
           {property?.model === true && !(currentPath.includes("/model-object/create") || currentPath.includes("/model-object/edit/"))
           }
           {isRequiredField(fieldKey) && (
-            <div className="required-tag">
-              <span className="global-required-asterisk">*</span>
-              <Tooltip 
-                target=".mandatory-icon" 
-                className="custom-mandatory-tooltip"
-              />
-            </div>
+            <span className="global-required-asterisk">
+              *
+              </span>
           )}
+          {property?.description && (
+            <span>
+          <InfoElement content={property.description} position='top' />
+          </span>
+        )}
         </div>
         {property?.unit && property.type !== "number" && (
           <span className="custom-unit">({property.unit})</span>
@@ -1427,9 +1493,39 @@ useEffect(() => {
                 onChange={(e) => handleFileSelect(e.target.files?.[0])}
                 style={{ display: 'none' }}
               />
+              
             </div>
           ) : null}
         </div>
+        
+        {property.isCustom && (
+          <div className="flex gap-2">
+            <div className='flex gap-2 align-items-center justify-content-center'>
+
+            <img
+              src="/button_icons/pencil-edit-01.svg"
+              width={16}
+              height={16}
+              alt="edit"
+              onClick={() => onEdit?.(fieldKey)}
+              className="field-action-icon"
+            />
+            </div>
+         
+            <div className='delete-icon-wrapper'>
+              
+            <img
+              src="/button_icons/delete-02.svg"
+              width={16}
+              height={16}
+              alt="delete"
+              onClick={() => onDelete?.(fieldKey)}
+              className="field-action-icon"
+            />
+             </div>
+           
+          </div>
+        )}
       </div>
     )
   );

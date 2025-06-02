@@ -125,11 +125,11 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
       ['bold', 'italic', 'underline', 'strike'],
       ['blockquote', 'code-block'],
       [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-      [{ 'script': 'sub' }, { 'script': 'super' }],
+      // [{ 'script': 'sub' }, { 'script': 'super' }],
       [{ 'indent': '-1' }, { 'indent': '+1' }],
-      [{ 'size': ['small', false, 'large', 'huge'] }],
-      [{ 'color': [] }, { 'background': [] }],
-      [{ 'font': [] }],
+      // [{ 'size': ['small', false, 'large', 'huge'] }],
+      // [{ 'color': [] }, { 'background': [] }],
+      // [{ 'font': [] }],
       [{ 'align': ['', 'center', 'right', 'justify'] }],
       ['link'],
       ['clean']
@@ -137,7 +137,7 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
 
     const editorConfig = {
       theme: 'snow',
-      placeholder: placeholder || 'Start typing...',
+      placeholder: placeholder || 'Enter Description',
       readOnly: readOnly,
       modules: {
         toolbar: toolbarOptions,

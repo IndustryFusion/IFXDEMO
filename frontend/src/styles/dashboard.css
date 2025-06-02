@@ -38,67 +38,130 @@
   background-color: transparent;
 }
 .onboard-heading {
-  color: var(--black-primary);
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 28px;
-  margin: 0;
-}
-.onboard-subheading {
-  color: var(--grey-primary);
+  color: var(--Common-Text-Grey-600, #475467);
+  text-align: center;
+  font-family: "League Spartan";
   font-size: 18px;
   font-style: normal;
   font-weight: 400;
+  line-height: 28px;
+  margin: 0;
+}
+
+.heading-container{
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+}
+
+.heading-content{
+ margin: 0px;
+ margin-bottom: 4px;
+}
+
+.onboard-subheading {
+  color: var(--grey-primary);
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
   line-height: normal;
+  gap:4px;
   margin: 0;
 }
 .onboard-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   flex-direction: column;
   margin-top: 21px;
 }
+.action-header{
+margin: 0px;
+margin-top: 20px;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 24px;
+align-self: stretch;
+}
+
 .card-header {
-  color: var(--blue);
-  font-size: 16px;
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-size: 20px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
   line-height: normal;
+  font-family: "League Spartan" ;
 }
 .dashboard-card-container {
   padding: 33px 20px 32px 14px;
-  border-radius: 10px;
-  border: 3px solid var(--grey-box);
-  /* width: 362px; */
+  border-radius: 18px;
+  border:1px solid var(--grey-secondary,#95989a);
+  background: var(--IF-X-Tint-Blue-50, #EBF5FA);
+  width: 506px;
+  height: 177px;
   margin-right: 18px;
   flex: 0 35%;
   margin-bottom: 28px;
   cursor: pointer;
-}
-.card-image-icon {
-  margin-right: 17px;
-  margin-top: -3rem;
+  
 }
 .dashboard-card-heading {
   color: var(--black-primary);
-  font-size: 24px;
+  font-size: 20px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   line-height: normal;
   margin: 0;
   margin-bottom: 8px;
 
 }
 .dashboard-card-body {
-  color: var(--black-primary);
-  font-size: 16px;
+  color: var(--grey-primary);
+  font-size: 15px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
   margin: 0;
-  /* width: 273px; */
+ 
 }
+/* Base button style */
+.panel-button {
+  padding: 10px 16px;
+  font-size: 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* First button style (e.g., primary color) */
+.panel-button.primary {
+  background-color: #007bff; /* Replace with your theme color */
+  color: white;
+}
+
+/* Second button style (white background, black text) */
+.panel-button.secondary {
+  background-color: white;
+  color: black;
+  border: 1px solid #ccc; /* Optional: subtle border */
+}
+
+.dashboard-card-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* spacing between image and heading */
+}
+
+.card-image-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+
+
+
+
 
 

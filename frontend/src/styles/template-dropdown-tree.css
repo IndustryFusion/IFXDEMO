@@ -15,7 +15,7 @@
 }
 .mode_selection_link{
   position: absolute;
-  bottom: -30px;
+  bottom: -34px;
   left: 0px;
   width: fit-content;
   text-decoration: underline;
@@ -47,12 +47,12 @@
 }
 
 .dropdown-input:has(.global_dropdown_panel) {
-  border-color: var(--fusion-blue);
+  border-color: var(--common-text-grey-600);
 }
 
 .match-dropdown-width {
   width: 100% !important;
-  /* max-width: 900px;  */
+  max-width: 900px; 
   min-width: 240px;
   padding: 0px !important;
   border-radius: 8px;
@@ -74,13 +74,46 @@
   padding-left: 2rem !important;
   padding-right: 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   background-color: white;
   height: 34px;
 }
 
+.match-dropdown-width .p-overlaypanel-content .p-inputtext:focus{
+  border-color: var(--common-text-grey-600)
+}
+.match-dropdown-width .p-overlaypanel-content:has(.p-inputtext:focus) .p-input-icon-left .search-icon{
+  color: var(--common-text-grey-600) !important;
+}
 .overlay-header{
   background-color: white;
+}
+.refresh-asset-icon{
+  color: #95989a;
+  top: 1px;
+  position: relative;
+}
+
+.refresh-asset-btn{
+  border:none;
+  outline:none;
+  background-color: transparent;
+  cursor: pointer;
+}
+.refresh-asset-btn:hover{
+  border: none;
+  background-color: #F3F3F5;
+
+}
+.refresh-asset-btn:focus, .p-button:focus {
+  outline: none;
+  box-shadow: none;
+  border: none;
+}
+
+.refresh-asset-btn:focus {
+  border: 2px solid var(--common-text-grey-600, #475467);
+  border-radius: 8px;
 }
 
 .product_models_search_input {
@@ -110,7 +143,7 @@
 
 /* Hover state for dropdown input */
 .dropdown-input:hover {
-  border-color: var(--fusion-blue);
+  border-color: var(--common-text-grey-600);
 }
 
 /* Text styling inside dropdown input */

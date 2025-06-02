@@ -80,12 +80,13 @@ export default function AddCustomDataPointDialog({
       setSelectedMode((initialData.multiRows?.length ?? 0) > 0 ? 'multi' : 'single');
     } else {
       setDataName('');
+      setSelectedMode(null);
       setDataType(null);
-      setSingleRows([makeBlankSingle()]);
+      setSingleRows([]);
       setMultiRows([]);
       setAccuracy(null);
       setUnit(null);
-      setSelectedMode('single');
+      setSelectedMode(null);
       setSelected(ADD_SENTINEL);
     }
   }, [visible, initialData]);
@@ -132,7 +133,7 @@ export default function AddCustomDataPointDialog({
             <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
           </Button>
           <Button
-            className="ifx-global-button"
+            className="global-button"
             onClick={() => onSave({ dataName, dataType, singleRows, multiRows, accuracy, unit })}
           >
             <span>Save</span>
@@ -170,15 +171,17 @@ export default function AddCustomDataPointDialog({
       </div>
 
 
-      <div className="acd-grid single">
+      <div className="acd-grid single gap-2">
         <label>Communication Variable</label>
+        <div className='global-button dropdown is-grey'>
         <Dropdown
+        style={{width: '35px', paddingBlock: '5px'}}
           value={selected}
           options={PATH_MODE_OPT}
           onChange={e => onSelect(e.value)}
           dropdownIcon={null}
-          className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
-          panelClassName="path-dropdown-panel"
+          // className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
+          panelClassName="global_dropdown_panel"
           itemTemplate={opt =>
             opt.value === ADD_SENTINEL
               ? null
@@ -187,12 +190,21 @@ export default function AddCustomDataPointDialog({
           valueTemplate={() => (
             <div className="add-caption flex align-items-center gap-2">
               <img src="/button_icons/add-01.svg" alt="Add" />
-              <span className="add-live-data-label mr-3">Add</span>
+              <span className="add-live-data-label"></span>
             </div>
           )}
         />
+        {/* <img src="/button_icons/add-01.svg" alt="Add" /> */}
+        </div>
       </div>
-
+      {selectedMode === null && (
+        <div className="acd-grid cv-one-col">
+          <InputText
+            className="ifx-input-text w-full"
+            placeholder="eg: ns=2;s=Device1.DataPoint2"
+          />
+        </div>
+      )}
       {/* Single Path Inputs */}
       {selectedMode === 'single' && singleRows.map((row, i) => (
         <div
@@ -212,7 +224,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Example"
+            placeholder="Value Map"
             value={row.spIndex}
             onChange={e => {
               const copy = [...singleRows];
@@ -222,7 +234,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Value Map"
+            placeholder="eg. Device1.dataPoint1"
             value={row.spText}
             onChange={e => {
               const copy = [...singleRows];
@@ -302,3 +314,4 @@ export default function AddCustomDataPointDialog({
     </Dialog>
   );
 }
+ 

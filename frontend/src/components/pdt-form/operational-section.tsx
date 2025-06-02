@@ -55,7 +55,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
     <div className="section-wrapper">
       {operationParameter.length > 0 && (
         <>
-          <div className="relationships-header-wrapper">
+          {/* <div className="relationships-header-wrapper">
             <p className="section-title-relationships">Operating Conditions</p>
             <span className="global-required-asterisk">*</span>
             <img
@@ -63,7 +63,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
               alt="Verified"
               className="checkmark-icon"
             />
-          </div>
+          </div> */}
           <RenderCard title="Operational Parameter" keys={operationParameter} {...shared} />
         </>
       )}

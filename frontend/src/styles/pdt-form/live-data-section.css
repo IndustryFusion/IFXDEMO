@@ -21,6 +21,14 @@
   width: 100%;
   height:90%;
 }
+
+.binding-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr;  
+  gap: .5rem;
+}
+
+
 .dpc-header {
   display: flex;
   align-items: center;
@@ -120,7 +128,7 @@
   align-items: center;
   gap: 114px;
   border-radius: 8px;
-  border: 1px solid var(--Grey-Box, #F3F3F5);
+  border: 2px solid var(--Grey-Box, #F3F3F5);
   background: var(--White, #FFF);
   white-space: nowrap;
 }

@@ -177,7 +177,7 @@
   border: none;
 }
 .p-dropdown:not(.p-disabled).p-focus {
-  border-color: none;
+  /* border-color: none; */
   box-shadow: none;
 }
 .asset-dropdown .p-dropdown-panel {
@@ -235,6 +235,13 @@ padding: 0px ;
   font-size: 14.5px;
   line-height: 16px;
 }
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content{
+  max-width: 100%;
+  line-break: anywhere;
+}
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content .p-treenode-icon{
+  flex-shrink: 0;
+}
 .templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content.p-highlight{
   color: var(--fusion-blue);
   background-color: var(--grey-box);
@@ -250,6 +257,10 @@ padding: 0px ;
 .templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler:enabled:hover{
   background-color: transparent;
 }
+.templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content .flex.align-items-center{
+  overflow: hidden;
+  width: 100%;
+}
 .templates-tree-container.p-tree .p-tree-container .p-treenode .p-treenode-content.p-treenode-selectable:not(.p-highlight):hover{
   background-color: transparent;
   color: var(--fusion-blue);
@@ -257,6 +268,8 @@ padding: 0px ;
 .templates-tree-container.p-tree .p-treenode-children{
   padding-left: 1.25rem;
   position: relative;
+  width: 100%;
+  overflow: hidden;
 }
 .templates-tree-container.p-tree .p-treenode-children::before{
 content: "";
@@ -421,13 +434,18 @@ background-color: #e6e6e6;
   color: #2b2b2b;
   border-radius: 10px;
 }
-.form-container .p-inputtext , .model-form-container .p-inputtext{
-  border-radius: 10px;
-  border: 1px solid #ced4da;
+.custom-field-input .p-inputtext{
+  border-radius: 8px;
+  border: 2px solid var(--grey-box);
   background: var(--white);
   font-family: "League Spartan";
-  padding: 14px 0px 11px 16px;
+  padding: 6px 12px;
   outline: none;
+  min-height: 36px;
+}
+.form-container .p-inputtext::placeholder{
+  font-weight: 400;
+  color: var(--grey-secondary) !important;
 }
 .multi-add-wrapper .p-inputtext{
  border:none;
@@ -698,8 +716,8 @@ border-color: #2b2b2b
   font-family: "League Spartan", sans-serif;
 }
 .product_sticky_image_panel {
-  position: sticky;
-  inset: 86px 0px auto 0px;
+  position: relative;
+  inset: 4px 0px auto 0px;
   width: 100%;
 }
 .product_sticky_image_panel .image-field-wrapper{

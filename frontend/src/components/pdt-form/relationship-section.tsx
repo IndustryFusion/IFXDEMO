@@ -150,7 +150,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
 
   return (
     <div className="section-wrapper">
-      <div className="relationships-header-wrapper">
+      <div className="relationships-header-wrapper -mb-2">
         <p className="section-title-relationships">Relationships</p>
         <span className="global-required-asterisk">*</span>
         <img

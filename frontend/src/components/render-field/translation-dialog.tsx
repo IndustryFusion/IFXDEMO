@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Dialog } from "primereact/dialog";
+import ButtonPrimaryBlack from "./button-primary-black";
 import "@/styles/render-field/translation-modal.css";
 import "@/styles/render-field/render-field.css";
 import { useRouter } from "next/router";
@@ -8,8 +9,6 @@ import ExpandableEditor from "./expandable-editor";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
 import ExpandableTextarea from "./expandable-textarea";
-import { Button } from "primereact/button";
-import Image from "next/image";
 type Translation = {
   language: string;
   text: string;
@@ -176,7 +175,7 @@ export default function TranslationDialog({
     <div className="language_dialog_footer">
       <div className="translation_info_line">
         <img
-          src="/render-form/info_icon.svg"
+          src="/render-form/information-circle.svg"
           width="16"
           height="16"
           alt="info"
@@ -189,25 +188,29 @@ export default function TranslationDialog({
         </span>
       </div>
       <div className="footer_buttons">
-        <Button onClick={handleClose} className="global-button is-grey">
-          <div>Discard</div>
-          <Image width={16} height={16} alt="discard" src="/button_icons/close_icon.svg"></Image>
-        </Button>
-        <Button onClick={handleSave} className="global-button">
-          <div>Save</div>
-          <Image width={16} height={16} alt="save" src="/button_icons/floppy-disk.svg"></Image>
-        </Button>
+        <ButtonPrimaryBlack
+          onClick={handleClose}
+          value="Discard"
+          textColor="#2b2b2b"
+          backgroundColor="#e6e6e6"
+          iconUrl="/button_icons/close_icon.svg"
+        />
+        <ButtonPrimaryBlack
+          onClick={handleSave}
+          value="Save"
+          iconUrl="/button_icons/floppy-disk.svg"
+        />
       </div>
     </div>
   );
 
   return (
     <div className="translation_wrapper">
-      <button className="translation_button" onClick={handleOpen}>
+      <button className="translation_button" onClick={handleOpen} type='button'>
         <img
           src="/render-form/globe_icon.svg"
-          width={18}
-          height={18}
+          width={16}
+          height={16}
           alt="translation"
         />
         {translationCount > 0 && (
@@ -218,6 +221,8 @@ export default function TranslationDialog({
       <Dialog
         header={`Translation for ${title}`}
         visible={visible}
+        modal
+        dismissableMask
         style={{ width: "60vw" }}
         draggable={false}
         onHide={handleClose}
