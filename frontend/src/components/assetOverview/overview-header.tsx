@@ -183,7 +183,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
             <div className="global-button is-grey dropdown"></div>
             <Button
               className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
-              disabled={!accessgroupIndexDb?.access_group?.create} 
+              disabled={accessgroupIndexDb?.access_group?.create !== true} 
               tooltip={!accessgroupIndexDb?.access_group?.create ? tooltipContent : undefined}
               tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
               onClick={() => handleImportAsset()}
