@@ -26,7 +26,10 @@ z-index: 10;
   border: none;
   outline: none;
   padding: 0px 5px;
-  margin: 10px 0;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  height: 100%;
 }
 
 .translation_remove_button:disabled{
@@ -84,14 +87,15 @@ z-index: 10;
   color: #2b2b2b;
   line-height: 1.1;
   max-height: 300px;
-  margin-left:10px;
+  margin-left:0px;
 }
 
 .translation_dropdown {
   padding: 14px;
   box-shadow: none;
   border-radius: 0px;
-  width: 129px;
+  width: 100%;
+  padding-right: 20px;
 }
 
 .translation_info_line {
@@ -104,6 +108,7 @@ font-size: 14px;
 font-style: normal;
 font-weight: 400;
 line-height: normal;
+text-align: left;
 }
 
 .footer_buttons {
@@ -121,8 +126,8 @@ box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.25);
 }
 .dropdown-icon-language {
 position: absolute;
-right: 2.5rem;
-top: 48%;
+right: 12px;
+top: 23px;
 transform: translateY(-50%);
 pointer-events: none;
 width: 15px;
@@ -137,7 +142,7 @@ position: relative;
 display: inline-block;
 }
 .default-label-text {
-margin-left: 40px;
+/* margin-left: 40px; */
 position: relative;
 padding-right: 16px; 
 }
@@ -145,7 +150,7 @@ padding-right: 16px;
 .default-label-text::after {
 content: '';
 position: absolute;
-right: -10px;
+right: -1px;
 top: 50%;
 transform: translateY(-50%);
 height: 100%;
@@ -199,7 +204,8 @@ color: #3874C9 ;
 
 .translation_row {
   display: grid;
-  grid-template-columns: 100px 130px 1fr 30px;
+  /* grid-template-columns: 140px 100px 1fr 30px; */
+  grid-template-columns: 160px 100px 1fr 26px;
   gap: 2px;
   border-radius: 8px;
   border: 2px solid #E7EAEE;

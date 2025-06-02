@@ -175,7 +175,7 @@ export default function TranslationDialog({
     <div className="language_dialog_footer">
       <div className="translation_info_line">
         <img
-          src="/render-form/information-circle.svg"
+          src="/form_icons/info_icon.svg"
           width="16"
           height="16"
           alt="info"
