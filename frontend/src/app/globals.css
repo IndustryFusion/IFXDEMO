@@ -565,13 +565,13 @@ user-select: none;
 /* blue button */
 .global-button.is-blue {
   background-color: var(--ifx-shades-900);
-  border: 1px solid var(--ifx-shades-900);
+  border: 1px solid var(--ifx-shades-900) !important;
 }
 
 /* white button */
 .global-button.is-white {
   background-color: #fff;
-  border: 1px solid #E4E7EC;
+  border: 1px solid #E4E7EC !important;
   color: var(--black)
 }
 .global-button.is-white:hover {
