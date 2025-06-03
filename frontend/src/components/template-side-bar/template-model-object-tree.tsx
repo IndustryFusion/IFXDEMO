@@ -97,7 +97,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     const formattedLabelText = labelText.replace(/\b\w/g, (char:string) => char.toUpperCase());
     
     //  if template has ifx_ready property and its default value is "true"
-    const isIFXReady = parsedData.properties?.ifx_ready?.default === "true";
+    const isIFXReady = parsedData.properties?.ifx_ready?.default === "true" || parsedData.properties?.ifx_ready?.default === true ;
     
     return (
       <div className="flex items-center gap-2 template-name-text">
@@ -166,7 +166,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
        return; 
       }
       if (node.type === "template") {
-        onNodeSelect("template", node.data);
+        onNodeSelect('template', node.data, node.data.parsedData.properties);
       } else {
         onNodeSelect("modelObject", node.data, node.data.templateData);
       }

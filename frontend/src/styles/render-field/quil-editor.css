@@ -58,7 +58,11 @@
   line-height: 1.6;
   border: none !important;
   /* border-radius: 4px; */
+  background-color: transparent;
   transition: background-color 0.2s ease;
+}
+.quill-editor-wrapper.focused .ql-editor{
+  background-color: white;
 }
 
 /* .quill-editor-wrapper.focused .ql-editor,

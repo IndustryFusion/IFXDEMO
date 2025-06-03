@@ -10,9 +10,11 @@ import * as SafeUnits from 'safe-units';
 import Quill from 'quill'; 
 import 'quill/dist/quill.snow.css';              
 import { Dialog } from 'primereact/dialog';
-
 import "@/styles/pdt-form/live-data-section.css";
 import AddCustomDataPointDialog from './live-data-add-data-point';
+import { getAccessGroup } from "@/utility/indexed-db";
+import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
+import { PropertiesType } from '../render-field/render-card';
 
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
@@ -63,14 +65,13 @@ interface LiveDataSectionProps {
   schema: any;
   formData: Record<string, any>;
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
+  toast: any;
+  templates: Record<string, any>[];
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData }) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates }) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
-  const props = useMemo(
-    () => ({ ...(schema?.properties ?? {}), ...customProps }),
-    [schema, customProps]
-  );
+  const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editCustomRow, setEditCustomRow] = useState<{
@@ -80,10 +81,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const [initialData, setInitialData]     = useState<{
     dataName: string;
     dataType: string|null;
+    dataDescription: string;
     singleRows: SingleRow[];
     multiRows: MultiRow[];
-    accuracy: string|null;
+    accuracy: number;
     unit: string|null;
+    defaultModelValue: string;
   } | null>(null);
   const [editKey, setEditKey]     = useState<string | null>(null);
   const [editHtml, setEditHtml]   = useState<string>('');
@@ -91,6 +94,14 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
+
+  useEffect(() => {
+    if(Object.keys(props).length === 0) {
+      setProps({ ...(schema?.properties ?? {}), ...customProps });
+    } else {
+      setProps((prev) => ({ ...prev, ...customProps }));
+    }
+  },[schema, customProps])
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
@@ -105,34 +116,38 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setAddDlgVisible(true);
   };
   const onClickEdit = (topic: string, key: string) => {
-    const row        = formData[topic][key]!;
     const bpTemplate = props[key].bindingPoint;
     let singleRows: SingleRow[] = [];
     let multiRows: MultiRow[]   = [];
   
-    if (!Array.isArray(bpTemplate)) {
-      // single-path: now correctly load path & map
-      singleRows = [{
-        spType:  row.bindingPoint,
-        spIndex: row.path  ?? '',
-        spText:  row.map   ?? ''
-      }];
-    } else {
+    
+    if (Array.isArray(bpTemplate)) {
       // multi-path
       multiRows = bpTemplate.map(pt => ({
         label: pt.state,
-        value: row.bindingPaths?.[pt.state] ?? pt.path
+        value: pt.path
       }));
+    } else if(typeof bpTemplate === "object") {
+      // single-path: now correctly load path & map
+      singleRows = [{
+        spType:  bpTemplate.state,
+        spIndex: bpTemplate.path,
+        spText:  bpTemplate.map
+      }];
+    } else if(typeof bpTemplate === "string") {
+
     }
   
     setEditCustomRow({ topic, key });
     setInitialData({
       dataName:   props[key].title,
-      dataType:   row.dataType,
+      dataDescription: props[key].description,
+      dataType:   props[key].dataType,
       singleRows,
       multiRows,
-      accuracy:   String(row.accuracy),
-      unit:       row.conversionUnit,
+      accuracy:   props[key].accuracy,
+      unit:       props[key].unit,
+      defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
     });
     setDlgTopic(topic);
     setAddDlgVisible(true);
@@ -255,49 +270,166 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     return Array.from(topics);
   }, [props]);
 
-
-  const handleAddCustom = (payload: {
+  const handleAddCustom = async (payload: {
     dataName:   string;
+    dataDescription: string;
     dataType:   string | null;
     singleRows: SingleRow[];
     multiRows:  MultiRow[];
-    accuracy:   string | null;
+    accuracy:   number;
     unit:       string | null;
+    defaultModelValue: string;
   }) => {
     if (!dlgTopic) return;
+    console.log("payload ",payload);
+    const prefix = payload.dataName
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^\w_]/g, '') || 'custom_dp';
   
     // ─── EDIT MODE ──────────────────────────────────────────
     if (editCustomRow) {
       const { topic, key } = editCustomRow;
+      const newKey = prefix;
       const firstSingle = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
-  
-      if (firstSingle.spType.trim()) {
-        updateField(topic, key, {
-          dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   firstSingle.spType,
-          path:           firstSingle.spIndex,
-          map:            firstSingle.spText,
-          accuracy:       Number(payload.accuracy ?? 0),
-          conversionUnit: payload.unit      ?? ''
+      const DefaultData = {
+        segment: "realtime",
+        model: true,
+        owner_ref: "application",
+        title: payload.dataName,
+        description: payload.dataDescription,
+        type: "",
+        isCustom: true,
+        functionTopic: dlgTopic!,
+        dataType:       payload.dataType  ?? 'literal',
+        accuracy:      payload.accuracy ?? 0,
+        unit:          payload.unit ?? '',
+      }
+
+      if(key !== newKey) {
+        setFormData(prev => {
+          const updated = { ...prev };
+          delete updated[topic]?.[key];
+          return updated;
+        });
+        setCustomProps(prev => {
+          const updated = { ...prev };
+          delete updated[key];
+          return updated;
+        });
+        setProps(prev => {
+          const updated = { ...prev };
+          delete updated[key];
+          return updated;
         });
       }
-      // if they edited as multi-path
-      else if (payload.multiRows.length > 0) {
-        const bpArray = payload.multiRows
-          .filter(r => r.value.trim() !== '')
-          .map(r => ({ state: r.label, path: r.value }));
+
+      if(payload.defaultModelValue.length) {
         setCustomProps(prev => ({
           ...prev,
-          [key]: {
-            ...prev[key],
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:  payload.defaultModelValue,
+          }
+        }));
+
+        updateField(dlgTopic!, newKey, {
+          dataType:       payload.dataType  ?? 'literal',
+          accuracy:       payload.accuracy ?? 0,
+          conversionUnit: payload.unit      ?? '',
+          bindingPaths:   payload.defaultModelValue
+        });
+
+        await handleUpdate(key, {
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:   payload.defaultModelValue
+          }
+        });
+      } else if (payload.singleRows.length > 1) {
+        const bpArray = payload.singleRows
+          .filter(r => r.spType.trim() !== '')
+          .map(r => ({ state: r.spType, path: r.spIndex, map: r.spText }));
+    
+        setCustomProps(prev => ({
+          ...prev,
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:  bpArray
+          }
+        }));
+        updateField(dlgTopic!, newKey, {
+          dataType:       payload.dataType  ?? 'literal',
+          accuracy:       payload.accuracy ?? 0,
+          conversionUnit: payload.unit      ?? '',
+          bindingPaths:   {}
+        });
+        await handleUpdate(key, {
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:   bpArray
+          }
+        });
+      } else if (firstSingle.spType.trim()) {
+        const { spType, spIndex, spText } = firstSingle;
+        setCustomProps(prev => ({
+          ...prev,
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:   spType.length ? {
+                            state: spType,
+                            path:  spIndex,
+                            map:   spText,
+                          } : ""
+          }
+        }));
+
+        updateField(dlgTopic!, newKey, {
+          dataType:       payload.dataType  ?? 'literal',
+          bindingPoint:   spType.length ? {
+                            state: spType,
+                            path:  spIndex,
+                            map:   spText,
+                          } : "",
+          accuracy:       payload.accuracy ?? 0,
+          conversionUnit: payload.unit      ?? ''
+        });
+
+        await handleUpdate(key, {
+          [newKey]: {
+            ...DefaultData,
+            bindingPoint:   spType.length ? {
+                              state: spType,
+                              path:  spIndex,
+                              map:   spText,
+                            } : ""
+          }
+        });
+      } else if (payload.multiRows.length > 0) {
+        const bpArray = payload.multiRows
+          .filter(r => r.value.trim() !== '')
+          .map(r => ({ state: r.label, path: r.value, map: "null" }));
+        setCustomProps(prev => ({
+          ...prev,
+          [newKey]: {
+            ...DefaultData,
             bindingPoint: bpArray
           }
         }));
-        updateField(topic, key, {
+
+        updateField(dlgTopic!, newKey, {
           dataType:       payload.dataType ?? 'literal',
-          accuracy:       Number(payload.accuracy ?? 0),
+          accuracy:       payload.accuracy ?? 0,
           conversionUnit: payload.unit      ?? '',
-          bindingPaths:   {}
+          bindingPaths:   bpArray
+        });
+
+        await handleUpdate(key, {
+         [newKey]: {
+            ...DefaultData,
+            bindingPoint:   bpArray
+         }
         });
       }
   
@@ -306,20 +438,44 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       return;
     }
   
-       // ─── CREATE MODE ───────────────────────────────────────────
-
-    const prefix = payload.dataName
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '_')
-      .replace(/[^\w_]/g, '') || 'custom_dp';
+    // ─── CREATE MODE ───────────────────────────────────────────
   
+    if(payload.defaultModelValue.length) {
+      const key = prefix;
+      setCustomProps(prev => ({
+        ...prev,
+        [key]: {
+          title:         payload.dataName,
+          segment:       'realtime',
+          functionTopic: dlgTopic!,
+          unit:          payload.unit ?? '',
+          isCustom:      true,
+          bindingPoint:  payload.defaultModelValue,
+          description:   payload.dataDescription,
+          accuracy:      payload.accuracy ?? 0,
+          dataType:       payload.dataType  ?? 'literal',
+        }
+      }));
+      updateField(dlgTopic!, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        accuracy:       payload.accuracy ?? 0,
+        conversionUnit: payload.unit      ?? '',
+        bindingPaths:   payload.defaultModelValue
+      });
+      await handleCustomPropertySave(payload, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        bindingPoint:   payload.defaultModelValue,
+        accuracy:       payload.accuracy ?? 0,
+        unit:           payload.unit ?? '',
+        functionTopic: dlgTopic!
+      });
+    }
 
-    if (payload.singleRows.length > 1) {
+    else if (payload.singleRows.length > 1) {
       const key = prefix;
       const bpArray = payload.singleRows
         .filter(r => r.spType.trim() !== '')
-        .map(r => ({ state: r.spType, path: r.spIndex }));
+        .map(r => ({ state: r.spType, path: r.spIndex, map: r.spText }));
   
       setCustomProps(prev => ({
         ...prev,
@@ -329,14 +485,24 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           functionTopic: dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
-          bindingPoint:  bpArray
+          bindingPoint:  bpArray,
+          description:   payload.dataDescription,
+          accuracy:      payload.accuracy ?? 0,
+          dataType:       payload.dataType  ?? 'literal'
         }
       }));
       updateField(dlgTopic!, key, {
         dataType:       payload.dataType  ?? 'literal',
-        accuracy:       Number(payload.accuracy ?? 0),
+        accuracy:       payload.accuracy ?? 0,
         conversionUnit: payload.unit      ?? '',
         bindingPaths:   {}
+      });
+      await handleCustomPropertySave(payload, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        bindingPoint:   bpArray,
+        accuracy:       payload.accuracy ?? 0,
+        unit:           payload.unit ?? '',
+        functionTopic: dlgTopic!
       });
     }
 
@@ -351,16 +517,37 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           segment:       'realtime',
           functionTopic: dlgTopic!,
           unit:          payload.unit ?? '',
-          isCustom:      true
+          isCustom:      true,
+          bindingPoint:   spType.length ? {
+                          state: spType,
+                          path:  spIndex,
+                          map:   spText,
+                        } : "",
+          description:   payload.dataDescription,
+          accuracy:      payload.accuracy ?? 0,
+          dataType:       payload.dataType  ?? 'literal'
         }
       }));
       updateField(dlgTopic!, key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   spType,
-        path:           spIndex,
-        map:            spText,
-        accuracy:       Number(payload.accuracy ?? 0),
+        bindingPoint:   spType.length ? {
+                          state: spType,
+                          path:  spIndex,
+                          map:   spText,
+                        } : "",
+        accuracy:       payload.accuracy ?? 0,
         conversionUnit: payload.unit      ?? ''
+      });
+      await handleCustomPropertySave(payload, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        bindingPoint:   spType.length ? {
+                          state: spType,
+                          path:  spIndex,
+                          map:   spText,
+                        } : "",
+        accuracy:       payload.accuracy ?? 0,
+        unit:           payload.unit ?? '',
+        functionTopic: dlgTopic!
       });
     }
       // multi-path creation
@@ -368,7 +555,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       const key = prefix;
       const bpArray = payload.multiRows
         .filter(r => r.value.trim() !== '')
-        .map(r => ({ state: r.label, path: r.value }));
+        .map(r => ({ state: r.label, path: r.value, map: "null" }));
   
       setCustomProps(prev => ({
         ...prev,
@@ -378,23 +565,114 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           functionTopic: dlgTopic!,
           unit:          payload.unit  ?? '',
           isCustom:      true,
-          bindingPoint:  bpArray
+          bindingPoint:  bpArray,
+          description:   payload.dataDescription,
+          accuracy:      payload.accuracy ?? 0,
         }
       }));
       updateField(dlgTopic!, key, {
         dataType:       payload.dataType ?? 'literal',
-        accuracy:       Number(payload.accuracy ?? 0),
+        accuracy:       payload.accuracy ?? 0,
         conversionUnit: payload.unit    ?? '',
         bindingPaths:   {}
       });
+      await handleCustomPropertySave(payload, key, {
+        dataType:       payload.dataType  ?? 'literal',
+        bindingPoint:   bpArray,
+        accuracy:       payload.accuracy ?? 0,
+        unit:           payload.unit ?? '',
+        functionTopic: dlgTopic!
+      });
     }
   
-
     setAddDlgVisible(false);
     setDlgTopic(null);
   };
-  
 
+  const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string, customProperties: Record<string,any>) => {
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      const customPropertyData = {
+        company_ifric_id: companyData.company_ifric_id,
+        product_type: schema["$id"],
+        template_id: selectedTemplate?.id,
+        apply_to_template: true,
+        properties: ""
+      }
+  
+      const properties: Record<string, PropertiesType> = {
+        [newKey]: {
+          segment: "realtime",
+          model: true,
+          owner_ref: "application",
+          title: payload.dataName,
+          description: payload.dataDescription,
+          type: "",
+          isCustom: true,
+          ...customProperties
+        }
+      };
+      customPropertyData.properties = JSON.stringify(properties);
+      return await createCustomProperties(customPropertyData);
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property save failed',
+      });
+    }
+  }
+
+  const handleUpdate = async (key: string, updatedData: Record<string,any>) => {
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      
+      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData);
+      setProps(prev => {
+        const updated = { ...prev, ...updatedData };
+        return updated;
+      });
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property save failed',
+      });
+    }
+  }
+
+  const handleDelete = async (topic: string, key: string) => {
+    try {
+      const companyData = await getAccessGroup();
+      const selectedTemplate = templates.find((data) => data.title === schema.title);
+      setFormData(prev => {
+        const updated = { ...prev };
+        delete updated[topic]?.[key];
+        return updated;
+      });
+      setCustomProps(prev => {
+        const updated = { ...prev };
+        delete updated[key];
+        return updated;
+      });
+      // delete in template if saved custom property gets deleted
+      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key);
+
+      setProps(prev => {
+        const updated = { ...prev };
+        delete updated[key];
+        return updated;
+      });
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'Custom Property save failed',
+      });
+    }
+  }
 
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
@@ -463,10 +741,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
               onChange={e => updateField(topic, d.key, { dataType: e.value })}
-              className="ifx-dropdown-with-icon" />
+              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' />
           )} />
           <Column
-            headerStyle={{ width: '20%' }}
+            headerStyle={{ width: '50%' }}
             header={bindingHeader}
             body={d => {
               const bpTemplate = props[d.key]?.bindingPoint;
@@ -477,35 +755,91 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <div className="binding-list">
                     {bpTemplate.map((pt, idx) => {
-                      const raw   = savedPaths[pt.state] ?? pt.path;
-                      const valid = raw != null && raw !== 'null' && raw !== '';
+                      // ── read initial values ─────────────────────────────
+                      const normPath = pt.path === 'null' ? '' : pt.path;
+                      const normMap  = pt.map  === 'null' ? '' : pt.map;
+              
+                      const savedPath =  (formData[topic]?.[d.key]?.bindingPaths ?? {})[pt.state] ?? normPath;
+                      const savedMap  =  (formData[topic]?.[d.key]?.bindingMaps  ?? {})[pt.state] ?? normMap;
+              
                       return (
                         <div key={idx} className="binding-row">
+    
+                          <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" tooltip={pt?.state?.length > 4 ? pt.state : undefined} tooltipOptions={{ position: 'top' }}/>
+              
+                          {/* path */}
                           <InputText
-                            readOnly
-                            value={pt.state}
-                            className="ifx-binding-pill w-full"
-                          />
-                          <InputText
-                            value={valid ? raw : ''}
-                            placeholder={valid ? undefined : 'e.g. Device.Datapoint'}
+                            value={savedPath}
+                            placeholder="e.g. Device.Datapoint"
                             className="ifx-binding-pill w-full"
                             onChange={e =>
                               updateField(topic, d.key, {
                                 bindingPaths: {
-                                  ...savedPaths,
+                                  ...(formData[topic]?.[d.key]?.bindingPaths ?? {}),
                                   [pt.state]: e.target.value
                                 }
                               })
                             }
+                            tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
                           />
+              
+                          {/* map */}
+                          {(pt.map !== "null") && <InputText
+                            value={savedMap}
+                            placeholder="Value Map"
+                            className="ifx-binding-pill w-full"
+                            onChange={e =>
+                              updateField(topic, d.key, {
+                                bindingMaps: {
+                                  ...(formData[topic]?.[d.key]?.bindingMaps ?? {}),
+                                  [pt.map]: e.target.value
+                                }
+                              })
+                            }
+                            tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
+                          />}
                         </div>
                       );
                     })}
                   </div>
                 );
-              }
-              if (bpTemplate == null) {
+              } else if(typeof bpTemplate === "object") {
+                return (
+                  <div className="binding-row">
+                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" />
+  
+                    {/* path */}
+                    <InputText
+                      value={bpTemplate.path}
+                      placeholder="e.g. Device.Datapoint"
+                      className="ifx-binding-pill w-full"
+                      onChange={e =>
+                        updateField(topic, d.key, {
+                          bindingPaths: {
+                            ...bpTemplate,
+                            path: e.target.value
+                          }
+                        })
+                      }
+                    />
+        
+                    {/* map */}
+                    <InputText
+                      value={bpTemplate.map}
+                      placeholder="Value Map"
+                      className="ifx-binding-pill w-full"
+                      onChange={e =>
+                        updateField(topic, d.key, {
+                          bindingMaps: {
+                            ...bpTemplate,
+                            map: e.target.value
+                          }
+                        })
+                      }
+                    />
+                  </div>
+                );
+              } else if (bpTemplate === null || bpTemplate === "null") {
                 return (
                   <div className="single-binding-row flex gap-2">
                     <InputText
@@ -515,6 +849,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       onChange={e =>
                         updateField(topic, d.key, { bindingPoint: e.target.value })
                       }
+                      tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
                     />
                     <InputText
                       value={d.row.path ?? ''}
@@ -523,28 +858,37 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       onChange={e =>
                         updateField(topic, d.key, { path: e.target.value })
                       }
+                      tooltip={d?.row?.path?.length > 4 ? d.row.path : undefined} tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
+              } else if(typeof bpTemplate === "string") {
+                return (
+                  <InputText
+                    value={bpTemplate}
+                    placeholder={'e.g. Device.DataPoint'}
+                    className="ifx-input-text w-full"
+                    onChange={e =>
+                      updateField(topic, d.key, { bindingPoint: e.target.value })
+                    }
+                  />
+                );
+              } else {
+                return (
+                  <InputText
+                    value={d.row.bindingPoint ?? ''}
+                    placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
+                    className="ifx-input-text w-full"
+                    onChange={e =>
+                      updateField(topic, d.key, { bindingPoint: e.target.value })
+                    }
+                  />
+                );
               }
-                
-              return (
-                <InputText
-                  value={d.row.bindingPoint ?? ''}
-                  placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
-                  className="ifx-input-text w-full"
-                  onChange={e =>
-                    updateField(topic, d.key, { bindingPoint: e.target.value })
-                  }
-                />
-              );
             }}
           />
-
-
-
           <Column header="Accuracy" body={(d) => (
-            <InputNumber value={d.row.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
+            <InputNumber value={d.row.accuracy ?? props[d.key]?.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
               onValueChange={(e) =>
               updateField(topic, d.key, { accuracy: e.value ?? 0 })
               }
@@ -555,13 +899,15 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               onChange={(e) =>
                 updateField(topic, d.key, { conversionUnit: e.value })
               }
-              className="ifx-dropdown-with-icon" filter/>
+              className="ifx-dropdown-with-icon" filter
+              panelClassName='global_dropdown_panel'/>
           )} />
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
+              const hasExpression = !!formData[topic]?.[d.key]?.expressionHtml?.trim();
               const isCustom = !!props[d.key]?.isCustom;
-              const iconSrc  = isCustom
+              const iconSrc  = !hasExpression
                 ? '/button_icons/math-grey.svg'
                 : '/button_icons/math-blue.svg';
               const iconClass = isCustom
@@ -596,18 +942,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     onClick={() => onClickEdit(topic, d.key)}
                     
                   />
-                  <div className="delete-icon-wrapper" onClick={() => {
-                    setFormData(prev => {
-                      const updated = { ...prev };
-                      delete updated[topic]?.[d.key];
-                      return updated;
-                    });
-                    setCustomProps(prev => {
-                      const updated = { ...prev };
-                      delete updated[d.key];
-                      return updated;
-                    });
-                  }}>
+                  <div className="delete-icon-wrapper" 
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => handleDelete(topic, d.key)}>
                     <img
                       src="/button_icons/delete-02.svg"
                       alt="Delete"
@@ -621,7 +958,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           />
 
         </DataTable>
-        <div className="text-center my-2">
+        <div className="text-center mt-3">
           <Button icon="pi pi-plus" label="Add Custom Field"
             className="global-button is-grey add-custom-live-data"
             onClick={() => onClickAdd(topic)}
@@ -632,7 +969,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     );
   };
   const footer = (
-    <div className="sub-schema-all-footer -mt-2">
+    <div className="sub-schema-all-footer">
       <Button className="global-button is-grey" onClick={handleDialogHide} >
         <span>Discard</span>
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
@@ -657,8 +994,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   );
   return (
     <>
-      <section className="section-wrapper m-7">
-        <h2 className="global-header-with-icon">
+      <section className="section-wrapper">
+        <h2 className="global-header-with-icon -mb-4">
           Live Data
           <img
             src="/button_icons/alert-circle.svg"

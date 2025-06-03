@@ -62,28 +62,42 @@ export const handleUpload = async (
   const formFileData = new FormData();
   formFileData.append("file", file);
   try {
+    const companyIfricId = await getCompanyIfricId();
+    if (!companyIfricId) {
+      throw new Error("Company IFRIC ID is missing");
+    }
+
     const response = await fetch(API_URL + "/file", {
       method: "POST",
       body: formFileData,
     });
 
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      const result = await response.json();
-      setFormData({ ...formData, [key]: result.url });
-    } else {
-      const text = await response.text();
-      setFormData({ ...formData, [key]: text });
+    const responseText = await response.text();
+
+    let url;
+    try {
+      //  parse as JSON
+      const jsonData = JSON.parse(responseText);
+      url = jsonData.url;
+    } catch (e) {
+      // If not JSON, it's a direct URL
+      url = responseText;
     }
-    showToast(toast, "success", "File Upload", "File uploaded successfully");
+
+    if (url) {
+      setFormData({ ...formData, [key]: url });
+      showToast(toast, "success", "File Upload", "File uploaded successfully");
+      return url;
+    } else {
+      throw new Error("No URL in response");
+    }
   } catch (error: any) {
-    console.error("Error uploading file:", error);
-    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+    if (error?.response && error?.response?.status === 401) {
       updatePopupVisible(true);
     } else if (axios.isAxiosError(error) && error.response) {
-      showToast(toast, "error", "Error uploading file", error.response.data.message );
+      showToast(toast, "error", "Error", error.response.data.message );
     } else {
-      showToast(toast, "error", "Error uploading file", error.toString());
+      showToast(toast, "error", "Error", error.message || "Error uploading file");
     }
   } finally {
     setFileLoading((prevLoading: any) => ({ ...prevLoading, [key]: false }));

@@ -62,26 +62,39 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const listResponse = await getMongoTemplates();
-      const templateList = listResponse?.data;
+      const response = await getMongoTemplates();
+      const templateList = response?.data ?? [];
 
       // Fetch detailed data for each template
         const detailedTemplates = await Promise.all(
         templateList.map(async (template: any) => {
           try {
-            const detailResponse = await getMongoTemplateByTtile(template.title);
-            const detailedTemplate = Array.isArray(detailResponse?.data) ? detailResponse.data[0] : detailResponse?.data;
+            const detailedTemplate = template;
             if (!detailedTemplate || typeof detailedTemplate.template_data !== 'string') {
               console.warn(`Invalid detailed template data for ${template.title}`);
               throw new Error("Invalid detailed template data");
             }
-            const parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
+            let parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
             const getAccessData = await getAccessGroup();
             const customProperties = await getModelCreationCustomProperties(getAccessData.company_ifric_id, detailedTemplate._id);
+            if (customProperties?.data.length) {
+          
+              const customPropsObj = JSON.parse(customProperties.data[0].properties);
+            
+              Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {
+                prop.isCustom  = true;                   
+                prop.customId  = customProperties.data[0]._id; 
+              });
+            
+              parsedData = {
+                ...parsedData,
+                properties: { ...parsedData.properties, ...customPropsObj }
+              };
+            }
             return {
               id: detailedTemplate._id,
-              title: template.title,
-              description: template.description,
+              title: parsedData.title,
+              description: parsedData.description,
               templateId: template.templateId,
               parsedData: customProperties?.data.length ? { ...parsedData, properties: { ...parsedData.properties, ...JSON.parse(customProperties?.data[0].properties)} } : parsedData,
             };

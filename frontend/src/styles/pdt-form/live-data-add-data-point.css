@@ -22,7 +22,7 @@
 .acd-grid{ 
     display:flex; 
     gap:20px; 
-    margin-bottom:20px; 
+    margin-bottom:16px; 
 }
 .acd-grid.single{
     align-items:center; 
@@ -30,7 +30,8 @@
 .acd-grid .col  { 
     flex:1; display:flex; 
     flex-direction:column; 
-    gap:6px; 
+    gap:6px;
+    padding: 0px !important; 
 }
 .cv-two-cols,
 .cv-three-cols {

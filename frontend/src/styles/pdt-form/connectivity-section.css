@@ -24,4 +24,6 @@
   font-style: normal;
   font-weight: 600;
   line-height: 28px; /* 140% */
+  margin: 0px;
+  margin-bottom: 0.5rem;
 }

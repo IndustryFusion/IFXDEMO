@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import { Dialog }    from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Button }    from 'primereact/button';
@@ -125,11 +125,12 @@ const propertyTypes: PropertyType[] = [
 interface Props {
   visible: boolean;
   onHide: () => void;
-  onSave: (payload: any) => void;
+  onSave: (payload: any, mode: 'add' | 'edit') => void;
+  initialData?: { key: string; prop: any };
 }
 
-const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
-
+const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave ,initialData}) => {
+  const isEdit = Boolean(initialData);
   const [selectedType,     setSelectedType]     = useState('');
   const [label,            setLabel]            = useState('');
   const [labelDescription, setLabelDescription] = useState('');
@@ -178,7 +179,71 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
     setSelectedType(key);
     resetContent();
   };
-  
+
+  useEffect(() => {
+    if (!visible) return;               
+
+    if (!initialData) {
+
+      setSelectedType('');
+      setLabel('');
+      setLabelDescription('');
+      resetContent();
+      return;
+    }
+
+    const { key, prop } = initialData;
+
+
+    setLabel(prop.title ?? key);
+    setLabelDescription(prop.description ?? '');
+
+
+    setSelectedType(prop.type);         
+
+    switch (prop.type) {
+      case 'number': {                 
+        setSelectedType('numeric');
+        if (prop?.unit) { setUnit(prop.unit); setUseUnit(true); }
+        break;
+      }
+      case 'string': {
+
+        if (prop.format === 'textarea') {
+          setSelectedType('text');
+          setTextMode(prop.maxLength === 5000 ? 'rich' : 'simple');
+        } else {
+          setSelectedType('string');
+        }
+        break;
+      }
+      case 'date':
+        setSelectedType('datetime');
+        setDtFormat(prop.format === 'datetime' ? 'datetime' : 'date');
+        break;
+      case 'boolean':
+        setSelectedType('boolean');
+        break;
+      case 'object':                    
+        setSelectedType('attachments');
+        setAttachFormat(
+          prop.contentMediaType === 'application/pdf' ? 'pdf' : 'image'
+        );
+        break;
+      default:
+        if (prop.enum) {
+          setSelectedType('enum');
+          setEnumDataType(
+            prop.type === 'number' ? 'numeric' : 'string'
+          );
+          setEnumOptions(prop.enum);
+          setEnumSelectMode(
+            prop?.mode === 'single' ? 'single' : 'multi'
+          );
+        }
+    }
+  }, [visible, initialData]);
+
   const handleSave = () => {
     if (!selectedType || !label.trim()) return;
     const baseLabel = label.trim();
@@ -228,7 +293,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         };
         break;
     }
-    onSave(payload);
+    onSave(payload, isEdit ? 'edit' : 'add');
   };
 
 
@@ -460,7 +525,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
   );
 
   const footer = (
-    <div className="sub-schema-all-footer -mt-2">
+    <div className="sub-schema-all-footer">
       <Button className="global-button is-grey" onClick={onHide}>
         <span>Discard</span>
         <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
@@ -470,7 +535,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave }) => {
         onClick={handleSave}
         disabled={!selectedType || !label.trim()}
       >
-        <span>Add Custom Field</span>
+        <span>{isEdit ? 'Update' : 'Add'} Custom Field</span>
       </Button>
     </div>
   );

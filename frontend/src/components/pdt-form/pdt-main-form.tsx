@@ -21,6 +21,7 @@ export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
   modelObjects,
+  selectedTemplateName,
   onNodeSelect,
   onDraftSelect,
   source,
@@ -36,7 +37,7 @@ export const MainForm: React.FC<SectionProps> = ({
   const steps = [
     { label: 'Model Info' },
     { label: 'Connectivity' },
-    { label: 'Operating Conditions' },
+    { label: 'Operating Parameters' },
     { label: 'Live data' },
     { label: 'Relationships' },
     { label: 'Summary' },
@@ -117,7 +118,7 @@ export const MainForm: React.FC<SectionProps> = ({
                   templates={templates}
                   modelObjects={modelObjects}
                   onNodeSelect={onNodeSelect}
-                  templateName=""
+                  templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
                   onDraftSelect={onDraftSelect}
                   source={source}

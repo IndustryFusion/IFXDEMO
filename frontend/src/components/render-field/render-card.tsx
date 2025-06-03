@@ -31,7 +31,7 @@ interface RenderCardProps {
   templates: any;
 }
 
-interface PropertiesType {
+export interface PropertiesType {
   segment: string;
   model: boolean;
   owner_ref: string;
@@ -46,6 +46,12 @@ interface PropertiesType {
   contentEncoding?:string;
   enum?: string[];
   isCustom: boolean;
+  dataType?: string;
+  accuracy?: string;
+  bindingPoint?: string | [];
+  functionTopic?: string;
+  path?: string;
+  map?: string;
 }
 
 const RenderCard: React.FC<RenderCardProps> = ({
@@ -76,6 +82,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const batchWithoutSerialNumberExcludedKeys = ["items_per_group","","batch_group_id","asset_serial_number"];
   const batchTypeNullExcludedKeys =["batch_type","items_per_batch","items_per_group","batch_group_id"];
   const [showCustomFieldDialog, setShowCustomFieldDialog] = useState(false);
+  const [editing, setEditing] = useState<null | { key: string; prop: any }>(null);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   const [localKeys, setLocalKeys] = useState<string[]>(keys);   
   const [localSchema, setLocalSchema] = useState<any>(schema);  
@@ -139,6 +147,18 @@ const RenderCard: React.FC<RenderCardProps> = ({
     key !== 'https://industry-fusion.org/base/v0.1/height' &&
     key !== 'https://industry-fusion.org/base/v0.1/depth'
   );
+  useEffect(() => setLocalKeys(keys), [keys]);
+
+  function makeUniqueKey(label: string, existing: Record<string, any>): string {
+    const base = label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+
+    let key = base, i = 1;
+    while (existing[key]) key = `${base}_${i++}`;
+    return key;
+  }
 
   const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string) => {
     try {
@@ -233,7 +253,16 @@ const RenderCard: React.FC<RenderCardProps> = ({
       });
     }
   }
+  const handleEditCustom = (fieldKey: string) => {
+    const prop = localSchema.properties[fieldKey];
+    setShowCustomFieldDialog(true);                
+    setEditing({ key: fieldKey, prop });           
+  };
   
+  const handleDeleteCustom = async (fieldKey: string) => {
+    setConfirmDeleteKey(fieldKey); 
+  };
+
   return (
     <div className="custom-card-wrapper" ref={sectionRef}>
       {/* Only show header if title exists */}
@@ -288,6 +317,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
               {nonDimensionKeys.map((key) => (
                 <RenderField
                   key={key}
+                  onEdit={handleEditCustom}
+                  onDelete={handleDeleteCustom}
                   fieldKey={key}
                   property={localSchema?.properties[key]} 
                   formData={cleanFormData}
@@ -314,12 +345,30 @@ const RenderCard: React.FC<RenderCardProps> = ({
 
       <CustomFieldDialog
         visible={showCustomFieldDialog}
-        onHide={() => setShowCustomFieldDialog(false)}
-        onSave={async (payload) => {
+        onHide={() => { setShowCustomFieldDialog(false); setEditing(null); }}
+        initialData={editing ?? undefined}   
+        onSave={async (payload, mode) => {    
           
           const result = buildCustomProperty(payload);
           if (!Array.isArray(result) || result.length !== 2) return;
           const [propertyDef, initialValue] = result;
+          
+
+          const isEdit = mode === 'edit';
+          const key    = isEdit
+             ? editing!.key
+             : makeUniqueKey(payload.label ?? 'custom_field', localSchema.properties);
+        
+            if (isEdit && editing?.prop?.customId) {
+                      
+            //   await updateCustomProperty(editing.prop.customId, {
+            //   properties: JSON.stringify({ [key]: propertyDef })
+            // });
+          } else {
+            
+            await handleCustomPropertySave(payload, key);
+            setLocalKeys(k => [...k, key]);
+          }
           const rawLabel = payload.label ?? 'custom_field';
           const base = String(rawLabel)
             .toLowerCase()
@@ -331,13 +380,10 @@ const RenderCard: React.FC<RenderCardProps> = ({
           const response = await handleCustomPropertySave(payload, newKey);
           setLocalSchema((prev:any) => ({
             ...prev,
-            properties: { 
-              ...prev.properties, [newKey]: propertyDef
-            }
+            properties: { ...prev.properties, [key]: { ...(prev.properties[key] ?? {}), ...propertyDef, isCustom: true } }
           }));
-          setLocalKeys(prev => [...prev, newKey]);
-          setFormData(prev => ({ ...prev, [newKey]: initialValue }));
           setShowCustomFieldDialog(false);
+          setEditing(null);
         }}
 
       />

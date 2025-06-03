@@ -25,11 +25,33 @@ const templateSandboxUrl = process.env.TEMPLATE_SANDBOX_BACKEND_URL;
 export class MongodbTemplatesService {
   constructor() { }
 
+
+  private encode(title: string): string {
+    return encodeURIComponent(title);
+  }
+
+  //only get ifx_reday :{deafult :true} tenplates
   async getTemplates() {
     try {
-      const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
-      console.log("template",response.data );
-      return response.data;
+      const { data: list } = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
+      const nested = await Promise.all(list.map(t => this.getTemplateById(this.encode(t.title))),);
+      const detailed = nested.flat();
+  
+      const filtered = detailed.filter(tpl => {
+        try {
+          const schema =
+            typeof tpl.template_data === 'string'
+              ? JSON.parse(tpl.template_data)
+              : tpl.template_data;
+  
+          const defVal = schema?.properties?.ifx_ready?.default;
+          return defVal === 'true' || defVal === true;
+        } catch {
+          return false; 
+        }
+      });
+  
+      return filtered;        
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -119,6 +141,36 @@ export class MongodbTemplatesService {
   async createCustomProperties(data: Record<string, any>) {
     try {
       const response = await axios.post(`${templateSandboxUrl}/custom-properties`, data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async updateCustomProperties(company_ifric_id: string, template_id: string, customPropertyKey: string, data: Record<string,any>) {
+    try {
+      const response = await axios.patch(`${templateSandboxUrl}/custom-properties/${company_ifric_id}/${template_id}/${customPropertyKey}`, data);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async deleteCustomProperties(company_ifric_id: string, template_id: string, customPropertyKey: string) {
+    try {
+      const response = await axios.delete(`${templateSandboxUrl}/custom-properties/${company_ifric_id}/${template_id}/${customPropertyKey}`);
       return response.data;
     } catch (error) {
       if (error instanceof HttpException) {

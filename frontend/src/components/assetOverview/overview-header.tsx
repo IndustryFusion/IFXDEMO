@@ -11,6 +11,7 @@ import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { customDataTableTemplate } from "@/utility/restriction";
+import { importAssets } from "@/utility/asset";
 
 type overviewHeaderProps = {
   assetCount: number;
@@ -99,6 +100,20 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
       router.push("model-object/pdt-model");
     }
   };
+
+  const handleImportAsset = async () => {
+      try {
+        const response = await importAssets();
+        showToast(toast,'success', 'Success', response?.data.message);
+      } catch(error: any) {
+        console.error("Failed to fetch access group:", error);
+        if (axios.isAxiosError(error)) {
+          showToast(toast,'error', 'Error', error.response?.data.message);
+        } else {
+          showToast(toast,"error", "Error", "Failed to import assets");
+        }
+      }
+    }
   const tabNames = ["Assets", "Draft", "Archive"]
   const handleTabChange = (e) => {
     const newTab = tabNames[e.index] || "Assets";
@@ -165,6 +180,18 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
             </div>
+            <div className="global-button is-grey dropdown"></div>
+            <Button
+              className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
+              disabled={accessgroupIndexDb?.access_group?.create !== true} 
+              tooltip={!accessgroupIndexDb?.access_group?.create ? tooltipContent : undefined}
+              tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
+              onClick={() => handleImportAsset()}
+            >
+              Import Models
+              <img src="/plus-icon.svg" alt="plus icon" />
+            </Button>
+            <div className="global-button is-grey dropdown"></div>
             {/* <div className={` global-button product-create-btn
            ${!accessgroupIndexDb?.create ? "disabled-dropdown" : "" }`}
            onClick={() => createBtnRef?.current?.show()} 

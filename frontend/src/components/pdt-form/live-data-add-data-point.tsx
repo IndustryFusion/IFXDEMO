@@ -14,19 +14,23 @@ interface Props {
   onHide: () => void;
   onSave: (payload: {
     dataName:    string;
+    dataDescription: string;
     dataType:    string | null;
     singleRows:  SingleRow[];
     multiRows:   MultiRow[];
-    accuracy:    string | null;
+    accuracy:    number;
     unit:        string | null;
+    defaultModelValue: string;
   }) => void;
   initialData: Partial<{
     dataName:    string;
+    dataDescription: string;
     dataType:    string | null;
     singleRows:  SingleRow[];
     multiRows:   MultiRow[];
-    accuracy:    string | null;
+    accuracy:    number;
     unit:        string | null;
+    defaultModelValue: string;
   }> | null;
   unitOptions:        { label: string; value: string }[];
   data_type_options:  { label: string; value: string }[];
@@ -56,12 +60,13 @@ export default function AddCustomDataPointDialog({
   data_type_options,
   initialData
 }: Props) {
-
   const [dataName,     setDataName]     = useState('');
+  const [dataDescription,     setDataDescription]     = useState<string>('');
   const [dataType,     setDataType]     = useState<string | null>(null);
+  const [defaultModelValue, setDefaultModeValue]   = useState<string>("");
   const [singleRows,   setSingleRows]   = useState<SingleRow[]>([makeBlankSingle()]);
   const [multiRows,    setMultiRows]    = useState<MultiRow[]>([]);
-  const [accuracy,     setAccuracy]     = useState<string | null>(null);
+  const [accuracy,     setAccuracy]     = useState<number>(0);
   const [unit,         setUnit]         = useState<string | null>(null);
   const [selectedMode, setSelectedMode] = useState<'single' | 'multi' | null>(null);
   const [selected,     setSelected]     = useState<typeof ADD_SENTINEL>(ADD_SENTINEL);
@@ -69,24 +74,28 @@ export default function AddCustomDataPointDialog({
 
   useEffect(() => {
     if (!visible) return;
-
     if (initialData) {
       setDataName(initialData.dataName ?? '');
+      setDataDescription(initialData.dataDescription ?? '');
       setDataType(initialData.dataType ?? null);
       setSingleRows(extractInitialSingles(initialData));
       setMultiRows(initialData.multiRows ?? []);
-      setAccuracy(initialData.accuracy ?? null);
+      setAccuracy(initialData.accuracy);
       setUnit(initialData.unit ?? null);
-      setSelectedMode((initialData.multiRows?.length ?? 0) > 0 ? 'multi' : 'single');
+      setDefaultModeValue(initialData.defaultModelValue ?? "");
+      setSelectedMode(initialData.multiRows?.length ? 'multi' : initialData.singleRows?.length ? 'single' : null);
     } else {
       setDataName('');
+      setDataDescription('');
+      setSelectedMode(null);
       setDataType(null);
-      setSingleRows([makeBlankSingle()]);
+      setSingleRows([]);
       setMultiRows([]);
-      setAccuracy(null);
+      setAccuracy(0);
       setUnit(null);
-      setSelectedMode('single');
+      setSelectedMode(null);
       setSelected(ADD_SENTINEL);
+      setDefaultModeValue("");
     }
   }, [visible, initialData]);
 
@@ -103,6 +112,7 @@ export default function AddCustomDataPointDialog({
     }
   };
   const onSelect = (val: typeof ADD_SENTINEL | 'single' | 'multi') => {
+    setDefaultModeValue("");
     if (val !== ADD_SENTINEL) handlePathSelection(val);
   };
 
@@ -113,7 +123,6 @@ export default function AddCustomDataPointDialog({
       lastAddedRef.current = null;
     }
   }, [singleRows, multiRows]);
-
 
   return (
     <Dialog
@@ -133,7 +142,7 @@ export default function AddCustomDataPointDialog({
           </Button>
           <Button
             className="global-button"
-            onClick={() => onSave({ dataName, dataType, singleRows, multiRows, accuracy, unit })}
+            onClick={() => onSave({ dataName, dataDescription, dataType, singleRows, multiRows, accuracy, unit, defaultModelValue })}
           >
             <span>Save</span>
           </Button>
@@ -157,6 +166,15 @@ export default function AddCustomDataPointDialog({
           />
         </div>
         <div className="col">
+          <label>Data Description</label>
+          <InputText
+            className="ifx-input-text"
+            value={dataDescription}
+            onChange={e => setDataDescription(e.target.value)}
+            placeholder="Enter Custom Data Point Description"
+          />
+        </div>
+        <div className="col">
           <label>Data Type</label>
           <Dropdown
             className="ifx-dropdown-with-icon"
@@ -170,15 +188,17 @@ export default function AddCustomDataPointDialog({
       </div>
 
 
-      <div className="acd-grid single">
+      <div className="acd-grid single gap-2">
         <label>Communication Variable</label>
+        <div className='global-button dropdown is-grey'>
         <Dropdown
+        style={{width: '35px', paddingBlock: '5px'}}
           value={selected}
           options={PATH_MODE_OPT}
           onChange={e => onSelect(e.value)}
           dropdownIcon={null}
-          className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
-          panelClassName="path-dropdown-panel"
+          // className="ifx-dropdown-with-icon add-btn-live-data-custom-data"
+          panelClassName="global_dropdown_panel"
           itemTemplate={opt =>
             opt.value === ADD_SENTINEL
               ? null
@@ -187,12 +207,23 @@ export default function AddCustomDataPointDialog({
           valueTemplate={() => (
             <div className="add-caption flex align-items-center gap-2">
               <img src="/button_icons/add-01.svg" alt="Add" />
-              <span className="add-live-data-label mr-3">Add</span>
+              <span className="add-live-data-label"></span>
             </div>
           )}
         />
+        {/* <img src="/button_icons/add-01.svg" alt="Add" /> */}
+        </div>
       </div>
-
+      {selectedMode === null && (
+        <div className="acd-grid cv-one-col">
+          <InputText
+            value={defaultModelValue}
+            className="ifx-input-text w-full"
+            placeholder="eg: ns=2;s=Device1.DataPoint2"
+            onChange={(e) => setDefaultModeValue(e.target.value)}
+          />
+        </div>
+      )}
       {/* Single Path Inputs */}
       {selectedMode === 'single' && singleRows.map((row, i) => (
         <div
@@ -212,7 +243,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Example"
+            placeholder="Value Map"
             value={row.spIndex}
             onChange={e => {
               const copy = [...singleRows];
@@ -222,7 +253,7 @@ export default function AddCustomDataPointDialog({
           />
           <InputText
             className="ifx-input-text"
-            placeholder="Value Map"
+            placeholder="eg. Device1.dataPoint1"
             value={row.spText}
             onChange={e => {
               const copy = [...singleRows];
@@ -278,11 +309,11 @@ export default function AddCustomDataPointDialog({
         <div className="col">
           <label>Accuracy</label>
           <InputNumber
-            value={accuracy != null ? parseFloat(accuracy) : undefined}
+            value={accuracy}
             mode="decimal"
             minFractionDigits={0}
             maxFractionDigits={2}
-            onValueChange={e => setAccuracy(e.value != null ? e.value.toString() : null)}
+            onValueChange={e => setAccuracy(e.value)}
             inputClassName="ifx-input-number"
             placeholder="Enter accuracy"
           />
@@ -302,3 +333,4 @@ export default function AddCustomDataPointDialog({
     </Dialog>
   );
 }
+ 
