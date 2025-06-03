@@ -70,14 +70,19 @@ const FeatureBanner = () => (
     </div>
 );
 
-
+const getGreetings = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return ("Good morning");
+    if (hour < 18) return ("Good afternoon");
+    return ("Good evening");
+}
 
 const DashboardPage = () => (
     <div className="dashboard-cont">
         <div className="dashboard-content-wrapper flex flex-column gap-6">
             <div className="flex justify-content-between align-items-center">
                 <div className="flex flex-column">
-                    <h2 className="dashboard-heading">Good afternoon, Barry 👋</h2>
+                    <h2 className="dashboard-heading">{getGreetings()}, Barry 👋</h2>
                     <p className="dashboard-subheading">
                         IFRIC is your homebase for Digital Product Passports and Industry 4.0
                     </p>
