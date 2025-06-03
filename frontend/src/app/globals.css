@@ -562,4 +562,20 @@ user-select: none;
   line-height: normal;
 }
 
+/* blue button */
+.global-button.is-blue {
+  background-color: var(--ifx-shades-900);
+  border: 1px solid var(--ifx-shades-900);
+}
+
+/* white button */
+.global-button.is-white {
+  background-color: #fff;
+  border: 1px solid #E4E7EC;
+  color: var(--black)
+}
+.global-button.is-white:hover {
+  background-color: #fff;
+}
+
 
