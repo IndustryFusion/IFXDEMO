@@ -8,6 +8,7 @@ import DashboardCard from "@/components/dashboard/dashboard-cards";
 import DashboardPanels from "@/components/dashboard/dashboard-panels";
 import { FaChevronDown } from "react-icons/fa";
 import { useRouter } from "next/router";
+import DashboardPage from "./dashboardPage";
 
 const Dashboard = () => {
   const [showOnboard, setShowOnboard] = useState(false);
@@ -38,23 +39,24 @@ const Dashboard = () => {
               <Navbar />
             </div>
             <div className="dashboard-content">
-              <div className="show-btn-container">
+              <DashboardPage/>
+              {/* <div className="show-btn-container">
                 <button className="show-btn"
                   onClick={() => setShowOnboard(!showOnboard)}
                 >{showOnboard ? "Close onboarding tasks" : "Show onboarding tasks"}</button>
-              </div>
-              <div className="heading-container">
+              </div> */}
+              {/* <div className="heading-container">
                 <div className="onboard-container">
                   <h2 className="heading-content">{getGreetings()}, Harry 👋 </h2>
                   <p className="onboard-heading">IFRIC is your homebase for Digital Product Passports and Industry 4.0</p>
                 </div>
-              </div>
+              </div> */}
 
               {/* {showOnboard &&
              <DashboardPanels />
             } */}
 
-              <div className="action-header">
+              {/* <div className="action-header">
                 <div >
                   <p className="card-header flex align-items-center">Quick Actions</p></div>
                   <div style={{
@@ -110,8 +112,10 @@ const Dashboard = () => {
                       },
                     ]}
                   />
+
+                  <div>Fusion Actions</div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
