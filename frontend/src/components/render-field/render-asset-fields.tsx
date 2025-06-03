@@ -110,6 +110,8 @@ const RenderField: React.FC<RenderFieldProps> = ({
   router.asPath.includes('/asset/edit/') ||
   router.asPath.includes('/asset/create/create-batch-assets');
 
+  const readOnly = router.asPath.includes('/model-object/product-model-view') || router.asPath.includes('/create=batch-assets') || router.asPath.includes('/create-asset') || router.asPath.includes('/asset/edit');
+
  useEffect(() => {
     calculateUnitPosition();
     if (property?.contentMediaType === "application/pdf" && value && typeof value === 'string' && value !== 'NULL') {
@@ -214,7 +216,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
            formData.batch_type === "Batch without Serial Number")
            && fieldKey === "batch_type") ||
            property.model && 
-          (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+           readOnly}
           onChange={(e) => 
           handleChange(
             normalizedKey,
@@ -349,12 +351,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
                 className="custom-textarea-full"
                 onFocus={() => handleFocus(normalizedKey, setFocusedFields)}
                 onBlur={() => handleBlur(normalizedKey, setFocusedFields)}
-                readOnly={
-                  (fieldKey === 'product_name' || property.model) &&
-                  (currentPath.includes('create-asset') ||
-                    currentPath.includes('create-batch-assets') ||
-                    currentPath.includes('asset/edit'))
-                }
+                readOnly={readOnly}
                 placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Enter Description"}
                 // tooltip={property.description}
                 rows={5}
@@ -429,13 +426,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
               value={getFieldValue()}
               onChange={handleEditorChange}
               onBlur={handleEditorBlur}
-              readOnly={
-                currentPath.includes("view") || 
-                (fieldKey === 'product_name' || property.model) &&
-                (currentPath.includes('create-asset') ||
-                  currentPath.includes('create-batch-assets') ||
-                  currentPath.includes('asset/edit'))
-              }
+              readOnly={readOnly}
               placeholder={currentPath.includes("view") || 
                 (fieldKey === 'product_name' || property.model) &&
                 (currentPath.includes('create-asset') ||
@@ -487,15 +478,12 @@ const RenderField: React.FC<RenderFieldProps> = ({
             ((formData.batch_type === "Batch without Serial Number" && currentPath.includes("asset/edit")) && 
                 fieldKey === "batch_number") ||
         
-            ((fieldKey === 'product_name' || property.model) && 
-                (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))
+            ((fieldKey === 'product_name' || property.model) && readOnly)
         )}
           // tooltip={property.description}
           placeholder={currentPath.includes("view") || 
             (fieldKey === 'product_name' || property.model) &&
-            (currentPath.includes('create-asset') ||
-              currentPath.includes('create-batch-assets') ||
-              currentPath.includes('asset/edit')) ? '- -' : property.title}
+            (readOnly) ? '- -' : property.title}
         />
         {property?.translation && (
             <TranslationDialog
@@ -959,7 +947,7 @@ useEffect(() => {
               // Prevent duplicates and update the state
               handleChange(normalizedKey, e.value, setFormData, formData, schema);
             }}
-            disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+            disabled={property.model && readOnly}
             placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))) ? "--" : t("asset:addItems")}
             max={property.maxItems || undefined}
             allowDuplicate={false}
@@ -1014,11 +1002,11 @@ useEffect(() => {
               const filteredValue = e.value.filter((val: string) => val !== '');
               handleChange(normalizedKey, filteredValue, setFormData, formData, schema);
             }}
-            disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+            disabled={property.model && readOnly}
             className="custom_dropdown w-full"
             panelClassName="global_dropdown_panel"
 
-            placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Select options"}
+            placeholder={(property.model && (readOnly))? "--" : "Select options"}
            
             // tooltip={property.description}
 
@@ -1048,10 +1036,10 @@ useEffect(() => {
           onChange={(e) =>
             handleChange(normalizedKey, e.value, setFormData, formData, schema)
           }
-          disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+          disabled={property.model && (readOnly)}
           className="custom_dropdown w-full "
           panelClassName="global_dropdown_panel dynamic_multi_select_field"
-          placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))? "--" : "Select options"}
+          placeholder={(property.model && (readOnly))? "--" : "Select options"}
          display="chip"
          itemClassName='filter_dropdown_item'
           // tooltip={property.description}
@@ -1154,9 +1142,7 @@ useEffect(() => {
     }
     const numberTypeReadOnly= (property.segment === "environment" && (!property.parents || property.parents.length === 0 || property.hasChildren)) ||
       (property.model && (
-        currentPath.includes("create-asset") ||
-        currentPath.includes("create-batch-assets") ||
-        currentPath.includes("asset/edit"))
+        readOnly)
       )
     
     const unitField = `${fieldKey}_unit`;
@@ -1211,9 +1197,7 @@ useEffect(() => {
             }
             disabled={
               property.model &&
-              (currentPath.includes('create-asset') ||
-                currentPath.includes('create-batch-assets') ||
-                currentPath.includes('asset/edit'))
+              (readOnly)
             }
           />
         ) : ("unit" in property) ? (
@@ -1299,7 +1283,7 @@ useEffect(() => {
             <div
               className="custom-image-upload"
               onClick={() => {
-                if(!(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))) {
+                if(!(property.model && (readOnly))) {
                   fileInputRef.current?.click()
                 }
               }}
@@ -1334,13 +1318,13 @@ useEffect(() => {
                   label={t("overview:change")}
                   className="custom-button custom-button-change"
                   onClick={handleChangeClick}
-                  disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+                  disabled={property.model && (readOnly)}
                 />
                 <Button
                   label={t("overview:delete")}
                   className="custom-button custom-button-delete"
                   onClick={handleDeleteImage}
-                  disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+                  disabled={property.model && (readOnly)}
                 />
               </div>
             )}
@@ -1390,7 +1374,7 @@ useEffect(() => {
                       alt="cancel_icon"
                       className='custom_input_reset'
                       onClick={() => {
-                        if(!(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))) {
+                        if(!(property.model && (readOnly))) {
                           handleDeleteImage()
                         }
                       }}
@@ -1400,12 +1384,10 @@ useEffect(() => {
                 <div
                   className={`upload_button ${(
                     property.model &&
-                    (currentPath.includes("create-asset") ||
-                      currentPath.includes("create-batch-assets") ||
-                      currentPath.includes("asset/edit"))
+                    (readOnly)
                   ) ? "readonly" : ""}`}
                   onClick={() => {
-                    if(!(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))) {
+                    if(!(property.model && (readOnly))) {
                       fileInputRef.current?.click()
                     }
                   }}
@@ -1470,7 +1452,7 @@ useEffect(() => {
                 <div
                   className="upload_button"
                   onClick={() => {
-                    if(!(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))) {
+                    if(!(property.model && (readOnly))) {
                       fileInputRef.current?.click()
                     }
                   }}
