@@ -1,11 +1,19 @@
 import React from "react";
 import "primeflex/primeflex.css";
 import "../styles/dashboardpage.css";
+import Image from "next/image";
+import Datatable from "./data-table";
+import 'primereact/resources/themes/lara-light-blue/theme.css';
+import 'primereact/resources/primereact.min.css';
+import 'primeicons/primeicons.css';
+
 
 type QuickActionCardProps = {
     title: string;
     description: string;
     icon: string;
+    buttonIcon: string;
+    buttonIconSec:string;
     primaryAction: string;
     secondaryAction: string;
     onPrimaryClick: () => void;
@@ -17,6 +25,8 @@ const QuickActionCard = ({
     title,
     description,
     icon,
+    buttonIcon,
+    buttonIconSec,
     primaryAction,
     secondaryAction,
     onPrimaryClick,
@@ -24,23 +34,22 @@ const QuickActionCard = ({
     backgroundColor = "#F2F4F7",
 }: QuickActionCardProps) => (
     <div
-        className="dashboard-quick-action-card flex flex-column justify-content-between p-3"
-        style={{ backgroundColor }}
-    >
-        <div>
-            <div className="flex align-items-center gap-2 mb-2">
-                <img src={icon} alt={`${title} icon`} className="dashboard-icon" />
-                <div className="dashboard-card-title">{title}</div>
-            </div>
+        className="dashboard-quick-action-card flex gap-3"
+        style={{ backgroundColor }}>
+        <img src={icon} alt={`${title} icon`} className="dashboard-icon" />
+        <div className="flex flex-column">
+            <div className="dashboard-card-title">{title}</div>
             <p className="dashboard-card-description">{description}</p>
-        </div>
-        <div className="dashboard-card-actions flex gap-2">
-            <button className="dashboard-btn-primary" onClick={onPrimaryClick}>
-                {primaryAction}
-            </button>
-            <button className="dashboard-btn-secondary" onClick={onSecondaryClick}>
-                {secondaryAction}
-            </button>
+            <div className="dashboard-card-actions flex gap-3">
+                <button className="global-button" onClick={onPrimaryClick}>
+                    <Image src={buttonIcon} alt="" width={16} height={16} />
+                    <div>{primaryAction}</div>
+                </button>
+                <button className="global-button is-white" onClick={onSecondaryClick}>
+                    <Image src={buttonIconSec} alt="" width={16} height={16} />
+                    <div>{secondaryAction}</div>
+                </button>
+            </div>
         </div>
     </div>
 );
@@ -57,67 +66,15 @@ const FeatureBanner = () => (
                 </p>
             </div>
         </div>
-        <button className="dashboard-banner-cta">Buy PDT Gateway</button>
+        <button className="global-button is-blue">Buy PDT Gateway</button>
     </div>
 );
 
-const RecentlyAddedTable = () => (
-    <div className="dashboard-recent-products mt-5">
-        <div className="flex justify-content-between align-items-center mb-3">
-            <h3 className="dashboard-section-title">Recently added Product Models</h3>
-            <a href="#" className="dashboard-link">View all Process Data Twin &nbsp;→</a>
-        </div>
-        <table className="dashboard-product-table">
-            <thead>
-                <tr>
-                    <th>Product Name</th>
-                    <th>Product Type</th>
-                    <th>Brand</th>
-                    <th>Created</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td className="product-name">
-                        <img src="/warning.svg" alt="" className="product-warning-icon" />
-                        <img src="/product-img.svg" alt="" className="product-thumbnail" />
-                        <span>Brummbrumm 500</span>
-                    </td>
-                    <td>Body Lotion</td>
-                    <td><span className="product-brand">Le Voá</span></td>
-                    <td>10.12.2024 12:31</td>
-                    <td>⋯</td>
-                </tr>
-                <tr>
-                    <td className="product-name">
-                        <img src="/warning.svg" alt="" className="product-warning-icon" />
-                        <img src="/product-img.svg" alt="" className="product-thumbnail" />
-                        <span>Brummbrumm 500 + Drill</span>
-                    </td>
-                    <td>Body Lotion</td>
-                    <td><span className="product-brand">Le Voá</span></td>
-                    <td>14.12.2024 16:29</td>
-                    <td>⋯</td>
-                </tr>
-                <tr>
-                    <td className="product-name">
-                        <img src="/product-img.svg" alt="" className="product-thumbnail" />
-                        <span>Brummbrumm 500 + Laser Head</span>
-                    </td>
-                    <td>Body Lotion</td>
-                    <td><span className="product-brand">Le Voá</span></td>
-                    <td>14.12.2024 16:29</td>
-                    <td>⋯</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-);
+
 
 const DashboardPage = () => (
     <div className="dashboard-cont">
-        <div className="dashboard-content-wrapper flex flex-column gap-4 px-4 py-4">
+        <div className="dashboard-content-wrapper flex flex-column gap-6">
             <div className="flex justify-content-between align-items-center">
                 <div className="flex flex-column">
                     <h2 className="dashboard-heading">Good afternoon, Barry 👋</h2>
@@ -135,7 +92,9 @@ const DashboardPage = () => (
                         title="Create Process Data Twin"
                         description="Do you want to create Digital Product Passports for your products?"
                         icon="/grouphead-icon.svg"
-                        primaryAction="+ Create"
+                        buttonIcon="/add_on_plus.svg"
+                        primaryAction="Create"
+                        buttonIconSec="/mentoring (2).svg"
                         secondaryAction="Take a Tour Guide"
                         backgroundColor="#E9F6FE"
                         onPrimaryClick={() => alert("Create PDT")}
@@ -147,17 +106,20 @@ const DashboardPage = () => (
                         description="Do you want to create Digital Product Passports for your products?"
                         icon="/hive.svg"
                         primaryAction="Go to FusionPass"
+                        buttonIcon="/link-square.svg"
                         secondaryAction="Take a Tour Guide"
+                        buttonIconSec="/mentoring (2).svg"
                         onPrimaryClick={() => alert("Go to FusionPass")}
                         onSecondaryClick={() => alert("Tour Guide for DPP")}
                     />
                 </div>
 
                 <FeatureBanner />
-                <RecentlyAddedTable />
+              <Datatable/>
             </div>
         </div>
     </div>
 );
 
 export default DashboardPage;
+ 
