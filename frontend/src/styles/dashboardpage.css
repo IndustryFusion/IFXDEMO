@@ -1,0 +1,307 @@
+.dashboard-cont {
+  box-sizing: border-box;
+}
+
+.dashboard-content-wrapper {
+  min-height: 100%;
+}
+
+.dashboard-heading {
+  color: #10182b;
+  font-family: "League Spartan", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.dashboard-subheading {
+  color: #475467;
+  font-family: "League Spartan", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  margin-top: 6px;
+}
+
+.dashboard-hero-img {
+  width: 262px;
+  height: 135px;
+  flex-shrink: 0;
+}
+
+.dashboard-section-title {
+  color: #10182b;
+  font-family: "League Spartan", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.dashboard-quick-action-card {
+  border-radius: 16px;
+  flex: 1;
+  padding: 20px;
+}
+
+.dashboard-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.dashboard-card-title {
+  margin: 0;
+  color: #10182b;
+  font-family: "League Spartan", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin-block: 12px;
+}
+
+.dashboard-card-description {
+  margin: 0;
+  color: #475467;
+  width: 300px;
+  font-size: 16px;
+  font-family: "League Spartan", sans-serif;
+  line-height: 20px;
+}
+
+.dashboard-card-actions {
+  margin-top: 24px;
+}
+
+.dashboard-btn-primary,
+.dashboard-btn-secondary {
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: "League Spartan", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  min-width: fit-content;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-btn-primary {
+  border: 1px solid #10182b;
+  background-color: #10182b;
+  color: #fff;
+}
+
+.dashboard-btn-secondary {
+  border: 1px solid #e4e7ec;
+  background-color: #fff;
+  color: #475467;
+}
+
+.dashboard-feature-banner {
+  background-color: #fafafb;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 24px 24px 24px 48px;
+  gap: 24px;
+}
+
+.dashboard-banner-img {
+  width: 96px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.dashboard-banner-title {
+  color: #10182b;
+  font-family: "League Spartan", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  margin-top: 12px;
+}
+
+.dashboard-banner-desc {
+  color: #475467;
+  font-size: 17px;
+  font-weight: 300;
+  margin-top: 4px;
+  font-family: "League Spartan", sans-serif;
+  max-width: 574px;
+  line-height: 20px;
+}
+
+.dashboard-banner-cta {
+  height: 36px;
+  padding: 0 20px;
+  background-color: #3ca0c9;
+  border: 1px solid #3ca0c9;
+  color: #fff;
+  border-radius: 8px;
+  font-family: "League Spartan", sans-serif;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dashboard-recent-products {
+  margin-top: 32px;
+  padding-bottom: 60px;
+}
+
+.dashboard-link {
+  color: #3ca0c9;
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.product-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-warning-icon {
+  width: 16px;
+  height: 16px;
+
+}
+
+.product-warning-icon,
+.product-warning-placeholder {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  margin-right: 4px;
+}
+
+.product-warning-placeholder {
+  visibility: hidden;
+}
+
+.product-thumbnail {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.product-brand {
+  width: 50px;
+  height: 50px;
+  background-color: #10182b;
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "League Spartan", sans-serif;
+  font-weight: bold;
+}
+
+.product-brand-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  background-color: #f0f0f0;
+  border-radius: 70px;
+  background: lightgray 50% / cover no-repeat;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.15);
+}
+
+.product-brand-text {
+  font-family: "League Spartan", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #10182b;
+}
+
+
+
+
+
+.product-brand-icon-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #10182b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "League Spartan", sans-serif;
+}
+
+.dashboard-datatable-wrapper {
+  margin-top: 2rem;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0px 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+}
+
+.dashboard-datatable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.dashboard-datatable-title {
+  color: #10182b;
+  font-family: "League Spartan", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dashboard-datatable-link {
+  color: #3ca0c9;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.dashboard-datatable-link:hover {
+  color: #2478a0;
+}
+
+.dashboard-product-table .p-datatable {
+  border: none;
+}
+
+.dashboard-product-table .p-datatable-thead>tr>th {
+  background-color: #f9fafb;
+  font-weight: 600;
+  color: #10182b;
+  font-size: 14px;
+  border: none;
+}
+
+.dashboard-product-table .p-datatable-tbody>tr>td {
+  font-size: 14px;
+  color: #475467;
+  border: none;
+  vertical-align: middle;
+}
+
+.dashboard-product-table .p-datatable-thead>tr>th,
+.dashboard-product-table .p-datatable-tbody>tr>td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+  border: none;
+}
+
+.product-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: #1a1a1a;
+}

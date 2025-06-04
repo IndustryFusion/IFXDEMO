@@ -16,8 +16,11 @@
   margin-left: 65px;
 }
 .dashboard-content {
-  padding: 32px 24px 0 32px;
+  padding: 36px 24px 0 36px;
+  height: calc(100vh - 72px);
+  overflow-y: auto;
 }
+ 
 .show-btn-container {
   display: flex;
   align-items: flex-end;
@@ -92,72 +95,14 @@ align-self: stretch;
   line-height: normal;
   font-family: "League Spartan" ;
 }
-.dashboard-card-container {
-  padding: 33px 20px 32px 14px;
-  border-radius: 18px;
-  border:1px solid var(--grey-secondary,#95989a);
-  background: var(--IF-X-Tint-Blue-50, #EBF5FA);
-  width: 506px;
-  height: 177px;
-  margin-right: 18px;
-  flex: 0 35%;
-  margin-bottom: 28px;
-  cursor: pointer;
-  
-}
-.dashboard-card-heading {
-  color: var(--black-primary);
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: normal;
-  margin: 0;
-  margin-bottom: 8px;
 
-}
-.dashboard-card-body {
-  color: var(--grey-primary);
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
-  margin: 0;
- 
-}
-/* Base button style */
-.panel-button {
-  padding: 10px 16px;
-  font-size: 14px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-}
 
-/* First button style (e.g., primary color) */
-.panel-button.primary {
-  background-color: #007bff; /* Replace with your theme color */
-  color: white;
-}
 
-/* Second button style (white background, black text) */
-.panel-button.secondary {
-  background-color: white;
-  color: black;
-  border: 1px solid #ccc; /* Optional: subtle border */
-}
 
-.dashboard-card-top-row {
-  display: flex;
-  align-items: center;
-  gap: 10px; /* spacing between image and heading */
-}
 
-.card-image-icon {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
+
+
+
 
 
 
