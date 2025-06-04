@@ -657,7 +657,7 @@ const handleSectionScroll = (section: string, offset = 16) => {
 
     try {
       setIsSubmitting(true);
-      const modelObjectResponse = await createModelObject(dataToSubmit, toast);
+      const modelObjectResponse = await createModelObject(dataToSubmit);
       if (modelObjectResponse) {
         // add newly created model object in redux
         const updatedData = [

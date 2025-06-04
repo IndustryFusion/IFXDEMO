@@ -39,6 +39,12 @@ export class PDTModel {
   @Prop({ type: MongooseSchema.Types.Mixed, required: true })
   properties: Record<string, any>;
 
+  @Prop({ type: MongooseSchema.Types.Mixed, required: true })
+  live_data: Record<string, any>;
+
+  @Prop({ type: MongooseSchema.Types.Mixed, required: true })
+  relationship: Record<string, any>;
+
   @Prop({ type: Boolean, default: false })
   archived: boolean;
 
