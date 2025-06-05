@@ -21,8 +21,7 @@ const ViewModelPDT: React.FC = () => {
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
   const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
-  const modelObjects    = useSelector((s: RootState) => s.modelObjects.items);
-
+  const modelObjects    = useSelector((s: RootState) => s.modelObjects.modelObjects);
 
   const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
   const [templateProperties, setTemplateProperties] = useState<Record<string, any>>({});
@@ -39,12 +38,15 @@ const ViewModelPDT: React.FC = () => {
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
   const [isDraftMode,        setIsDraftMode]        = useState(true);
   const [draftCreated, setDraftCreated] = useState(false)
+  
   const router = useRouter(); 
   let { value, type } = router.query as {
     value: string,
     type: string
   };
   const encodedProductName = decodeURIComponent(value);
+  const [selectedProductName, setSelectedProductName] = useState(encodedProductName);
+  const [propertyKeys, setPropertyKeys] = useState<string[]>([]);
 
   useEffect(() => {
     if(encodedProductName === 'undefined'){
@@ -52,7 +54,7 @@ const ViewModelPDT: React.FC = () => {
     }
     if(type === "model") {
       if (templates.length > 0 && !expandedTemplateId && type === "model") {
-        if (encodedProductName && modelObjects.length > 0) {
+        if (encodedProductName && modelObjects && modelObjects.length > 0) {
           const modelObject = modelObjects.find(
             (mo) =>
               mo.product_name === encodedProductName ||
@@ -61,11 +63,12 @@ const ViewModelPDT: React.FC = () => {
               mo.properties?.product_name ===
               encodedProductName.replace(/_batch$/, "")
           );
-
+          
           if (modelObject) {
             const template = templates.find(
               (t) => t.parsedData.$id === modelObject.type
             );
+        
             if (template) {
               const encodedTemplateId = btoa(template.id);
               setExpandedTemplateId(encodedTemplateId);
@@ -92,12 +95,31 @@ const ViewModelPDT: React.FC = () => {
     }
   }, [templates, modelObjects, encodedProductName]);
 
+  const preprocessModelObjectData = (data: Record<string, any>) => {
+    // Flatten nested properties
+    const flattenedData = { ...data, ...(data.properties || {}) };
+
+    // Restructure translations and main fields
+    Object.keys(flattenedData).forEach((key) => {
+      if (key.endsWith("_translations")) {
+        const baseKey = key.replace("_translations", "");
+        if (!flattenedData[baseKey]) {
+          flattenedData[baseKey] = flattenedData[key];
+        }
+      }
+    });
+
+    // Clean up unwanted nesting
+    delete flattenedData.properties;
+
+    return flattenedData;
+  };
+
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = (
     nodeType: 'template' | 'modelObject',
     data: any,
-    templateData?: any,
   ) => {
     setIsDraftMode(true);
 
@@ -119,8 +141,24 @@ const ViewModelPDT: React.FC = () => {
       }
     }
 
-    if (nodeType === 'modelObject' && templateData) {
-   
+    if (nodeType === 'modelObject') {
+      const processedData = preprocessModelObjectData(data);
+      setFormData(processedData);
+      setSelectedProductName(data.product_name || "");
+
+      // Configure template-related details
+      const matchingTemplate = templates.find((t) => t.parsedData.$id === data.type);
+      if (matchingTemplate) {
+        const encodedTemplateId = btoa(matchingTemplate.id);
+        setExpandedTemplateId(encodedTemplateId);
+        setTemplateProperties(matchingTemplate.parsedData.properties || {});
+        setPropertyKeys(Object.keys(matchingTemplate.parsedData.properties || {}));
+        setAssetCategory(matchingTemplate.parsedData.title.replace(" template", ""));
+
+        setModelObjecType(matchingTemplate.parsedData.$id);
+        setTemplateProperties(matchingTemplate.parsedData.properties || {});
+        setSchema(matchingTemplate.parsedData as Schema);
+      }
     }
   };
 
@@ -162,9 +200,25 @@ const ViewModelPDT: React.FC = () => {
 
 
   useEffect(() => {
-    dispatch(fetchTemplates());
-    dispatch(fetchModelObjects());
-  }, [dispatch]);
+    async function fetchData() {
+      try {
+        await dispatch(fetchTemplates());
+        await dispatch(fetchModelObjects());
+      } catch (error: any) {
+        if (axios.isAxiosError(error)) {
+          showToast(toastRef, "error", "Error", error.response?.data.message);
+        } else {
+          showToast(
+            toastRef,
+            "error",
+            "Error",
+            error.message || "Error fetching template"
+          );
+        }
+      }
+    }
+    fetchData();
+  }, [dispatch, router]);
 
   if(encodedProductName === 'undefined'){
     return (
