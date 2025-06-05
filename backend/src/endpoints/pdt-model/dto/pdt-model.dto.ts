@@ -4,6 +4,8 @@ export class CreatePdtModelDto {
     company_id: string;
     asset_count?: number;
     properties: Record<string, any>;
+    live_data?: Record<string, any>;
+    relationship?: Record<string, any>;
     archived?: boolean;
     auto_cert?: boolean;
     pdt_flag?: boolean;
@@ -27,5 +29,7 @@ export class UpdatePdtModelDto {
     user_email?: string;
     import_mode?: string;
     crud_mode?: string;
-    meta_data?: Record<string,any>
+    meta_data?: Record<string,any>;
+    live_data?: Record<string, any>;
+    relationship?: Record<string, any>;
 }

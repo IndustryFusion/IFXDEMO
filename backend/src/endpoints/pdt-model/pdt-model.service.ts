@@ -214,36 +214,44 @@ export class PdtModelService {
       const templateProperties = templateData.properties;
 
       // add translations values and their translations
-      const modelObjectProperties = {};
+      const modelObjectProperties = {}, liveDataProperties = {}, relationshipProperties = {};
       for (let propertyKey in templateProperties) {
         if (data.properties[propertyKey]) {
-          if(templateProperties[propertyKey].translation) {
-            if(data.properties[propertyKey] !== null && typeof data.properties[propertyKey] === 'object' && !Array.isArray(data.properties[propertyKey])) {
-              if(propertyKey !== 'product_name') {
-                for (const [key, element] of Object.entries(data.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
-                  if(element.default === true) {
-                    modelObjectProperties[propertyKey] = element.value;
-                    break;
+          if(templateProperties[propertyKey].segment === "realtime") {
+            liveDataProperties[propertyKey] = data.properties[propertyKey];
+          } else if(templateProperties[propertyKey].segment === "component") {
+            relationshipProperties[propertyKey] = data.properties[propertyKey];
+          } else {
+            if(templateProperties[propertyKey].translation) {
+              if(data.properties[propertyKey] !== null && typeof data.properties[propertyKey] === 'object' && !Array.isArray(data.properties[propertyKey])) {
+                if(propertyKey !== 'product_name') {
+                  for (const [key, element] of Object.entries(data.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
+                    if(element.default === true) {
+                      modelObjectProperties[propertyKey] = element.value;
+                      break;
+                    }
                   }
                 }
+                modelObjectProperties[`${propertyKey}_translations`] = data.properties[propertyKey];
+              } else {
+                if(propertyKey !== 'product_name') {
+                  modelObjectProperties[propertyKey] = data.properties[propertyKey];
+                }
+                const translationObj = { 
+                  english: { value: data.properties[propertyKey], default: true } 
+                }
+                modelObjectProperties[`${propertyKey}_translations`] = translationObj;
               }
-              modelObjectProperties[`${propertyKey}_translations`] = data.properties[propertyKey];
             } else {
-              if(propertyKey !== 'product_name') {
-                modelObjectProperties[propertyKey] = data.properties[propertyKey];
-              }
-              const translationObj = { 
-                english: { value: data.properties[propertyKey], default: true } 
-              }
-              modelObjectProperties[`${propertyKey}_translations`] = translationObj;
+              modelObjectProperties[propertyKey] = data.properties[propertyKey];
             }
-          } else {
-            modelObjectProperties[propertyKey] = data.properties[propertyKey];
           }
         }
       }
       
       data.properties = modelObjectProperties;
+      data.live_data = liveDataProperties;
+      data.relationship = relationshipProperties;
       data.pdt_flag = true;
       data.meta_data = {
         created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
@@ -509,9 +517,25 @@ export class PdtModelService {
           }
         }
       })
+
+      if(updateData.live_data) {
+        const liveDataProperties = {};
+        Object.keys(updateData.live_data).forEach(propertyKey => {
+          liveDataProperties[propertyKey] = updateData.live_data[propertyKey];
+        })
+        updateData.live_data = liveDataProperties;
+      }
+
+      if(updateData.relationship) {
+        const relationshipProperties = {};
+        Object.keys(updateData.relationship).forEach(propertyKey => {
+          relationshipProperties[propertyKey] = updateData.relationship[propertyKey];
+        })
+        updateData.relationship = relationshipProperties;
+      }
       
       updateData.properties = modelObjectProperties;
-      
+
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
         { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },

@@ -452,7 +452,6 @@ export const importAssets = async () => {
 }
 export const createModelObject = async (
   data: ModelObjectData,
-  toast: RefObject<Toast>
 ): Promise<any> => {
   try {
     const response = await api.post(`${BACKEND_API_URL}/pdt-model/`,data,
@@ -464,10 +463,7 @@ export const createModelObject = async (
       }
     );
 
-    if (response.status === 201) {
-      showToast(toast, 'success', 'Success', 'Model object created successfully');
-      return response.data;
-    }
+    return response.data;
   } catch (error: any) {
     if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
       updatePopupVisible(true);
