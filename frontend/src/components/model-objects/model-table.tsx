@@ -261,7 +261,7 @@ const ModelTable:React.FC<any> = ({
       label: t("overview:menu_item_5"),
       icon: <IoEyeOutline />,
       command: () => {
-        router.push({ pathname: "/asset-series/model-view", query: { value: encodedProductName, type: "model"} })
+        router.push({ pathname: "/model-object/product-model-view", query: { value: encodedProductName, type: "model"} })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
