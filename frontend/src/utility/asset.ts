@@ -473,6 +473,30 @@ export const createModelObject = async (
   }
 };
 
+export const updateModelObject = async (
+  product_name: string,
+  data: ModelObjectData,
+): Promise<any> => {
+  try {
+    const response = await api.patch(`${BACKEND_API_URL}/pdt-model/update-by-product-name/${product_name}`,data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        }
+      }
+    );
+
+    return response.data;
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+};
+
 export const getCompanyModelObject = async (companyIfricId: string) => {
   try {
     return await api.get(

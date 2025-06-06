@@ -20,7 +20,7 @@ const EditModelPDT: React.FC = () => {
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
   const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
-  const modelObjects    = useSelector((s: RootState) => s.modelObjects.items);
+  const modelObjects    = useSelector((s: RootState) => s.modelObjects.modelObjects);
 
 
   const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
@@ -40,6 +40,8 @@ const EditModelPDT: React.FC = () => {
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
+  const [propertyKeys, setPropertyKeys] = useState<string[]>([]);
+
   const router = useRouter(); 
   let { productName, type } = router.query as {
     productName: string,
@@ -47,11 +49,12 @@ const EditModelPDT: React.FC = () => {
   };
 
   const encodedProductName = decodeURIComponent(productName);
+  const [selectedProductName, setSelectedProductName] = useState(encodedProductName);
 
   useEffect(() => {
-    if(type === "model") {
-      if (templates.length > 0 && !expandedTemplateId && type === "model") {
-        if (encodedProductName && modelObjects.length > 0) {
+    if(type === "model-edit") {
+      if (templates.length > 0 && !expandedTemplateId && type === "model-edit") {
+        if (encodedProductName && modelObjects && modelObjects.length > 0) {
           const modelObject = modelObjects.find(
             (mo) =>
               mo.product_name === encodedProductName ||
@@ -76,11 +79,11 @@ const EditModelPDT: React.FC = () => {
                 "Error",
                 "Template not found for this model object"
               );
-              router.push("/asset-overview");
+              router.push("/asset-series");
             }
           } else {
             showToast(toastRef, "error", "Error", "Model object not found");
-            router.push("/asset-overview");
+            router.push("/asset-series");
           }
         }
       }
@@ -91,12 +94,28 @@ const EditModelPDT: React.FC = () => {
     }
   }, [templates, modelObjects, encodedProductName]);
 
+  const preprocessModelObjectData = (data: Record<string, any>) => {
+    // Flatten nested properties
+    const flattenedData = { ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
+
+    // Restructure translations and main fields
+    Object.keys(flattenedData).forEach((key) => {
+      if (key.endsWith("_translations")) {
+        const baseKey = key.replace("_translations", "");
+        if (!flattenedData[baseKey]) {
+          flattenedData[baseKey] = flattenedData[key];
+        }
+      }
+    });
+
+    return flattenedData;
+  };
+
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = (
     nodeType: 'template' | 'modelObject',
     data: any,
-    templateData?: any,
   ) => {
     setIsDraftMode(true);
 
@@ -122,8 +141,24 @@ const EditModelPDT: React.FC = () => {
       }
     }
 
-    if (nodeType === 'modelObject' && templateData) {
-   
+    if (nodeType === 'modelObject') {
+      const processedData = preprocessModelObjectData(data);
+      setFormData(processedData);
+      setSelectedProductName(data.product_name || "");
+
+      // Configure template-related details
+      const matchingTemplate = templates.find((t) => t.parsedData.$id === data.type);
+      if (matchingTemplate) {
+        const encodedTemplateId = btoa(matchingTemplate.id);
+        setExpandedTemplateId(encodedTemplateId);
+        setTemplateProperties(matchingTemplate.parsedData.properties || {});
+        setPropertyKeys(Object.keys(matchingTemplate.parsedData.properties || {}));
+        setAssetCategory(matchingTemplate.parsedData.title.replace(" template", ""));
+
+        setModelObjecType(matchingTemplate.parsedData.$id);
+        setTemplateProperties(matchingTemplate.parsedData.properties || {});
+        setSchema(matchingTemplate.parsedData as Schema);
+      }
     }
   };
 
@@ -165,8 +200,10 @@ const EditModelPDT: React.FC = () => {
 
 
   useEffect(() => {
-    dispatch(fetchTemplates());
-    dispatch(fetchModelObjects());
+    if(type === "model-edit") {
+      dispatch(fetchTemplates());
+      dispatch(fetchModelObjects());
+    }
   }, [dispatch]);
 
 

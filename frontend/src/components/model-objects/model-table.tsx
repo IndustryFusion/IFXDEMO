@@ -213,7 +213,7 @@ const ModelTable:React.FC<any> = ({
       icon: <img src="/menu-model/edit-icon.svg" alt="Edit"  />,
       command: () => {
         if (activeTab === "Active") {
-          router.push(`/model-object/edit/${encodeProductName}`)
+          router.push(`/model-object/edit/${encodeProductName}?type=model-edit`)
         }
       },
       template: customAccessTemplate(t("overview:menu_item_3"),

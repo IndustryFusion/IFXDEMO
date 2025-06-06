@@ -9,6 +9,7 @@ import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
+import { useRouter } from 'next/router';
 
 interface RenderCardProps {
   title: string;
@@ -85,7 +86,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const [editing, setEditing] = useState<null | { key: string; prop: any }>(null);
   const [localKeys, setLocalKeys] = useState<string[]>(keys);   
   const [localSchema, setLocalSchema] = useState<any>(schema);  
-
+  const router = useRouter(); 
 
   // Clean form data by removing NULL and NaN values
   const cleanFormData = useMemo(() => {
@@ -326,25 +327,27 @@ const RenderCard: React.FC<RenderCardProps> = ({
               className="checkmark-icon"
             />
           </div>
-          <div className='custom-card-title-wrapper'>
-            <Button
-              className='global-button is-grey add-custom-field-button'
-              raised
-              ref={(submitButtonRef) => {
-                submitButtonRef = submitButtonRef;
-              }}
-              onClick={() => setShowCustomFieldDialog(true)}
-            >
-              <img
-                src="/button_icons/add-01.svg"
-                width={12}
-                height={12}
-                alt="Add"
-                className="button-icon"
-              />
-              <span>Add Custom Field</span>
-            </Button>
-          </div>
+          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && 
+            <div className='custom-card-title-wrapper'>
+              <Button
+                className='global-button is-grey add-custom-field-button'
+                raised
+                ref={(submitButtonRef) => {
+                  submitButtonRef = submitButtonRef;
+                }}
+                onClick={() => setShowCustomFieldDialog(true)}
+              >
+                <img
+                  src="/button_icons/add-01.svg"
+                  width={12}
+                  height={12}
+                  alt="Add"
+                  className="button-icon"
+                />
+                <span>Add Custom Field</span>
+              </Button>
+            </div>
+          }
           </div>
         </div>
       )}

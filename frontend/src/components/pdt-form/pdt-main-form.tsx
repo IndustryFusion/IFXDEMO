@@ -19,6 +19,7 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
+import { useRouter } from 'next/router';
 
 export const MainForm: React.FC<SectionProps> = ({
   toast,
@@ -50,6 +51,7 @@ export const MainForm: React.FC<SectionProps> = ({
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
+  const router = useRouter();
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -122,7 +124,6 @@ export const MainForm: React.FC<SectionProps> = ({
 
   const handlePDTModelSave = async () => {
     try {
-      console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -200,6 +201,7 @@ export const MainForm: React.FC<SectionProps> = ({
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
+        router.push("/asset-series");
       }
     } catch(error: any) {
       toast.current?.show({
@@ -207,6 +209,7 @@ export const MainForm: React.FC<SectionProps> = ({
         summary: 'Error',
         detail: error?.response?.data?.message ?? 'PDT Model save failed',
       });
+      router.push("/asset-series");
     }
   }
 
