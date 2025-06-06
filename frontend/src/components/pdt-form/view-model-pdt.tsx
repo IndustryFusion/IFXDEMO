@@ -97,7 +97,7 @@ const ViewModelPDT: React.FC = () => {
 
   const preprocessModelObjectData = (data: Record<string, any>) => {
     // Flatten nested properties
-    const flattenedData = { ...data, ...(data.properties || {}) };
+    const flattenedData = { ...data, ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
 
     // Restructure translations and main fields
     Object.keys(flattenedData).forEach((key) => {

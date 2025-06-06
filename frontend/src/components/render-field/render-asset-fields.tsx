@@ -1478,7 +1478,7 @@ useEffect(() => {
           ) : null}
         </div>
         
-        {property.isCustom && !router.pathname.includes("view") && (
+        {property.isCustom && !router.pathname.includes("view")  && !router.pathname.includes("edit") && (
           <div className="flex gap-2">
             <div className='flex gap-2 align-items-center justify-content-center'>
 

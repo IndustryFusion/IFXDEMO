@@ -12,6 +12,7 @@ import { formatProductType } from '@/utility/pdt-form/utils';
 import '@/styles/pdt-form/relationships-section.css';
 import { createCustomProperties } from '@/utility/templates';
 import { getAccessGroup } from "@/utility/indexed-db";
+import { useRouter } from 'next/router';
 
 export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   schema,
@@ -25,6 +26,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   const [componentName,     setComponentName]     = useState('');
   const [relationshipType,  setRelationshipType]  = useState('');
   const [componentCode,     setComponentCode]     = useState('');
+  const router = useRouter(); 
 
   const [rows, setRows] = useState(() => {
     const props = schema.properties ?? {};
@@ -65,7 +67,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
           className={row.isCustom ? 'tag-custom' : 'tag-standard'}
         />
 
-        {row.isCustom && (
+        {row.isCustom && !router.pathname.includes("view") && !router.pathname.includes("edit") && (
           <div className="tag-actions">
             <button
               className="edit-icon-button"
@@ -169,7 +171,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         <Column body={TagSection}     header="" bodyClassName="tag-column-narrow" />
       </DataTable>
 
-      <div className="add-relationships-btn">
+      {!router.pathname.includes("view")  && !router.pathname.includes("edit") && <div className="add-relationships-btn">
         <Button
           className="global-button is-grey add-custom-field-button"
           raised
@@ -178,7 +180,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
           <img src="/button_icons/add-01.svg" width={12} height={12} alt="Add" />
           <span>Add Relationships</span>
         </Button>
-      </div>
+      </div>}
 
 
       <AddRelationshipDialog
