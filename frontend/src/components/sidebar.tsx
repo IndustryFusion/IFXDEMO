@@ -325,7 +325,7 @@ function Sidebar() {
               {t("sidebar.ifx")}
             </div>
           </Button>
-          <Button
+          {/* <Button
             className="sidebar_navlink"
             // onClick={() => handleRoute("passcreator")}
             tooltip={!sidebarOpen ? t("sidebar.processTwins") : undefined}
@@ -343,7 +343,7 @@ function Sidebar() {
             >
               {t("sidebar.processTwins")}
             </div>
-          </Button>
+          </Button> */}
           <div
             className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
               }`}
