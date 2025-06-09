@@ -4,11 +4,8 @@ import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
 import type { SectionProps } from './types';
-import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
-import { OperationalSection } from './operational-section';
 import LiveDataSection from './live-data-section';
-import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
@@ -16,12 +13,11 @@ import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util'
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import "../../styles/model-object.css";
 import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
-
-export const CreatePDTMainForm: React.FC<SectionProps> = ({
+import "@/styles/render-field/render-field.css";
+const CreatePDTMainForm: React.FC<SectionProps> = ({
   toast,
   templates,
   modelObjects,
@@ -33,6 +29,7 @@ export const CreatePDTMainForm: React.FC<SectionProps> = ({
   selectedDraft,
   modelObjecType,
   setDraftCreated,
+  selectedModelObject,
   ...restProps
   
 }) => {
@@ -71,7 +68,7 @@ export const CreatePDTMainForm: React.FC<SectionProps> = ({
         return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" />;
 
       case 2:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  modelObjects={modelObjects}   />;
+        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
       case 3:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
@@ -281,3 +278,5 @@ export const CreatePDTMainForm: React.FC<SectionProps> = ({
     </>
   );
 };
+
+export default CreatePDTMainForm;

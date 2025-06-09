@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/machine-model-section.css"
+
 import ProductModelSection from './product-form-model';
 export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
   schema,

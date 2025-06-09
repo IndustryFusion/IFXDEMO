@@ -1,14 +1,12 @@
 import type { GetServerSideProps, NextPage } from 'next';
 import React from 'react';
-
-
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import '@/styles/pdt-form/index.css'
 import dynamic from 'next/dynamic';
 import Sidebar from '@/components/sidebar';
 import Navbar from '@/components/navbar';
+import '@/styles/pdt-form/index.css';
 const CreatePDTForm = dynamic(
-    () => import('@/components/pdt-form/pdt-create-main-form'),
+  import('@/components/pdt-form').then(mod => mod.CreatePDTForm),
     { ssr: false }
   );
 const CreatePDTPage: NextPage = () => (

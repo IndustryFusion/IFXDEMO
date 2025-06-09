@@ -68,10 +68,10 @@ interface LiveDataSectionProps {
   toast: any;
   templates: Record<string, any>[];
   source?: string;   
-  modelObjects:any
+  selectedModelObject?:any
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,modelObjects}) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -96,8 +96,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-  const [editable, setEditable] = useState(source !== 'fromPDT');  const router = useRouter(); 
+  const [importFromModel, setImportFromModel] = useState(false);
+  const [hasImportedBindings, setHasImportedBindings] = useState(false);
+  const router = useRouter(); 
   const readOnly = router.asPath.includes('view');
+  const prevFormRef = useRef<Record<string, any>>({});
 
   useEffect(() => {
     if(Object.keys(props).length === 0) {
@@ -106,7 +109,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
-
+console.log("setProps",props)
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
     const current = formData?.[key]?.expressionHtml ?? '';
@@ -268,7 +271,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     });
     return Array.from(topics);
   }, [props]);
-
+console.log("templates",templates)
   const handleAddCustom = async (payload: {
     dataName:   string;
     dataDescription: string;
@@ -1042,10 +1045,34 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
             <Checkbox
               inputId="toggle-live-data-edit"
-              checked={editable}
-              onChange={e => setEditable(e.checked as boolean)}
-             className="ifx-checkbox"
+              checked={importFromModel}
+              onChange={e => {
+                const nextChecked = e.checked as boolean;
+                setImportFromModel(nextChecked);
+
+                if (nextChecked) {
+                  prevFormRef.current = formData;
+                  if (!hasImportedBindings && selectedModelObject?.live_data) {
+                    const imported = Object.entries(selectedModelObject.live_data)
+                      .reduce<Record<string, any>>((acc, [key, val]: any) => {
+                        acc[key] = {
+                          ...val,
+                          dataType      : val.dataType       ?? 'literal',
+                          conversionUnit: val.conversionUnit ?? 'null',
+                        };
+                        return acc;
+                      }, {});
+                    setFormData(prev => ({ ...prev, ...imported }));
+                    setHasImportedBindings(true);
+                  }
+                } else {
+                  setFormData(prevFormRef.current);
+                  setHasImportedBindings(false);
+                }
+              }}
+              className="ifx-checkbox"
             />
+
             <div className="info-text">
               <label htmlFor="info-text-edit" className="info-text-edit">
                   If You have choose different comm.protocol then

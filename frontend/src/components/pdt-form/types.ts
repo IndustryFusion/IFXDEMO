@@ -31,6 +31,7 @@ export interface SectionProps {
   modelObjecType: string;
   setDraftCreated: React.Dispatch<React.SetStateAction<boolean>>;
   jumpToTemplateDropdown?: () => void;
+  selectedModelObject?:any
 }
 
 

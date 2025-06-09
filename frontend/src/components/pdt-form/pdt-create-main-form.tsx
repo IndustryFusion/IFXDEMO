@@ -10,9 +10,8 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
-import '@/styles/pdt-form/index.css'
-import { CreatePDTMainForm } from './pdt-create-form';
-const CreatePDTForm: React.FC = () => {
+import CreatePDTMainForm from './pdt-create-form';
+export const CreatePDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
 
@@ -20,7 +19,7 @@ const CreatePDTForm: React.FC = () => {
   const templates       = useSelector((s: RootState) => s.templates.templates);
   const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
   const {modelObjects,status,error} = useSelector((s: RootState) => s.modelObjects);
-  
+  const [selectedModelObject, setSelectedModelObject] = useState<any | null>(null);
 
 
   const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
@@ -93,6 +92,7 @@ const CreatePDTForm: React.FC = () => {
       // Clear any draft / template selection states
       setSelectedTemplate(null);
       setSelectedDraft(null);
+      setSelectedModelObject(data);
       return;
     }
   };
@@ -158,6 +158,7 @@ const CreatePDTForm: React.FC = () => {
           setAllComponentStatus={setAllComponentStatus}
           templates={templates}
           modelObjects={modelObjects}
+          selectedModelObject={selectedModelObject}
           onNodeSelect={handleNodeSelect}
           onDraftSelect={handleDraftSelect}
           source="fromProductModelPage"
