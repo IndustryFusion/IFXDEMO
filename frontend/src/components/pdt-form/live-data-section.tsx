@@ -15,7 +15,7 @@ import AddCustomDataPointDialog from './live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
-
+import { Checkbox } from 'primereact/checkbox';   
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -67,9 +67,11 @@ interface LiveDataSectionProps {
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
   toast: any;
   templates: Record<string, any>[];
+  source?: string;   
+  modelObjects:any
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates }) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,modelObjects}) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -94,7 +96,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-
+  const [editable, setEditable] = useState(source !== 'fromPDT');
   useEffect(() => {
     if(Object.keys(props).length === 0) {
       setProps({ ...(schema?.properties ?? {}), ...customProps });
@@ -152,7 +154,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setDlgTopic(topic);
     setAddDlgVisible(true);
   };
-  
   const handleDialogShow = () => {
     if (quillContainerRef.current && !quillInstanceRef.current) {
       const quill = new Quill(quillContainerRef.current, {
@@ -709,9 +710,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             className="topic-outside-icon"
           />
         </h3>
-
-
-
+  
         <DataTable value={valueList} className="p-datatable-sm">
           <Column
             header="Data Name"
@@ -1015,6 +1014,40 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             className="global-header-icon"
           />
         </h2>
+        
+        {source === 'fromPDT' && (
+          <div className="live-data-toggle-box">
+
+            <div className="toggle-label">
+                Does this Product use different Communication Protokoll
+                <span className='global-required-asterisk'>*</span>
+                <img
+                  src="/button_icons/information-circle-grey.svg"
+                  alt="Info"
+                  className="toggle-info-icon ml-2"
+                  data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
+                />
+                <Tooltip
+                  target=".toggle-info-icon"
+                  position="right"
+                />
+            </div>
+
+            <Checkbox
+              inputId="toggle-live-data-edit"
+              checked={editable}
+              onChange={e => setEditable(e.checked as boolean)}
+             className="ifx-checkbox"
+            />
+            <div className="info-text">
+              <label htmlFor="info-text-edit" className="info-text-edit">
+                  If You have choose different comm.protocol then
+                  you need to select this to see Product model Live data Information
+              </label>
+            </div>
+          </div>
+        )}
+      
         {dynamicTopics.map((topic) => renderTable(topic))}
         <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
       </section>

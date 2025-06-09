@@ -2,7 +2,10 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/connectivity-section.css"
-export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
+import { Checkbox } from 'primereact/checkbox';
+import { Tooltip } from 'primereact/tooltip';
+type Props = MachineModelSectionProps & { source?: string };
+export const ConnectivitySection: React.FC<Props> = ({
   schema,
   formData,
   setFormData,
@@ -15,11 +18,12 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
-  templates
+  templates,
+  source
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
-
+  const [editable, setEditable] = React.useState(source !== 'fromPDT');  
   const shared = {
     formData,
     setFormData,
@@ -78,10 +82,54 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
     <div className="section-wrapper">
 
       {/* Protocol selector */}
-      <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
+      {source !== 'fromPDT' && (
+        <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
+      )}
+      {source === 'fromPDT' && (
+        <div className="connectivity-toggle-box">
+          <div className="toggle-left">
+            <span className="toggle-question">
+              Does this Product use different Connectivity Settings?
+              <span className='global-required-asterisk'>*</span>
+            </span>
+            <img
+              src="/button_icons/information-circle-grey.svg"
+              alt="Info"
+              className="toggle-info-icon"
+              data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
+            />
+            <Tooltip
+              target=".toggle-info-icon"
+              position="right"
+            />
+          </div>
 
+          <div className="toggle-right">
+            <Checkbox
+              inputId="toggle-connectivity-edit"
+              className="ifx-checkbox"
+              checked={editable}
+              onChange={(e) => setEditable(e.checked as boolean)}
+            />
+            <label htmlFor="toggle-connectivity-edit" className="toggle-help-text">
+               IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
+            </label>
+          </div>
+        </div>
+      )}
+      {source === 'fromPDT' && (
+          <div className="info-text">
+  
+          <label htmlFor="info-text-edit" className="info-text-edit">
+              IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
+          </label>
+        
+        </div>
+      )}
       <div className="connectivity-setting">
+      <div className={editable ? '' : 'connectivity-disabled'}>
         <div className="connectivity-setting-header">
+      
           <h2 className="section-title">
             Connectivity Setting
             <img
@@ -100,7 +148,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
           {...shared}
         />
       </div>
-
+      </div>
       {/* Render one settings card per selected protocol */}
       {protoArray.map(protocol => {
         const keys = allKeys.filter(key => {
@@ -123,12 +171,14 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
               className="connectivity-alert-circle"
             />
           </h3>
+          <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
               title=""
               keys={keys}
               schema={localSchema}
               {...shared}
             />
+            </div>
           </div>
         )
       })}

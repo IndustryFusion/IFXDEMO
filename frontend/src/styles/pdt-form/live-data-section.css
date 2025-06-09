@@ -169,3 +169,47 @@
   height: 16px;
   aspect-ratio: 1 / 1;
 }
+
+.live-data-disabled{
+  pointer-events:none;
+  opacity:.6;
+}
+
+
+.live-data-toggle-box{
+  display:flex;
+  display: flex;
+  padding: 14px 16px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 12px;
+  border: 2px solid var(--Common-Text-Grey-100, #F2F4F7);
+}
+
+.toggle-label{
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.info-icon{
+  width:14px;
+  height:14px;
+}
+
+.toggle-checkbox :global(.p-checkbox-box){
+  border-radius:4px;
+}
+
+
+.toggle-help{
+  font-size:.8rem;
+  color:#4a4d55;
+  line-height:1.2;
+}
+
