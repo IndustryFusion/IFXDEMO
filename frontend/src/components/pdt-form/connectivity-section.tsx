@@ -146,7 +146,7 @@ export const ConnectivitySection: React.FC<Props> = ({
       )}
       <div className="connectivity-setting">
       <div className={editable ? '' : 'connectivity-disabled'}>
-        <div className="connectivity-setting-header">
+        {/* <div className="connectivity-setting-header">
       
           <h2 className="section-title">
             Connectivity Setting
@@ -156,11 +156,11 @@ export const ConnectivitySection: React.FC<Props> = ({
               className="checkmark-icon-coonectivity"
             />
           </h2>
-        </div>
+        </div> */}
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title=""
+          title="Connectivity Setting"
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}
@@ -181,17 +181,17 @@ export const ConnectivitySection: React.FC<Props> = ({
         const headerLabel = protocol.replace(/-/g, ' ').toUpperCase();
         return (
           <div key={protocol} className="protocol-section">
-          <h3 className="section-subtitle">
+          {/* <h3 className="section-subtitle">
             {headerLabel} Settings
             <img
               src="/button_icons/alert-circle.svg"
               alt=""
               className="connectivity-alert-circle"
             />
-          </h3>
+          </h3> */}
           <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
-              title=""
+              title={`${headerLabel} Settings`}
               keys={keys}
               schema={localSchema}
               {...shared}
