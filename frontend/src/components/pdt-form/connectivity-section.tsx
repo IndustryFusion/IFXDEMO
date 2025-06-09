@@ -23,7 +23,7 @@ export const ConnectivitySection: React.FC<Props> = ({
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
-  const [editable, setEditable] = React.useState(source !== 'fromPDT');  
+  const editable = !!formData.__useDifferentConnectivity;
   const shared = {
     formData,
     setFormData,
@@ -66,13 +66,26 @@ export const ConnectivitySection: React.FC<Props> = ({
 
   // Combined connectivity + auth
   const combinedKeys = useMemo(
-    () => (authKeys.length ? [...baseConnectivityKeys, ...authKeys] : baseConnectivityKeys),
-    [baseConnectivityKeys, authKeys]
+    () => {
+           const base = authKeys.length
+              ? [...baseConnectivityKeys, ...authKeys]
+             : baseConnectivityKeys;
+            return source == 'fromPDT'
+              ? ['asset_communication_protocol', ...base]
+              : base;
+          },
+         [baseConnectivityKeys, authKeys, source]
   );
-  const combinedSchema = useMemo(() => ({
-    ...schema,
-    properties: combinedKeys.reduce((acc, key) => ({ ...acc, [key]: props[key] }), {} as typeof props),
-  }), [schema, props, combinedKeys]);
+  const combinedSchema = useMemo(
+    () => ({
+      ...schema,
+      properties: combinedKeys.reduce(
+        (acc, key) => ({ ...acc, [key]: props[key] }),
+        {} as typeof props
+      ),
+    }),
+    [schema, props, combinedKeys]
+  );
 
   // Multiple protocol-specific cards
   const protoRaw = formData['asset_communication_protocol'];
@@ -109,7 +122,10 @@ export const ConnectivitySection: React.FC<Props> = ({
               inputId="toggle-connectivity-edit"
               className="ifx-checkbox"
               checked={editable}
-              onChange={(e) => setEditable(e.checked as boolean)}
+              onChange={e => {
+                const next = e.checked as boolean;
+                setFormData(prev => ({ ...prev, __useDifferentConnectivity: next }));
+              }}
             />
             <label htmlFor="toggle-connectivity-edit" className="toggle-help-text">
                IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section

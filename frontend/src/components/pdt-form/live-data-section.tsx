@@ -102,6 +102,20 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const readOnly = router.asPath.includes('view');
   const prevFormRef = useRef<Record<string, any>>({});
 
+  const showProtocolToggle = useMemo(() => {
+    if (source !== 'fromPDT') return false;
+
+    const current = formData['asset_communication_protocol'];
+    const original =
+      selectedModelObject?.properties?.asset_communication_protocol ??
+      selectedModelObject?.asset_communication_protocol;   
+    return current && original && current !== original;
+  }, [
+    source,
+    formData['asset_communication_protocol'],
+    selectedModelObject,
+  ]);
+
   useEffect(() => {
     if(Object.keys(props).length === 0) {
       setProps({ ...(schema?.properties ?? {}), ...customProps });
@@ -1025,7 +1039,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           />
         </h2>
         
-        {source === 'fromPDT' && (
+        {showProtocolToggle && (
           <div className="live-data-toggle-box">
 
             <div className="toggle-label">
