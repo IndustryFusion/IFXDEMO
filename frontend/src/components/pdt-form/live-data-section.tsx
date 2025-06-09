@@ -109,7 +109,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
-console.log("setProps",props)
+
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
     const current = formData?.[key]?.expressionHtml ?? '';
@@ -271,7 +271,7 @@ console.log("setProps",props)
     });
     return Array.from(topics);
   }, [props]);
-console.log("templates",templates)
+
   const handleAddCustom = async (payload: {
     dataName:   string;
     dataDescription: string;
