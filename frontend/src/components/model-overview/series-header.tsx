@@ -57,7 +57,7 @@ const SeriesHeader: React.FC<any> = (
   const handleAssetOptionSelect = (e: { value: any }) => {
     const selectedValue = e.value?.value || e.value;
     if (selectedValue === "single") {
-      router.push("/asset/create/create-asset");
+      router.push("/asset/create/create-pdt");
     }  else if(selectedValue === "model"){
       router.push("model-object/pdt-model");
     }

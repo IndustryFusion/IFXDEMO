@@ -679,7 +679,7 @@ const AssetSeries = () => {
   const handleCreateAssetClick = () => {
     const type = getTypeByProductName(modelObjectData, productName);
     if (type) {
-      router.push({  pathname: "/asset/create/create-asset",query: { type, product_name: productName }, });
+      router.push({  pathname: "/asset/create/create-pdt",query: { type, product_name: productName }, });
     }
   };
 

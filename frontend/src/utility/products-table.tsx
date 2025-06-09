@@ -360,7 +360,7 @@ export const checkboxContainer = (
   }
 
   const handleAddAsset = () => {
-    router.push(`/asset/create/create-asset`);
+    router.push(`/asset/create/create-pdt`);
   }
 
   const handleDashboard = () => {
