@@ -936,9 +936,6 @@ const handleTabChange = (tab: string)=>{
   return (
     <div className="container">
       <Toast ref={toast} />
-    
-      <div className="flex">
-        <Sidebar />
         {showContextMenu && (
                 <ContextMenu
                   model={menuModel}
@@ -946,10 +943,6 @@ const handleTabChange = (tab: string)=>{
                   onHide={() => setSelectedProduct(null)}
                 />
               )}
-        <div className="main_content_wrapper">
-          <div className="navbar_wrapper">
-            <Navbar navHeader={t("overview:top_header_text_model")} />
-          </div>
           <div className="create_asset_content_wrapper">
             {/* header */}
             <div className="model_details_header_rows">
@@ -1185,8 +1178,6 @@ const handleTabChange = (tab: string)=>{
                 )}
               </div>
             </div>
-          </div>
-        </div>
       </div>
       {(cloneDialog && selectedClone) &&
           <CloneDialog

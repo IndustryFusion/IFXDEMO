@@ -12,17 +12,9 @@ import Sidebar from '@/components/sidebar';
 import Navbar from '@/components/navbar';
 
 const ModelObjectViewPage: NextPage = () => (
-  <div className="flex">
-    <Sidebar />
-    <div className="main_content_wrapper">
-      <div className="navbar_wrapper">
-        <Navbar navHeader='Product Model View' />
         <div className='pdt-model-main-container'>
           <ViewModelPDT />
         </div>
-      </div>
-    </div>
-  </div>
 );
 
 

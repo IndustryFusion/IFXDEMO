@@ -12,17 +12,10 @@ import Sidebar from '@/components/sidebar';
 import Navbar from '@/components/navbar';
 
 const ModelObjectCreatePage: NextPage = () => (
-  <div className="flex">
-    <Sidebar />
-    <div className="main_content_wrapper">
-      <div className="navbar_wrapper">
-        <Navbar navHeader='Create Digital Twin' />
+  
         <div className='pdt-model-main-container'>
           <EditModelPDT />
         </div>
-      </div>
-    </div>
-  </div>
 );
 
 

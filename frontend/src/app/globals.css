@@ -578,4 +578,10 @@ user-select: none;
   background-color: #fff;
 }
 
+.page_content_wrapper{
+  height: 100%;
+  /* overflow-y: auto;
+  padding: 36px 24px 40px 36px; */
+}
+
 

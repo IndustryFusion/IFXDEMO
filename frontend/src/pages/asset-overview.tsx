@@ -713,14 +713,6 @@ const handleRefresh = ()=>{
         visible={isSettingsDialogVisible}
         setVisible={setIsSettingsDialogVisible}
       />
-      <div className="flex">
-        <Sidebar />
-        <div className="main_content_wrapper">
-          <div className="navbar_wrapper">
-            <Navbar
-              navHeader={t("overview:top_header_text")}
-            />
-          </div>
           <div className="asset_overview_content">  
             <OverviewHeader
               assetCount={ assetCounts.get(activeTab) ?? 0 }
@@ -942,8 +934,6 @@ const handleRefresh = ()=>{
             />
           </div>
           
-        </div>
-      </div>
     </div>
     <AssetOverviewTour hasAssets={assets.length > 0}>
     </AssetOverviewTour>

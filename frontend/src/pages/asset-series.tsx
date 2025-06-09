@@ -588,12 +588,6 @@ const AssetSeries = () => {
           visible={isSettingsDialogVisible}
           setVisible={setIsSettingsDialogVisible}
         />
-        <div className="flex">
-          <Sidebar />
-          <div className="main_content_wrapper">
-            <div className="navbar_wrapper">
-              <Navbar navHeader={t("series:top_head_text")} />
-            </div>
             <div className="asset_series_content">
             <SeriesHeader 
             assetSeriesCount={ModelsCount.get(activeTab) ?? 0}
@@ -782,8 +776,6 @@ const AssetSeries = () => {
               )}
             </div>
             </div>
-          </div>
-        </div>
       </div>
       </div>
       <AssetSeriesNavigationTour>

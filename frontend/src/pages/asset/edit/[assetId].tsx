@@ -592,10 +592,6 @@ const AssetEdit = () => {
   return (
     <BlockUI blocked={loading}>
       <Toast ref={toast} />
-      <div className="flex">
-        <Sidebar />
-        <div className="main_content_wrapper">
-          <Navbar navHeader={t("asset:editAsset")} />
           <div className="edit-content">
             <div className="edit-header">
               <h5
@@ -670,9 +666,7 @@ const AssetEdit = () => {
               </form>
             </div>
           </div>
-          <Footer />
-        </div>
-      </div>
+          {/* <Footer /> */}
     </BlockUI>
   );
 };

@@ -14,6 +14,8 @@ import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { Panel } from "primereact/panel";
+import { useToast } from "@/hooks/useToast";
+import { getSidebarState, setSidebarState } from "@/utility/sidebar-utils";
 
 // interface SideBarProps {
 //   isOpen: boolean;
@@ -22,7 +24,7 @@ import { Panel } from "primereact/panel";
 
 function Sidebar() {
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [visible, setVisible] = useState(false);
   const [baseStorage, setBaseStorage] = useState<number | null>(null);
   const [addonStorage, setAddonStorage] = useState<number | null>(null);
@@ -39,7 +41,7 @@ function Sidebar() {
   const [totalStorageRemaining, setTotalStorageRemaining] = useState<number | null>(null);
   const [totalProductCertificatesLimit, setTotalProductCertificatesLimit] = useState<number | null>(null);
   const [totalProductCertificatesRemaining, setTotalProductCertificatesRemaining] = useState<number | null>(null);
-  const toast = useRef<Toast>(null);
+  const toast = useToast();
   const { t } = useTranslation("navigation");
   const [showPlans, setShowPlans] = useState<boolean>(false);
   const [buyPlans, setBuyPlans] = useState<boolean>(false);
@@ -76,22 +78,36 @@ function Sidebar() {
     }
     catch (error: any) {
       if (axios.isAxiosError(error) && error.response) {
-        showToast(toast, "error", "Error", error.response?.data.message);
+        toast?.current?.show({
+          severity: "error",
+          summary: "Error",
+          detail: error.response?.data.message,
+      });
       } else {
-        showToast(toast, "error", "Error", "Failed to fetch data from IndexedDB");
+        toast?.current?.show({
+          severity: "error",
+          summary: "Error",
+          detail: "Failed to fetch data from IndexedDB",
+      });
       }
     }
   }, []); // Empty dependency array ensures this runs once on mount
 
+  useEffect(() => {
+    getSidebarState().then((state) => {
+      if (state === "collapsed") {
+        setSidebarOpen(false);
+      }
+    });
+  }, []);
+
   function handleSidebarClose() {
     setSidebarOpen(false);
+    setSidebarState("collapsed");
   }
   function handleSidebarOpen() {
-    if (sidebarOpen === false) {
-      setSidebarOpen(true);
-    } else {
-      return;
-    }
+    setSidebarOpen(true);
+    setSidebarState("expanded");
   }
   function handleRoute(value: string) {
     router.push(`/${value}`);
