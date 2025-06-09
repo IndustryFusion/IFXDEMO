@@ -15,7 +15,7 @@ import AddCustomDataPointDialog from './live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
-import { Checkbox } from 'primereact/checkbox';   
+import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -96,7 +96,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-  const [editable, setEditable] = useState(source !== 'fromPDT');
+  const [editable, setEditable] = useState(source !== 'fromPDT');  const router = useRouter(); 
+  const readOnly = router.asPath.includes('view');
+
   useEffect(() => {
     if(Object.keys(props).length === 0) {
       setProps({ ...(schema?.properties ?? {}), ...customProps });
@@ -256,7 +258,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         ...patch
       }
     }));
-  console.log("formData",formData)
+    
   const dynamicTopics = useMemo(() => {
     const topics = new Set<string>();
     Object.keys(props).forEach(k => {
@@ -698,7 +700,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       row: formData?.[k] ?? {}
     }));
 
-
     return (
       <div className="live-data-table" key={topic}>
         <h3 className="funtion-topic" id={`${topic}-binding`}>
@@ -736,7 +737,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
               onChange={e => updateField(d.key, { dataType: e.value })}
-              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' />
+              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' 
+              disabled={readOnly}
+            />
           )} />
           <Column
             headerStyle={{ width: '50%' }}
@@ -767,6 +770,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             value={savedPath}
                             placeholder="e.g. Device.Datapoint"
                             className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
                             onChange={e => {
                               const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
                               const updatedPoints = currentPaths.map((item, i) => {
@@ -791,6 +795,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             value={savedMap}
                             placeholder="Value Map"
                             className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
                             onChange={e => {
                               const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
                               const updatedPoints = currentPaths.map((item, i) => {
@@ -824,6 +829,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       value={bpTemplate.path}
                       placeholder="e.g. Device.Datapoint"
                       className="ifx-binding-pill w-full"
+                      readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
                           bindingPoint: {
@@ -839,6 +845,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       value={bpTemplate.map}
                       placeholder="Value Map"
                       className="ifx-binding-pill w-full"
+                      readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
                           bindingPoint: {
@@ -850,26 +857,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     />
                   </div>
                 );
-              } else if (bpTemplate === null || bpTemplate === "null") {
+              } else if (bpTemplate === null || bpTemplate === "null" || typeof bpTemplate === "string") {
                 return (
                   <div className="single-binding-row flex gap-2">
                     <InputText
                       value={d.row.bindingPoint ?? ''}
                       placeholder="Binding Point"
                       className="ifx-input-text w-full"
+                      readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, { bindingPoint: e.target.value })
                       }
                       tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
-                    />
-                    <InputText
-                      value={d.row.path ?? ''}
-                      placeholder="Path"
-                      className="ifx-input-text w-full"
-                      onChange={e =>
-                        updateField(d.key, { path: e.target.value })
-                      }
-                      tooltip={d?.row?.path?.length > 4 ? d.row.path : undefined} tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
@@ -879,6 +878,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     value={bpTemplate}
                     placeholder={'e.g. Device.DataPoint'}
                     className="ifx-input-text w-full"
+                    readOnly={readOnly}
                     onChange={e =>
                       updateField(d.key, { bindingPoint: e.target.value })
                     }
@@ -890,6 +890,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     value={d.row.bindingPoint ?? ''}
                     placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
                     className="ifx-input-text w-full"
+                    readOnly={readOnly}
                     onChange={e =>
                       updateField(d.key, { bindingPoint: e.target.value })
                     }
@@ -903,6 +904,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               onValueChange={(e) =>
               updateField(d.key, { accuracy: e.value ?? 0 })
               }
+              readOnly={readOnly}
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
@@ -911,7 +913,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 updateField(d.key, { unit: e.value })
               }
               className="ifx-dropdown-with-icon" filter
-              panelClassName='global_dropdown_panel'/>
+              panelClassName='global_dropdown_panel'
+              disabled={readOnly}
+              />
+              
           )} />
          <Column
             headerStyle={{ width: '3em' }}
@@ -938,7 +943,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             }}
           />
 
-          <Column
+          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && !router.pathname.includes("edit") && <Column
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;
@@ -966,16 +971,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               );
             }}
             style={{ width: '10em', textAlign: 'center' }}
-          />
+          />}
 
         </DataTable>
-        <div className="text-center mt-3">
-          <Button icon="pi pi-plus" label="Add Custom Field"
-            className="global-button is-grey add-custom-live-data"
-            onClick={() => onClickAdd(topic)}
-            
-            />
-        </div>
+        {!router.pathname.includes("view") && 
+          <div className="text-center mt-3">
+            <Button icon="pi pi-plus" label="Add Custom Field"
+              className="global-button is-grey add-custom-live-data"
+              onClick={() => onClickAdd(topic)}
+              
+              />
+          </div>
+        }
       </div>
     );
   };
@@ -1054,13 +1061,14 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       <Dialog
         header={dpcHeader}      
         visible={editorOpen}
-        footer={footer}
+        footer={readOnly ? null : footer}
         modal
         dismissableMask
         closeOnEscape
         style={{ width: '50vw',height:"50vh" }}
         onShow={handleDialogShow}  
         onHide={handleDialogHide}
+        
       >
         <div
           ref={quillContainerRef}

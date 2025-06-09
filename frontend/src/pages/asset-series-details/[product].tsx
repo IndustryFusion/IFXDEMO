@@ -65,7 +65,6 @@ import { createStyledQrCode, fetchGlobalQrCodeMetadata, fetchQrCodeImage, fetchQ
 import "../../styles/asset-overview/model-table.css"
 import "../../styles/render-field/render-card.css"
 
-
 import { customAccessTemplate } from "@/utility/restriction";
 import EventTimeline from "@/components/model-details/event-timeline";
 
@@ -186,7 +185,7 @@ const AssetSeries = () => {
     { 
       label: t("overview:menu_item_3"),
       icon: <FiEdit3 />,
-      command :() => { router.push(`/model-object/edit/${encodedProductName}`) },
+      command :() => { router.push(`/model-object/edit/${encodedProductName}?type=model-edit`) },
       template: customAccessTemplate(t("overview:menu_item_3"),
       <FiEdit3 />,
       accessgroupIndexDb?.access_group?.update

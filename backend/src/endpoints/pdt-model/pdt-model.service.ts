@@ -482,6 +482,14 @@ export class PdtModelService {
     const startTime = new Date();
     try {
 
+      const templateData = await this.mongodbTemplatesService.getTemplateByType(updateData.type);
+
+      if (!templateData || templateData.length === 0) {
+        throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+      }
+
+      const templateProperties = templateData.properties;
+
       // check whether product name is updated and if updated check it already exist
       if(updateData.properties.product_name) {
         let updatedProductName = "";
@@ -502,39 +510,42 @@ export class PdtModelService {
         }
       }
       
-      const modelObjectProperties = {};
+      const modelObjectProperties = {}, liveDataProperties = {}, relationshipProperties = {};
       Object.keys(updateData.properties).forEach(propertyKey => {
-        if(propertyKey !== 'product_name' && propertyKey !== '_id' && propertyKey !== 'type' && propertyKey !== 'company_id' && propertyKey !== '__v') {
-          if(updateData.properties[propertyKey] !== null && typeof updateData.properties[propertyKey] === 'object' && !Array.isArray(updateData.properties[propertyKey]) && !propertyKey.includes("translations")) {
-            for (const [key, element] of Object.entries(updateData.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
-              if(element.default === true) {
-                modelObjectProperties[propertyKey] = element.value;
-                break;
+        if(templateProperties[propertyKey].segment === "realtime") {
+          liveDataProperties[propertyKey] = updateData.properties[propertyKey];
+        } else if(templateProperties[propertyKey].segment === "component") {
+          relationshipProperties[propertyKey] = updateData.properties[propertyKey];
+        } else {
+            if(templateProperties[propertyKey].translation) {
+              if(updateData.properties[propertyKey] !== null && typeof updateData.properties[propertyKey] === 'object' && !Array.isArray(updateData.properties[propertyKey])) {
+                if(propertyKey !== 'product_name') {
+                  for (const [key, element] of Object.entries(updateData.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
+                    if(element.default === true) {
+                      modelObjectProperties[propertyKey] = element.value;
+                      break;
+                    }
+                  }
+                }
+                modelObjectProperties[`${propertyKey}_translations`] = updateData.properties[propertyKey];
+              } else {
+                if(propertyKey !== 'product_name') {
+                  modelObjectProperties[propertyKey] = updateData.properties[propertyKey];
+                }
+                const translationObj = { 
+                  english: { value: updateData.properties[propertyKey], default: true } 
+                }
+                modelObjectProperties[`${propertyKey}_translations`] = translationObj;
               }
+            } else {
+              modelObjectProperties[propertyKey] = updateData.properties[propertyKey];
             }
-          } else {
-            modelObjectProperties[propertyKey] = updateData.properties[propertyKey];
           }
-        }
       })
-
-      if(updateData.live_data) {
-        const liveDataProperties = {};
-        Object.keys(updateData.live_data).forEach(propertyKey => {
-          liveDataProperties[propertyKey] = updateData.live_data[propertyKey];
-        })
-        updateData.live_data = liveDataProperties;
-      }
-
-      if(updateData.relationship) {
-        const relationshipProperties = {};
-        Object.keys(updateData.relationship).forEach(propertyKey => {
-          relationshipProperties[propertyKey] = updateData.relationship[propertyKey];
-        })
-        updateData.relationship = relationshipProperties;
-      }
       
       updateData.properties = modelObjectProperties;
+      updateData.live_data = liveDataProperties;
+      updateData.relationship = relationshipProperties;
 
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },

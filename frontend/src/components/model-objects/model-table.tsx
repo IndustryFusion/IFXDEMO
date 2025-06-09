@@ -213,7 +213,7 @@ const ModelTable:React.FC<any> = ({
       icon: <img src="/menu-model/edit-icon.svg" alt="Edit"  />,
       command: () => {
         if (activeTab === "Active") {
-          router.push(`/model-object/edit/${encodeProductName}`)
+          router.push(`/model-object/edit/${encodeProductName}?type=model-edit`)
         }
       },
       template: customAccessTemplate(t("overview:menu_item_3"),
@@ -261,7 +261,7 @@ const ModelTable:React.FC<any> = ({
       label: t("overview:menu_item_5"),
       icon: <IoEyeOutline />,
       command: () => {
-        router.push({ pathname: "/asset-series/model-view", query: { value: encodedProductName, type: "model"} })
+        router.push({ pathname: "/model-object/product-model-view", query: { value: encodedProductName, type: "model"} })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
