@@ -419,10 +419,7 @@ const onDraftSelect = (draft: any) => {
   return (
     <BlockUI blocked={loading}>
       <Toast ref={toast} />
-      <div className="flex">
-          <Sidebar />
         <div className="create-container">
-          <Navbar navHeader={t('asset:createAsset')} />
           <div className='container-fluid create-asset-form-container d-flex'>
             <div className='template-sidebar'>
               <ToggleSidebar
@@ -579,8 +576,7 @@ const onDraftSelect = (draft: any) => {
           onCancel={handleDraftCancel}
         />
       )}
-      </div>
-      <Footer />
+      {/* <Footer /> */}
     </BlockUI>
   );
 };

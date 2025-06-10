@@ -452,7 +452,6 @@ export const importAssets = async () => {
 }
 export const createModelObject = async (
   data: ModelObjectData,
-  toast: RefObject<Toast>
 ): Promise<any> => {
   try {
     const response = await api.post(`${BACKEND_API_URL}/pdt-model/`,data,
@@ -464,10 +463,31 @@ export const createModelObject = async (
       }
     );
 
-    if (response.status === 201) {
-      showToast(toast, 'success', 'Success', 'Model object created successfully');
-      return response.data;
+    return response.data;
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
     }
+  }
+};
+
+export const updateModelObject = async (
+  product_name: string,
+  data: ModelObjectData,
+): Promise<any> => {
+  try {
+    const response = await api.patch(`${BACKEND_API_URL}/pdt-model/update-by-product-name/${product_name}`,data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        }
+      }
+    );
+
+    return response.data;
   } catch (error: any) {
     if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
       updatePopupVisible(true);

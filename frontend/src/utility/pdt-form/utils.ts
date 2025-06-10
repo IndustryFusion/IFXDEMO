@@ -19,17 +19,14 @@ export function buildCustomProperty(payload:any) {
         {
           title,
           type  : 'number',
-          minimum: payload.numeric?.minValue
-            ? Number(payload.numeric.minValue) : undefined,
-          maximum: payload.numeric?.maxValue
-            ? Number(payload.numeric.maxValue) : undefined,
-          unit   : payload.numeric?.unit
+          unit   : payload.numeric?.unit,
+          description: payload.labelDescription
         },
         ''
       ];
 
     case 'string':
-      return [{ title, type: 'string' }, ''];
+      return [{ title, type: 'string', description: payload.labelDescription }, ''];
 
     case 'text':
       return [
@@ -37,7 +34,8 @@ export function buildCustomProperty(payload:any) {
           title,
           type      : 'string',
           format    : 'textarea',
-          maxLength : payload.textField.mode === 'rich' ? 5000 : 200
+          maxLength : payload.textField.mode === 'rich' ? 5000 : 200,
+          description: payload.labelDescription
         },
         ''
       ];
@@ -46,7 +44,8 @@ export function buildCustomProperty(payload:any) {
       return [{
         title,
         type  : 'date',
-        format: payload.dateTime.format
+        format: payload.dateTime.format,
+        description: payload.labelDescription
       }, ''];
 
     case 'boolean':
@@ -56,7 +55,6 @@ export function buildCustomProperty(payload:any) {
         type : 'boolean',
         enum : ['True', 'False'],
         description                       
-       
       }, payload.boolean?.value ? 'True' : 'False'];
 
     case 'attachments': {
@@ -69,6 +67,7 @@ export function buildCustomProperty(payload:any) {
           title,
           type            : 'string',
           contentMediaType: cmType,
+          description: payload.labelDescription
         },
         ''
       ];
@@ -92,7 +91,8 @@ export function buildCustomProperty(payload:any) {
               enum: options
             },
             uniqueItems: true,
-            maxItems: options.length
+            maxItems: options.length,
+            description: payload.labelDescription
           },
           [] 
         ];
@@ -105,7 +105,8 @@ export function buildCustomProperty(payload:any) {
                 ? 'number'
                 : 'string',
             enum: options,
-            maxItems: 1
+            maxItems: 1,
+            description: payload.description
           },
           '' 
         ];

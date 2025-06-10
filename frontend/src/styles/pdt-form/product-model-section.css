@@ -1,0 +1,164 @@
+
+.pm-card-wrapper {
+    display: flex;
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    align-self: stretch;
+    border-radius: 12px;
+    border: 2px solid var(--Common-Text-Grey-100, #F2F4F7);
+  }
+  
+
+  .pm-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    width: 100%;   
+  }
+  
+  .pm-title {
+    color: var(--Common-Text-Grey-900, #10182B);
+    font-family: "League Spartan";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 28px; 
+  }
+  
+
+.pm-status {
+    margin-left: auto;        
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 4px;
+    font-family: "League Spartan";
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    color: var(--White, #FFF);  
+    border: none;                
+  }
+  
+
+  .pm-status--complete {
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 4px;
+    background: var(--ifx-tint-blue-900-primary, #3CA0C9);
+  }
+  
+  .pm-status--incomplete {
+    background: var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+    color: #10182B;
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 4px;
+  }
+  
+
+  .pm-sub {
+    color: var(--Common-Text-Grey-900, #10182B);
+    font-family: "League Spartan";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+  
+
+  .pm-inner-card {
+    display: flex;
+    padding: 16px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    align-self: stretch;
+    border-radius: 12px;
+    border: 2px solid var(--Common-Text-Grey-100, #F2F4F7);
+
+    
+  }
+  
+  .pm-img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  
+
+  .pm-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .pm-type {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--Common-Text-Grey-600, #5C6A82);
+  }
+  
+  .pm-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--Common-Text-Grey-900, #10182B);
+    line-height: 22px;
+  }
+  
+  .pm-brand {
+   color: var(--ifx-tint-blue-900-primary, #3CA0C9);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  }
+  
+
+  .pm-change {
+    color: var(--ifx-tint-blue-900-primary, #3CA0C9);
+    font-family: "League Spartan";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: auto;
+    text-underline-offset: auto;
+    text-underline-position: from-font;
+    border: none;
+    background-color: white;
+    align-self: center; 
+  }
+  
+  .auto_certify_null_image {
+    height: 85px;
+    background-color: var(--grey-box);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--grey-secondary);
+  }
+  
+  .auto_certify_null_image svg {
+    width: 24px;
+    height: 24px;
+  }

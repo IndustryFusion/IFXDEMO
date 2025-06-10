@@ -76,7 +76,7 @@ body {
   border-radius: 8px;
   font-weight: 500;
   font-size: 18px;
-  color: #2b2b2b;
+  color: var(--black);
   width: 100%;
   cursor: pointer;
   font-family: inherit;
@@ -238,10 +238,13 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 72px;
-  padding-top: 14px;
+  height: 70px !important;
+  flex-shrink: 0;
+  padding: 0px;
   background-color: #fff;
   z-index: 999;
+  display: flex;
+  align-items: center;
 }
 .nav_avatar {
   width: 40px;

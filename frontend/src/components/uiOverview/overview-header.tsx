@@ -25,7 +25,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   const router = useRouter();
 
   const handleCreateAssetClick = () => {
-    router.push("/asset/create/create-asset"); // This will navigate to the /templates
+    router.push("/asset/create/create-pdt"); // This will navigate to the /templates
   };
 
   const handleImportAsset = async () => {

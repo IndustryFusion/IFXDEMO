@@ -15,7 +15,7 @@ import AddCustomDataPointDialog from './live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
-
+import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -67,9 +67,11 @@ interface LiveDataSectionProps {
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
   toast: any;
   templates: Record<string, any>[];
+  source?: string;   
+  selectedModelObject?:any
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates }) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -94,6 +96,25 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
+  const [importFromModel, setImportFromModel] = useState(false);
+  const [hasImportedBindings, setHasImportedBindings] = useState(false);
+  const router = useRouter(); 
+  const readOnly = router.asPath.includes('view');
+  const prevFormRef = useRef<Record<string, any>>({});
+
+  const showProtocolToggle = useMemo(() => {
+    if (source !== 'fromPDT') return false;
+
+    const current = formData['asset_communication_protocol'];
+    const original =
+      selectedModelObject?.properties?.asset_communication_protocol ??
+      selectedModelObject?.asset_communication_protocol;   
+    return current && original && current !== original;
+  }, [
+    source,
+    formData['asset_communication_protocol'],
+    selectedModelObject,
+  ]);
 
   useEffect(() => {
     if(Object.keys(props).length === 0) {
@@ -105,7 +126,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
-    const current = formData[topic]?.[key]?.expressionHtml ?? '';
+    const current = formData?.[key]?.expressionHtml ?? '';
     setEditHtml(current);
     setEditorOpen(true);
   };
@@ -152,7 +173,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setDlgTopic(topic);
     setAddDlgVisible(true);
   };
-  
   const handleDialogShow = () => {
     if (quillContainerRef.current && !quillInstanceRef.current) {
       const quill = new Quill(quillContainerRef.current, {
@@ -211,7 +231,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             dataType: row.dataType,
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
-            conversionUnit: row.customUnit,
+            conversionUnit: row.customUnit || row.unit,
             expressionHtml: row.expressionHtml ?? ''
           });
         }
@@ -247,19 +267,15 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const protocolChoice = formData['asset_communication_protocol'] as string | undefined;
   const { header: bindingHeader, tip: bindingTip } = bindingMeta(protocolChoice);
 
-  const updateField = (topic: string, key: string, patch: Partial<any>) =>
+  const updateField = (key: string, patch: Partial<any>) =>
     setFormData(prev => ({
       ...prev,
-      [topic]: {
-        ...prev[topic],              
-        [key]: {                    
-          ...(prev[topic]?.[key] || {}),
-          ...patch
-        }
+      [key]: {                    
+        ...(prev?.[key] || {}),
+        ...patch
       }
-      
     }));
-  console.log("formData",formData)
+    
   const dynamicTopics = useMemo(() => {
     const topics = new Set<string>();
     Object.keys(props).forEach(k => {
@@ -310,7 +326,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       if(key !== newKey) {
         setFormData(prev => {
           const updated = { ...prev };
-          delete updated[topic]?.[key];
+          delete updated?.[key];
           return updated;
         });
         setCustomProps(prev => {
@@ -334,11 +350,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           }
         }));
 
-        updateField(dlgTopic!, newKey, {
+        updateField(newKey, {
           dataType:       payload.dataType  ?? 'literal',
           accuracy:       payload.accuracy ?? 0,
-          conversionUnit: payload.unit      ?? '',
-          bindingPaths:   payload.defaultModelValue
+          unit:           payload.unit      ?? '',
+          bindingPoint:   payload.defaultModelValue
         });
 
         await handleUpdate(key, {
@@ -359,11 +375,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             bindingPoint:  bpArray
           }
         }));
-        updateField(dlgTopic!, newKey, {
-          dataType:       payload.dataType  ?? 'literal',
-          accuracy:       payload.accuracy ?? 0,
-          conversionUnit: payload.unit      ?? '',
-          bindingPaths:   {}
+        updateField(newKey, {
+          dataType:     payload.dataType  ?? 'literal',
+          accuracy:     payload.accuracy ?? 0,
+          unit:         payload.unit      ?? '',
+          bindingPoint: {}
         });
         await handleUpdate(key, {
           [newKey]: {
@@ -385,7 +401,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           }
         }));
 
-        updateField(dlgTopic!, newKey, {
+        updateField(newKey, {
           dataType:       payload.dataType  ?? 'literal',
           bindingPoint:   spType.length ? {
                             state: spType,
@@ -393,7 +409,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             map:   spText,
                           } : "",
           accuracy:       payload.accuracy ?? 0,
-          conversionUnit: payload.unit      ?? ''
+          unit:           payload.unit      ?? ''
         });
 
         await handleUpdate(key, {
@@ -418,11 +434,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           }
         }));
 
-        updateField(dlgTopic!, newKey, {
+        updateField(newKey, {
           dataType:       payload.dataType ?? 'literal',
           accuracy:       payload.accuracy ?? 0,
-          conversionUnit: payload.unit      ?? '',
-          bindingPaths:   bpArray
+          unit:           payload.unit      ?? '',
+          bindingPoint:   bpArray
         });
 
         await handleUpdate(key, {
@@ -456,11 +472,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           dataType:       payload.dataType  ?? 'literal',
         }
       }));
-      updateField(dlgTopic!, key, {
+      updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
         accuracy:       payload.accuracy ?? 0,
-        conversionUnit: payload.unit      ?? '',
-        bindingPaths:   payload.defaultModelValue
+        unit:           payload.unit      ?? '',
+        bindingPoint:   payload.defaultModelValue
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -491,11 +507,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           dataType:       payload.dataType  ?? 'literal'
         }
       }));
-      updateField(dlgTopic!, key, {
+      updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
         accuracy:       payload.accuracy ?? 0,
-        conversionUnit: payload.unit      ?? '',
-        bindingPaths:   {}
+        unit:           payload.unit      ?? '',
+        bindingPoint:   {}
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -528,7 +544,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           dataType:       payload.dataType  ?? 'literal'
         }
       }));
-      updateField(dlgTopic!, key, {
+      updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
         bindingPoint:   spType.length ? {
                           state: spType,
@@ -536,7 +552,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                           map:   spText,
                         } : "",
         accuracy:       payload.accuracy ?? 0,
-        conversionUnit: payload.unit      ?? ''
+        unit:           payload.unit      ?? ''
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -570,11 +586,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           accuracy:      payload.accuracy ?? 0,
         }
       }));
-      updateField(dlgTopic!, key, {
+      updateField(key, {
         dataType:       payload.dataType ?? 'literal',
         accuracy:       payload.accuracy ?? 0,
-        conversionUnit: payload.unit    ?? '',
-        bindingPaths:   {}
+        unit:           payload.unit    ?? '',
+        bindingPoint:   {}
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -649,7 +665,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       const selectedTemplate = templates.find((data) => data.title === schema.title);
       setFormData(prev => {
         const updated = { ...prev };
-        delete updated[topic]?.[key];
+        delete updated?.[key];
         return updated;
       });
       setCustomProps(prev => {
@@ -698,9 +714,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
     const valueList = rows.map(k => ({
       key: k,
-      row: formData[topic]?.[k] ?? {}
+      row: formData?.[k] ?? {}
     }));
-
 
     return (
       <div className="live-data-table" key={topic}>
@@ -713,9 +728,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             className="topic-outside-icon"
           />
         </h3>
-
-
-
+  
         <DataTable value={valueList} className="p-datatable-sm">
           <Column
             header="Data Name"
@@ -740,27 +753,29 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           />
           <Column header="Data Type" body={(d) => (
             <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
-              onChange={e => updateField(topic, d.key, { dataType: e.value })}
-              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' />
+              onChange={e => updateField(d.key, { dataType: e.value })}
+              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' 
+              disabled={readOnly}
+            />
           )} />
           <Column
             headerStyle={{ width: '50%' }}
             header={bindingHeader}
             body={d => {
-              const bpTemplate = props[d.key]?.bindingPoint;
-              const savedPaths = formData[topic]?.[d.key]?.bindingPaths || {};
+              const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
 
               // ── multi‐path 
               if (Array.isArray(bpTemplate) && bpTemplate.length) {
                 return (
                   <div className="binding-list">
                     {bpTemplate.map((pt, idx) => {
+                    
                       // ── read initial values ─────────────────────────────
                       const normPath = pt.path === 'null' ? '' : pt.path;
                       const normMap  = pt.map  === 'null' ? '' : pt.map;
-              
-                      const savedPath =  (formData[topic]?.[d.key]?.bindingPaths ?? {})[pt.state] ?? normPath;
-                      const savedMap  =  (formData[topic]?.[d.key]?.bindingMaps  ?? {})[pt.state] ?? normMap;
+           
+                      const savedPath =  (formData?.[d.key]?.bindingPoint ?? {}).path ?? normPath;
+                      const savedMap  =  (formData?.[d.key]?.bindingPoint  ?? {}).map ?? normMap;
               
                       return (
                         <div key={idx} className="binding-row">
@@ -772,14 +787,23 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             value={savedPath}
                             placeholder="e.g. Device.Datapoint"
                             className="ifx-binding-pill w-full"
-                            onChange={e =>
-                              updateField(topic, d.key, {
-                                bindingPaths: {
-                                  ...(formData[topic]?.[d.key]?.bindingPaths ?? {}),
-                                  [pt.state]: e.target.value
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
+                              const updatedPoints = currentPaths.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    path: e.target.value,
+                                  };
                                 }
-                              })
-                            }
+                                return item;
+                              });
+                             
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
                             tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
                           />
               
@@ -788,14 +812,23 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             value={savedMap}
                             placeholder="Value Map"
                             className="ifx-binding-pill w-full"
-                            onChange={e =>
-                              updateField(topic, d.key, {
-                                bindingMaps: {
-                                  ...(formData[topic]?.[d.key]?.bindingMaps ?? {}),
-                                  [pt.map]: e.target.value
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
+                              const updatedPoints = currentPaths.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    map: e.target.value,
+                                  };
                                 }
-                              })
-                            }
+                                return item;
+                              });
+                        
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
                             tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
                           />}
                         </div>
@@ -813,9 +846,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       value={bpTemplate.path}
                       placeholder="e.g. Device.Datapoint"
                       className="ifx-binding-pill w-full"
+                      readOnly={readOnly}
                       onChange={e =>
-                        updateField(topic, d.key, {
-                          bindingPaths: {
+                        updateField(d.key, {
+                          bindingPoint: {
                             ...bpTemplate,
                             path: e.target.value
                           }
@@ -828,9 +862,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                       value={bpTemplate.map}
                       placeholder="Value Map"
                       className="ifx-binding-pill w-full"
+                      readOnly={readOnly}
                       onChange={e =>
-                        updateField(topic, d.key, {
-                          bindingMaps: {
+                        updateField(d.key, {
+                          bindingPoint: {
                             ...bpTemplate,
                             map: e.target.value
                           }
@@ -839,26 +874,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     />
                   </div>
                 );
-              } else if (bpTemplate === null || bpTemplate === "null") {
+              } else if (bpTemplate === null || bpTemplate === "null" || typeof bpTemplate === "string") {
                 return (
                   <div className="single-binding-row flex gap-2">
                     <InputText
                       value={d.row.bindingPoint ?? ''}
                       placeholder="Binding Point"
                       className="ifx-input-text w-full"
+                      readOnly={readOnly}
                       onChange={e =>
-                        updateField(topic, d.key, { bindingPoint: e.target.value })
+                        updateField(d.key, { bindingPoint: e.target.value })
                       }
                       tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
-                    />
-                    <InputText
-                      value={d.row.path ?? ''}
-                      placeholder="Path"
-                      className="ifx-input-text w-full"
-                      onChange={e =>
-                        updateField(topic, d.key, { path: e.target.value })
-                      }
-                      tooltip={d?.row?.path?.length > 4 ? d.row.path : undefined} tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
@@ -868,8 +895,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     value={bpTemplate}
                     placeholder={'e.g. Device.DataPoint'}
                     className="ifx-input-text w-full"
+                    readOnly={readOnly}
                     onChange={e =>
-                      updateField(topic, d.key, { bindingPoint: e.target.value })
+                      updateField(d.key, { bindingPoint: e.target.value })
                     }
                   />
                 );
@@ -879,8 +907,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     value={d.row.bindingPoint ?? ''}
                     placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
                     className="ifx-input-text w-full"
+                    readOnly={readOnly}
                     onChange={e =>
-                      updateField(topic, d.key, { bindingPoint: e.target.value })
+                      updateField(d.key, { bindingPoint: e.target.value })
                     }
                   />
                 );
@@ -890,22 +919,34 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           <Column header="Accuracy" body={(d) => (
             <InputNumber value={d.row.accuracy ?? props[d.key]?.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
               onValueChange={(e) =>
-              updateField(topic, d.key, { accuracy: e.value ?? 0 })
+              updateField(d.key, { accuracy: e.value ?? 0 })
               }
+              readOnly={readOnly}
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
-            <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
-              onChange={(e) =>
-                updateField(topic, d.key, { conversionUnit: e.value })
-              }
-              className="ifx-dropdown-with-icon" filter
-              panelClassName='global_dropdown_panel'/>
+            <div className="flex gap-2">
+               <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
+                 onChange={e => updateField(d.key, { unit: e.value, customUnit: '' })}
+                 className="ifx-dropdown-with-icon" filter
+                 panelClassName="global_dropdown_panel"
+                 disabled={readOnly}
+               />
+               <InputText
+                 value={d.row.customUnit ?? ''}
+                 placeholder="Custom Unit"
+                 disabled={readOnly}
+                 style={{ width: '8rem' }} 
+                 className="ifx-input-text"
+                 onChange={e => updateField(d.key, { customUnit: e.target.value, unit: '' })}
+               />
+            </div>
+              
           )} />
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
-              const hasExpression = !!formData[topic]?.[d.key]?.expressionHtml?.trim();
+              const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
               const isCustom = !!props[d.key]?.isCustom;
               const iconSrc  = !hasExpression
                 ? '/button_icons/math-grey.svg'
@@ -927,7 +968,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             }}
           />
 
-          <Column
+          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && !router.pathname.includes("edit") && <Column
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;
@@ -955,16 +996,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               );
             }}
             style={{ width: '10em', textAlign: 'center' }}
-          />
+          />}
 
         </DataTable>
-        <div className="text-center mt-3">
-          <Button icon="pi pi-plus" label="Add Custom Field"
-            className="global-button is-grey add-custom-live-data"
-            onClick={() => onClickAdd(topic)}
-            
-            />
-        </div>
+        {!router.pathname.includes("view") && 
+          <div className="text-center mt-3">
+            <Button icon="pi pi-plus" label="Add Custom Field"
+              className="global-button is-grey add-custom-live-data"
+              onClick={() => onClickAdd(topic)}
+              
+              />
+          </div>
+        }
       </div>
     );
   };
@@ -1003,19 +1046,78 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             className="global-header-icon"
           />
         </h2>
+        
+        {showProtocolToggle && (
+          <div className="live-data-toggle-box">
+
+            <div className="toggle-label">
+                Does this Product use different Communication Protokoll
+                <span className='global-required-asterisk'>*</span>
+                <img
+                  src="/button_icons/information-circle-grey.svg"
+                  alt="Info"
+                  className="toggle-info-icon ml-2"
+                  data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
+                />
+                <Tooltip
+                  target=".toggle-info-icon"
+                  position="right"
+                />
+            </div>
+
+            <Checkbox
+              inputId="toggle-live-data-edit"
+              checked={importFromModel}
+              onChange={e => {
+                const nextChecked = e.checked as boolean;
+                setImportFromModel(nextChecked);
+
+                if (nextChecked) {
+                  prevFormRef.current = formData;
+                  if (!hasImportedBindings && selectedModelObject?.live_data) {
+                    const imported = Object.entries(selectedModelObject.live_data)
+                      .reduce<Record<string, any>>((acc, [key, val]: any) => {
+                        acc[key] = {
+                          ...val,
+                          dataType      : val.dataType       ?? 'literal',
+                          conversionUnit: val.conversionUnit ?? 'null',
+                        };
+                        return acc;
+                      }, {});
+                    setFormData(prev => ({ ...prev, ...imported }));
+                    setHasImportedBindings(true);
+                  }
+                } else {
+                  setFormData(prevFormRef.current);
+                  setHasImportedBindings(false);
+                }
+              }}
+              className="ifx-checkbox"
+            />
+
+            <div className="info-text">
+              <label htmlFor="info-text-edit" className="info-text-edit">
+                  If You have choose different comm.protocol then
+                  you need to select this to see Product model Live data Information
+              </label>
+            </div>
+          </div>
+        )}
+      
         {dynamicTopics.map((topic) => renderTable(topic))}
         <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
       </section>
       <Dialog
         header={dpcHeader}      
         visible={editorOpen}
-        footer={footer}
+        footer={readOnly ? null : footer}
         modal
         dismissableMask
         closeOnEscape
         style={{ width: '50vw',height:"50vh" }}
         onShow={handleDialogShow}  
         onHide={handleDialogHide}
+        
       >
         <div
           ref={quillContainerRef}

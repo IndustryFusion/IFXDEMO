@@ -320,14 +320,22 @@ export default function AddCustomDataPointDialog({
         </div>
         <div className="col">
           <label>Unit</label>
-          <Dropdown
-            className="ifx-dropdown-with-icon"
-            filter
-            value={unit}
-            options={unitOptions}
-            onChange={e => setUnit(e.value)}
-            placeholder="Select or Enter"
-          />
+          <div className="flex gap-2">
+            <Dropdown
+              className="ifx-dropdown-with-icon w-full"
+              filter
+              value={unit}
+              options={unitOptions}
+              onChange={e => setUnit(e.value)}         
+              placeholder="Select"
+            />
+            <InputText
+              value={unit ?? ''}                       
+              placeholder="Custom Unit"
+              className="ifx-input-text  w-full"
+              onChange={e => setUnit(e.target.value)}   
+            />
+          </div>
         </div>
       </div>
     </Dialog>

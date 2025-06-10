@@ -1,0 +1,105 @@
+
+import React, { useMemo } from 'react';
+import RenderCard from '@/components/render-field/render-card';
+import type { MachineModelSectionProps } from './types';
+import "@/styles/pdt-form/machine-model-section.css"
+
+import ProductModelSection from './product-form-model';
+export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
+  schema,
+  formData,
+  setFormData,
+  focusedFields,
+  setFocusedFields,
+  fileUploadKey,
+  setFileLoading,
+  fileLoading,
+  API_URL,
+  toast,
+  assetCategory,
+  setAllComponentStatus,
+  templates,
+  jumpToTemplateDropdown = () => {}
+}) => {
+
+  const props = schema.properties || {};
+  const allKeys = Object.keys(props);
+
+  const [showModelSelector, setShowModelSelector] = React.useState(false);
+  
+  const productInfo = useMemo(
+    () =>
+      allKeys.filter(key => {
+        const prop = props[key];
+        return (
+          prop?.model === false &&               
+          !['realtime', 'connectivity'].includes(prop.segment) && 
+          !prop.readOnly                 
+        );
+      }),
+    [allKeys, props],
+  );
+  function getDefaultTranslation(
+    translations?: Record<string, { value: string; default?: boolean }>
+  ): string | undefined {
+    if (!translations) return undefined;
+    for (const obj of Object.values(translations)) {
+      if (obj?.default) return obj.value;
+    }
+    return Object.values(translations)[0]?.value;
+  }
+  
+  
+
+  
+  const modelSectionProps = {
+
+    imageUrl:    formData.brand_image as string | undefined,
+    modelType:   formData.brand       as string | undefined,
+    productName: getDefaultTranslation(
+                  formData.product_name_translations as
+                    | Record<string, { value: string; default?: boolean }>
+                    | undefined
+                ),
+  
+    brandOwner:  formData.brand_owner as string | undefined,
+    isComplete:  (formData.asset_status as string | undefined) === 'complete',
+
+    onChange: () => {
+      setShowModelSelector(true);        
+        jumpToTemplateDropdown();          
+      },
+  };
+  const hasModelObject =!!modelSectionProps.productName
+
+  const shared = {
+    schema,
+    formData,
+    setFormData,
+    focusedFields,
+    setFocusedFields,
+    fileUploadKey,
+    setFileLoading,
+    fileLoading,
+    API_URL,
+    toast,
+    assetCategory,
+    defaultExpanded: true,
+    setAllComponentStatus,
+    templates
+  } as const;
+
+
+  return (
+    <div className="section-wrapper">
+      {productInfo.length > 0 && (
+        <RenderCard title="Product Info" keys={productInfo} {...shared} />
+      )}
+      {hasModelObject && (
+        <ProductModelSection {...modelSectionProps} />
+      )}
+
+    </div>
+  );
+
+};

@@ -93,7 +93,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
 
   const handleAssetOptionSelect = (selectedValue: any ) => {
     if (selectedValue === "single") {
-      router.push("/asset/create/create-asset");
+      router.push("/asset/create/create-pdt");
     } else if (selectedValue === "batch") {
       router.push("/asset/create/create-batch-assets");
     } else if(selectedValue === "model"){

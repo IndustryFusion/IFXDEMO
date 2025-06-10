@@ -17,6 +17,10 @@ import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
+import { createModelObject } from "@/utility/asset";
+import { getAccessGroup } from '@/utility/indexed-db';
+import { useRouter } from 'next/router';
+
 export const MainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -46,6 +50,8 @@ export const MainForm: React.FC<SectionProps> = ({
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
   const closeDialog = (_: boolean) => {};  
+  const { formData,schema } = restProps;
+  const router = useRouter();
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -101,6 +107,111 @@ export const MainForm: React.FC<SectionProps> = ({
       });
     }
   };
+
+  const getDefaultProductName = (productName: Record<string, any> | string): string => {
+    if (typeof productName === 'string') return productName;
+
+    if (productName && typeof productName === 'object') {
+      for (const lang in productName) {
+        if (productName[lang].default === true) {
+          return productName[lang].value;
+        }
+      }
+    }
+
+    return '';
+  };
+
+  const handlePDTModelSave = async () => {
+    try {
+      const accessGroupData = await getAccessGroup();
+      if (!accessGroupData?.access_group?.create) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      const product_name = getDefaultProductName(formData.product_name);
+
+      if (!accessGroupData?.company_ifric_id) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "Company IFRIC ID is missing. Please log in again."
+        });
+        return;
+      }
+
+      if (!product_name) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Product name is missing.'
+        });
+        return;
+      }
+
+      // Preprocess formData to move translations into the main fields
+      const processedFormData = Object.entries(formData).reduce(
+        (acc, [key, value]) => {
+          if (key.endsWith("_translations") && typeof value === "object") {
+            const baseKey = key.replace("_translations", "");
+            acc[baseKey] = value; 
+          } else if (!key.endsWith("_translations")) {
+            acc[key] = value; 
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+
+      // // check for formData changes for asset status
+      // let asset_status = 'incomplete';
+      // if(allComponentStatus) {
+      //   const values = Object.values(allComponentStatus).includes('inComplete');
+      //   if(!values && formData.product_image) {
+      //     asset_status = 'complete'
+      //   }
+      // }
+
+      const assetCategoryType = schema.title;
+
+      const dataToSubmit = {
+        type: modelObjecType,
+        company_id: accessGroupData?.company_ifric_id,
+        user_email: accessGroupData?.user_email,
+        import_mode: "MO",
+        crud_mode: "CREATE",
+        product_name: product_name.trim(),
+        created_at: new Date(),
+        properties: {
+          ...processedFormData,
+          asset_category: assetCategoryType,
+          asset_status: "incomplete"
+        },
+      };
+
+      const modelObjectResponse = await createModelObject(dataToSubmit);
+      if (modelObjectResponse.status === 201) {
+          toast.current?.show({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'PDT Model created successfully'
+        });
+        router.push("/asset-series");
+      }
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'PDT Model save failed',
+      });
+      router.push("/asset-series");
+    }
+  }
 
 
   return (
@@ -161,7 +272,7 @@ export const MainForm: React.FC<SectionProps> = ({
                 type="button"
                 className="global-button"
                 onClick={() => {
-               
+                  handlePDTModelSave()
                 }}
               >
                 <div>Create Process Data Twin</div>

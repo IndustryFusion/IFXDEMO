@@ -65,7 +65,6 @@ import { createStyledQrCode, fetchGlobalQrCodeMetadata, fetchQrCodeImage, fetchQ
 import "../../styles/asset-overview/model-table.css"
 import "../../styles/render-field/render-card.css"
 
-
 import { customAccessTemplate } from "@/utility/restriction";
 import EventTimeline from "@/components/model-details/event-timeline";
 
@@ -186,7 +185,7 @@ const AssetSeries = () => {
     { 
       label: t("overview:menu_item_3"),
       icon: <FiEdit3 />,
-      command :() => { router.push(`/model-object/edit/${encodedProductName}`) },
+      command :() => { router.push(`/model-object/edit/${encodedProductName}?type=model-edit`) },
       template: customAccessTemplate(t("overview:menu_item_3"),
       <FiEdit3 />,
       accessgroupIndexDb?.access_group?.update
@@ -680,7 +679,7 @@ const AssetSeries = () => {
   const handleCreateAssetClick = () => {
     const type = getTypeByProductName(modelObjectData, productName);
     if (type) {
-      router.push({  pathname: "/asset/create/create-asset",query: { type, product_name: productName }, });
+      router.push({  pathname: "/asset/create/create-pdt",query: { type, product_name: productName }, });
     }
   };
 
@@ -937,9 +936,6 @@ const handleTabChange = (tab: string)=>{
   return (
     <div className="container">
       <Toast ref={toast} />
-    
-      <div className="flex">
-        <Sidebar />
         {showContextMenu && (
                 <ContextMenu
                   model={menuModel}
@@ -947,10 +943,6 @@ const handleTabChange = (tab: string)=>{
                   onHide={() => setSelectedProduct(null)}
                 />
               )}
-        <div className="main_content_wrapper">
-          <div className="navbar_wrapper">
-            <Navbar navHeader={t("overview:top_header_text_model")} />
-          </div>
           <div className="create_asset_content_wrapper">
             {/* header */}
             <div className="model_details_header_rows">
@@ -1186,8 +1178,6 @@ const handleTabChange = (tab: string)=>{
                 )}
               </div>
             </div>
-          </div>
-        </div>
       </div>
       {(cloneDialog && selectedClone) &&
           <CloneDialog

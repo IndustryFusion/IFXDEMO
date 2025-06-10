@@ -13,10 +13,43 @@
 .nav-breadcrumb {
   margin-top: 5px !important;
   padding: 0px !important;
+  font-size: 18px;
+  border-radius: 0px;
+}
+.nav-breadcrumb ul{
+  display: flex;
+  align-items: flex-start;
+  font-size: inherit;
+  gap: 6px;
+  min-height: 24px;
+}
+.nav-breadcrumb .p-menuitem-separator{
+  margin: 0px;
+}
+.nav-breadcrumb li{
+  display: flex;
+  align-items: center;
+  font-size: inherit;
+  align-self: stretch;
+}
+.nav-breadcrumb li a{
+  font-weight: 400;
+  color: var(--fusion-blue);
+  font-size: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  height: fit-content;
+  border-radius: 0px !important;
+}
+.nav-breadcrumb.p-breadcrumb .p-breadcrumb-list li .p-menuitem-link .p-menuitem-text{
+  color: var(--common-text-grey-400) !important;
 }
 .nav-header {
-  margin-left: 8px !important;
   margin: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+  font-size: 22px;
 }
 /* .nav-items img {
   cursor: pointer;
@@ -217,4 +250,29 @@
 .nav_localization_btn.current {
   background-color: #f3f3f5;
   color: #3874C9;
+}
+
+.global-button.company_ifric_id_badge {
+  background-color: var(--common-text-grey-200);
+  border: none !important;
+  color: var(--black);
+  border-radius: 4px !important;
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  align-items: center;
+  padding: 4px 6px;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: none !important;
+}
+
+.navigation-bar{
+  padding-inline: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-grow: 1;
 }
