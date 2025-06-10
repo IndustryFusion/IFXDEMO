@@ -180,7 +180,7 @@ const ModelTable:React.FC<any> = ({
       icon: <img src="/menu-model/product-icon.svg" alt="Edit"  />,
       command :()=>{
        router.push({
-          pathname: "/asset/create/create-asset",
+          pathname: "/asset/create/create-pdt",
           query: { 
             type: selectedProduct?.modelObject?.type,
             product_name: selectedProduct?.product_name

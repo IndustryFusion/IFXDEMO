@@ -27,3 +27,69 @@
   margin: 0px;
   margin-bottom: 0.5rem;
 }
+
+.connectivity-disabled {
+  pointer-events: none;
+  opacity: .6;  
+}
+.connectivity-toggle-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem; 
+}
+
+.toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toggle-question {
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.toggle-info-icon {
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+.toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toggle-help-text {
+  bottom: 13px;
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.info-text-edit{
+  width: 528px;
+  height: 10px;
+  flex-shrink: 0;
+  color: #000;
+
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}

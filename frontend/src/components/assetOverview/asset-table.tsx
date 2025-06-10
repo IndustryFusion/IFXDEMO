@@ -540,7 +540,7 @@ const AssetTable: React.FC<any> = ({
           </div>
           ) : assetDataLength === 0 && seriesDataLength !== 0 ? (
             <div className="flex justify-center gap-2">
-              <button className="global-button" onClick={() => router.push("/asset/create/create-asset")}>{t("overview:menu_item_9")}</button>
+              <button className="global-button" onClick={() => router.push("/asset/create/create-pdt")}>{t("overview:menu_item_9")}</button>
               <button className="global-button" onClick={() => router.push("/asset/create/create-batch-assets")}>{t("overview:menu_item_10")}</button>
             </div>
           ) : (
