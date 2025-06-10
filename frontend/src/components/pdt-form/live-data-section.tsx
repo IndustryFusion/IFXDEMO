@@ -862,7 +862,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
               } else if(typeof bpTemplate === "object") {
                 return (
                   <div className="binding-row">
-                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" />
+                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined } tooltipOptions={{ position: 'top' }} />
   
                     {/* path */}
                     <InputText
@@ -878,6 +878,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                           }
                         })
                       }
+                      tooltip={bpTemplate.path && bpTemplate.path.length > 4 ? bpTemplate.path : undefined } tooltipOptions={{ position: 'top' }}
                     />
         
                     {/* map */}
@@ -894,6 +895,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                           }
                         })
                       }
+                      tooltip={bpTemplate.map && bpTemplate.map.length > 4 ? bpTemplate.map : undefined } tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
@@ -922,6 +924,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                     onChange={e =>
                       updateField(d.key, { bindingPoint: e.target.value })
                     }
+                    tooltip={bpTemplate && bpTemplate.length > 4 ? bpTemplate : undefined } tooltipOptions={{ position: 'top' }}
                   />
                 );
               } else {
