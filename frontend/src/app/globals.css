@@ -562,4 +562,62 @@ user-select: none;
   line-height: normal;
 }
 
+/* blue button */
+.global-button.is-blue {
+  background-color: var(--ifx-shades-900);
+  border: 1px solid var(--ifx-shades-900) !important;
+}
 
+/* white button */
+.global-button.is-white {
+  background-color: #fff;
+  border: 1px solid #E4E7EC !important;
+  color: var(--black)
+}
+.global-button.is-white:hover {
+  background-color: #fff;
+}
+
+.page_content_wrapper{
+  height: 100%;
+  /* overflow-y: auto;
+  padding: 36px 24px 40px 36px; */
+}
+
+
+/* ────────────────────────────────────────────────────────── */
+/*   IFX‐Styled PrimeReact Checkbox                         */
+/* ────────────────────────────────────────────────────────── */
+
+.ifx-checkbox .p-checkbox-box {
+  background-color: #ffffff !important;
+  border: 1px solid #ccc !important;
+}
+
+
+.ifx-checkbox .p-checkbox-box.p-highlight {
+
+  background-color: var(--IFX-Shades-900, #3CA0C9) !important;
+  border-color: var(--IFX-Shades-900, #3CA0C9) !important;
+
+  background-image: url('/button_icons/checkbox_check_white.svg') !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+
+
+  background-size: 60% 60% !important;
+}
+
+.ifx-checkbox .p-checkbox-icon {
+  display: none !important;
+}
+
+.ifx-checkbox .p-checkbox-box:hover {
+  border-color: #a0a0a0 !important;
+}
+
+.ifx-checkbox .p-checkbox-box.p-disabled {
+  background-color: #f5f5f5 !important;
+  border-color: #ddd !important;
+  cursor: not-allowed;
+}
