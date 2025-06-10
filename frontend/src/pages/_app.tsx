@@ -27,16 +27,44 @@ import Head from "next/head";
 import "../app/globals.css";
 import { UnauthorizedPopup } from '../utility/jwt';
 import { RefreshProvider } from "@/utility/refresh-provider";
+import Sidebar from "@/components/sidebar";
+import NavigationBar from "@/components/navbar1";
+import { ToastContext } from "@/context/toastContext";
+import { useRef } from "react";
+import { Toast } from "primereact/toast";
 
 function MyApp({ Component, pageProps, router }: AppProps) {
+  const toastRef = useRef(null);
+  const isPublicRoute =
+    ["/auth/login"].includes(router.pathname);
+
+
   return (
     <Provider store={store}>
       <RefreshProvider>
+
       <Head>
         <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
       </Head>
-      <Component {...pageProps} />
+
+      <ToastContext.Provider value={toastRef}>
+          <Toast ref={toastRef} />
+      {isPublicRoute ? (<Component {...pageProps} />) : (
+            <div className="flex">
+              <Sidebar />
+              <div className="main_content_wrapper">
+                <div className="navbar_wrapper">
+                  <NavigationBar />
+                </div>
+                <div className="page_content_wrapper">
+                  <Component {...pageProps} />
+                </div>
+              </div>
+            </div>
+          )}
+
         <UnauthorizedPopup />
+        </ToastContext.Provider>
       </RefreshProvider>
     </Provider>
   );

@@ -107,14 +107,8 @@ const HelpCenter = () => {
   }, []);
 
   return (
-    <div className="flex">
-      <Toast ref={toast} />
-      <Sidebar />
-      <div className="main_content_wrapper">
-        <div className="navbar_wrapper">
-          <Navbar navHeader="Help Center" />
-        </div>
         <div className="help-center-content">
+        <Toast ref={toast} />
           <div className="help_center_header">
             <h2 style={{ margin: "0px", fontSize: "28px", fontWeight: "600" }}>
               Raise an Issue Ticket
@@ -266,8 +260,6 @@ const HelpCenter = () => {
           </div>
           <Faq />
         </div>
-      </div>
-    </div>
   );
 };
 

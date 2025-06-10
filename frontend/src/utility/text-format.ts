@@ -12,3 +12,20 @@ export const trimFileName = (name: string, maxLength: number) => {
 
     return `${start}...${end}`;
 };
+
+export const copyToClipboard = async (text: string, toast: any) => {
+    try {
+        await navigator.clipboard.writeText(text);
+        toast?.current?.show({
+            severity: "success",
+            summary: "Copied",
+            detail: "IFRIC ID copied to clipboard",
+        });
+    } catch (error) {
+        toast?.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Failed to copy text",
+        });
+    }
+};
