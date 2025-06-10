@@ -7,6 +7,7 @@ import { Tooltip } from 'primereact/tooltip';
 type Props = MachineModelSectionProps & { source?: string };
 export const ConnectivitySection: React.FC<Props> = ({
   schema,
+  setSchema,
   formData,
   setFormData,
   focusedFields,
@@ -26,6 +27,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   const editable =source === 'fromPDT'? !!formData.__useDifferentConnectivity : true;
   const shared = {
     formData,
+    setSchema,
     setFormData,
     focusedFields,
     setFocusedFields,
