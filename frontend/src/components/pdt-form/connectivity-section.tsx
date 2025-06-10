@@ -23,7 +23,7 @@ export const ConnectivitySection: React.FC<Props> = ({
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
-  const editable = !!formData.__useDifferentConnectivity;
+  const editable =source === 'fromPDT'? !!formData.__useDifferentConnectivity : true;
   const shared = {
     formData,
     setFormData,
