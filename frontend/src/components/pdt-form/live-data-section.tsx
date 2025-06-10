@@ -213,7 +213,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             dataType: row.dataType,
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
-            conversionUnit: row.customUnit,
+            conversionUnit: row.customUnit || row.unit,
             expressionHtml: row.expressionHtml ?? ''
           });
         }
@@ -909,14 +909,22 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
-            <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
-              onChange={(e) =>
-                updateField(d.key, { unit: e.value })
-              }
-              className="ifx-dropdown-with-icon" filter
-              panelClassName='global_dropdown_panel'
-              disabled={readOnly}
-              />
+            <div className="flex gap-2">
+               <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
+                 onChange={e => updateField(d.key, { unit: e.value, customUnit: '' })}
+                 className="ifx-dropdown-with-icon" filter
+                 panelClassName="global_dropdown_panel"
+                 disabled={readOnly}
+               />
+               <InputText
+                 value={d.row.customUnit ?? ''}
+                 placeholder="Custom Unit"
+                 disabled={readOnly}
+                 style={{ width: '8rem' }} 
+                 className="ifx-input-text"
+                 onChange={e => updateField(d.key, { customUnit: e.target.value, unit: '' })}
+               />
+            </div>
               
           )} />
          <Column
