@@ -68,7 +68,7 @@ interface LiveDataSectionProps {
   toast: any;
   templates: Record<string, any>[];
   source?: string;   
-  selectedModelObject?:any
+  selectedModelObject?:any,
 }
 
 const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
@@ -96,12 +96,15 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-  const [importFromModel, setImportFromModel] = useState(false);
-  const [hasImportedBindings, setHasImportedBindings] = useState(false);
+  const importFromModel = !!formData.__importFromModel;
+  const didImport = useRef(false);
+  const importedKeys   = useRef<string[]>([]); 
+  const prevSnapshot  = useRef<Record<string, any>>({});  
   const router = useRouter(); 
   const readOnly = router.asPath.includes('view');
   const prevFormRef = useRef<Record<string, any>>({});
 
+  
   const showProtocolToggle = useMemo(() => {
     if (source !== 'fromPDT') return false;
 
@@ -123,6 +126,49 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
+
+
+  useEffect(() => {
+    if (!selectedModelObject?.live_data) return;
+    if (importFromModel && !didImport.current) {
+      prevSnapshot.current = { ...formData };          
+      const bindings = Object.fromEntries(
+        Object.entries(selectedModelObject.live_data).map(([k, v]: any) => [
+          k,
+          { ...v, dataType: v.dataType ?? 'literal', conversionUnit: v.conversionUnit ?? 'null' }
+        ])
+      );
+      setFormData(prev => ({ ...prev, ...bindings, __importFromModel: true }));
+      didImport.current = true;
+      return;
+    }
+
+    if (!importFromModel && didImport.current) {
+      const modelKeys = Object.keys(selectedModelObject.live_data);   
+      setFormData(prev => {
+        const next = { ...prev };
+        modelKeys.forEach(k => delete next[k]);        
+        next.__importFromModel = false;
+        return next;
+      });
+      didImport.current = false;
+    }
+  }, [importFromModel, selectedModelObject?.live_data]);
+
+
+
+  useEffect(() => {
+
+    return () => {
+      didImport.current    = false; 
+      importedKeys.current = [];    
+      prevSnapshot.current = {};    
+    };
+  }, []);
+
+
+
+  const handleToggle = (checked: boolean) => setFormData(prev => ({ ...prev, __importFromModel: checked }));
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
@@ -266,9 +312,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
   const protocolChoice = formData['asset_communication_protocol'] as string | undefined;
   const { header: bindingHeader, tip: bindingTip } = bindingMeta(protocolChoice);
-  const [unitOpts, setUnitOpts] = useState(unitOptions);  
-
-  useEffect(() => setUnitOpts(unitOptions), [unitOptions]);
 
   const updateField = (key: string, patch: Partial<any>) =>
     setFormData(prev => ({
@@ -711,6 +754,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     return map;
   }, [props, dynamicTopics]);
 
+
   const renderTable = (topic: string) => {
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
@@ -1061,31 +1105,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
             <Checkbox
               inputId="toggle-live-data-edit"
+              
               checked={importFromModel}
-              onChange={e => {
-                const nextChecked = e.checked as boolean;
-                setImportFromModel(nextChecked);
-
-                if (nextChecked) {
-                  prevFormRef.current = formData;
-                  if (!hasImportedBindings && selectedModelObject?.live_data) {
-                    const imported = Object.entries(selectedModelObject.live_data)
-                      .reduce<Record<string, any>>((acc, [key, val]: any) => {
-                        acc[key] = {
-                          ...val,
-                          dataType      : val.dataType       ?? 'literal',
-                          conversionUnit: val.conversionUnit ?? 'null',
-                        };
-                        return acc;
-                      }, {});
-                    setFormData(prev => ({ ...prev, ...imported }));
-                    setHasImportedBindings(true);
-                  }
-                } else {
-                  setFormData(prevFormRef.current);
-                  setHasImportedBindings(false);
-                }
-              }}
+              onChange={e => handleToggle(e.checked as boolean)}
+             
+              
               className="ifx-checkbox"
             />
 
