@@ -2,10 +2,8 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/connectivity-section.css"
-import { Checkbox } from 'primereact/checkbox';
-import { Tooltip } from 'primereact/tooltip';
-type Props = MachineModelSectionProps & { source?: string };
-export const ConnectivitySection: React.FC<Props> = ({
+
+export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   schema,
   formData,
   setFormData,
@@ -19,11 +17,10 @@ export const ConnectivitySection: React.FC<Props> = ({
   assetCategory,
   setAllComponentStatus,
   templates,
-  source
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
-  const editable =source === 'fromPDT'? !!formData.__useDifferentConnectivity : true;
+
   const shared = {
     formData,
     setFormData,
@@ -66,26 +63,13 @@ export const ConnectivitySection: React.FC<Props> = ({
 
   // Combined connectivity + auth
   const combinedKeys = useMemo(
-    () => {
-           const base = authKeys.length
-              ? [...baseConnectivityKeys, ...authKeys]
-             : baseConnectivityKeys;
-            return source == 'fromPDT'
-              ? ['asset_communication_protocol', ...base]
-              : base;
-          },
-         [baseConnectivityKeys, authKeys, source]
-  );
-  const combinedSchema = useMemo(
-    () => ({
-      ...schema,
-      properties: combinedKeys.reduce(
-        (acc, key) => ({ ...acc, [key]: props[key] }),
-        {} as typeof props
-      ),
-    }),
-    [schema, props, combinedKeys]
-  );
+    () => (authKeys.length ? [...baseConnectivityKeys, ...authKeys] : baseConnectivityKeys),
+    [baseConnectivityKeys, authKeys]
+  )
+
+  const combinedSchema = useMemo(() => ({
+    properties: combinedKeys.reduce((acc, key) => ({ ...acc, [key]: props[key] }), {} as typeof props),
+  }), [schema, props, combinedKeys]);
 
   // Multiple protocol-specific cards
   const protoRaw = formData['asset_communication_protocol'];
@@ -95,57 +79,11 @@ export const ConnectivitySection: React.FC<Props> = ({
     <div className="section-wrapper">
 
       {/* Protocol selector */}
-      {source !== 'fromPDT' && (
-        <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
-      )}
-      {source === 'fromPDT' && (
-        <div className="connectivity-toggle-box">
-          <div className="toggle-left">
-            <span className="toggle-question">
-              Does this Product use different Connectivity Settings?
-              <span className='global-required-asterisk'>*</span>
-            </span>
-            <img
-              src="/button_icons/information-circle-grey.svg"
-              alt="Info"
-              className="toggle-info-icon"
-              data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
-            />
-            <Tooltip
-              target=".toggle-info-icon"
-              position="right"
-            />
-          </div>
 
-          <div className="toggle-right">
-            <Checkbox
-              inputId="toggle-connectivity-edit"
-              className="ifx-checkbox"
-              checked={editable}
-              onChange={e => {
-                const next = e.checked as boolean;
-                setFormData(prev => ({ ...prev, __useDifferentConnectivity: next }));
-              }}
-            />
-            <label htmlFor="toggle-connectivity-edit" className="toggle-help-text">
-               IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
-            </label>
-          </div>
-        </div>
-      )}
-      {source === 'fromPDT' && (
-          <div className="info-text">
-  
-          <label htmlFor="info-text-edit" className="info-text-edit">
-              IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
-          </label>
-        
-        </div>
-      )}
+      <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
+
       <div className="connectivity-setting">
-      <div className={editable ? '' : 'connectivity-disabled'}>
         <div className="connectivity-setting-header">
-      
           <h2 className="section-title">
             Connectivity Setting
             <img
@@ -163,7 +101,6 @@ export const ConnectivitySection: React.FC<Props> = ({
           schema={combinedSchema}
           {...shared}
         />
-      </div>
       </div>
       {/* Render one settings card per selected protocol */}
       {protoArray.map(protocol => {
@@ -187,14 +124,12 @@ export const ConnectivitySection: React.FC<Props> = ({
               className="connectivity-alert-circle"
             />
           </h3>
-          <div className={editable ? '' : 'connectivity-disabled'}>
-            <RenderCard
-              title=""
-              keys={keys}
-              schema={localSchema}
-              {...shared}
-            />
-            </div>
+          <RenderCard
+            title=""
+            keys={keys}
+            schema={localSchema}
+            {...shared}
+          />
           </div>
         )
       })}

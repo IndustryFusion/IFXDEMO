@@ -1,11 +1,10 @@
-import type { GetServerSideProps, NextPage } from 'next';
+import type { NextPage } from 'next';
 import React from 'react';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import dynamic from 'next/dynamic';
 import "@/styles/pdt-form/index.css"
-import '@/styles/pdt-form/index.css';
 const CreatePDTForm = dynamic(
-  import('@/components/pdt-form').then(mod => mod.CreatePDTForm),
+  import('@/components/pdt-create-form').then(mod => mod.CreatePDTForm),
     { ssr: false }
   );
 const CreatePDTPage: NextPage = () => (
