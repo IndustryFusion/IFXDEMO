@@ -15,6 +15,7 @@ export interface SectionProps {
   ) => void;
   modelObjects: any[];
   schema: Schema;
+  setSchema: Dispatch<SetStateAction<Schema>>;
   formData: Record<string, any>;
   setFormData: Dispatch<SetStateAction<Record<string, any>>>;
   focusedFields: Record<string, boolean>;
@@ -39,6 +40,7 @@ export interface SectionProps {
 export type MachineModelSectionProps = Pick<
   SectionProps,
   | 'schema'
+  | 'setSchema'
   | 'formData'
   | 'setFormData'
   | 'focusedFields'

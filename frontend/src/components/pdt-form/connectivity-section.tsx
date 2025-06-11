@@ -5,6 +5,7 @@ import "@/styles/pdt-form/connectivity-section.css"
 
 export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   schema,
+  setSchema,
   formData,
   setFormData,
   focusedFields,
@@ -23,6 +24,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
 
   const shared = {
     formData,
+    setSchema,
     setFormData,
     focusedFields,
     setFocusedFields,

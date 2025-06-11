@@ -63,6 +63,7 @@ function bindingMeta(protocol?: string | string[]) {
 
 interface LiveDataSectionProps {
   schema: any;
+  setSchema: any;
   formData: Record<string, any>;
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
   toast: any;
@@ -70,7 +71,7 @@ interface LiveDataSectionProps {
 
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates}) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -101,11 +102,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
  
   useEffect(() => {
-    if(Object.keys(props).length === 0) {
-      setProps({ ...(schema?.properties ?? {}), ...customProps });
-    } else {
-      setProps((prev) => ({ ...prev, ...customProps }));
-    }
+    // if(Object.keys(props).length === 0) {
+    //   setProps({ ...(schema?.properties ?? {}), ...customProps });
+    // } else {
+    //   setProps((prev) => ({ ...prev, ...customProps }));
+    // }
+    setProps({ ...(schema?.properties ?? {}), ...customProps });
   },[schema, customProps])
 
   const onOpenEditor = (topic: string, key: string) => {
@@ -318,10 +320,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           delete updated[key];
           return updated;
         });
-        setProps(prev => {
-          const updated = { ...prev };
-          delete updated[key];
-          return updated;
+        setSchema((prev: any) => {
+          const updatedProperties = { ...prev.properties };
+          delete updatedProperties[key];
+          return { ...prev, properties: updatedProperties}
         });
       }
 
@@ -613,6 +615,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
           ...customProperties
         }
       };
+
+      setSchema((prev: any) => ({
+        ...prev,
+        properties: { ...prev.properties, ...properties }
+      }))
       customPropertyData.properties = JSON.stringify(properties);
       return await createCustomProperties(customPropertyData);
     } catch(error: any) {
@@ -630,10 +637,19 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       const selectedTemplate = templates.find((data) => data.title === schema.title);
       
       await updateCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData);
-      setProps(prev => {
-        const updated = { ...prev, ...updatedData };
-        return updated;
-      });
+      setSchema((prev: any) => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        if(propertiesCopy[key]) {
+          delete propertiesCopy[key];
+        }
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy,
+            ...updatedData
+          }
+        };
+      })
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -660,10 +676,17 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       // delete in template if saved custom property gets deleted
       await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key);
 
-      setProps(prev => {
-        const updated = { ...prev };
-        delete updated[key];
-        return updated;
+      setSchema((prev:any) => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        if(propertiesCopy[key]) {
+          delete propertiesCopy[key];
+        }
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy
+          }
+        };
       });
     } catch(error: any) {
       toast.current?.show({
@@ -823,7 +846,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
               } else if(typeof bpTemplate === "object") {
                 return (
                   <div className="binding-row">
-                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" />
+                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined } tooltipOptions={{ position: 'top' }} />
   
                     {/* path */}
                     <InputText
@@ -839,6 +862,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                           }
                         })
                       }
+                      tooltip={bpTemplate.path && bpTemplate.path.length > 4 ? bpTemplate.path : undefined } tooltipOptions={{ position: 'top' }}
                     />
         
                     {/* map */}
@@ -855,6 +879,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                           }
                         })
                       }
+                      tooltip={bpTemplate.map && bpTemplate.map.length > 4 ? bpTemplate.map : undefined } tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
@@ -862,14 +887,14 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <div className="single-binding-row flex gap-2">
                     <InputText
-                      value={d.row.bindingPoint ?? ''}
+                      value={bpTemplate && bpTemplate !== "null" ? bpTemplate : ''}
                       placeholder="Binding Point"
                       className="ifx-input-text w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, { bindingPoint: e.target.value })
                       }
-                      tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
+                      tooltip={bpTemplate && bpTemplate.length > 4 ? bpTemplate : undefined } tooltipOptions={{ position: 'top' }}
                     />
                   </div>
                 );
@@ -883,6 +908,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     onChange={e =>
                       updateField(d.key, { bindingPoint: e.target.value })
                     }
+                    tooltip={bpTemplate && bpTemplate.length > 4 ? bpTemplate : undefined } tooltipOptions={{ position: 'top' }}
                   />
                 );
               } else {

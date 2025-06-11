@@ -5,6 +5,7 @@ import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/machine-model-section.css"
 export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
   schema,
+  setSchema,
   formData,
   setFormData,
   focusedFields,
@@ -75,6 +76,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
 
   const shared = {
     schema,
+    setSchema,
     formData,
     setFormData,
     focusedFields,

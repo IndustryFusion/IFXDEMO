@@ -5,6 +5,7 @@ import type { MachineModelSectionProps } from './types';
 
 export const OperationalSection: React.FC<MachineModelSectionProps> = ({
   schema,
+  setSchema,
   formData,
   setFormData,
   focusedFields,
@@ -36,6 +37,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
 
   const shared = {
     schema,
+    setSchema,
     formData,
     setFormData,
     focusedFields,

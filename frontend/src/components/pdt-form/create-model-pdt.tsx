@@ -120,6 +120,7 @@ const CreateModelPDT: React.FC = () => {
     <div className="main_content_wrapper-pdt-form-model">
         <MainForm
           schema={schema}
+          setSchema={setSchema}
           formData={formData}
           setFormData={setFormData}
           selectedTemplateName={selectedTemplateName}
