@@ -78,6 +78,7 @@ export const ConnectivitySection: React.FC<Props> = ({
           },
          [baseConnectivityKeys, authKeys, source]
   );
+  console.log("combinedKeys", combinedKeys)
   const combinedSchema = useMemo(
     () => ({
       ...schema,
@@ -181,17 +182,17 @@ export const ConnectivitySection: React.FC<Props> = ({
         const headerLabel = protocol.replace(/-/g, ' ').toUpperCase();
         return (
           <div key={protocol} className="protocol-section">
-          {/* <h3 className="section-subtitle">
+          <h3 className="section-subtitle">
             {headerLabel} Settings
             <img
               src="/button_icons/alert-circle.svg"
               alt=""
               className="connectivity-alert-circle"
             />
-          </h3> */}
+          </h3>
           <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
-              title={`${headerLabel} Settings`}
+              title=""
               keys={keys}
               schema={localSchema}
               {...shared}
