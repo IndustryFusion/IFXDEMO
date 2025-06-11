@@ -78,7 +78,6 @@ export const ConnectivitySection: React.FC<Props> = ({
           },
          [baseConnectivityKeys, authKeys, source]
   );
-  console.log("combinedKeys", combinedKeys)
   const combinedSchema = useMemo(
     () => ({
       ...schema,

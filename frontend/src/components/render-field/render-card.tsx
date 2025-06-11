@@ -425,8 +425,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
         visible={showCustomFieldDialog}
         onHide={() => { setShowCustomFieldDialog(false); setEditing(null); }}
         initialData={editing ?? undefined}   
-        onSave={async (payload, mode) => {    
-          console.log(payload, mode)
+        onSave={async (payload, mode) => {
           const result = buildCustomProperty(payload);
           if (!Array.isArray(result) || result.length !== 2) return;
           const [propertyDef, initialValue] = result;
