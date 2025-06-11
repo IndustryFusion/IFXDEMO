@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
-import type { MachineModelSectionProps } from './types';
+import type { MachineModelSectionProps } from '../pdt-form/types';
 import "@/styles/pdt-form/connectivity-section.css"
 import { Checkbox } from 'primereact/checkbox';
 import { Tooltip } from 'primereact/tooltip';
-type Props = MachineModelSectionProps & { source?: string };
+type Props = MachineModelSectionProps & { source ?:string,setSchema?: any };
 export const ConnectivitySection: React.FC<Props> = ({
   schema,
   formData,
@@ -19,7 +19,8 @@ export const ConnectivitySection: React.FC<Props> = ({
   assetCategory,
   setAllComponentStatus,
   templates,
-  source
+  source,
+  setSchema
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
@@ -27,6 +28,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   const shared = {
     formData,
     setFormData,
+    setSchema,
     focusedFields,
     setFocusedFields,
     fileUploadKey,

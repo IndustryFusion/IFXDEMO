@@ -3,14 +3,13 @@ import { Tooltip } from 'primereact/tooltip';
 import { Tag } from 'primereact/tag';
 import '@/styles/pdt-form/product-model-section.css';
 import { BiImage } from 'react-icons/bi';
-
+import { useRouter } from 'next/router';    
 interface Props {
   imageUrl?: string;
   modelType?: string;
   productName?: string;
   brandOwner?: string;
   isComplete?: boolean;
-  onChange?: () => void;
 }
 
 const ProductModelSection: React.FC<Props> = ({
@@ -19,8 +18,13 @@ const ProductModelSection: React.FC<Props> = ({
   productName,
   brandOwner,
   isComplete = false,
-  onChange,
 }) => {
+
+  const router = useRouter();                   
+  const goToEditPage = () => {
+    if (!productName) return;                   
+    router.push(`/model-object/edit/${productName}?type=model-edit`);
+  };
   return (
     <div className="pm-card-wrapper">
       <div className="pm-header">
@@ -57,11 +61,13 @@ const ProductModelSection: React.FC<Props> = ({
           {brandOwner && <span className="pm-brand">{brandOwner}</span>}
         </div>
 
-        {onChange && (
-          <button type="button" className="pm-change" onClick={onChange}>
-            Change Product Model
+
+          <button type="button" className="pm-change"  onClick={() => {   
+             goToEditPage();
+          }}>
+            Edit  Product Model
           </button>
-        )}
+ 
       </div>
     </div>
   );

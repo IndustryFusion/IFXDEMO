@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
-import type { SectionProps } from './types';
+import type { SectionProps } from '../pdt-form/types';
 import { ConnectivitySection } from './connectivity-section';
 import LiveDataSection from './live-data-section';
 import { ReviewSection } from './review-section';

@@ -143,6 +143,7 @@ export const CreatePDTForm: React.FC = () => {
     <div className="main_content_wrapper-pdt-form-model">
         <CreatePDTMainForm
           schema={schema}
+          setSchema={setSchema}
           formData={formData}
           setFormData={setFormData}
           selectedTemplateName={selectedTemplateName}
@@ -160,7 +161,7 @@ export const CreatePDTForm: React.FC = () => {
           selectedModelObject={selectedModelObject}
           onNodeSelect={handleNodeSelect}
           onDraftSelect={handleDraftSelect}
-          source="fromProductModelPage"
+          source="productType"
           isDraftMode={isDraftMode}
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}

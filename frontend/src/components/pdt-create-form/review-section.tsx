@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
-import type { MachineModelSectionProps } from './types';
+import type { MachineModelSectionProps } from '../pdt-form/types';
 import "@/styles/pdt-form/review-section.css"
 type RadioProps = {
   id: string;
@@ -11,32 +11,11 @@ type RadioProps = {
   label: string;
 };
 
-const CustomRadio: React.FC<RadioProps> = ({
-  id,
-  name,
-  value,
-  checked,
-  onChange,
-  label,
-}) => (
-  <div className="custom-radio-wrapper" onClick={() => onChange(value)}>
-    <input
-      id={id}
-      name={name}
-      type="radio"
-      className="custom-radio-hidden"
-      checked={checked}
-      onChange={() => onChange(value)}
-    />
-    <span className={`type-radio ${checked ? 'checked' : ''}`} />
-    <label htmlFor={id}>{label}</label>
-  </div>
-);
-
 
 export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   schema,
   formData,
+  setSchema,
   setFormData,
   focusedFields,
   setFocusedFields,
@@ -63,6 +42,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   const shared = {
     schema,
+    setSchema,
     formData,
     setFormData,
     focusedFields,

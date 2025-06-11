@@ -49,6 +49,7 @@ interface TemplateSidebarProps {
     templateData?: any
   ) => void;
   disableTemplateSelection?: boolean; 
+  autoExpand?: boolean;
 }
 
 interface TreeNodeWithHighlight {
@@ -61,7 +62,8 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   modelObjects,
   onNodeSelect,
   templateName,
-  disableTemplateSelection
+  disableTemplateSelection,
+  autoExpand
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [treeData, setTreeData] = useState<TreeNodeWithHighlight[]>();
@@ -151,6 +153,13 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
           });
         }
       })
+    }
+    if (autoExpand) {
+      const exp: Record<string, boolean> = {};
+      initialTreeData.forEach(node => {
+        if (node.children?.length) exp[node.key!] = true;
+      });
+      setExpandedKeys(exp);
     }
   }, [templates, modelObjects]);
 
