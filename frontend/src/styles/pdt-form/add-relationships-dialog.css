@@ -201,7 +201,6 @@
   display: grid;
   align-items: center;
   gap: 0.75rem;
-  grid-template-columns: 1fr 19px 1fr;
 }
 
 
