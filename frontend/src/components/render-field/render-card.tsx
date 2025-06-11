@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Dispatch, SetStateAction } from 'react';
 import RenderField from './render-asset-fields';
 import DimensionsField from '@/components/render-field/dimensions';  
 import "@/styles/render-field/render-card.css";
@@ -10,6 +10,7 @@ import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { useRouter } from 'next/router';
+import type { Schema } from '@/interfaces/assetTypes';
 
 interface RenderCardProps {
   title: string;
@@ -30,6 +31,7 @@ interface RenderCardProps {
   setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   sectionRef?: React.RefObject<HTMLDivElement>; 
   templates: any;
+  setSchema: Dispatch<SetStateAction<Schema>>;
 }
 
 export interface PropertiesType {
@@ -73,7 +75,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
   changedFields,
   sectionRef,
   setAllComponentStatus,
-  templates
+  templates,
+  setSchema
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [ categoryStatus, setCategoryStatus ] = useState<boolean>(false);
@@ -274,6 +277,16 @@ const RenderCard: React.FC<RenderCardProps> = ({
           }
         };
       });
+      setSchema(prev => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        delete propertiesCopy[fieldKey];
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy
+          }
+        };
+      });
       setLocalKeys((prev) => {
         return prev.filter(value => value !== fieldKey)
       })
@@ -304,6 +317,19 @@ const RenderCard: React.FC<RenderCardProps> = ({
           }
         };
       });
+      setSchema(prev => {
+        const propertiesCopy = { ...(prev.properties || {}) };
+        if(propertiesCopy[fieldKey]) {
+          delete propertiesCopy[fieldKey];
+        }
+        return {
+          ...prev,
+          properties: {
+            ...propertiesCopy,
+            ...updatedData
+          }
+        };
+      })
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -433,7 +459,11 @@ const RenderCard: React.FC<RenderCardProps> = ({
             setLocalKeys(k => [...k, key]);
             setLocalSchema((prev:any) => ({
               ...prev,
-              properties: { ...prev.properties, [key]: { ...response } }
+              properties: { ...prev.properties, ...response }
+            }));
+            setSchema((prev:any) => ({
+              ...prev,
+              properties: { ...prev.properties, ...response }
             }));
           }
           setShowCustomFieldDialog(false);
