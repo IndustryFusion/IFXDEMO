@@ -23,6 +23,8 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { Request } from 'express';
 import { CompactEncrypt } from 'jose';
 import { createHash } from 'crypto';
+import * as jwt from 'jsonwebtoken';
+import { FindIndexedDbAuthDto } from './dto/token.dto';
 
 /**
  * Retrieves tokens from the keylock service.
@@ -35,7 +37,8 @@ import { createHash } from 'crypto';
 @Injectable()
 export class AuthService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
-  
+  private readonly SECRET_KEY = process.env.JWT_SECRET_KEY;
+
   deriveKey(secret: string): Uint8Array {
     const hash = createHash('sha256');
     hash.update(secret);
@@ -301,6 +304,47 @@ export class AuthService {
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getIndexedDbData(data: FindIndexedDbAuthDto) {
+    try {
+      const decoded = jwt.verify(data.token, this.SECRET_KEY);
+      // Check if there's an inner token
+      if (typeof decoded === 'object' && 'token' in decoded) {
+        const decodedToken = jwt.decode(decoded.token);
+        if (typeof decodedToken === 'object' && decodedToken !== null) {
+          const registryHeader = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${decoded.token}`
+          };
+          const registryResponse = await axios.post(`${this.registryUrl}/auth/get-indexed-db-data`,{
+              company_id: decodedToken?.sub,
+              email: decodedToken?.user,
+              product_name: data.product_name
+          }, {
+            headers: registryHeader
+          });
+
+          if (registryResponse.data) {
+            const encryptedToken = await this.encryptData(registryResponse.data.data.jwt_token);
+            registryResponse.data.data.ifricdi = this.mask(encryptedToken, process.env.MASK_SECRET);
+            delete registryResponse.data.data.jwt_token;
+            return registryResponse.data;
+          }
+        }
+      }
+    }catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if (err instanceof jwt.TokenExpiredError) {
+        throw new HttpException('Token has expired', HttpStatus.UNAUTHORIZED);
+      }else if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
