@@ -33,6 +33,7 @@ import { AuthGuard } from './auth.guard';
 import { ApiBody } from '@nestjs/swagger';
 import { Request } from 'express';
 import { UserAccessDto, AccessGroupDto, AddProductDto } from './dto/find-auth-dto';
+import { FindIndexedDbAuthDto } from './dto/token.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -53,6 +54,15 @@ export class AuthController {
   })  
   logIn(@Body() data: RegisterAuthDto) {
     return this.authService.logIn(data);
+  }
+
+  @Post('get-indexed-db-data')
+  getIndexedData(@Body() data: FindIndexedDbAuthDto) {
+    try {
+      return this.authService.getIndexedDbData(data);
+    } catch (err) {
+      throw err;
+    }
   }
 
   @Post('create-company')
