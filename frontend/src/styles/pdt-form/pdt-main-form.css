@@ -15,7 +15,7 @@
 
   .content-container{
     width: 100%;
-    max-width: 1140px;
+    max-width: 1320px;
     margin-inline: auto;
     padding: 24px 36px;
   }
@@ -40,4 +40,8 @@
   height: 72px;
   background-color: #fff;
   z-index: 999;
+}
+.stepper_disable_wrapper.disable_stepper{
+  opacity: 0.5;
+  pointer-events: none;
 }

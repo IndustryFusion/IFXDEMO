@@ -8,6 +8,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 175px;
 }
 .ql-container{
   border-radius: 8px;
