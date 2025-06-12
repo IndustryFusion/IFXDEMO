@@ -69,9 +69,16 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
     [baseConnectivityKeys, authKeys]
   )
 
-  const combinedSchema = useMemo(() => ({
-    properties: combinedKeys.reduce((acc, key) => ({ ...acc, [key]: props[key] }), {} as typeof props),
-  }), [schema, props, combinedKeys]);
+  const combinedSchema = useMemo(
+    () => ({
+      ...schema,
+      properties: combinedKeys.reduce(
+        (acc, key) => ({ ...acc, [key]: props[key] }),
+        {} as typeof props
+      ),
+    }),
+    [schema, props, combinedKeys]
+  );
 
   // Multiple protocol-specific cards
   const protoRaw = formData['asset_communication_protocol'];
@@ -82,19 +89,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
 
       {/* Protocol selector */}
 
-      <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
-
       <div className="connectivity-setting">
-        {/* <div className="connectivity-setting-header">
-          <h2 className="section-title">
-            Connectivity Setting
-            <img
-              src="/button_icons/checkmark-circle-02.svg"
-              alt="Verified"
-              className="checkmark-icon-coonectivity"
-            />
-          </h2>
-        </div> */} 
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
