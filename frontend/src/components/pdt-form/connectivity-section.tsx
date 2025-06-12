@@ -85,7 +85,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
       <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
 
       <div className="connectivity-setting">
-        <div className="connectivity-setting-header">
+        {/* <div className="connectivity-setting-header">
           <h2 className="section-title">
             Connectivity Setting
             <img
@@ -94,11 +94,11 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
               className="checkmark-icon-coonectivity"
             />
           </h2>
-        </div>
+        </div> */} 
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title=""
+          title="Connectivity Setting"
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}

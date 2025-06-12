@@ -932,6 +932,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
               updateField(d.key, { accuracy: e.value ?? 0 })
               }
               readOnly={readOnly}
+              inputStyle={{maxWidth: '70px'}}
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
@@ -943,6 +944,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
               className="ifx-dropdown-with-icon" filter
               panelClassName='global_dropdown_panel'
               disabled={readOnly}
+              style={{minWidth: '110px'}}
               />  
           )} />
          <Column
