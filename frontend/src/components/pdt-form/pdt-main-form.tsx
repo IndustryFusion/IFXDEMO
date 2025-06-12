@@ -218,11 +218,13 @@ export const MainForm: React.FC<SectionProps> = ({
     <>
       <div style={{height: '100%'}} className='content-container'>
           <Toast ref={toast} />
+          <div className={`stepper_disable_wrapper ${selectedTemplateName ? '' : 'disable_stepper'}`}>
             <DarkStepper
               items={steps}
               activeIndex={activeIndex}
               onSelect={setActiveIndex}
             />
+            </div>
             {activeIndex === 0 && (
               <div className="product-type-dropdown label-and-input-wrapper">
                 <TemplateDropdown
@@ -258,6 +260,7 @@ export const MainForm: React.FC<SectionProps> = ({
                 type="button"
                 className="global-button"
                 onClick={goNext}
+                disabled={!selectedTemplateName}
               >
                 <img
                   src="/button_icons/arrow-right-03.svg"
