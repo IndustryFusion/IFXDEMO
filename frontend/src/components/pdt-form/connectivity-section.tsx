@@ -146,7 +146,7 @@ export const ConnectivitySection: React.FC<Props> = ({
       )}
       <div className="connectivity-setting">
       <div className={editable ? '' : 'connectivity-disabled'}>
-        <div className="connectivity-setting-header">
+        {/* <div className="connectivity-setting-header">
       
           <h2 className="section-title">
             Connectivity Setting
@@ -156,11 +156,11 @@ export const ConnectivitySection: React.FC<Props> = ({
               className="checkmark-icon-coonectivity"
             />
           </h2>
-        </div>
+        </div> */}
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title=""
+          title="Connectivity Setting"
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}

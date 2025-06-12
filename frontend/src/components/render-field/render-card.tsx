@@ -193,7 +193,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
         case "Operational Parameter": 
           segment = "parameter";
           break;
-        case "Connectivity Protocol":
+        case "Connectivity Setting":
         case "Communication Protocol": 
           segment = "connectivity";
           break;
@@ -425,8 +425,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
         visible={showCustomFieldDialog}
         onHide={() => { setShowCustomFieldDialog(false); setEditing(null); }}
         initialData={editing ?? undefined}   
-        onSave={async (payload, mode) => {    
-          
+        onSave={async (payload, mode) => {
           const result = buildCustomProperty(payload);
           if (!Array.isArray(result) || result.length !== 2) return;
           const [propertyDef, initialValue] = result;
