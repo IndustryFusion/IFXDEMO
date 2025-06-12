@@ -411,6 +411,7 @@ user-select: none;
   justify-content: space-between;
   align-items: center;
   align-self: stretch;
+  min-width: 140px;
 
   border: 2px solid var(--common-text-grey-200);
   border-radius: 8px;

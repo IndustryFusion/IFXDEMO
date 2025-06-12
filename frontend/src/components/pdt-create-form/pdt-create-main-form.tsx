@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
-import { MainForm } from './pdt-main-form';
 import type { AppDispatch, RootState } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
@@ -144,6 +143,7 @@ export const CreatePDTForm: React.FC = () => {
     <div className="main_content_wrapper-pdt-form-model">
         <CreatePDTMainForm
           schema={schema}
+          setSchema={setSchema}
           formData={formData}
           setFormData={setFormData}
           selectedTemplateName={selectedTemplateName}
@@ -161,7 +161,7 @@ export const CreatePDTForm: React.FC = () => {
           selectedModelObject={selectedModelObject}
           onNodeSelect={handleNodeSelect}
           onDraftSelect={handleDraftSelect}
-          source="fromProductModelPage"
+          source="productType"
           isDraftMode={isDraftMode}
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}

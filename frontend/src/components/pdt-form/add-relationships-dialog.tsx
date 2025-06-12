@@ -111,26 +111,19 @@ const AddRelationshipDialog: React.FC<Props> = ({
       <div className="field-group">
         <label>Product Type</label>
         <div className="product-type-row">
-          <div className="dropdown-with-icon flex-1">
+          <div className="dropdown-with-icon">
             <Dropdown
               value={productType}
               options={productOptions}
               onChange={e => handleProductChange(e.value)}
-              placeholder="Select Product Type"
+              placeholder="Select or Enter Product Type"
               panelClassName="global_dropdown_panel"
               filter
+              editable
               className="ifx-dropdown-with-icon w-full"
             />
   
           </div>
-
-          <p className="or-separator">OR</p>
-          <InputText
-            value={productType}
-            onChange={e => handleProductChange(e.target.value)}
-            placeholder="Enter here if Product Type not found"
-            className="w-full ifx-input-text"
-          />
         </div>
       </div>
 

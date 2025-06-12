@@ -15,7 +15,7 @@ import AddCustomDataPointDialog from './live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
-import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
+import { useRouter } from "next/router";
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -68,8 +68,7 @@ interface LiveDataSectionProps {
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
   toast: any;
   templates: Record<string, any>[];
-  source?: string;   
-  selectedModelObject?:any
+
 }
 
 const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
@@ -97,26 +96,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const quillInstanceRef  = useRef<Quill | null>(null);
   const [addDlgVisible, setAddDlgVisible] = useState(false);
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-  const [importFromModel, setImportFromModel] = useState(false);
-  const [hasImportedBindings, setHasImportedBindings] = useState(false);
   const router = useRouter(); 
   const readOnly = router.asPath.includes('view');
-  const prevFormRef = useRef<Record<string, any>>({});
 
-  const showProtocolToggle = useMemo(() => {
-    if (source !== 'fromPDT') return false;
 
-    const current = formData['asset_communication_protocol'];
-    const original =
-      selectedModelObject?.properties?.asset_communication_protocol ??
-      selectedModelObject?.asset_communication_protocol;   
-    return current && original && current !== original;
-  }, [
-    source,
-    formData['asset_communication_protocol'],
-    selectedModelObject,
-  ]);
-
+ 
   useEffect(() => {
     // if(Object.keys(props).length === 0) {
     //   setProps({ ...(schema?.properties ?? {}), ...customProps });
@@ -233,7 +217,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
             dataType: row.dataType,
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
-            conversionUnit: row.customUnit || row.unit,
+            conversionUnit: row.customUnit,
             expressionHtml: row.expressionHtml ?? ''
           });
         }
@@ -252,7 +236,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
     const payload = buildLiveDataPayload(props, formData);
 
-    console.log('Live-data payload ready to POST:', payload);
+
 
     setEditorOpen(false);
   };
@@ -952,24 +936,16 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
               inputClassName="ifx-input-number" />
           )} />
           <Column header="Unit" body={(d) => (
-            <div className="flex gap-2">
-               <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions}
-                 onChange={e => updateField(d.key, { unit: e.value, customUnit: '' })}
-                 className="ifx-dropdown-with-icon" filter
-                 panelClassName="global_dropdown_panel"
-                 disabled={readOnly}
-                 style={{minWidth: '110px'}}
-               />
-               <InputText
-                 value={d.row.customUnit ?? ''}
-                 placeholder="Custom Unit"
-                 disabled={readOnly}
-                 style={{ width: '8rem' }} 
-                 className="ifx-input-text"
-                 onChange={e => updateField(d.key, { customUnit: e.target.value, unit: '' })}
-               />
-            </div>
-              
+          
+            <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions} editable
+              onChange={(e) =>
+                updateField(d.key, { unit: e.value })
+              }
+              className="ifx-dropdown-with-icon" filter
+              panelClassName='global_dropdown_panel'
+              disabled={readOnly}
+              style={{minWidth: '110px'}}
+              />  
           )} />
          <Column
             headerStyle={{ width: '3em' }}
@@ -1075,63 +1051,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           />
         </h2>
         
-        {showProtocolToggle && (
-          <div className="live-data-toggle-box">
-
-            <div className="toggle-label">
-                Does this Product use different Communication Protokoll
-                <span className='global-required-asterisk'>*</span>
-                <img
-                  src="/button_icons/information-circle-grey.svg"
-                  alt="Info"
-                  className="toggle-info-icon ml-2"
-                  data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
-                />
-                <Tooltip
-                  target=".toggle-info-icon"
-                  position="right"
-                />
-            </div>
-
-            <Checkbox
-              inputId="toggle-live-data-edit"
-              checked={importFromModel}
-              onChange={e => {
-                const nextChecked = e.checked as boolean;
-                setImportFromModel(nextChecked);
-
-                if (nextChecked) {
-                  prevFormRef.current = formData;
-                  if (!hasImportedBindings && selectedModelObject?.live_data) {
-                    const imported = Object.entries(selectedModelObject.live_data)
-                      .reduce<Record<string, any>>((acc, [key, val]: any) => {
-                        acc[key] = {
-                          ...val,
-                          dataType      : val.dataType       ?? 'literal',
-                          conversionUnit: val.conversionUnit ?? 'null',
-                        };
-                        return acc;
-                      }, {});
-                    setFormData(prev => ({ ...prev, ...imported }));
-                    setHasImportedBindings(true);
-                  }
-                } else {
-                  setFormData(prevFormRef.current);
-                  setHasImportedBindings(false);
-                }
-              }}
-              className="ifx-checkbox"
-            />
-
-            <div className="info-text">
-              <label htmlFor="info-text-edit" className="info-text-edit">
-                  If You have choose different comm.protocol then
-                  you need to select this to see Product model Live data Information
-              </label>
-            </div>
-          </div>
-        )}
-      
         {dynamicTopics.map((topic) => renderTable(topic))}
         <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
       </section>

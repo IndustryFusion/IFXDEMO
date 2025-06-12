@@ -2,8 +2,8 @@
 import React, { useRef, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
-import DarkStepper from './dark-stepper';                                
-import type { SectionProps } from './types';
+import DarkStepper from '../pdt-form/dark-stepper';                            
+import type { SectionProps } from '../pdt-form/types';
 import { ConnectivitySection } from './connectivity-section';
 import LiveDataSection from './live-data-section';
 import { ReviewSection } from './review-section';
@@ -245,7 +245,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
             <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
           </Button>
 
-          <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
+          <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
 
@@ -253,7 +253,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
               <Button
                 type="button"
                 className="global-button"
-                onClick={goNext}
+                onClick={(e) => { e.preventDefault();  e.stopPropagation();  goNext(); }}
               >
                 <img
                   src="/button_icons/arrow-right-03.svg"

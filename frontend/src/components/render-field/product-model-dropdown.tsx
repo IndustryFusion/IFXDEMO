@@ -53,6 +53,13 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
       overlayPanelRef.current.toggle(e);
     }
   };
+  const visibleTemplates = React.useMemo(() => {
+    if (source!="productType") return templates;
+     return templates.filter(tpl => {
+         const id = tpl?.parsedData?.$id ?? tpl.$id ?? tpl._id;
+         return modelObjects.some(obj => obj.type === id);
+        });
+  }, [templates, modelObjects, source]);
   const getLabelText = () => {
     if (activeMode === 'productType' && source === 'fromProductModelPage') {
       return t("asset:productType");
@@ -116,7 +123,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
           </div>
 
-          {!disableTemplateSelection && (
+          {!disableTemplateSelection && source!="productType" && (
             <div className="choose-from-drafts">
               <button onClick={() => setActiveMode('draft')} className='global-button is-link mode_selection_link'>{t("asset:chooseFromSavedDraft")}</button>
             </div>
@@ -146,11 +153,12 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
        
         {activeMode === 'productType' && (
           <TemplateSidebar
-            templates={templates}
+            templates={visibleTemplates}
             modelObjects={modelObjects}
             onNodeSelect={handleNodeSelect}
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
+            autoExpand={true}      
           />
         )}
       
