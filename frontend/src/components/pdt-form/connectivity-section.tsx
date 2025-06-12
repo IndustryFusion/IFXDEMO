@@ -93,7 +93,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
     <div className="section-wrapper">
 
       {/* Protocol selector */}
-
+      <RenderCard title="" keys={protocolKey} schema={schema} {...shared} />
       <div className="connectivity-setting">
         {/* Base + auth method fields */}
         <RenderCard
