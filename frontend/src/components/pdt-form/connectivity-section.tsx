@@ -65,9 +65,14 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
 
   // Combined connectivity + auth
   const combinedKeys = useMemo(
-    () => (authKeys.length ? [...baseConnectivityKeys, ...authKeys] : baseConnectivityKeys),
-    [baseConnectivityKeys, authKeys]
-  )
+    () => {
+           const base = authKeys.length
+              ? [...baseConnectivityKeys, ...authKeys]
+             : baseConnectivityKeys;
+            return  base;
+          },
+         [baseConnectivityKeys, authKeys]
+  );
 
   const combinedSchema = useMemo(
     () => ({
