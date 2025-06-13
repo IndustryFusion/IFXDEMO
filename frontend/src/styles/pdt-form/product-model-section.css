@@ -4,10 +4,11 @@
     padding: 14px 16px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    /* gap: 8px; */
     align-self: stretch;
     border-radius: 12px;
-    border: 2px solid var(--Common-Text-Grey-100, #F2F4F7);
+    /* border: 2px solid var(--Common-Text-Grey-100, #F2F4F7); */
+    text-rendering: optimizeLegibility;
   }
   
 
@@ -105,20 +106,20 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 5px;
   }
   
   .pm-type {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--Common-Text-Grey-600, #5C6A82);
   }
   
   .pm-name {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 500;
     color: var(--Common-Text-Grey-900, #10182B);
-    line-height: 22px;
+    line-height: 20px;
   }
   
   .pm-brand {
@@ -150,15 +151,73 @@
   }
   
   .auto_certify_null_image {
-    height: 85px;
+    height: 80px;
+    width: 80px;
+    flex-shrink: 0;
     background-color: var(--grey-box);
     border-radius: 10px;
     display: grid;
     place-items: center;
     color: var(--grey-secondary);
+
   }
   
   .auto_certify_null_image svg {
     width: 24px;
     height: 24px;
+  }
+
+  .dashboard_content_panel_card{
+    border-radius: 16px;
+    border: 2px solid var(--grey-box);
+    padding: 24px 30px;
+  }
+  .dashboard_content_panel_card.toggleable.p-panel{
+    border-radius: 16px;
+    border: 2px solid var(--grey-box);
+    padding: 0px;
+    width: 100% !important;
+    max-width: none;
+    overflow: hidden;
+  }
+  .onboarding_panel_header{
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+  .onboarding_panel_header:hover .panel_close_icon{
+    background-color: var(--grey-box);
+  }
+  .panel_close_icon{
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+  }
+  .panel_close_icon.panel_icon{
+    transform: rotate(-180deg)
+  }
+  .onboarding_panel_header .model_details{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .onboarding_panel_header .model_details img{
+    border-radius: 12px;
+    box-shadow: 0px 1px 4px 0px #0000002f;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+  .dashboard_content_panel_card.p-panel .p-panel-content{
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
