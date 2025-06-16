@@ -16,7 +16,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { useRouter } from "next/router";
-
+import { flushSync } from 'react-dom';
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
 
@@ -160,28 +160,49 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     setAddDlgVisible(true);
   };
   const handleDialogShow = () => {
-    if (quillContainerRef.current && !quillInstanceRef.current) {
-      const quill = new Quill(quillContainerRef.current, {
-        theme: 'snow',
-        modules: { toolbar: false }
+    if (!quillInstanceRef.current && quillContainerRef.current) {
+      const q = new Quill(quillContainerRef.current, {
+        theme:  'snow',
+        modules:{ toolbar: false },
       });
-      quillInstanceRef.current = quill;
-      quill.on('text-change', () =>
-        setEditHtml(quill.root.innerHTML)
-      );
-      quill.keyboard.addBinding(
-        { key: 13, format: ['code-block'] },  
-        (range) => {
-          quill.insertText(range.index, '\n', Quill.sources.USER);
-          quill.setSelection(range.index + 1, Quill.sources.SILENT);
-        }
-      );
+      quillInstanceRef.current = q;
+      q.on('text-change', () => setEditHtml(q.root.innerHTML));
+      q.keyboard.addBinding({ key: 13, format: ['code-block'] }, r => {
+        q.insertText(r.index, '\n', Quill.sources.USER);
+        q.setSelection(r.index + 1, Quill.sources.SILENT);
+      });
     }
-    quillInstanceRef.current!.root.innerHTML = editHtml || '';
-    quillInstanceRef.current!.format('code-block', true);
-    quillInstanceRef.current!.focus();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const q = quillInstanceRef.current;
+        if (!q) return;
+        q.clipboard.dangerouslyPasteHTML(0, editHtml || '', 'api');
+        q.formatLine(0, q.getLength(), 'code-block', true);
+      });
+    });
   };
-  
+//   useEffect(() => {
+//     if (!editorOpen || !quillContainerRef.current) return;
+//     quillContainerRef.current.replaceChildren();  
+//     const quill = new Quill(quillContainerRef.current, {
+//       theme: 'snow',
+//       modules: { toolbar: false },
+//     });
+//     quillInstanceRef.current = quill;
+
+//     quill.clipboard.dangerouslyPasteHTML(0, editHtml || '', 'api');
+//     quill.formatLine(0, quill.getLength() - 1, 'code-block', true); // -1 to skip the trailing \n
+
+//     quill.on('text-change', () => setEditHtml(quill.root.innerHTML));
+
+//     return () => {
+//       quill.off('text-change');
+//       quillContainerRef.current?.replaceChildren();
+//       quillInstanceRef.current = null;
+//     };
+
+
+//  }, [editorOpen]);
   const handleDialogHide = () => {
     setEditorOpen(false);
     if (quillInstanceRef.current) {
@@ -229,17 +250,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const onSave = () => {
     if (editKey) {
-      const [t, k] = editKey.split('::');
-      updateField(t, k, { expressionHtml: editHtml });
-    
+      const [, propertyKey] = editKey.split('::');
+      flushSync(() => updateField(propertyKey, { expressionHtml: editHtml }));
     }
-
-    const payload = buildLiveDataPayload(props, formData);
-
-
-
+   setEditKey(null);
     setEditorOpen(false);
   };
+  
 
   const unitOptions = useMemo(() => {
     const schemaUnits = allKeys
@@ -792,7 +809,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                           {/* path */}
                           <InputText
                             value={savedPath}
-                            placeholder="e.g. Device.Datapoint"
+                            placeholder="e.g ns=4;i=32 or /topic/temperature"
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
@@ -851,7 +868,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                     {/* path */}
                     <InputText
                       value={bpTemplate.path}
-                      placeholder="e.g. Device.Datapoint"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -888,7 +905,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                   <div className="single-binding-row flex gap-2">
                     <InputText
                       value={bpTemplate && bpTemplate !== "null" ? bpTemplate : ''}
-                      placeholder="Binding Point"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-input-text w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -902,7 +919,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                 return (
                   <InputText
                     value={bpTemplate}
-                    placeholder={'e.g. Device.DataPoint'}
+                    placeholder={'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>
@@ -915,7 +932,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                 return (
                   <InputText
                     value={d.row.bindingPoint ?? ''}
-                    placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
+                    placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>

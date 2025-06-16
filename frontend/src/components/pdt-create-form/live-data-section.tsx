@@ -16,6 +16,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
+import { flushSync } from 'react-dom';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -126,7 +127,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
-
+  
 
   useEffect(() => {
     if (!selectedModelObject?.live_data) return;
@@ -241,7 +242,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     quillInstanceRef.current!.format('code-block', true);
     quillInstanceRef.current!.focus();
   };
-  
   const handleDialogHide = () => {
     setEditorOpen(false);
     if (quillInstanceRef.current) {
@@ -286,18 +286,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
     return payload;
   }
-
   const onSave = () => {
     if (editKey) {
-      const [t, k] = editKey.split('::');
-      updateField(t, k, { expressionHtml: editHtml });
-    
+      const [, propertyKey] = editKey.split('::');
+      flushSync(() => {
+        updateField(propertyKey, { expressionHtml: editHtml });
+      });
     }
-
-    const payload = buildLiveDataPayload(props, formData);
-
-    console.log('Live-data payload ready to POST:', payload);
-
     setEditorOpen(false);
   };
 
@@ -832,7 +827,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                           {/* path */}
                           <InputText
                             value={savedPath}
-                            placeholder="e.g. Device.Datapoint"
+                            placeholder="e.g ns=4;i=32 or /topic/temperature"
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
@@ -891,7 +886,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     {/* path */}
                     <InputText
                       value={bpTemplate.path}
-                      placeholder="e.g. Device.Datapoint"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -926,7 +921,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                   <div className="single-binding-row flex gap-2">
                     <InputText
                       value={d.row.bindingPoint ?? ''}
-                      placeholder="Binding Point"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-input-text w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -940,7 +935,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <InputText
                     value={bpTemplate}
-                    placeholder={'e.g. Device.DataPoint'}
+                    placeholder={'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>
@@ -952,7 +947,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <InputText
                     value={d.row.bindingPoint ?? ''}
-                    placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
+                    placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>
@@ -1135,6 +1130,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         style={{ width: '50vw',height:"50vh" }}
         onShow={handleDialogShow}  
         onHide={handleDialogHide}
+        appendTo={document.body}
         
       >
         <div
