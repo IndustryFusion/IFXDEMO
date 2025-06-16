@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Tooltip } from 'primereact/tooltip';
 import { Tag } from 'primereact/tag';
 import '@/styles/pdt-form/product-model-section.css';
@@ -7,6 +7,9 @@ import { useRouter } from 'next/router';
 import { Panel } from 'primereact/panel';
 import Image from 'next/image';
 import ViewRenderCard from '../render-field/view-render-card';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import { formatProductType } from '@/utility/pdt-form/utils';
 interface Props {
   imageUrl?: string;
   modelType?: string;
@@ -30,6 +33,11 @@ const ProductModelSection: React.FC<Props> = ({
 
   const router = useRouter(); 
   const [isOpen, setIsOpen]  = useState<boolean>(false);
+  const segregatedFieldKeys: string[] = []; 
+  const props = templateProperties || {};
+  const allKeys = Object.keys(props);
+  const protoRaw = formData['asset_communication_protocol'];
+  const protoArray = Array.isArray(protoRaw) ? protoRaw : protoRaw ? [protoRaw] : [];
   
   
   const goToEditPage = () => {
@@ -60,10 +68,8 @@ const ProductModelSection: React.FC<Props> = ({
       </div>
     )
   }
-  console.log("formData", formData)
-  console.log("schema", templateProperties)
+  
   const renderCardSection = (title: string, keys: string[]) => {
-
     const filteredKeys = keys.filter((key) => {
       const property = templateProperties[key];
       return !(
@@ -82,25 +88,137 @@ const ProductModelSection: React.FC<Props> = ({
       />
     ) : null;
   };
-  const iffKeys = Object.keys(templateProperties).filter(
-    (key) =>
-      templateProperties[key].segment === "identification" &&
-      !templateProperties[key].readOnly == true &&
-      templateProperties[key].model == true && !templateProperties[key].isCustom
+
+  const iffKeys = useMemo(
+    () =>
+      allKeys.filter(
+        key =>
+          props[key]?.segment === 'identification' &&
+          props[key]?.model === true &&
+          !props[key]?.readOnly &&
+          !key.includes('asset_serial_number') &&
+          !segregatedFieldKeys.includes(key),
+      ),
+    [allKeys, props],
   );
-  const modelDescriptionFields = Object.keys(templateProperties).filter(
-    (key) =>
-      templateProperties[key].segment === "model" &&
-      templateProperties[key].model === true &&
-      !templateProperties[key].readOnly && !templateProperties[key].isCustom
+
+  const modelDescriptionFields = useMemo(
+    () =>
+      allKeys.filter(
+        key =>
+          props[key]?.segment === 'model' &&
+          props[key]?.model === true &&
+          !props[key]?.readOnly  && !key.includes('product_image') &&
+          !segregatedFieldKeys.includes(key),
+      ),
+    [allKeys, props],
   );
-  const manufacturerInformation = Object.keys(templateProperties).filter(
-    (key) =>
-      templateProperties[key].segment === "manufacturer" &&
-      templateProperties[key].model === true &&
-      !templateProperties[key].readOnly && !templateProperties[key].isCustom
+
+  const resourceFields = useMemo(
+    () =>
+      allKeys.filter(
+        key =>
+          props[key]?.segment === 'resource' &&
+          props[key]?.model === true &&
+          !props[key]?.readOnly &&
+          !segregatedFieldKeys.includes(key),
+      ),
+    [allKeys, props],
   );
-  console.log("manufacturerInformation", manufacturerInformation)
+
+  const instructionFields = useMemo(
+    () =>
+      allKeys.filter(
+        key =>
+          props[key]?.segment === 'instruction' &&
+          props[key]?.model === true &&
+          !props[key]?.readOnly &&
+          !segregatedFieldKeys.includes(key),
+      ),
+    [allKeys, props],
+  );
+
+  const operationParameter = useMemo(
+    () =>
+      allKeys.filter(
+        key =>
+          props[key]?.segment === 'parameter' &&
+          props[key]?.model === true &&
+          !props[key]?.readOnly &&
+          !segregatedFieldKeys.includes(key),
+      ),
+    [allKeys, props],
+  );
+
+  const renderRelationshipDataTable = () => {
+      const props = (templateProperties) ?? {};
+  
+      if (!props || typeof props !== 'object') return [];
+  
+      const rows =  Object.keys(props)
+        .filter(k => props[k]?.segment === 'component')
+        .map(k => {
+          const prop = props[k];
+          const title = prop.title ?? k;
+  
+          return {
+            id: k,
+            productType: prop.relationship ? formatProductType(prop.relationship) : '-',
+            componentName: title,
+            className: prop.class ?? '-',
+            relationType: prop.relationship_type ?? '-',
+            component: prop.description ?? '-',
+            isCustom: prop.isCustom ?? false
+          };
+        });
+  
+    if (!rows.length) return null;
+  
+    const componentNameBody = (row: any) => (
+      <div className="component-cell">{row.componentName}</div>
+    );
+  
+    const componentBody = (row: any) => (
+      <div className="component-cell">{row.component ?? '-'}</div>
+    );
+  
+    const TagSection = (row: any) => (
+      <div className="tag-wrapper-with-actions">
+        <Tag
+          value={row.isCustom ? 'Custom' : 'Standard'}
+          className={row.isCustom ? 'tag-custom' : 'tag-standard'}
+        />
+      </div>
+    );
+  
+    return (
+      <div className="section-wrapper">
+      <div className="relationships-header-wrapper -mb-2">
+        <p className="section-title-relationships">Relationships</p>
+        <img
+          src="/button_icons/checkmark-circle-02.svg"
+          alt="Verified"
+          className="checkmark-icon"
+        />
+      </div>
+      <DataTable
+        value={rows}
+        dataKey="id"
+        stripedRows
+        className="relationships-datatable"
+      >
+        <Column field="productType" header="Product Type" sortable />
+        <Column body={componentNameBody} header="Component Name" sortable />
+        <Column field="className" header="Class" sortable />
+        <Column field="relationType" header="Relationship" sortable />
+        <Column body={componentBody} header="Component" />
+        <Column body={TagSection} header="" bodyClassName="tag-column-narrow" />
+      </DataTable>
+      </div>
+    );
+  };
+  
+
   return (
     <div className="pm-card-wrapper">
       <div className="pm-header">
@@ -147,7 +265,10 @@ const ProductModelSection: React.FC<Props> = ({
       <Panel headerTemplate={selectedModelHeader()} toggleable className="dashboard_content_panel_card toggleable" collapsed={!isOpen} onToggle={(e) => setIsOpen(!e.value)}>
         {renderCardSection("Basic Information", iffKeys)}
         {renderCardSection("Model Description", modelDescriptionFields)}
-        {renderCardSection("Manufacturer Information", manufacturerInformation)}
+        {renderCardSection("Resource and Documentation", resourceFields)}
+        {renderCardSection("Safety and Usage Instruction", instructionFields)}
+        {renderCardSection("Operational Parameters", operationParameter)}
+        {renderRelationshipDataTable()}
       </Panel>
     </div>
   );
