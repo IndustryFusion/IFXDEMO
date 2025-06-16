@@ -3,6 +3,7 @@ import '@/styles/pdt-form/dark-stepper.css';
 
 export interface DarkStepperItem {
   label: string;
+  status: string
 }
 
 interface Props {
@@ -21,19 +22,19 @@ const DarkStepper: React.FC<Props> = ({
   <nav className={`if-stepper ${className}`}>
     {items.map((it, idx) => {
       const isActive = idx === activeIndex;
-      const isDone   = idx <  activeIndex;
+      const isDone   = it.status === "Complete";
 
       return (
         <>
         <button
-          key={idx}
+          key={it.label+idx}
           type="button"
-          className={`if-step${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}`}
+          className={`if-step${isActive ? ' is-active' : ''} ${it.status?.toLowerCase().replace(/\s+/g, "_")} ${isDone  ? 'is-done' : ''}`}
           onClick={() => onSelect(idx)}
         >
           <div className="if-step-num">{idx + 1}</div>
           <div className="if-step-content">
-          {isActive && (
+          {it.status === "Incomplete" && !isActive && (
               <img
                 src="/button_icons/alert-circle.svg"
                 alt=""

@@ -809,7 +809,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                           {/* path */}
                           <InputText
                             value={savedPath}
-                            placeholder="e.g ns=4;i=32 or /topic/temperature"
+                            placeholder="e.g. ns=4;i=32 or /topic/temperature"
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {

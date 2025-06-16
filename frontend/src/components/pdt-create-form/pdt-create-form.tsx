@@ -35,12 +35,12 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const steps = [
-    { label: 'Product Info' },
-    { label: 'Connectivity' },
-    { label: 'Live data' },
-    { label: 'Summary' },
-  ];
+  const [steps, setSteps] = useState ([
+    { label: 'Product Info', status: 'Not Started' },
+    { label: 'Connectivity', status: 'Not Started' },
+    { label: 'Live data', status: 'Not Started' },
+    { label: 'Summary', status: 'Not Started' },
+  ]);
   const dispatch = useDispatch<AppDispatch>();
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
@@ -58,6 +58,20 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
       });
     }, 0);
   }, []);
+
+  const handleStepSelect = (newIndex: number) => {
+    setSteps(prevSteps => {
+      return prevSteps.map((step, index) => {
+        if (index === activeIndex && step.status === "Not Started" && index !== newIndex) {
+          return { ...step, status: "Incomplete" };
+        }
+        return step;
+      });
+    });
+  
+    setActiveIndex(newIndex);
+  };
+  
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -214,11 +228,13 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
     <>
       <div style={{height: '100%'}} className='content-container'>
           <Toast ref={toast} />
+          <div className={`stepper_disable_wrapper ${selectedTemplateName ? '' : 'disable_stepper'}`}>
             <DarkStepper
               items={steps}
               activeIndex={activeIndex}
-              onSelect={setActiveIndex}
+              onSelect={(idx) => handleStepSelect(idx)}
             />
+            </div>
             {activeIndex === 0 && (
               <div className="product-type-dropdown label-and-input-wrapper"  ref={tplRef} >
                 <TemplateDropdown
@@ -254,6 +270,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
                 type="button"
                 className="global-button"
                 onClick={(e) => { e.preventDefault();  e.stopPropagation();  goNext(); }}
+                disabled={!selectedTemplateName}
               >
                 <img
                   src="/button_icons/arrow-right-03.svg"

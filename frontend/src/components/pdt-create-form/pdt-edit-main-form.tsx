@@ -1,0 +1,324 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import { useDispatch, useSelector } from 'react-redux';
+import { Toast } from 'primereact/toast';
+import type { AppDispatch, RootState } from '@/redux/store';
+import { fetchTemplates } from '@/redux/templates/templatesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
+import type { Asset, Schema } from '@/interfaces/assetTypes';
+import { getModelDraftById } from '@/utility/form-util';
+import { showToast } from '@/utility/toast';
+import EditPDTMainForm from './pdt-edit-form';
+import { useRouter } from 'next/router';
+import { useToast } from '@/hooks/useToast';
+import { getMongoTemplateByType } from '@/utility/templates';
+import { getAssetById } from '@/utility/asset';
+export const EditPDTForm: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const toastRef = useRef<Toast>(null);
+  const router = useRouter();
+  const { assetId } = router.query;
+  const toast = useToast()
+  const [asset, setAsset] = useState<Record<string, any>>({});
+  const [assetType, setAssetType] = useState<string>();
+
+
+  const templates       = useSelector((s: RootState) => s.templates.templates);
+  const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
+  const {modelObjects,status,error} = useSelector((s: RootState) => s.modelObjects);
+  const [selectedModelObject, setSelectedModelObject] = useState<any | null>(null);
+
+
+  const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
+  const [templateProperties, setTemplateProperties] = useState<Record<string, any>>({});
+  const [formData,           setFormData]           = useState<Record<string, any>>({});
+  const [focusedFields,      setFocusedFields]      = useState<Record<string, boolean>>({});
+  const [fileUploadKey,      setFileUploadKey]      = useState(0);
+  const [fileLoading,        setFileLoading]        = useState({});
+  const [allComponentStatus, setAllComponentStatus] = useState<Record<string, string>>({});
+  const [assetCategory,      setAssetCategory]      = useState('');
+  const [modelObjecType,     setModelObjecType]     = useState('');
+
+  const [selectedTemplate,   setSelectedTemplate]   = useState<any>(null);
+  const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
+  const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
+  const [isDraftMode,        setIsDraftMode]        = useState(true);
+  const [draftCreated, setDraftCreated] = useState(false); 
+  const [templateKey, setTemplateKey] = useState(0);
+  const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
+
+  /* ───────── handleNodeSelect ───────── */
+  const handleNodeSelect = (
+    nodeType: 'template' | 'modelObject',
+    data: any,
+    templateData?: any,
+  ) => {
+    setIsDraftMode(true);
+
+    if (nodeType === 'template') {
+      setTemplateKey(k => k + 1); 
+      setSelectedTemplateName(
+        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
+      );
+      setSelectedTemplate(data);
+      setExpandedTemplateId(data._id || data.id);
+
+      const template = templateDetails[data._id || data.id];
+      if (template?.parsedData) {
+        setModelObjecType(template.parsedData.$id);
+        setTemplateProperties(template.parsedData.properties || {});
+        setSchema(template.parsedData as Schema);
+
+        const assetCategoryType = template.parsedData.title.replace(' template', '');
+        setAssetCategory(assetCategoryType);
+
+        setFormData({});
+        setSelectedDraft(null);
+      }
+    }
+    console.log("templateData",templateData)
+    if (nodeType === 'modelObject' && templateData) {
+      setTemplateKey(k => k + 1);
+  
+      // `templateData` may be either the whole template or just `parsedData`.
+      const parsed = templateData.parsedData ?? templateData;
+  
+      // Fill the form with the object’s actual data
+      setFormData(data.properties || {});
+      setModelObjecType(parsed.$id);
+      setAssetCategory(parsed.title?.replace(' template', '') ?? '');
+  
+      // Update form-rendering helpers
+      setTemplateProperties(parsed.properties || {});
+      setSchema(parsed as Schema);
+  
+      // Useful for headings / breadcrumbs in the UI
+      setSelectedTemplateName(parsed.title?.replace(' template', '') ?? '');
+      setExpandedTemplateId(templateData._id || templateData.id);
+  
+      // Clear any draft / template selection states
+      setSelectedTemplate(null);
+      setSelectedDraft(null);
+      setSelectedModelObject(data);
+      return;
+    }
+  };
+
+  useEffect(() => {
+    if (assetId) {
+      fetchData(assetId);
+    }
+  }, [assetId]);
+
+  const fetchData = async (assetId: any) => {
+    try {
+      if (assetId) {
+        const asset: Asset | any = await getAssetById(assetId);
+        // setCurrentTemplateType(asset.type);
+        setAsset(asset)
+        if (asset) {
+          const templateId = btoa(asset.type);
+          const templateName = asset.type.split("/").pop().toLowerCase();
+          setAssetType(templateName);
+          setAssetCategory(asset.asset_category || "");
+          const response = await getMongoTemplateByType(templateId);
+          if (response && response.data) {
+          // readyOnly : product_name 
+          const modifiedSchema = { ...response.data };
+          if (modifiedSchema.properties) {
+            // product_name read-only
+            if (modifiedSchema.properties.product_name) {
+              modifiedSchema.properties.product_name = {
+                ...modifiedSchema.properties.product_name,
+                readOnly: true
+              };
+            }
+          }
+          setSchema(modifiedSchema);
+        handleNodeSelect('template', asset, modifiedSchema)
+          const transformedData = transformFormDataKeys(asset, modifiedSchema);
+          setFormData(transformedData);
+          setAsset(asset);
+          } else {
+            toast?.current?.show({
+                severity: "error",
+                summary: "Error",
+                detail: "Format error",
+            });
+          }
+        }
+      } else {
+
+        toast?.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Asset Id not found",
+        });
+      }
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        toast?.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: error.response?.data.message,
+        });
+      } else {
+        toast?.current?.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Unable to fetch template",
+        });
+      }
+    }
+  };
+
+  const transformFormDataKeys = (data: Record<string, any>, schema?: Record<string, any>): Record<string, any> => {
+    return Object.entries(data).reduce((acc, [key, value]) => {
+      let newKey = key.startsWith('eclass#') ? key.replace('eclass#', 'eclass:') : key;
+      if(schema?.properties[newKey]?.type === "arrayOfObject") {
+        if(value && typeof value === "object" && !Array.isArray(value)) {
+          const newObj = Object.entries(value).reduce((obj, [subKey, subValue]) => {
+            const newKey = subKey.split("/").pop();
+            obj[newKey] = subValue;
+            return obj;
+          }, {});
+          acc[newKey] = [newObj];
+        } else {
+          for (let obj of value) {
+            for (const key of Object.keys(obj)) {
+              const newKey = key.split("/").pop();
+              if (newKey !== key) {
+                obj[newKey] = obj[key];
+                delete obj[key];
+              }
+            }
+          }
+          acc[newKey] = value;
+        }
+      }
+      else if (value && typeof value === 'object' && 'translations' in value) {
+        let translations = {};
+        
+        if (Array.isArray(value.translations)) {
+          translations = value.translations.reduce((tAcc: any, t: any) => {
+            const language = t['https://industry-fusion.org/base/v0.1/language'];
+            tAcc[language] = {
+              value: t.value,
+              default: t['https://industry-fusion.org/base/v0.1/default']
+            };
+            return tAcc;
+          }, {});
+          acc[newKey] = translations;
+          acc[`${newKey}_translations`] = translations;
+        } 
+        // Handle object format translations
+        else if (typeof value.translations === 'object') {
+          const language = value.translations['https://industry-fusion.org/base/v0.1/language'] || 'english';
+          translations = {
+            [language]: {
+              value: value.translations.value,
+              default: value.translations['https://industry-fusion.org/base/v0.1/default'] || true
+            }
+          };
+          acc[newKey] = translations;
+
+          acc[`${newKey}_translations`] = translations;
+        }
+      }
+  
+      else if (value && typeof value === 'object' && 'english' in value) {
+        acc[newKey] = value;
+      }
+      else if (value && typeof value === 'object' && typeof value.value === 'string') {
+        acc[newKey] = {
+          english: {
+            value: value.value,
+            default: true
+          }
+        };
+      }
+      else {
+        acc[newKey] = value;
+      }
+
+      return acc;
+    }, {});
+  };
+
+
+  const handleDraftSelect = async (draftId: string) => {
+    try {
+      const draft = await getModelDraftById(draftId);
+
+      const matchId = Object.keys(templateDetails).find(
+        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
+      );
+
+      if (!matchId) {
+        showToast(toastRef, 'error', 'Template Mismatch',
+          "The draft's type doesn’t match any available template.");
+        return;
+      }
+
+      const matched = templateDetails[matchId];
+
+      setFormData(draft.properties);
+      setModelObjecType(draft.type);
+      setAssetCategory(draft.type);
+      setIsDraftMode(true);
+
+      setSelectedDraft(draft);
+      setExpandedTemplateId(matchId);
+
+      setTemplateProperties(matched.parsedData.properties || {});
+      setSchema(matched.parsedData as Schema);
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response) {
+        showToast(toastRef, 'error', 'Error', err.response.data.message);
+      } else {
+        showToast(toastRef, 'error', 'Error', 'Failed to fetch model draft');
+      }
+    }
+  };
+
+
+  useEffect(() => {
+    dispatch(fetchTemplates());
+    dispatch(fetchModelObjects());
+  }, [dispatch]);
+
+
+  return (
+    <div className="main_content_wrapper-pdt-form-model">
+        <EditPDTMainForm
+          schema={schema}
+          setSchema={setSchema}
+          formData={formData}
+          setFormData={setFormData}
+          selectedTemplateName={selectedTemplateName}
+          focusedFields={focusedFields}
+          setFocusedFields={setFocusedFields}
+          fileUploadKey={fileUploadKey}
+          setFileLoading={setFileLoading}
+          fileLoading={fileLoading}
+          API_URL={process.env.NEXT_PUBLIC_IFX_BACKEND_URL!}
+          toast={toastRef}
+          assetCategory={assetCategory}
+          setAllComponentStatus={setAllComponentStatus}
+          templates={templates}
+          modelObjects={modelObjects}
+          selectedModelObject={selectedModelObject}
+          onNodeSelect={handleNodeSelect}
+          onDraftSelect={handleDraftSelect}
+          source="productType"
+          isDraftMode={isDraftMode}
+          selectedDraft={selectedDraft}
+          modelObjecType={modelObjecType}
+          setDraftCreated={setDraftCreated}
+        />
+    </div>
+  );
+};
+
+export default EditPDTForm;
