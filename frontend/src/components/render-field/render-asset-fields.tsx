@@ -217,7 +217,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
            formData.batch_type === "Batch with Serial Number" ||
            formData.batch_type === "Batch without Serial Number")
            && fieldKey === "batch_type") ||
-           property.model || 
+           property.model && 
            readOnly}
           onChange={(e) => 
           handleChange(
@@ -480,7 +480,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
             ((formData.batch_type === "Batch without Serial Number" && currentPath.includes("asset/edit")) && 
                 fieldKey === "batch_number") ||
         
-            ((fieldKey === 'product_name' || property.model) || readOnly)
+            ((fieldKey === 'product_name' || property.model) && readOnly)
         )}
           // tooltip={property.description}
           placeholder={currentPath.includes("view") || 
@@ -1389,7 +1389,7 @@ useEffect(() => {
                     (readOnly)
                   ) ? "readonly" : ""}`}
                   onClick={() => {
-                    if(!(property.model && (!readOnly))) {
+                    if(!(property.model && (readOnly))) {
                       fileInputRef.current?.click()
                     }
                   }}
@@ -1454,7 +1454,7 @@ useEffect(() => {
                 <div
                   className="upload_button"
                   onClick={() => {
-                    if(!(property.model && (!readOnly))) {
+                    if(!(property.model && (readOnly))) {
                       fileInputRef.current?.click()
                     }
                   }}
