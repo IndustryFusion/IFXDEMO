@@ -57,6 +57,7 @@ interface RenderFieldProps {
   action?: string;
   onEdit?: (key: string) => void;
   onDelete?: (key: string) => void;
+  isReadOnly: boolean;
 }
 
 interface UploadedFile {
@@ -78,7 +79,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
   toast,
   schema,
   assetCategory,
-  action, onEdit, onDelete
+  action, onEdit, onDelete, isReadOnly
 }) => {
   if (!property) return null;
   const value = formData[fieldKey] || "";
@@ -110,7 +111,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
   router.asPath.includes('/asset/edit/') ||
   router.asPath.includes('/asset/create/create-batch-assets');
 
-  const readOnly = router.asPath.includes('/model-object/product-model-view') || router.asPath.includes('/create=batch-assets') || router.asPath.includes('/create-asset') || router.asPath.includes('/asset/edit');
+  const readOnly = router.asPath.includes('/model-object/product-model-view') || router.asPath.includes('/create=batch-assets') || router.asPath.includes('/create-asset') || router.asPath.includes('/asset/edit') || isReadOnly;
 
  useEffect(() => {
     calculateUnitPosition();
@@ -210,6 +211,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
         value={formData[fieldKey]}
         options={options}
         filter
+        readOnly={readOnly}
         disabled={
           ((formData.batch_type === "Batch with Group" ||
            formData.batch_type === "Batch with Serial Number" ||

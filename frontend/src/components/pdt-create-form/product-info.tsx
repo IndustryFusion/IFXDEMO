@@ -65,7 +65,8 @@ export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
   
     brandOwner:  formData.brand_owner as string | undefined,
     isComplete:  (formData.asset_status as string | undefined) === 'complete',
-
+    formData: formData,
+    templateProperties: schema.properties,
     onChange: () => {
       setShowModelSelector(true);        
         jumpToTemplateDropdown();          
@@ -98,7 +99,7 @@ export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
         <RenderCard title="Product Info" keys={productInfo} {...shared} />
       )}
       {hasModelObject && (
-        <ProductModelSection {...modelSectionProps} />
+        <ProductModelSection {...modelSectionProps} {...shared} />
       )}
 
     </div>

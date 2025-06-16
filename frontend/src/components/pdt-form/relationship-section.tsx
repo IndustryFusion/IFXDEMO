@@ -171,7 +171,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         <Column body={TagSection}     header="" bodyClassName="tag-column-narrow" />
       </DataTable>
 
-      {!router.pathname.includes("view")  && !router.pathname.includes("edit") && <div className="add-relationships-btn">
+      {!router.pathname.includes("view") && <div className="add-relationships-btn">
         <Button
           className="global-button is-grey add-custom-field-button"
           raised
