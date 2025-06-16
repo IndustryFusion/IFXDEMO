@@ -48,8 +48,11 @@
   .if-step.is-done::before {
     background: #3CA0C9;
   } */
-  .if-step:is(.is-active, .is-done) + .stepper_line{
+  .if-step:is(.is-active, .is-done, .incomplete) + .stepper_line{
     background-color: #3CA0C9;
+  }
+  .if-step.is-active .if-step-num{
+    box-shadow: 0px 0px 0px 2px white;
   }
   .stepper_line{
     content: '';
@@ -141,15 +144,16 @@
   background: #3CA0C9; 
 } */
   .if-step.is-active .if-step-num,
-  .if-step.is-done  .if-step-num { background: #3CA0C9; }
+  .if-step.is-done  .if-step-num, .if-step.incomplete .if-step-num { background: #3CA0C9; }
   
   .if-step.is-active .if-step-label,
   .if-step.is-done  .if-step-label,
+  .if-step.incomplete  .if-step-label,
   .if-step.is-active
   .if-step.is-done  { color: var(--IF-X-Tint-Blue-900-Primary, #3CA0C9);}
   
 
-  .if-step:not(.is-active):not(.is-done):hover .if-step-num {
+  /* .if-step:not(.is-active):not(.is-done):hover .if-step-num {
     background: #334155;
-  }
+  } */
   

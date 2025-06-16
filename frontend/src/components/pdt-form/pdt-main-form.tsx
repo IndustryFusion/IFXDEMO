@@ -38,14 +38,14 @@ export const MainForm: React.FC<SectionProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const steps = [
-    { label: 'Model Info' },
-    { label: 'Connectivity' },
-    { label: 'Operating Parameters' },
-    { label: 'Live data' },
-    { label: 'Relationships' },
-    { label: 'Summary' },
-  ];
+  const [steps, setSteps] = useState([
+    { label: 'Model Info', status: 'Not Started' },
+    { label: 'Connectivity', status: 'Not Started' },
+    { label: 'Operating Parameters', status: 'Not Started' },
+    { label: 'Live data', status: 'Not Started' },
+    { label: 'Relationships', status: 'Not Started' },
+    { label: 'Summary', status: 'Not Started' }
+  ]);
   const dispatch = useDispatch<AppDispatch>();
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
@@ -71,6 +71,20 @@ export const MainForm: React.FC<SectionProps> = ({
         return null;
     }
   };
+
+  const handleStepSelect = (newIndex: number) => {
+    setSteps(prevSteps => {
+      return prevSteps.map((step, index) => {
+        if (index === activeIndex && step.status === "Not Started" && index !== newIndex) {
+          return { ...step, status: "Incomplete" };
+        }
+        return step;
+      });
+    });
+  
+    setActiveIndex(newIndex);
+  };
+
   const handleSaveAndCloseDraft = async () => {
     try {
       if (selectedDraft) {
@@ -222,7 +236,7 @@ export const MainForm: React.FC<SectionProps> = ({
             <DarkStepper
               items={steps}
               activeIndex={activeIndex}
-              onSelect={setActiveIndex}
+              onSelect={(idx) => handleStepSelect(idx)}
             />
             </div>
             {activeIndex === 0 && (
