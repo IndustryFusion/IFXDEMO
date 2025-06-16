@@ -44,7 +44,7 @@ export const MainForm: React.FC<SectionProps> = ({
     { label: 'Operating Parameters', status: 'Not Started' },
     { label: 'Live data', status: 'Not Started' },
     { label: 'Relationships', status: 'Not Started' },
-    { label: 'Summary', status: 'Not Started' },
+    { label: 'Summary', status: 'Not Started' }
   ]);
   const dispatch = useDispatch<AppDispatch>();
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));

@@ -832,7 +832,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                           {/* path */}
                           <InputText
                             value={savedPath}
-                            placeholder="e.g. Device.Datapoint"
+                            placeholder="e.g ns=4;i=32 or /topic/temperature"
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
@@ -891,7 +891,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     {/* path */}
                     <InputText
                       value={bpTemplate.path}
-                      placeholder="e.g. Device.Datapoint"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -926,7 +926,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                   <div className="single-binding-row flex gap-2">
                     <InputText
                       value={d.row.bindingPoint ?? ''}
-                      placeholder="Binding Point"
+                      placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-input-text w-full"
                       readOnly={readOnly}
                       onChange={e =>
@@ -940,7 +940,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <InputText
                     value={bpTemplate}
-                    placeholder={'e.g. Device.DataPoint'}
+                    placeholder={'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>
@@ -952,7 +952,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <InputText
                     value={d.row.bindingPoint ?? ''}
-                    placeholder={d.row.bindingPoint ? undefined : 'e.g. Device.DataPoint'}
+                    placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
                     className="ifx-input-text w-full"
                     readOnly={readOnly}
                     onChange={e =>
