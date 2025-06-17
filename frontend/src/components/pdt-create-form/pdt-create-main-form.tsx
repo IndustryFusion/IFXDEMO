@@ -45,6 +45,7 @@ export const CreatePDTForm: React.FC = () => {
     data: any,
     templateData?: any,
   ) => {
+    console.log("nodeType ",nodeType)
     setIsDraftMode(true);
 
     if (nodeType === 'template') {
@@ -74,9 +75,13 @@ export const CreatePDTForm: React.FC = () => {
   
       // `templateData` may be either the whole template or just `parsedData`.
       const parsed = templateData.parsedData ?? templateData;
-  
+      
       // Fill the form with the object’s actual data
-      setFormData(data.properties || {});
+      let filteredData = { ...data, ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
+      delete filteredData.properties;
+      delete filteredData.live_data;
+      delete filteredData.relationship;
+      setFormData(filteredData);
       setModelObjecType(parsed.$id);
       setAssetCategory(parsed.title?.replace(' template', '') ?? '');
   

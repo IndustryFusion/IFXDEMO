@@ -13,7 +13,7 @@ import { Dialog } from 'primereact/dialog';
 import "@/styles/pdt-form/live-data-section.css";
 import AddCustomDataPointDialog from './live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
+import { createModelCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { useRouter } from "next/router";
 import { flushSync } from 'react-dom';
@@ -255,6 +255,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       ...prev,
       [key]: {                    
         ...(prev?.[key] || {}),
+        dataType: prev?.[key]?.dataType  ?? 'literal',
         ...patch
       }
     }));
@@ -659,7 +660,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         properties: { ...prev.properties, ...properties }
       }))
       customPropertyData.properties = JSON.stringify(properties);
-      return await createCustomProperties(customPropertyData);
+      return await createModelCustomProperties(customPropertyData);
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -1010,7 +1011,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
             }}
           />
 
-          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && !router.pathname.includes("edit") && <Column
+          {!router.pathname.includes("view") && <Column
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;

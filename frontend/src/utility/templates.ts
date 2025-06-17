@@ -102,10 +102,29 @@ export const getModelCreationCustomProperties = async(company_ifric_id: string, 
     }
 }
 
-export const createCustomProperties = async(data: Record<string,any>) => {
+export const createModelCustomProperties = async(data: Record<string,any>) => {
     try {
         return await api.post(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties`, data,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/model-creation`, data,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const createAssetCustomProperties = async(data: Record<string,any>) => {
+    try {
+        return await api.post(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation`, data,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -140,10 +159,48 @@ export const updateCustomProperties = async(company_ifric_id: string, template_i
     }
 }
 
+export const updateAssetCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, data: Record<string,any>, model_name: string) => {
+    try {
+        return await api.patch(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${model_name}/${custom_property_key}`, data,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
 export const deleteCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string) => {
     try {
         return await api.delete(
             `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${custom_property_key}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const deleteAssetCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, model_name: string) => {
+    try {
+        return await api.delete(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${model_name}/${custom_property_key}`,
             {
               headers: {
                 "Content-Type": "application/json",

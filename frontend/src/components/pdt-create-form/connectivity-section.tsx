@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from '../pdt-form/types';
 import "@/styles/pdt-form/connectivity-section.css"
@@ -20,11 +20,12 @@ export const ConnectivitySection: React.FC<Props> = ({
   setAllComponentStatus,
   templates,
   source,
-  setSchema
+  setSchema,
+  selectedModelObject
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
-  const editable =source === 'fromPDT'? !!formData.__useDifferentConnectivity : true;
+  const editable =source === 'fromPDT'? !!formData.isConnectivityEditSelected : true;
   const shared = {
     formData,
     setFormData,
@@ -89,6 +90,24 @@ export const ConnectivitySection: React.FC<Props> = ({
     [schema, props, combinedKeys]
   );
 
+  useEffect(() => {
+    if(!formData.isConnectivityEditSelected) {
+      setFormData((prev: Record<string, any>) => {
+        const newFormData = { ...prev };
+        const modelProperties =  { ...selectedModelObject.properties };
+        const connectivityKeys = Object.keys(schema.properties).filter(key => schema.properties[key]?.segment === 'connectivity');
+        connectivityKeys.forEach(key => {
+          if (key in modelProperties) {
+            newFormData[key] = modelProperties[key]; 
+          } else if (key in newFormData) {
+            delete newFormData[key]; 
+          }
+        });
+        return newFormData;
+      });
+    }
+  },[formData.isConnectivityEditSelected])
+
   // Multiple protocol-specific cards
   const protoRaw = formData['asset_communication_protocol'];
   const protoArray = Array.isArray(protoRaw) ? protoRaw : protoRaw ? [protoRaw] : [];
@@ -126,7 +145,7 @@ export const ConnectivitySection: React.FC<Props> = ({
               checked={editable}
               onChange={e => {
                 const next = e.checked as boolean;
-                setFormData(prev => ({ ...prev, __useDifferentConnectivity: next }));
+                setFormData(prev => ({ ...prev, isConnectivityEditSelected: next }));
               }}
             />
             <label htmlFor="toggle-connectivity-edit" className="toggle-help-text">
@@ -160,7 +179,7 @@ export const ConnectivitySection: React.FC<Props> = ({
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title=""
+          title="Connectivity"
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}
@@ -191,7 +210,7 @@ export const ConnectivitySection: React.FC<Props> = ({
           </h3>
           <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
-              title=""
+              title="Connectivity"
               keys={keys}
               schema={localSchema}
               {...shared}

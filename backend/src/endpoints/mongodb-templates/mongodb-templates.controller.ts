@@ -39,6 +39,15 @@ export class MongodbTemplatesController {
     }
   }
 
+  @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
+  async getAssetCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string,  @Query('model_name') model_name: string) {
+    try {
+      return await this.mongodbTemplatesService.getAssetCreationCustomProperties(company_ifric_id, template_id, model_name);
+    } catch (err) {
+      throw err;
+    }
+  }
+
   @Get('/get-template-type/:id')
   async getTemplateByType(@Param('id') id: string) {
     try {
@@ -57,10 +66,28 @@ export class MongodbTemplatesController {
     }
   }
 
-  @Post('/custom-properties')
-  async createCustomProperties(@Body() data: Record<string,any>){
+  @Post('/custom-properties/model-creation')
+  async createModelCustomProperties(@Body() data: Record<string,any>){
     try {
-      return await this.mongodbTemplatesService.createCustomProperties(data);
+      return await this.mongodbTemplatesService.createModelCustomProperties(data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Post('/custom-properties/asset-creation')
+  async createAssetCustomProperties(@Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.createAssetCustomProperties(data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Patch('/custom-properties/:company_ifric_id/:template_id/:model_name/:custom_property_key')
+  async updateAssetCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string, @Param('model_name') model_name: string, @Param('custom_property_key') custom_property_key: string, @Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.updateAssetCustomProperties(company_ifric_id, template_id, model_name, custom_property_key, data);
     } catch (err) {
       throw err;
     }
@@ -70,6 +97,15 @@ export class MongodbTemplatesController {
   async updateCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string, @Param('custom_property_key') custom_property_key: string, @Body() data: Record<string,any>){
     try {
       return await this.mongodbTemplatesService.updateCustomProperties(company_ifric_id, template_id, custom_property_key, data);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Delete('/custom-properties/:company_ifric_id/:template_id/:model_name/:custom_property_key')
+  async deleteAssetCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string, @Param('model_name') model_name: string, @Param('custom_property_key') custom_property_key: string, @Body() data: Record<string,any>){
+    try {
+      return await this.mongodbTemplatesService.deleteAssetCustomProperties(company_ifric_id, template_id, model_name, custom_property_key);
     } catch (err) {
       throw err;
     }

@@ -211,6 +211,7 @@ const EditModelPDT: React.FC = () => {
     <div className="main_content_wrapper-pdt-form-model">
         <EditMainForm
           schema={schema}
+          setSchema={setSchema}
           formData={formData}
           setFormData={setFormData}
           selectedTemplateName={selectedTemplateName}

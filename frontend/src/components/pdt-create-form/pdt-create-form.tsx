@@ -13,10 +13,12 @@ import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util'
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import { createModelObject } from "@/utility/asset";
+import { postAsset } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
+import moment from "moment";
+
 const CreatePDTMainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -79,7 +81,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         return <ProductInfoSection  {...restProps} toast={toast} templates={templates} jumpToTemplateDropdown={jumpToTemplateDropdown}/>;
      
       case 1:
-        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" />;
+        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" selectedModelObject={selectedModelObject}/>;
 
       case 2:
         return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
@@ -141,7 +143,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
     return '';
   };
 
-  const handlePDTModelSave = async () => {
+  const handlePDTProductSave = async () => {
     try {
       console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
@@ -174,40 +176,44 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         return;
       }
 
-      // Preprocess formData to move translations into the main fields
-      const processedFormData = Object.entries(formData).reduce(
-        (acc, [key, value]) => {
-          if (key.endsWith("_translations") && typeof value === "object") {
-            const baseKey = key.replace("_translations", "");
-            acc[baseKey] = value; 
-          } else if (!key.endsWith("_translations")) {
-            acc[key] = value; 
-          }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
-
-
       const assetCategoryType = schema.title;
 
+      const transformedProperties = Object.entries(formData).reduce<Record<string, any>>((acc, [key, value]) => {
+        let newKey = key;
+        if (key.startsWith('eclass:') || key.startsWith('eclass#')) {
+          newKey = `eclass:${key.split(/eclass[:#]/)[1]}`;
+        }
+        const hasTranslations = formData[`${key}_translations`];
+        
+        if (hasTranslations) {
+          acc[newKey] = formData[`${key}_translations`];
+        }
+        else if (!key.endsWith('_translations') && key !== 'assetCertify') {
+          acc[newKey] = value;
+        }
+        return acc;
+      }, {});
+      
       const dataToSubmit = {
         type: modelObjecType,
-        company_id: accessGroupData?.company_ifric_id,
+        company_ifric_id: accessGroupData?.company_ifric_id,
         user_email: accessGroupData?.user_email,
-        import_mode: "MO",
-        crud_mode: "CREATE",
+        import_mode: "Single",
+        crud_mode: "create",
         product_name: product_name.trim(),
         created_at: new Date(),
         properties: {
-          ...processedFormData,
+          ...transformedProperties,
           asset_category: assetCategoryType,
-          asset_status: "incomplete"
+          asset_status: "incomplete",
+          creation_date: moment().format("DD.MM.YYYY HH:mm:ss")
         },
       };
 
-      const modelObjectResponse = await createModelObject(dataToSubmit);
-      if (modelObjectResponse.status === 201) {
+      const template_mongo_id = btoa(modelObjecType);
+
+      const response = await postAsset(template_mongo_id, dataToSubmit);
+      if (response?.data.status === 201) {
           toast.current?.show({
           severity: 'success',
           summary: 'Success',
@@ -285,7 +291,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
                 type="button"
                 className="global-button"
                 onClick={() => {
-                  handlePDTModelSave()
+                  handlePDTProductSave()
                 }}
               >
                 <div>Create Process Data Twin</div>

@@ -281,19 +281,15 @@ export const postModelObject = async (selectedProduct: Asset) => {
   }
 };
 
-export const postAsset = async (base64TemplateID: string, obj: Record<string,any>) => {
+export const postAsset = async (template_mongo_id: string, submissionData: Record<string,any>) => {
   try {
-      return await api.post(
-        BACKEND_API_URL + `/asset/${base64TemplateID}`,
-        obj,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          withCredentials: true,
-        }
-      );
+      return await api.post(`${BACKEND_API_URL}/asset/new-pdt-creation/${template_mongo_id}`, submissionData, {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      });
   } catch (error: any) {
       console.log('err from post model object ',error);
       if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {

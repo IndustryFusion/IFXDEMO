@@ -8,7 +8,7 @@ import { Button } from 'primereact/button';
 import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
+import { createModelCustomProperties, updateCustomProperties, deleteCustomProperties, createAssetCustomProperties, updateAssetCustomProperties, deleteAssetCustomProperties } from '@/utility/templates';
 import { useRouter } from 'next/router';
 import type { Schema } from '@/interfaces/assetTypes';
 
@@ -164,13 +164,21 @@ const RenderCard: React.FC<RenderCardProps> = ({
 
   const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string) => {
     try {
+      console.log("title ",title)
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
+
+      type TranslationType = { default: boolean; value: string };
+      const productName = typeof formData.product_name === "object"
+      ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+      : formData.product_name;
+
       const customPropertyData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
         template_id: selectedTemplate.id,
         apply_to_template: true,
+        model_name: router.pathname.includes("create-pdt") ? productName : "NULL",
         properties: ""
       }
       
@@ -179,6 +187,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       let segment = "";
       switch(title) {
         case "Basic Info": 
+        case "Product Info": 
           segment = "identification";
           break;
         case "Model Description":
@@ -195,6 +204,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
           break;
         case "Connectivity Setting":
         case "Communication Protocol": 
+        case "Connectivity":
           segment = "connectivity";
           break;
         case "Live Data": 
@@ -205,7 +215,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       const properties: Record<string, PropertiesType> = {
         [newKey]: {
           segment,
-          model: true,
+          model: !router.pathname.includes("create-pdt") ? true : false,
           owner_ref: "manufacturer",
           title: payload.label.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
           description: payload.labelDescription,
@@ -246,7 +256,11 @@ const RenderCard: React.FC<RenderCardProps> = ({
       }
       
       customPropertyData.properties = JSON.stringify(properties);
-      await createCustomProperties(customPropertyData);
+      if(router.pathname.includes("create-pdt")) {
+        await createAssetCustomProperties(customPropertyData);
+      } else {
+        await createModelCustomProperties(customPropertyData);
+      }
       return properties;
     } catch(error: any) {
       toast.current?.show({
@@ -266,7 +280,16 @@ const RenderCard: React.FC<RenderCardProps> = ({
     try {
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey);
+      if(router.pathname.includes("create-pdt")) {
+        type TranslationType = { default: boolean; value: string };
+        const productName = typeof formData.product_name === "object"
+        ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+        : formData.product_name;
+        await deleteAssetCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, productName);
+      } else {
+        await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey);
+      }
+      
       setLocalSchema(prev => {
         const propertiesCopy = { ...(prev.properties || {}) };
         delete propertiesCopy[fieldKey];
@@ -290,6 +313,11 @@ const RenderCard: React.FC<RenderCardProps> = ({
       setLocalKeys((prev) => {
         return prev.filter(value => value !== fieldKey)
       })
+      setFormData(prev => {
+        const updated = { ...prev };
+        delete updated?.[fieldKey];
+        return updated;
+      });
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -303,7 +331,16 @@ const RenderCard: React.FC<RenderCardProps> = ({
     try {
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData);
+      if(router.pathname.includes("create-pdt")) {
+        type TranslationType = { default: boolean; value: string };
+        const productName = typeof formData.product_name === "object"
+        ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+        : formData.product_name;
+        await updateAssetCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData, productName);
+      } else {
+        await updateCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData);
+      }
+      
       setLocalSchema(prev => {
         const propertiesCopy = { ...(prev.properties || {}) };
         if(propertiesCopy[fieldKey]) {
@@ -353,7 +390,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
               className="checkmark-icon"
             />
           </div>
-          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && 
+          {!router.pathname.includes("view") &&
             <div className='custom-card-title-wrapper'>
               <Button
                 className='global-button is-grey add-custom-field-button'

@@ -8,7 +8,6 @@ import { Button } from 'primereact/button';
 import CustomFieldDialog from '../pdt-form/add-custom-fields-dialog';
 import { buildCustomProperty } from '@/utility/pdt-form/utils';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { useRouter } from 'next/router';
 import type { Schema } from '@/interfaces/assetTypes';
 

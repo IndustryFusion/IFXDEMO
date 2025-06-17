@@ -570,13 +570,36 @@ export class AssetService {
           throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
         }
 
+        type TranslationType = { default: boolean; value: string };
+        const productNameData = data.properties["product_name"] || data.properties["product_name_translations"]
+        const productName = typeof productNameData === "object"
+        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
+        : productNameData;
+
+        const customProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName);
+
+        if (customProperties.length) {
+          const customPropsObj = JSON.parse(customProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
         const templateProperties = templateData.properties;
         for (let key in templateProperties) {
           if (data.properties[key]) {
-            if (templateProperties[key].segment==="component") {
+            if(templateProperties[key].segment === "connectivity" && templateProperties[key].isCustom && !data.properties.isConnectivityEditSelected) {
+              result[key] = {
+                type: "Property",
+                segment: { type: 'Property', value: templateProperties[key].segment },
+                model: { type: 'Property', value: templateProperties[key].model },
+                owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                value: "NULL"
+              };
+            } else if (templateProperties[key].segment==="component") {
               let obj = {
                 type: "Relationship",
-                object: data.properties[key],
+                object: "NULL",
                 segment: { type: 'Property', value: templateProperties[key].segment },
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
@@ -584,7 +607,6 @@ export class AssetService {
                 relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
               result[key] = obj;
-              continue;
             } else {
               result[key] = {
                 type: "Property",
@@ -593,7 +615,14 @@ export class AssetService {
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
               };
 
-              if (key.includes('template')) {
+              if(templateProperties[key].segment === "realtime") {
+                result[key].bindingPoint = { type: 'Property', value: data.properties[key].bindingPoint },
+                result[key].dataType = { type: 'Property', value: data.properties[key].dataType ?? ""},
+                result[key].accuracy = { type: 'Property', value: data.properties[key].accuracy ?? templateProperties[key].accuracy},
+                result[key].unit = { type: 'Property', value: data.properties[key].unit ?? ""},
+                result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic },
+                result[key].value = "NULL";
+              } else if (key.includes('template')) {
                 result[key].value = templateProperties[key]['default'];
               } else if(templateProperties[key].translation) {
                 const translationData = [];
@@ -642,17 +671,16 @@ export class AssetService {
             }
           } else {
             if (templateProperties[key].segment==="component") {
-/*               let obj = {
+              let obj = {
                 type: "Relationship",
-                object: "",
+                object: "NULL",
                 segment: { type: 'Property', value: templateProperties[key].segment },
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
                 relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
-              result[key] = obj; */
-              continue;
+              result[key] = obj; 
             } else {
               let emptyValue;
               if (templateProperties[key].type == 'number') {
@@ -675,27 +703,19 @@ export class AssetService {
                   model: { type: 'Property', value: templateProperties[key].model },
                   owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
                 };
-              } else if (templateProperties[key].segment==="realtime") {
-                if (templateProperties[key].unit !== undefined) {
-                  /* result[key] = {
-                    type: "Property",
-                    value: 222,
-                    segment: { type: 'Property', value: templateProperties[key].segment },
-                    model: { type: 'Property', value: templateProperties[key].model },
-                    unit: { type: 'Property', value: templateProperties[key].unit },
-                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  }; */
-                }
-                else {
-                 /*  result[key] = {
-                    type: "Property",
-                    value: 222,
-                    segment: { type: 'Property', value: templateProperties[key].segment },
-                    model: { type: 'Property', value: templateProperties[key].model },
-                    owner_ref: { type: 'Property', value: templateProperties[key].owner_ref }
-                  }; */
-                }
-                
+              } else if (templateProperties[key].segment === "realtime") {
+                result[key] = {
+                  type: "Property",
+                  value: "NULL",
+                  segment: { type: 'Property', value: templateProperties[key].segment },
+                  model: { type: 'Property', value: templateProperties[key].model },
+                  owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                  bindingPoint: { type: 'Property', value: ""},
+                  dataType: { type: 'Property', value: "" },
+                  accuracy: { type: 'Property', value: templateProperties[key].accuracy },
+                  unit: { type: 'Property', value: templateProperties[key].unit ?? ""},
+                  functionTopic: { type: 'Property', value: templateProperties[key].functionTopic },
+                };
               } else {
                 if (templateProperties[key].unit !== undefined) {
                   result[key] = {
