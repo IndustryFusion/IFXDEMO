@@ -324,7 +324,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                         const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
 
                         return (
-                            <div className="view_livedata_panel_card">
+                            <div className="view_livedata_panel_card" key={title}>
                                 <div className="view_livedata_panel_card_header">
                                     <div className={`live_status_dot ${isCustom ? 'is_grey' : ''}`}></div>
                                     <div>{title}</div>
