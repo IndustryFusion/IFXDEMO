@@ -53,7 +53,8 @@ export type MachineModelSectionProps = Pick<
   | 'assetCategory'
   | 'setAllComponentStatus'
   | 'templates'
-  | 'jumpToTemplateDropdown'  
+  | 'jumpToTemplateDropdown' 
+  | 'selectedModelObject' 
 >;
 export type RelationshipSectionProps = Pick<
   SectionProps,

@@ -10,7 +10,7 @@ import type { RelationshipSectionProps } from './types';
 
 import { formatProductType } from '@/utility/pdt-form/utils';
 import '@/styles/pdt-form/relationships-section.css';
-import { createCustomProperties } from '@/utility/templates';
+import { createModelCustomProperties } from '@/utility/templates';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { useRouter } from 'next/router';
 
@@ -67,7 +67,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
           className={row.isCustom ? 'tag-custom' : 'tag-standard'}
         />
 
-        {row.isCustom && !router.pathname.includes("view") && !router.pathname.includes("edit") && (
+        {row.isCustom && !router.pathname.includes("view") && (
           <div className="tag-actions">
             <button
               className="edit-icon-button"
@@ -119,7 +119,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         }})
       }
 
-      await createCustomProperties(createData);
+      await createModelCustomProperties(createData);
 
       setRows(prev => [
         ...prev,

@@ -34,7 +34,7 @@ export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
         const prop = props[key];
         return (
           prop?.model === false &&               
-          !['realtime', 'connectivity'].includes(prop.segment) && 
+          !['realtime', 'connectivity', 'component'].includes(prop.segment) && 
           !prop.readOnly                 
         );
       }),

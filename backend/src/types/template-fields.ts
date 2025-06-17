@@ -14,6 +14,7 @@
 // limitations under the License. 
 // 
 export interface IcsField {
+    isConnectivityEditSelected?: boolean;
     model?:{
       type : string,
       value:string

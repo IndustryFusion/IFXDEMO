@@ -13,7 +13,7 @@ import { Dialog } from 'primereact/dialog';
 import "@/styles/pdt-form/live-data-section.css";
 import AddCustomDataPointDialog from '../pdt-create-form/live-data-add-data-point';
 import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
+import { createAssetCustomProperties, updateAssetCustomProperties, deleteAssetCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
 import { flushSync } from 'react-dom';
@@ -127,7 +127,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
-  
+
 
   useEffect(() => {
     if (!selectedModelObject?.live_data) return;
@@ -649,18 +649,25 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     try {
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
+      
+      type TranslationType = { default: boolean; value: string };
+      const productName = typeof formData.product_name === "object"
+      ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+      : formData.product_name;
+  
       const customPropertyData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
         template_id: selectedTemplate?.id,
         apply_to_template: true,
+        model_name: productName,
         properties: ""
       }
   
       const properties: Record<string, PropertiesType> = {
         [newKey]: {
           segment: "realtime",
-          model: true,
+          model: false,
           owner_ref: "application",
           title: payload.dataName,
           description: payload.dataDescription,
@@ -670,7 +677,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         }
       };
       customPropertyData.properties = JSON.stringify(properties);
-      return await createCustomProperties(customPropertyData);
+      return await createAssetCustomProperties(customPropertyData);
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
@@ -685,7 +692,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
       
-      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData);
+      type TranslationType = { default: boolean; value: string };
+      const productName = typeof formData.product_name === "object"
+      ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+      : formData.product_name;
+      console.log("productName ",productName)
+      await updateAssetCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData, productName);
       setProps(prev => {
         const updated = { ...prev, ...updatedData };
         return updated;
@@ -713,8 +725,14 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         delete updated[key];
         return updated;
       });
+
+      type TranslationType = { default: boolean; value: string };
+      const productName = typeof formData.product_name === "object"
+      ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
+      : formData.product_name;
+
       // delete in template if saved custom property gets deleted
-      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key);
+      await deleteAssetCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, productName);
 
       setProps(prev => {
         const updated = { ...prev };
@@ -753,10 +771,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
 
-    const valueList = rows.map(k => ({
-      key: k,
-      row: formData?.[k] ?? {}
-    }));
+    const valueList = rows
+      .filter(k => formData?.[k])
+      .map(k => ({
+        key: k,
+        row: formData[k]
+      }));
 
     return (
       <div className="live-data-table" key={topic}>
@@ -803,8 +823,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             headerStyle={{ width: '50%' }}
             header={bindingHeader}
             body={d => {
-              const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
-
+              const bpTemplate = formData?.[d.key]?.bindingPoint;
+              
               // ── multi‐path 
               if (Array.isArray(bpTemplate) && bpTemplate.length) {
                 return (
@@ -812,12 +832,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                     {bpTemplate.map((pt, idx) => {
                     
                       // ── read initial values ─────────────────────────────
-                      const normPath = pt.path === 'null' ? '' : pt.path;
-                      const normMap  = pt.map  === 'null' ? '' : pt.map;
-           
-                      const savedPath =  (formData?.[d.key]?.bindingPoint ?? {}).path ?? normPath;
-                      const savedMap  =  (formData?.[d.key]?.bindingPoint  ?? {}).map ?? normMap;
-              
+                      const savedPath = pt.path === 'null' ? '' : pt.path;
+                      const savedMap  = pt.map  === 'null' ? '' : pt.map;
+
                       return (
                         <div key={idx} className="binding-row">
     
@@ -830,8 +847,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
-                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                              const updatedPoints = currentPaths.map((item, i) => {
+                              const updatedPoints = pt.map((item, i) => {
                                 if (i === idx) {
                                   return {
                                     ...item,
@@ -855,8 +871,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
-                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                              const updatedPoints = currentPaths.map((item, i) => {
+                              const updatedPoints = pt.map((item, i) => {
                                 if (i === idx) {
                                   return {
                                     ...item,
@@ -919,40 +934,16 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
                 return (
                   <div className="single-binding-row flex gap-2">
                     <InputText
-                      value={d.row.bindingPoint ?? ''}
+                      value={bpTemplate}
                       placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-input-text w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, { bindingPoint: e.target.value })
                       }
-                      tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
+                      tooltip={bpTemplate?.length > 4 ? bpTemplate : undefined} tooltipOptions={{ position: 'top' }}
                     />
                   </div>
-                );
-              } else if(typeof bpTemplate === "string") {
-                return (
-                  <InputText
-                    value={bpTemplate}
-                    placeholder={'e.g ns=4;i=32 or /topic/temperature'}
-                    className="ifx-input-text w-full"
-                    readOnly={readOnly}
-                    onChange={e =>
-                      updateField(d.key, { bindingPoint: e.target.value })
-                    }
-                  />
-                );
-              } else {
-                return (
-                  <InputText
-                    value={d.row.bindingPoint ?? ''}
-                    placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
-                    className="ifx-input-text w-full"
-                    readOnly={readOnly}
-                    onChange={e =>
-                      updateField(d.key, { bindingPoint: e.target.value })
-                    }
-                  />
                 );
               }
             }}
@@ -1000,7 +991,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
             }}
           />
 
-          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && !router.pathname.includes("edit") && <Column
+          {!router.pathname.includes("view") && <Column
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;

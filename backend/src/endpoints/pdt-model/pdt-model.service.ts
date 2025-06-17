@@ -479,13 +479,23 @@ export class PdtModelService {
   }
 
   async updateModelByProductName( product_name: string, updateData: UpdatePdtModelDto, req: Request ) {
+    console.log("updateData ",updateData)
     const startTime = new Date();
     try {
-
       const templateData = await this.mongodbTemplatesService.getTemplateByType(updateData.type);
 
       if (!templateData || templateData.length === 0) {
         throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+      }
+      
+      const customProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(updateData.company_id, templateData.id);
+      if (customProperties.length) {
+        const customPropsObj = JSON.parse(customProperties[0].properties);
+        console.log("customPropsObj ",customPropsObj)
+        templateData.properties = {
+          ...templateData.properties,
+          ...customPropsObj
+        };
       }
 
       const templateProperties = templateData.properties;
@@ -512,12 +522,12 @@ export class PdtModelService {
       
       const modelObjectProperties = {}, liveDataProperties = {}, relationshipProperties = {};
       Object.keys(updateData.properties).forEach(propertyKey => {
-        if(templateProperties[propertyKey].segment === "realtime") {
+        if(templateProperties[propertyKey] && templateProperties[propertyKey].segment === "realtime") {
           liveDataProperties[propertyKey] = updateData.properties[propertyKey];
-        } else if(templateProperties[propertyKey].segment === "component") {
+        } else if(templateProperties[propertyKey] && templateProperties[propertyKey].segment === "component") {
           relationshipProperties[propertyKey] = updateData.properties[propertyKey];
         } else {
-            if(templateProperties[propertyKey].translation) {
+            if(templateProperties[propertyKey] && templateProperties[propertyKey].translation) {
               if(updateData.properties[propertyKey] !== null && typeof updateData.properties[propertyKey] === 'object' && !Array.isArray(updateData.properties[propertyKey])) {
                 if(propertyKey !== 'product_name') {
                   for (const [key, element] of Object.entries(updateData.properties[propertyKey] as Record<string, { default: boolean; value: string }>)) {
