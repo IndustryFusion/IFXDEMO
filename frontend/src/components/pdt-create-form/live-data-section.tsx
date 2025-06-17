@@ -221,26 +221,25 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setAddDlgVisible(true);
   };
   const handleDialogShow = () => {
-    if (quillContainerRef.current && !quillInstanceRef.current) {
-      const quill = new Quill(quillContainerRef.current, {
-        theme: 'snow',
-        modules: { toolbar: false }
+    const q = new Quill(quillContainerRef.current, {
+      theme:  'snow',
+      modules:{ toolbar: false },
+    });
+    quillInstanceRef.current = q;
+    q.on('text-change', () => setEditHtml(q.root.innerHTML));
+    q.keyboard.addBinding({ key: 13, format: ['code-block'] }, r => {
+      q.insertText(r.index, '\n', Quill.sources.USER);
+      q.setSelection(r.index + 1, Quill.sources.SILENT);
+    });
+  
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const q = quillInstanceRef.current;
+        if (!q) return;
+        q.clipboard.dangerouslyPasteHTML(0, editHtml || '', 'api');
+        q.formatLine(0, q.getLength(), 'code-block', true);
       });
-      quillInstanceRef.current = quill;
-      quill.on('text-change', () =>
-        setEditHtml(quill.root.innerHTML)
-      );
-      quill.keyboard.addBinding(
-        { key: 13, format: ['code-block'] },  
-        (range) => {
-          quill.insertText(range.index, '\n', Quill.sources.USER);
-          quill.setSelection(range.index + 1, Quill.sources.SILENT);
-        }
-      );
-    }
-    quillInstanceRef.current!.root.innerHTML = editHtml || '';
-    quillInstanceRef.current!.format('code-block', true);
-    quillInstanceRef.current!.focus();
+    });
   };
   const handleDialogHide = () => {
     setEditorOpen(false);

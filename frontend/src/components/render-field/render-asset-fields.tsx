@@ -105,7 +105,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
   const currentPath = router.pathname;
   const { t } = useTranslation(["overview", "asset"]);
   const [unit, setUnit] = useState("");
-
+  const pdfInputRef = useRef<HTMLInputElement>(null);
   const disableChildComponents =
   router.asPath.includes('/asset/create/create-asset') ||
   router.asPath.includes('/asset/edit/') ||
@@ -722,7 +722,7 @@ useEffect(() => {
   const handleMultiFileSelect = async (files: FileList | null) => {
 
     if (!files) return;
-  
+    if (fileInputRef.current) fileInputRef.current.value = "";
     const filesArray = Array.from(files);
     let newUploadedFiles: UploadedFile[] = [];
       
@@ -892,7 +892,8 @@ useEffect(() => {
             ) ? "readonly" : ""}`}
             onClick={() => {
               if(!(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")))) {
-                fileInputRef.current?.click()
+                if (pdfInputRef.current) pdfInputRef.current.value = "";
+                pdfInputRef.current?.click();
               }
             }}
             tabIndex={0}
@@ -906,7 +907,7 @@ useEffect(() => {
           </div>
         </div>
         <input
-          ref={fileInputRef}
+          ref={pdfInputRef}
           type="file"
           accept="application/pdf"
           multiple
@@ -1290,6 +1291,7 @@ useEffect(() => {
               className="custom-image-upload"
               onClick={() => {
                 if(!(property.model && (readOnly))) {
+                  if (fileInputRef.current) fileInputRef.current.value = "";
                   fileInputRef.current?.click()
                 }
               }}
@@ -1394,7 +1396,8 @@ useEffect(() => {
                   ) ? "readonly" : ""}`}
                   onClick={() => {
                     if(!(property.model && (readOnly))) {
-                      fileInputRef.current?.click()
+                      if (pdfInputRef.current) pdfInputRef.current.value = "";
+                      pdfInputRef.current?.click();
                     }
                   }}
                   tabIndex={0}
@@ -1408,7 +1411,7 @@ useEffect(() => {
                 </div>
               </div>
               <input
-                ref={fileInputRef}
+                ref={pdfInputRef}
                 type="file"
                 accept={property.contentMediaType}
                 onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
@@ -1458,10 +1461,8 @@ useEffect(() => {
                 <div
                   className="upload_button"
                   onClick={() => {
-                    if (fileInputRef.current) fileInputRef.current.value = "";
-                    if(!(property.model && (readOnly))) {
-                      fileInputRef.current?.click()
-                    }
+                    if (pdfInputRef.current) pdfInputRef.current.value = "";
+                    pdfInputRef.current?.click();
                   }}
                   tabIndex={0}
                 >
@@ -1474,7 +1475,7 @@ useEffect(() => {
                 </div>
               </div>
               <input
-                ref={fileInputRef}
+                ref={pdfInputRef}
                 type="file"
                 accept="application/pdf"
                 onChange={(e) => handleFileSelect(e.target.files?.[0])}

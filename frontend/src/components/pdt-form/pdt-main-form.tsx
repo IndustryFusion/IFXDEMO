@@ -20,6 +20,7 @@ import "../../styles/model-object.css";
 import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 
 export const MainForm: React.FC<SectionProps> = ({
   toast,
@@ -215,7 +216,11 @@ export const MainForm: React.FC<SectionProps> = ({
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
-        router.push("/asset-series");
+        dispatch(fetchAssetSeriesAsync());
+        setTimeout(()=>{
+          router.push("/asset-series");
+        },1000)
+
       }
     } catch(error: any) {
       toast.current?.show({
