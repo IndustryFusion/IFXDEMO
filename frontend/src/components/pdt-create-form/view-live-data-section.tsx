@@ -1,1161 +1,424 @@
-import '../../styles/pdt-form/view-live-data-section.css';
+import '../../styles/pdt-form/view-live-data-section.css'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dropdown } from 'primereact/dropdown';
-import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Tooltip } from 'primereact/tooltip';
-import { Button } from 'primereact/button';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
 import * as SafeUnits from 'safe-units';
-import Quill from 'quill'; 
-import 'quill/dist/quill.snow.css';              
+import Quill from 'quill';
+import 'quill/dist/quill.snow.css';
 import { Dialog } from 'primereact/dialog';
 import "@/styles/pdt-form/live-data-section.css";
-import AddCustomDataPointDialog from '../pdt-create-form/live-data-add-data-point';
-import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
-import { PropertiesType } from '../render-field/render-card';
-import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
+import { useRouter } from "next/router";
+import { Panel } from 'primereact/panel';
+import InfoElement from '../form-fields/info';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
-type MultiRow  = { label: string; value: string };
+type MultiRow = { label: string; value: string };
 
 const SAFE_UNIT_SYMBOLS: string[] = (() => {
-  const symbols = new Set<string>();
-  const collect = (obj: unknown): void => {
-    Object.values(obj as Record<string, unknown>).forEach(v => {
-      if (v && typeof v === 'object') {
-        if ('symbol' in v && typeof (v as any).symbol === 'string') {
-          symbols.add((v as any).symbol);
-        } else {
-          collect(v);
-        }
-      }
-    });
-  };
-  collect(SafeUnits);
-  return Array.from(symbols).sort();
+    const symbols = new Set<string>();
+    const collect = (obj: unknown): void => {
+        Object.values(obj as Record<string, unknown>).forEach(v => {
+            if (v && typeof v === 'object') {
+                if ('symbol' in v && typeof (v as any).symbol === 'string') {
+                    symbols.add((v as any).symbol);
+                } else {
+                    collect(v);
+                }
+            }
+        });
+    };
+    collect(SafeUnits);
+    return Array.from(symbols).sort();
 })();
 
 const FUNCTION_TOPICS = [
-  { key: 'Eqaas', label: 'Eqaas' },
-  { key: 'Production Sharing', label: 'Production Sharing' },
-  { key: 'Predictive Maintenance', label: 'Predictive Maintenance' }
+    { key: 'Eqaas', label: 'Eqaas' },
+    { key: 'Production Sharing', label: 'Production Sharing' },
+    { key: 'Predictive Maintenance', label: 'Predictive Maintenance' }
 ] as const;
 
 const DATA_TYPE_OPTIONS = [
-  { label: 'Literal', value: 'literal' },
-  { label: 'Array', value: 'array' },
-  { label: 'JSON', value: 'json' },
-  { label: 'Binary', value: 'binary' }
+    { label: 'Literal', value: 'literal' },
+    { label: 'Array', value: 'array' },
+    { label: 'JSON', value: 'json' },
+    { label: 'Binary', value: 'binary' }
 ];
 
 function bindingMeta(protocol?: string | string[]) {
-  const proto = Array.isArray(protocol) ? protocol[0] : protocol ?? '';
-  switch (proto.toLowerCase()) {
-    case 'opc-ua': return { header: 'Node ID', tip: 'e.g. ns=2;s=Device/Status/Speed' };
-    case 'mqtt':   return { header: 'Topic', tip: 'e.g. plant1/boiler1/pressure' };
-    case 'modbus': return { header: 'Register Address', tip: 'e.g. 40001 or [FC=3, Addr=100]' };
-    case 'http':   return { header: 'Data Point Path', tip: 'e.g. GET /api/status?id=1' };
-    default:       return { header: 'Data Point Path', tip: 'Choose connectivity protocol first' };
-  }
+    const proto = Array.isArray(protocol) ? protocol[0] : protocol ?? '';
+    switch (proto.toLowerCase()) {
+        case 'opc-ua': return { header: 'Node ID', tip: 'e.g. ns=2;s=Device/Status/Speed' };
+        case 'mqtt': return { header: 'Topic', tip: 'e.g. plant1/boiler1/pressure' };
+        case 'modbus': return { header: 'Register Address', tip: 'e.g. 40001 or [FC=3, Addr=100]' };
+        case 'http': return { header: 'Data Point Path', tip: 'e.g. GET /api/status?id=1' };
+        default: return { header: 'Data Point Path', tip: 'Choose connectivity protocol first' };
+    }
 }
 
 interface LiveDataSectionProps {
-  schema: any;
-  formData: Record<string, any>;
-  setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
-  toast: any;
-  templates: Record<string, any>[];
-  source?: string;   
-  selectedModelObject?:any,
+    schema: any;
+    setSchema: any;
+    formData: Record<string, any>;
+    setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
+    toast: any;
+    templates: Record<string, any>[];
+
 }
 
-const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
-  const [customProps, setCustomProps] = useState<Record<string, any>>({});
-  const [props, setProps] = useState<Record<string,any>>({});
-  const allKeys = Object.keys(props);
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [editCustomRow, setEditCustomRow] = useState<{
-    topic: string;
-    key:   string;
-  } | null>(null);
-  const [initialData, setInitialData]     = useState<{
-    dataName: string;
-    dataType: string|null;
-    dataDescription: string;
-    singleRows: SingleRow[];
-    multiRows: MultiRow[];
-    accuracy: number;
-    unit: string|null;
-    defaultModelValue: string;
-  } | null>(null);
-  const [editKey, setEditKey]     = useState<string | null>(null);
-  const [editHtml, setEditHtml]   = useState<string>('');
-  const quillContainerRef = useRef<HTMLDivElement | null>(null);
-  const quillInstanceRef  = useRef<Quill | null>(null);
-  const [addDlgVisible, setAddDlgVisible] = useState(false);
-  const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
-  const importFromModel = !!formData.__importFromModel;
-  const didImport = useRef(false);
-  const importedKeys   = useRef<string[]>([]); 
-  const prevSnapshot  = useRef<Record<string, any>>({});  
-  const router = useRouter(); 
-  const readOnly = router.asPath.includes('view');
-  const prevFormRef = useRef<Record<string, any>>({});
+const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, toast, templates }) => {
+    const [customProps, setCustomProps] = useState<Record<string, any>>({});
+    const [props, setProps] = useState<Record<string, any>>({});
+    const allKeys = Object.keys(props);
+    const [editorOpen, setEditorOpen] = useState(false);
+    const [editCustomRow, setEditCustomRow] = useState<{
+        topic: string;
+        key: string;
+    } | null>(null);
+    const [initialData, setInitialData] = useState<{
+        dataName: string;
+        dataType: string | null;
+        dataDescription: string;
+        singleRows: SingleRow[];
+        multiRows: MultiRow[];
+        accuracy: number;
+        unit: string | null;
+        defaultModelValue: string;
+    } | null>(null);
+    const [editKey, setEditKey] = useState<string | null>(null);
+    const [editHtml, setEditHtml] = useState<string>('');
+    const quillContainerRef = useRef<HTMLDivElement | null>(null);
+    const quillInstanceRef = useRef<Quill | null>(null);
+    const [addDlgVisible, setAddDlgVisible] = useState(false);
+    const [dlgTopic, setDlgTopic] = useState<string | null>(null);
+    const router = useRouter();
+    const readOnly = true;
+    const [openPanels, setOpenPanels] = useState<Record<string, boolean>>({});
 
-  
-  const showProtocolToggle = useMemo(() => {
-    if (source !== 'fromPDT') return false;
 
-    const current = formData['asset_communication_protocol'];
-    const original =
-      selectedModelObject?.properties?.asset_communication_protocol ??
-      selectedModelObject?.asset_communication_protocol;   
-    return current && original && current !== original;
-  }, [
-    source,
-    formData['asset_communication_protocol'],
-    selectedModelObject,
-  ]);
 
-  useEffect(() => {
-    if(Object.keys(props).length === 0) {
-      setProps({ ...(schema?.properties ?? {}), ...customProps });
-    } else {
-      setProps((prev) => ({ ...prev, ...customProps }));
+    useEffect(() => {
+        setProps({ ...(schema?.properties ?? {}), ...customProps });
+    }, [schema, customProps]);
+
+    function buildLiveDataPayload(
+        props: Record<string, any>,
+        formData: Record<string, any>
+    ) {
+
+        const payload: Record<string, any[]> = {};
+        FUNCTION_TOPICS.forEach(t => (payload[t.key] = []));
+
+        Object.keys(props).forEach(key => {
+            const row = formData[key];
+            if (!row) return;
+
+
+            let ft = props[key]?.functionTopic;
+            const topics: string[] = Array.isArray(ft)
+                ? ft
+                : typeof ft === 'string'
+                    ? [ft]
+                    : [];
+
+            topics.forEach(tp => {
+                if (payload[tp]) {
+                    payload[tp].push({
+                        propertyKey: key,
+                        dataType: row.dataType,
+                        bindingPoint: row.bindingPoint,
+                        accuracy: row.accuracy,
+                        conversionUnit: row.customUnit,
+                        expressionHtml: row.expressionHtml ?? ''
+                    });
+                }
+            });
+        });
+
+        return payload;
     }
-  },[schema, customProps])
 
+    const unitOptions = useMemo(() => {
+        const schemaUnits = allKeys
+            .map(k => props[k]?.unit)
+            .filter((u): u is string => typeof u === 'string' && u.trim() !== '');
+        return Array.from(new Set([...schemaUnits, ...SAFE_UNIT_SYMBOLS]))
+            .sort()
+            .map(u => ({ label: u, value: u }));
+    }, [schema]);
 
-  useEffect(() => {
-    if (!selectedModelObject?.live_data) return;
-    if (importFromModel && !didImport.current) {
-      prevSnapshot.current = { ...formData };          
-      const bindings = Object.fromEntries(
-        Object.entries(selectedModelObject.live_data).map(([k, v]: any) => [
-          k,
-          { ...v, dataType: v.dataType ?? 'literal', conversionUnit: v.conversionUnit ?? 'null' }
-        ])
-      );
-      setFormData(prev => ({ ...prev, ...bindings, __importFromModel: true }));
-      didImport.current = true;
-      return;
-    }
+    const protocolChoice = formData['asset_communication_protocol'] as string | undefined;
+    const { header: bindingHeader, tip: bindingTip } = bindingMeta(protocolChoice);
 
-    if (!importFromModel && didImport.current) {
-      const modelKeys = Object.keys(selectedModelObject.live_data);   
-      setFormData(prev => {
-        const next = { ...prev };
-        modelKeys.forEach(k => delete next[k]);        
-        next.__importFromModel = false;
-        return next;
-      });
-      didImport.current = false;
-    }
-  }, [importFromModel, selectedModelObject?.live_data]);
+    const dynamicTopics = useMemo(() => {
+        const topics = new Set<string>();
+        Object.keys(props).forEach(k => {
+            const ft = props[k]?.functionTopic;
+            if (Array.isArray(ft)) ft.forEach(t => topics.add(t));
+            else if (typeof ft === 'string') topics.add(ft);
+        });
+        return Array.from(topics);
+    }, [props]);
 
+    const topicsMap = useMemo(() => {
+        const map: Record<string, string[]> = {};
+        dynamicTopics.forEach(t => (map[t] = []));
+        Object.keys(props).forEach(k => {
+            const seg = props[k]?.segment;
+            if (seg !== 'realtime') return;
+            const fts = Array.isArray(props[k].functionTopic)
+                ? props[k].functionTopic
+                : typeof props[k].functionTopic === 'string'
+                    ? [props[k].functionTopic]
+                    : [];
+            fts.forEach(tp => {
+                if (map[tp]) map[tp].push(k);
+            });
+        });
+        return map;
+    }, [props, dynamicTopics]);
 
-
-  useEffect(() => {
-
-    return () => {
-      didImport.current    = false; 
-      importedKeys.current = [];    
-      prevSnapshot.current = {};    
+    const onOpenEditor = (topic: string, key: string) => {
+        setEditKey(`${topic}::${key}`);
+        const current = formData?.[key]?.expressionHtml ?? '';
+        setEditHtml(current);
+        setEditorOpen(true);
     };
-  }, []);
 
-
-
-  const handleToggle = (checked: boolean) => setFormData(prev => ({ ...prev, __importFromModel: checked }));
-
-  const onOpenEditor = (topic: string, key: string) => {
-    setEditKey(`${topic}::${key}`);                
-    const current = formData?.[key]?.expressionHtml ?? '';
-    setEditHtml(current);
-    setEditorOpen(true);
-  };
-  const onClickAdd = (topic: string) => {
-    setEditCustomRow(null);
-    setInitialData(null);
-    setDlgTopic(topic);
-    setAddDlgVisible(true);
-  };
-  const onClickEdit = (topic: string, key: string) => {
-    const bpTemplate = props[key].bindingPoint;
-    let singleRows: SingleRow[] = [];
-    let multiRows: MultiRow[]   = [];
-  
-    
-    if (Array.isArray(bpTemplate)) {
-      // multi-path
-      multiRows = bpTemplate.map(pt => ({
-        label: pt.state,
-        value: pt.path
-      }));
-    } else if(typeof bpTemplate === "object") {
-      // single-path: now correctly load path & map
-      singleRows = [{
-        spType:  bpTemplate.state,
-        spIndex: bpTemplate.path,
-        spText:  bpTemplate.map
-      }];
-    } else if(typeof bpTemplate === "string") {
-
-    }
-  
-    setEditCustomRow({ topic, key });
-    setInitialData({
-      dataName:   props[key].title,
-      dataDescription: props[key].description,
-      dataType:   props[key].dataType,
-      singleRows,
-      multiRows,
-      accuracy:   props[key].accuracy,
-      unit:       props[key].unit,
-      defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
-    });
-    setDlgTopic(topic);
-    setAddDlgVisible(true);
-  };
-  const handleDialogShow = () => {
-    if (quillContainerRef.current && !quillInstanceRef.current) {
-      const quill = new Quill(quillContainerRef.current, {
-        theme: 'snow',
-        modules: { toolbar: false }
-      });
-      quillInstanceRef.current = quill;
-      quill.on('text-change', () =>
-        setEditHtml(quill.root.innerHTML)
-      );
-      quill.keyboard.addBinding(
-        { key: 13, format: ['code-block'] },  
-        (range) => {
-          quill.insertText(range.index, '\n', Quill.sources.USER);
-          quill.setSelection(range.index + 1, Quill.sources.SILENT);
+    const dpcHeader = (
+        <div className="dpc-header">
+            <span>Data Point Configuration</span>
+            <img
+                src="/button_icons/checkmark-circle-02.svg"
+                alt="Verified"
+                className="checkmark-icon-connectivity"
+            />
+        </div>
+    );
+    const handleDialogShow = () => {
+        if (quillContainerRef.current && !quillInstanceRef.current) {
+            const quill = new Quill(quillContainerRef.current, {
+                theme: 'snow',
+                modules: { toolbar: false }
+            });
+            quillInstanceRef.current = quill;
+            quill.on('text-change', () =>
+                setEditHtml(quill.root.innerHTML)
+            );
+            quill.keyboard.addBinding(
+                { key: 13, format: ['code-block'] },
+                (range) => {
+                    quill.insertText(range.index, '\n', Quill.sources.USER);
+                    quill.setSelection(range.index + 1, Quill.sources.SILENT);
+                }
+            );
         }
-      );
-    }
-    quillInstanceRef.current!.root.innerHTML = editHtml || '';
-    quillInstanceRef.current!.format('code-block', true);
-    quillInstanceRef.current!.focus();
-  };
-  
-  const handleDialogHide = () => {
-    setEditorOpen(false);
-    if (quillInstanceRef.current) {
-      quillInstanceRef.current.off('text-change');
-      quillInstanceRef.current = null;
-    }
-  };
+        quillInstanceRef.current!.root.innerHTML = editHtml || '';
+        quillInstanceRef.current!.format('code-block', true);
+        quillInstanceRef.current!.focus();
+        quillInstanceRef.current!.enable(false);
+    };
 
-  function buildLiveDataPayload(
-    props: Record<string, any>,
-    formData: Record<string, any>
-  ) {
- 
-    const payload: Record<string, any[]> = {};
-    FUNCTION_TOPICS.forEach(t => (payload[t.key] = []));
-
-    Object.keys(props).forEach(key => {
-      const row = formData[key];
-      if (!row) return;                        
-
-
-      let ft = props[key]?.functionTopic;
-      const topics: string[] = Array.isArray(ft)
-        ? ft
-        : typeof ft === 'string'
-          ? [ft]
-          : [];
-
-      topics.forEach(tp => {
-        if (payload[tp]) {
-          payload[tp].push({
-            propertyKey: key,
-            dataType: row.dataType,
-            bindingPoint: row.bindingPoint,
-            accuracy: row.accuracy,
-            conversionUnit: row.customUnit,
-            expressionHtml: row.expressionHtml ?? ''
-          });
+    const handleDialogHide = () => {
+        setEditorOpen(false);
+        if (quillInstanceRef.current) {
+            quillInstanceRef.current.off('text-change');
+            quillInstanceRef.current = null;
         }
-      });
-    });
+    };
 
-    return payload;
-  }
+    const handleToggle = (topic: string) => {
+        setOpenPanels(prev => ({
+            ...prev,
+            [topic]: !prev[topic]
+        }));
+    };
 
-  const onSave = () => {
-    if (editKey) {
-      const [t, k] = editKey.split('::');
-      updateField(t, k, { expressionHtml: editHtml });
-    
-    }
+    const renderCards = (topic: string) => {
+        const isOpen = openPanels[topic] || false;
+        const rows = topicsMap[topic];
+        if (rows.length === 0) return null;
 
-    const payload = buildLiveDataPayload(props, formData);
-
-    console.log('Live-data payload ready to POST:', payload);
-
-    setEditorOpen(false);
-  };
-
-  const unitOptions = useMemo(() => {
-    const schemaUnits = allKeys
-      .map(k => props[k]?.unit)
-      .filter((u): u is string => typeof u === 'string' && u.trim() !== '');
-    return Array.from(new Set([...schemaUnits, ...SAFE_UNIT_SYMBOLS]))
-      .sort()
-      .map(u => ({ label: u, value: u }));
-  }, [schema]);
-
-  const protocolChoice = formData['asset_communication_protocol'] as string | undefined;
-  const { header: bindingHeader, tip: bindingTip } = bindingMeta(protocolChoice);
-
-  const updateField = (key: string, patch: Partial<any>) =>
-    setFormData(prev => ({
-      ...prev,
-      [key]: {                    
-        ...(prev?.[key] || {}),
-        ...patch
-      }
-    }));
-    
-  const dynamicTopics = useMemo(() => {
-    const topics = new Set<string>();
-    Object.keys(props).forEach(k => {
-      const ft = props[k]?.functionTopic;
-      if (Array.isArray(ft)) ft.forEach(t => topics.add(t));
-      else if (typeof ft === 'string') topics.add(ft);
-    });
-    return Array.from(topics);
-  }, [props]);
-
-  const handleAddCustom = async (payload: {
-    dataName:   string;
-    dataDescription: string;
-    dataType:   string | null;
-    singleRows: SingleRow[];
-    multiRows:  MultiRow[];
-    accuracy:   number;
-    unit:       string | null;
-    defaultModelValue: string;
-  }) => {
-    if (!dlgTopic) return;
-    console.log("payload ",payload);
-    const prefix = payload.dataName
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '_')
-      .replace(/[^\w_]/g, '') || 'custom_dp';
-  
-    // ─── EDIT MODE ──────────────────────────────────────────
-    if (editCustomRow) {
-      const { topic, key } = editCustomRow;
-      const newKey = prefix;
-      const firstSingle = payload.singleRows[0] || { spType: '', spIndex: '', spText: '' };
-      const DefaultData = {
-        segment: "realtime",
-        model: true,
-        owner_ref: "application",
-        title: payload.dataName,
-        description: payload.dataDescription,
-        type: "",
-        isCustom: true,
-        functionTopic: dlgTopic!,
-        dataType:       payload.dataType  ?? 'literal',
-        accuracy:      payload.accuracy ?? 0,
-        unit:          payload.unit ?? '',
-      }
-
-      if(key !== newKey) {
-        setFormData(prev => {
-          const updated = { ...prev };
-          delete updated?.[key];
-          return updated;
-        });
-        setCustomProps(prev => {
-          const updated = { ...prev };
-          delete updated[key];
-          return updated;
-        });
-        setProps(prev => {
-          const updated = { ...prev };
-          delete updated[key];
-          return updated;
-        });
-      }
-
-      if(payload.defaultModelValue.length) {
-        setCustomProps(prev => ({
-          ...prev,
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:  payload.defaultModelValue,
-          }
+        const valueList = rows.map(k => ({
+            key: k,
+            row: formData?.[k] ?? {}
         }));
 
-        updateField(newKey, {
-          dataType:       payload.dataType  ?? 'literal',
-          accuracy:       payload.accuracy ?? 0,
-          unit:           payload.unit      ?? '',
-          bindingPoint:   payload.defaultModelValue
-        });
+        const headerTemplate = () => (
+            <div className="flex align-items-center justify-content-between" onClick={() => handleToggle(topic)}>
+                <div className='flex align-items-center gap-2'>
+                    <h3 className="funtion-topic">
+                        Function Topic:
+                    </h3>
+                    <div className="topic-name">{topic}</div>
+                    <InfoElement position='top' content={bindingTip} />
+                </div>
+                <button
+                    className="custom-expand-button"
+                    type="button"
+                    aria-expanded={isOpen}
+                >
+                    <img
+                        src="/render-form/form_panel_icon.svg"
+                        alt={isOpen ? "Collapse" : "Expand"}
+                        className={`custom-expand-icon ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                </button>
+            </div>
+        );
 
-        await handleUpdate(key, {
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:   payload.defaultModelValue
-          }
-        });
-      } else if (payload.singleRows.length > 1) {
-        const bpArray = payload.singleRows
-          .filter(r => r.spType.trim() !== '')
-          .map(r => ({ state: r.spType, path: r.spIndex, map: r.spText }));
-    
-        setCustomProps(prev => ({
-          ...prev,
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:  bpArray
-          }
-        }));
-        updateField(newKey, {
-          dataType:     payload.dataType  ?? 'literal',
-          accuracy:     payload.accuracy ?? 0,
-          unit:         payload.unit      ?? '',
-          bindingPoint: {}
-        });
-        await handleUpdate(key, {
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:   bpArray
-          }
-        });
-      } else if (firstSingle.spType.trim()) {
-        const { spType, spIndex, spText } = firstSingle;
-        setCustomProps(prev => ({
-          ...prev,
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:   spType.length ? {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          } : ""
-          }
-        }));
+        const renderBindingPointValue = (value: any): React.ReactNode => {
+            const renderItem = (item: any, idx: number) => {
+                const state = item?.state === 'null' || !item?.state ? '--' : item.state;
+                const path = item?.path === 'null' || !item?.path ? '--' : item.path;
+                const map = item?.map === 'null' || !item?.map ? '--' : item.map;
 
-        updateField(newKey, {
-          dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   spType.length ? {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          } : "",
-          accuracy:       payload.accuracy ?? 0,
-          unit:           payload.unit      ?? ''
-        });
+                return (
+                    <div key={idx} className="livedata_panel_value_cell_row">
+                        <div className='flex align-items-center gap-2'><span>State:</span> <span className='livedata_panel_value_cell_data'>{state}</span></div>
+                        <div className='flex align-items-center gap-2'><span>Path:</span> <span className='livedata_panel_value_cell_data'>{path}</span></div>
+                        <div className='flex align-items-center gap-2'><span>Map:</span> <span className='livedata_panel_value_cell_data'>{map}</span></div>
+                    </div>
+                );
+            };
 
-        await handleUpdate(key, {
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint:   spType.length ? {
-                              state: spType,
-                              path:  spIndex,
-                              map:   spText,
-                            } : ""
-          }
-        });
-      } else if (payload.multiRows.length > 0) {
-        const bpArray = payload.multiRows
-          .filter(r => r.value.trim() !== '')
-          .map(r => ({ state: r.label, path: r.value, map: "null" }));
-        setCustomProps(prev => ({
-          ...prev,
-          [newKey]: {
-            ...DefaultData,
-            bindingPoint: bpArray
-          }
-        }));
-
-        updateField(newKey, {
-          dataType:       payload.dataType ?? 'literal',
-          accuracy:       payload.accuracy ?? 0,
-          unit:           payload.unit      ?? '',
-          bindingPoint:   bpArray
-        });
-
-        await handleUpdate(key, {
-         [newKey]: {
-            ...DefaultData,
-            bindingPoint:   bpArray
-         }
-        });
-      }
-  
-      setEditCustomRow(null);
-      setAddDlgVisible(false);
-      return;
-    }
-  
-    // ─── CREATE MODE ───────────────────────────────────────────
-  
-    if(payload.defaultModelValue.length) {
-      const key = prefix;
-      setCustomProps(prev => ({
-        ...prev,
-        [key]: {
-          title:         payload.dataName,
-          segment:       'realtime',
-          functionTopic: dlgTopic!,
-          unit:          payload.unit ?? '',
-          isCustom:      true,
-          bindingPoint:  payload.defaultModelValue,
-          description:   payload.dataDescription,
-          accuracy:      payload.accuracy ?? 0,
-          dataType:       payload.dataType  ?? 'literal',
-        }
-      }));
-      updateField(key, {
-        dataType:       payload.dataType  ?? 'literal',
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit      ?? '',
-        bindingPoint:   payload.defaultModelValue
-      });
-      await handleCustomPropertySave(payload, key, {
-        dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   payload.defaultModelValue,
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
-      });
-    }
-
-    else if (payload.singleRows.length > 1) {
-      const key = prefix;
-      const bpArray = payload.singleRows
-        .filter(r => r.spType.trim() !== '')
-        .map(r => ({ state: r.spType, path: r.spIndex, map: r.spText }));
-  
-      setCustomProps(prev => ({
-        ...prev,
-        [key]: {
-          title:         payload.dataName,
-          segment:       'realtime',
-          functionTopic: dlgTopic!,
-          unit:          payload.unit ?? '',
-          isCustom:      true,
-          bindingPoint:  bpArray,
-          description:   payload.dataDescription,
-          accuracy:      payload.accuracy ?? 0,
-          dataType:       payload.dataType  ?? 'literal'
-        }
-      }));
-      updateField(key, {
-        dataType:       payload.dataType  ?? 'literal',
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit      ?? '',
-        bindingPoint:   {}
-      });
-      await handleCustomPropertySave(payload, key, {
-        dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   bpArray,
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
-      });
-    }
-
-    else if (payload.singleRows[0]?.spType.trim()) {
-      const { spType, spIndex, spText } = payload.singleRows[0];
-      const key = prefix;
-  
-      setCustomProps(prev => ({
-        ...prev,
-        [key]: {
-          title:         payload.dataName,
-          segment:       'realtime',
-          functionTopic: dlgTopic!,
-          unit:          payload.unit ?? '',
-          isCustom:      true,
-          bindingPoint:   spType.length ? {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        } : "",
-          description:   payload.dataDescription,
-          accuracy:      payload.accuracy ?? 0,
-          dataType:       payload.dataType  ?? 'literal'
-        }
-      }));
-      updateField(key, {
-        dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   spType.length ? {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        } : "",
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit      ?? ''
-      });
-      await handleCustomPropertySave(payload, key, {
-        dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   spType.length ? {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        } : "",
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
-      });
-    }
-      // multi-path creation
-    else if (payload.multiRows.length > 0) {
-      const key = prefix;
-      const bpArray = payload.multiRows
-        .filter(r => r.value.trim() !== '')
-        .map(r => ({ state: r.label, path: r.value, map: "null" }));
-  
-      setCustomProps(prev => ({
-        ...prev,
-        [key]: {
-          title:         payload.dataName,
-          segment:       'realtime',
-          functionTopic: dlgTopic!,
-          unit:          payload.unit  ?? '',
-          isCustom:      true,
-          bindingPoint:  bpArray,
-          description:   payload.dataDescription,
-          accuracy:      payload.accuracy ?? 0,
-        }
-      }));
-      updateField(key, {
-        dataType:       payload.dataType ?? 'literal',
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit    ?? '',
-        bindingPoint:   {}
-      });
-      await handleCustomPropertySave(payload, key, {
-        dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   bpArray,
-        accuracy:       payload.accuracy ?? 0,
-        unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
-      });
-    }
-  
-    setAddDlgVisible(false);
-    setDlgTopic(null);
-  };
-
-  const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string, customProperties: Record<string,any>) => {
-    try {
-      const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
-      const customPropertyData = {
-        company_ifric_id: companyData.company_ifric_id,
-        product_type: schema["$id"],
-        template_id: selectedTemplate?.id,
-        apply_to_template: true,
-        properties: ""
-      }
-  
-      const properties: Record<string, PropertiesType> = {
-        [newKey]: {
-          segment: "realtime",
-          model: true,
-          owner_ref: "application",
-          title: payload.dataName,
-          description: payload.dataDescription,
-          type: "",
-          isCustom: true,
-          ...customProperties
-        }
-      };
-      customPropertyData.properties = JSON.stringify(properties);
-      return await createCustomProperties(customPropertyData);
-    } catch(error: any) {
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.response?.data?.message ?? 'Custom Property save failed',
-      });
-    }
-  }
-
-  const handleUpdate = async (key: string, updatedData: Record<string,any>) => {
-    try {
-      const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
-      
-      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData);
-      setProps(prev => {
-        const updated = { ...prev, ...updatedData };
-        return updated;
-      });
-    } catch(error: any) {
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.response?.data?.message ?? 'Custom Property save failed',
-      });
-    }
-  }
-
-  const handleDelete = async (topic: string, key: string) => {
-    try {
-      const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
-      setFormData(prev => {
-        const updated = { ...prev };
-        delete updated?.[key];
-        return updated;
-      });
-      setCustomProps(prev => {
-        const updated = { ...prev };
-        delete updated[key];
-        return updated;
-      });
-      // delete in template if saved custom property gets deleted
-      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key);
-
-      setProps(prev => {
-        const updated = { ...prev };
-        delete updated[key];
-        return updated;
-      });
-    } catch(error: any) {
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.response?.data?.message ?? 'Custom Property save failed',
-      });
-    }
-  }
-
-  const topicsMap = useMemo(() => {
-    const map: Record<string, string[]> = {};
-    dynamicTopics.forEach(t => (map[t] = []));
-    Object.keys(props).forEach(k => {
-      const seg = props[k]?.segment;
-      if (seg !== 'realtime') return;
-      const fts = Array.isArray(props[k].functionTopic)
-        ? props[k].functionTopic
-        : typeof props[k].functionTopic === 'string'
-          ? [props[k].functionTopic]
-          : [];
-      fts.forEach(tp => {
-        if (map[tp]) map[tp].push(k);
-      });
-    });
-    return map;
-  }, [props, dynamicTopics]);
+            if (Array.isArray(value)) {
+                return value.map((v, idx) => renderItem(v, idx));
+            } else if (typeof value === 'object' && value !== null) {
+                return renderItem(value, 0);
+            } else if (typeof value === 'string' && value !== 'null') {
+                return (
+                    <div className="livedata_panel_value_cell_data">
+                        {value}
+                    </div>
+                );
+            } else {
+                return (
+                    <div className="livedata_panel_value_cell_data">
+                        --
+                    </div>
+                );
+            }
+        };
 
 
-  const renderTable = (topic: string) => {
-    const rows = topicsMap[topic];
-    if (rows.length === 0) return null;
+        return (
+            <Panel
+                key={topic}
+                headerTemplate={headerTemplate}
+                toggleable
+                collapsed={!isOpen}
+                onToggle={(e) => handleToggle(topic)}
+                className="view_livedata_panel"
+            >
+                <div className="view_livedata_panel_content">
+                    {valueList.map((d) => {
+                        const isCustom = !!props[d.key]?.isCustom;
+                        const title = props[d.key]?.title ?? d.key;
+                        const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
+                        const iconSrc = !hasExpression
+                            ? '/button_icons/math-grey.svg'
+                            : '/button_icons/math-blue.svg';
+                        const iconClass = isCustom
+                            ? 'cell-icon-code-large'
+                            : 'cell-icon-code-small';
+                        const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
 
-    const valueList = rows.map(k => ({
-      key: k,
-      row: formData?.[k] ?? {}
-    }));
+                        return (
+                            <div className="view_livedata_panel_card">
+                                <div className="view_livedata_panel_card_header">
+                                    <div className={`live_status_dot ${isCustom ? 'is_grey' : ''}`}></div>
+                                    <div>{title}</div>
+                                </div>
+                                <div className="view_livedata_panel_value_grid">
+                                    <div className='view_livedata_panel_value_cell'>
+                                        <div className='livedata_panel_value_title'>
+                                            Data Type
+                                        </div>
+                                        <div className="livedata_panel_value_cell_data">
+                                            {d.row.dataType ?? 'literal'}
+                                        </div>
+                                    </div>
+                                    <div className='view_livedata_panel_value_cell'>
+                                        <div className='livedata_panel_value_title'>
+                                            Node ID
+                                        </div>
+                                        <div className="live_data_value_array">
+                                            {renderBindingPointValue(bpTemplate)}
+                                        </div>
+                                    </div>
+                                    <div className='view_livedata_panel_value_cell'>
+                                        <div className='livedata_panel_value_title'>
+                                            Accuracy
+                                        </div>
+                                        <div className="livedata_panel_value_cell_data">
+                                            {d.row.accuracy ?? props[d.key]?.accuracy ?? 0}
+                                        </div>
+                                    </div>
+                                    <div className='view_livedata_panel_value_cell'>
+                                        <div className='livedata_panel_value_title'>
+                                            Unit
+                                        </div>
+                                        <div className="livedata_panel_value_cell_data">
+                                            {d.row.unit && d.row.unit !== 'null'
+                                                ? d.row.unit
+                                                : props[d.key]?.unit && props[d.key].unit !== 'null'
+                                                    ? props[d.key].unit
+                                                    : '--'}
+                                        </div>
+                                    </div>
+                                    <div className='view_livedata_panel_value_cell'>
+                                        <div className='livedata_panel_value_title'>
+
+                                        </div>
+                                        <div className='math-icon-background' style={{ width: 'fit-content', marginTop:'10px' }}>
+                                            <img
+                                                src={iconSrc}
+                                                alt="math-icon"
+                                                className={iconClass}
+                                                onClick={() => onOpenEditor(topic, d.key)}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+            </Panel>
+        );
+    };
 
     return (
-      <div className="live-data-table" key={topic}>
-        <h3 className="funtion-topic" id={`${topic}-binding`}>
-          Function Topic:
-          <div className="topic-name">{topic}</div>
-          <img
-            src="/button_icons/information-circle-grey.svg"
-            alt="info"
-            className="topic-outside-icon"
-          />
-        </h3>
-  
-        <DataTable value={valueList} className="p-datatable-sm">
-          <Column
-            header="Data Name"
-            body={(d) => {
+        <>
+            <section className="section-wrapper">
+                <h2 className="global-header-with-icon -mb-4">
+                    Live Data
+                </h2>
 
-              const isCustom = !!props[d.key]?.isCustom;
-              const title    = props[d.key]?.title ?? d.key;
-              const iconSrc  = isCustom
-                ? '/button_icons/Group-grey.svg'
-                : '/button_icons/Group-blue.svg';
-            return (
-              <div className="data-name-cell">
-                <img src={iconSrc} alt="group-icon" className="cell-icon" />
-                <InputText
-                  value={title}
-                  readOnly
-                  className="ifx-input-text"
+                {/* {dynamicTopics.map((topic) => renderTable(topic))} */}
+                {dynamicTopics.map((topic) => renderCards(topic))}
+                <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
+            </section>
+            <Dialog
+                header={dpcHeader}
+                visible={editorOpen}
+                footer={null}
+                modal
+                dismissableMask
+                closeOnEscape
+                style={{ width: '100vw', maxWidth: '650px', marginInline: '20px' }}
+                onShow={handleDialogShow}
+                onHide={handleDialogHide}
+
+            >
+                <div
+                    ref={quillContainerRef}
+                    style={{ height: '25vh' }}
                 />
-              </div>
-              );
-            }}
-          />
-          <Column header="Data Type" body={(d) => (
-            <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
-              onChange={e => updateField(d.key, { dataType: e.value })}
-              className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel' 
-              disabled={readOnly}
-            />
-          )} />
-          <Column
-            headerStyle={{ width: '50%' }}
-            header={bindingHeader}
-            body={d => {
-              const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
+            </Dialog>
+        </>
 
-              // ── multi‐path 
-              if (Array.isArray(bpTemplate) && bpTemplate.length) {
-                return (
-                  <div className="binding-list">
-                    {bpTemplate.map((pt, idx) => {
-                    
-                      // ── read initial values ─────────────────────────────
-                      const normPath = pt.path === 'null' ? '' : pt.path;
-                      const normMap  = pt.map  === 'null' ? '' : pt.map;
-           
-                      const savedPath =  (formData?.[d.key]?.bindingPoint ?? {}).path ?? normPath;
-                      const savedMap  =  (formData?.[d.key]?.bindingPoint  ?? {}).map ?? normMap;
-              
-                      return (
-                        <div key={idx} className="binding-row">
-    
-                          <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" tooltip={pt?.state?.length > 4 ? pt.state : undefined} tooltipOptions={{ position: 'top' }}/>
-              
-                          {/* path */}
-                          <InputText
-                            value={savedPath}
-                            placeholder="e.g ns=4;i=32 or /topic/temperature"
-                            className="ifx-binding-pill w-full"
-                            readOnly={readOnly}
-                            onChange={e => {
-                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                              const updatedPoints = currentPaths.map((item, i) => {
-                                if (i === idx) {
-                                  return {
-                                    ...item,
-                                    path: e.target.value,
-                                  };
-                                }
-                                return item;
-                              });
-                             
-                              updateField(d.key, {
-                                bindingPoint: updatedPoints,
-                              });
-                            }}
-                            tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
-                          />
-              
-                          {/* map */}
-                          {(pt.map !== "null") && <InputText
-                            value={savedMap}
-                            placeholder="Value Map"
-                            className="ifx-binding-pill w-full"
-                            readOnly={readOnly}
-                            onChange={e => {
-                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                              const updatedPoints = currentPaths.map((item, i) => {
-                                if (i === idx) {
-                                  return {
-                                    ...item,
-                                    map: e.target.value,
-                                  };
-                                }
-                                return item;
-                              });
-                        
-                              updateField(d.key, {
-                                bindingPoint: updatedPoints,
-                              });
-                            }}
-                            tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
-                          />}
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              } else if(typeof bpTemplate === "object") {
-                return (
-                  <div className="binding-row">
-                    <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" />
-  
-                    {/* path */}
-                    <InputText
-                      value={bpTemplate.path}
-                      placeholder="e.g ns=4;i=32 or /topic/temperature"
-                      className="ifx-binding-pill w-full"
-                      readOnly={readOnly}
-                      onChange={e =>
-                        updateField(d.key, {
-                          bindingPoint: {
-                            ...bpTemplate,
-                            path: e.target.value
-                          }
-                        })
-                      }
-                    />
-        
-                    {/* map */}
-                    <InputText
-                      value={bpTemplate.map}
-                      placeholder="Value Map"
-                      className="ifx-binding-pill w-full"
-                      readOnly={readOnly}
-                      onChange={e =>
-                        updateField(d.key, {
-                          bindingPoint: {
-                            ...bpTemplate,
-                            map: e.target.value
-                          }
-                        })
-                      }
-                    />
-                  </div>
-                );
-              } else if (bpTemplate === null || bpTemplate === "null" || typeof bpTemplate === "string") {
-                return (
-                  <div className="single-binding-row flex gap-2">
-                    <InputText
-                      value={d.row.bindingPoint ?? ''}
-                      placeholder="e.g ns=4;i=32 or /topic/temperature"
-                      className="ifx-input-text w-full"
-                      readOnly={readOnly}
-                      onChange={e =>
-                        updateField(d.key, { bindingPoint: e.target.value })
-                      }
-                      tooltip={d?.row?.bindingPoint?.length > 4 ? d.row.bindingPoint : undefined} tooltipOptions={{ position: 'top' }}
-                    />
-                  </div>
-                );
-              } else if(typeof bpTemplate === "string") {
-                return (
-                  <InputText
-                    value={bpTemplate}
-                    placeholder={'e.g ns=4;i=32 or /topic/temperature'}
-                    className="ifx-input-text w-full"
-                    readOnly={readOnly}
-                    onChange={e =>
-                      updateField(d.key, { bindingPoint: e.target.value })
-                    }
-                  />
-                );
-              } else {
-                return (
-                  <InputText
-                    value={d.row.bindingPoint ?? ''}
-                    placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
-                    className="ifx-input-text w-full"
-                    readOnly={readOnly}
-                    onChange={e =>
-                      updateField(d.key, { bindingPoint: e.target.value })
-                    }
-                  />
-                );
-              }
-            }}
-          />
-          <Column header="Accuracy" body={(d) => (
-            <InputNumber value={d.row.accuracy ?? props[d.key]?.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
-              onValueChange={(e) =>
-              updateField(d.key, { accuracy: e.value ?? 0 })
-              }
-              readOnly={readOnly}
-              inputClassName="ifx-input-number" />
-          )} />
-          <Column header="Unit" body={(d) => (
-             <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions} editable
-                onChange={(e) =>
-                  updateField(d.key, { unit: e.value })
-                }
-                className="ifx-dropdown-with-icon" filter
-                panelClassName='global_dropdown_panel'
-                disabled={readOnly}
-                />  
-            )} />
-         <Column
-            headerStyle={{ width: '3em' }}
-            body={d => {
-              const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
-              const isCustom = !!props[d.key]?.isCustom;
-              const iconSrc  = !hasExpression
-                ? '/button_icons/math-grey.svg'
-                : '/button_icons/math-blue.svg';
-              const iconClass = isCustom
-                ? 'cell-icon-code-large'
-                : 'cell-icon-code-small';
-              
-              return (
-                <span className='math-icon-background'>
-                <img
-                  src={iconSrc}
-                  alt="math-icon"
-                  className={iconClass}
-                  onClick={() => onOpenEditor(topic, d.key)}
-                />
-                </span>
-              );
-            }}
-          />
-
-          {!router.pathname.includes("view")  && !router.pathname.includes("edit") && !router.pathname.includes("edit") && <Column
-            header=""
-            body={(d) => {
-              const isCustom = !!props[d.key]?.isCustom;
-              if (!isCustom) return null;
-              return (
-                <div className="flex gap-2 align-items-center justify-content-center">
-                  <img
-                    src="/button_icons/pencil-edit-01.svg"
-                    alt="Edit"
-                    className="cell-icon-action"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => onClickEdit(topic, d.key)}
-                    
-                  />
-                  <div className="delete-icon-wrapper" 
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleDelete(topic, d.key)}>
-                    <img
-                      src="/button_icons/delete-02.svg"
-                      alt="Delete"
-                      className="cell-icon-action"
-                    />
-                  </div>
-                </div>
-              );
-            }}
-            style={{ width: '10em', textAlign: 'center' }}
-          />}
-
-        </DataTable>
-        {!router.pathname.includes("view") && 
-          <div className="text-center mt-3">
-            <Button icon="pi pi-plus" label="Add Custom Field"
-              className="global-button is-grey add-custom-live-data"
-              onClick={() => onClickAdd(topic)}
-              
-              />
-          </div>
-        }
-      </div>
     );
-  };
-  const footer = (
-    <div className="sub-schema-all-footer">
-      <Button className="global-button is-grey" onClick={handleDialogHide} >
-        <span>Discard</span>
-        <img src="/button_icons/cancel-circle.svg" alt="Cancel" />
-      </Button>
-      <Button
-        className="global-button"
-        onClick={onSave} 
-      >
-        <span>Save</span>
-      </Button>
-    </div>
-  );
-  const dpcHeader = (
-    <div className="dpc-header">
-      <span>Data Point Configuration</span>
-      <img
-        src="/button_icons/checkmark-circle-02.svg"
-        alt="Verified"
-        className="checkmark-icon-connectivity"
-      />
-    </div>
-  );
-  return (
-    <>
-      <section className="section-wrapper">
-        <h2 className="global-header-with-icon -mb-4">
-          Live Data
-          <img
-            src="/button_icons/alert-circle.svg"
-            alt="alert"
-            className="global-header-icon"
-          />
-        </h2>
-        
-        {showProtocolToggle && (
-          <div className="live-data-toggle-box">
-
-            <div className="toggle-label">
-                Does this Product use different Communication Protokoll
-                <span className='global-required-asterisk'>*</span>
-                <img
-                  src="/button_icons/information-circle-grey.svg"
-                  alt="Info"
-                  className="toggle-info-icon ml-2"
-                  data-pr-tooltip="If you tick ‘Yes’, you will see the new comm‐protocol fields below."
-                />
-                <Tooltip
-                  target=".toggle-info-icon"
-                  position="right"
-                />
-            </div>
-
-            <Checkbox
-              inputId="toggle-live-data-edit"
-              
-              checked={importFromModel}
-              onChange={e => handleToggle(e.checked as boolean)}
-             
-              
-              className="ifx-checkbox"
-            />
-
-            <div className="info-text">
-              <label htmlFor="info-text-edit" className="info-text-edit">
-                  If You have choose different comm.protocol then
-                  you need to select this to see Product model Live data Information
-              </label>
-            </div>
-          </div>
-        )}
-      
-        {dynamicTopics.map((topic) => renderTable(topic))}
-        <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
-      </section>
-      <Dialog
-        header={dpcHeader}      
-        visible={editorOpen}
-        footer={readOnly ? null : footer}
-        modal
-        dismissableMask
-        closeOnEscape
-        style={{ width: '50vw',height:"50vh" }}
-        onShow={handleDialogShow}  
-        onHide={handleDialogHide}
-        
-      >
-        <div
-          ref={quillContainerRef}
-          style={{ height: '25vh' }}
-        />
-      </Dialog>
-      <AddCustomDataPointDialog
-        visible={addDlgVisible}
-        onHide={() => setAddDlgVisible(false)}
-        onSave={handleAddCustom}
-        unitOptions={unitOptions}  
-        data_type_options={DATA_TYPE_OPTIONS}
-        initialData={initialData}
-      />
-
-    </>
-   
-  );
 };
 
 export default ProductViewLiveDataSection;

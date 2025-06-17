@@ -17,6 +17,7 @@ import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
+import ProductViewLiveDataSection from './view-live-data-section';
 const ViewPDTMainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -68,7 +69,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
         return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" />;
 
       case 2:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
+        return <ProductViewLiveDataSection {...restProps} toast={toast} templates={templates} />;
       case 3:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
