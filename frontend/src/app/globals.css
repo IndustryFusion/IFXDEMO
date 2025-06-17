@@ -103,7 +103,7 @@ body {
 /* button link */
 .global-button.is-link {
   padding: 0px;
-  color: var(--fusion-blue);
+  color: var(--ifx-shades-900);
   background-color: transparent;
   border: none !important;
 }
