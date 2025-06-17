@@ -75,10 +75,10 @@ export class MongodbTemplatesController {
     }
   }
 
-  @Post('/custom-properties/asset-creation')
-  async createAssetCustomProperties(@Body() data: Record<string,any>){
+  @Post('/custom-properties/asset-creation/:model_name')
+  async createAssetCustomProperties(@Body() data: Record<string,any>, @Param('model_name') model_name: string){
     try {
-      return await this.mongodbTemplatesService.createAssetCustomProperties(data);
+      return await this.mongodbTemplatesService.createAssetCustomProperties(data, model_name);
     } catch (err) {
       throw err;
     }

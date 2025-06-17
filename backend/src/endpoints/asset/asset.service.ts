@@ -576,10 +576,18 @@ export class AssetService {
         ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
         : productNameData;
 
-        const customProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName);
+        const customAssetProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName);
+        const customModelProperties = await this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, templateData.id);
+        if (customAssetProperties.length) {
+          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
 
-        if (customProperties.length) {
-          const customPropsObj = JSON.parse(customProperties[0].properties);
+        if (customModelProperties.length) {
+          const customPropsObj = JSON.parse(customModelProperties[0].properties);
           templateData.properties = {
             ...templateData.properties,
             ...customPropsObj
@@ -616,11 +624,11 @@ export class AssetService {
               };
 
               if(templateProperties[key].segment === "realtime") {
-                result[key].bindingPoint = { type: 'Property', value: data.properties[key].bindingPoint },
+                result[key].bindingPoint = { type: 'Property', value: (data.properties[key].bindingPoint === "null" || data.properties[key].bindingPoint === null) ? "" : data.properties[key].bindingPoint},
                 result[key].dataType = { type: 'Property', value: data.properties[key].dataType ?? ""},
                 result[key].accuracy = { type: 'Property', value: data.properties[key].accuracy ?? templateProperties[key].accuracy},
                 result[key].unit = { type: 'Property', value: data.properties[key].unit ?? ""},
-                result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic },
+                result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
                 result[key].value = "NULL";
               } else if (key.includes('template')) {
                 result[key].value = templateProperties[key]['default'];

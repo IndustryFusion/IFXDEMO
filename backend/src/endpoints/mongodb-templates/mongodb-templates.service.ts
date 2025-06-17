@@ -174,9 +174,9 @@ export class MongodbTemplatesService {
     }
   }
 
-  async createAssetCustomProperties(data: Record<string, any>) {
+  async createAssetCustomProperties(data: Record<string, any>, model_name: string) {
     try {
-      const response = await axios.post(`${templateSandboxUrl}/custom-properties/asset-creation`, data);
+      const response = await axios.post(`${templateSandboxUrl}/custom-properties/asset-creation/${model_name}`, data);
       return response.data;
     } catch (error) {
       if (error instanceof HttpException) {

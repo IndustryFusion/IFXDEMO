@@ -121,10 +121,10 @@ export const createModelCustomProperties = async(data: Record<string,any>) => {
     }
 }
 
-export const createAssetCustomProperties = async(data: Record<string,any>) => {
+export const createAssetCustomProperties = async(data: Record<string,any>, model_name: string) => {
     try {
         return await api.post(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation`, data,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation/${model_name}`, data,
             {
               headers: {
                 "Content-Type": "application/json",

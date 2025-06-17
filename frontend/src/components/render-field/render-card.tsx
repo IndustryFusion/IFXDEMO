@@ -257,7 +257,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       
       customPropertyData.properties = JSON.stringify(properties);
       if(router.pathname.includes("create-pdt")) {
-        await createAssetCustomProperties(customPropertyData);
+        await createAssetCustomProperties(customPropertyData, productName);
       } else {
         await createModelCustomProperties(customPropertyData);
       }
@@ -482,13 +482,15 @@ const RenderCard: React.FC<RenderCardProps> = ({
               .replace(/^_|_$/g, '');
             if(base !== key) {
               const newKey = makeUniqueKey(payload.label ?? 'custom_field', localSchema.properties);
-              await handleUpdateCustom(key, { [newKey]: { ...data, ...propertyDef} });
+              const newData = { [newKey]: { segment: data.segment, model: data.model, isCustom: data.isCustom, owner_ref: data.owner_ref, ...propertyDef} }
+              await handleUpdateCustom(key, newData);
               setLocalKeys((prev) => {
                 const filteredKeys = prev.filter(value => value !== key);
                 return [...filteredKeys, newKey];
               })
             } else {
-              await handleUpdateCustom(key, { [key]: { ...data, ...propertyDef} });
+              const newData = { [key]: { segment: data.segment, model: data.model, isCustom: data.isCustom, owner_ref: data.owner_ref, ...propertyDef} }
+              await handleUpdateCustom(key, newData);
             }
           } else {
             const response = await handleCustomPropertySave(payload, key);

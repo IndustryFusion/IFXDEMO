@@ -677,7 +677,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         }
       };
       customPropertyData.properties = JSON.stringify(properties);
-      return await createAssetCustomProperties(customPropertyData);
+      return await createAssetCustomProperties(customPropertyData, productName);
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
