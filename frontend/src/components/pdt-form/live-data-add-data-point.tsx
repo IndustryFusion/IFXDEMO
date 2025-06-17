@@ -148,7 +148,7 @@ export default function AddCustomDataPointDialog({
           </Button>
         </div>
       }
-      style={{ width: '40vw', maxHeight: '80vh' }}
+      style={{ width: '100vw', maxHeight: '80vh', maxWidth: '650px' }}
       className="acd-dialog"
       modal
       dismissableMask
@@ -172,17 +172,6 @@ export default function AddCustomDataPointDialog({
             value={dataDescription}
             onChange={e => setDataDescription(e.target.value)}
             placeholder="Enter Custom Data Point Description"
-          />
-        </div>
-        <div className="col">
-          <label>Data Type</label>
-          <Dropdown
-            className="ifx-dropdown-with-icon"
-            filter
-            value={dataType}
-            options={data_type_options}
-            onChange={e => setDataType(e.value)}
-            placeholder="Select Type"
           />
         </div>
       </div>
@@ -316,6 +305,17 @@ export default function AddCustomDataPointDialog({
             onValueChange={e => setAccuracy(e.value)}
             inputClassName="ifx-input-number"
             placeholder="Enter accuracy"
+          />
+        </div>
+        <div className="col">
+          <label>Data Type</label>
+          <Dropdown
+            className="ifx-dropdown-with-icon"
+            filter
+            value={dataType}
+            options={data_type_options}
+            onChange={e => setDataType(e.value)}
+            placeholder="Select Type"
           />
         </div>
         <div className="col">
