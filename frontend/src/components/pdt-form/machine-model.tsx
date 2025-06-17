@@ -43,7 +43,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
         key =>
           props[key]?.segment === 'model' &&
           props[key]?.model === true &&
-          !props[key]?.readOnly  && !key.includes('product_image') &&
+          !props[key]?.readOnly &&
           !segregatedFieldKeys.includes(key),
       ),
     [allKeys, props],
