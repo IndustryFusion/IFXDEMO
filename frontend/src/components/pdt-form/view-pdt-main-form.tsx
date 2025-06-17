@@ -18,6 +18,7 @@ import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { Schema } from '@/interfaces/assetTypes';
+import ViewLiveDataSection from './view-live-data-section';
 interface ViewMainFormProps{
     source: string;
     templates: any[];
@@ -73,7 +74,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
       case 2:
         return <OperationalSection {...restProps} toast={toast} templates={templates}/>;
       case 3:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates} />;
+        return <ViewLiveDataSection {...restProps} toast={toast} templates={templates} />;
       case 4:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 5:
