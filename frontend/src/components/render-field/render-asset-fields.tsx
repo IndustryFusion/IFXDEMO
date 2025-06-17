@@ -620,12 +620,12 @@ const RenderField: React.FC<RenderFieldProps> = ({
               handleChange(fieldKey, null, setFormData, formData, schema);
             }
           }}
-          disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))}
+          disabled={property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit")) || readOnly}
           dateFormat={isDateTime ? "yy-mm-dd" : "yy-mm-dd"}
           showTime={isDateTime}
           showSeconds={isDateTime}
           showIcon
-          placeholder={isDateTime ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD"}
+          placeholder={isDateTime ? "YYYY-MM-DD HH:mm:ss" : readOnly ? "--" : "YYYY-MM-DD"}
           className="custom-calendar-wrapper custom-calendar"
           panelClassName="custom_calendar_panel"
         />
@@ -955,7 +955,7 @@ useEffect(() => {
               handleChange(normalizedKey, e.value, setFormData, formData, schema);
             }}
             disabled={property.model && readOnly}
-            placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))) ? "--" : t("asset:addItems")}
+            placeholder={(property.model && (currentPath.includes("create-asset") || currentPath.includes("create-batch-assets") || currentPath.includes("asset/edit"))) || readOnly ? "--" : t("asset:addItems")}
             max={property.maxItems || undefined}
             allowDuplicate={false}
             className='multi-add-items'
@@ -1120,6 +1120,7 @@ useEffect(() => {
           <Calendar
             id={normalizedKey}
             value={value ? new Date(value + 'T00:00:00') : null}
+            readOnlyInput={readOnly}
             onChange={(e) => {
               if (e.value) {
                 const date = new Date(e.value);
@@ -1486,7 +1487,7 @@ useEffect(() => {
           ) : null}
         </div>
         
-        {property.isCustom && !router.pathname.includes("view")  && !router.pathname.includes("edit") && (
+        {property.isCustom && !router.pathname.includes("view")  && !router.pathname.includes("edit") && !readOnly && (
           <div className="flex gap-2">
             <div className='flex gap-2 align-items-center justify-content-center'>
 

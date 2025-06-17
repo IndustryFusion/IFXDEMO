@@ -47,7 +47,7 @@ const ProductModelSection: React.FC<Props> = ({
 
   const selectedModelHeader = () => {
     return (
-      <div className="onboarding_panel_header" onClick={() => setIsOpen(!isOpen)}>
+      <div className="onboarding_panel_header">
         <div className='model_details'>
         {imageUrl ? (
             <img src={imageUrl} alt={productName} className="pm-img" />
@@ -62,8 +62,15 @@ const ProductModelSection: React.FC<Props> = ({
           {brandOwner && <span className="pm-brand">{brandOwner}</span>}
         </div>
         </div>
-        <div className={`panel_close_icon ${isOpen ? "panel_icon" : ""}`}>
-          <Image src="/dashboard-images/caret_down.svg" width={10} height={7} alt="down arrow"></Image>
+        <div className="flex flex-column gap-2 justify-content-between align-items-end" style={{alignSelf: 'stretch'}}>
+        <button className="global-button is-link" onClick={() => goToEditPage()}>
+        <Image src="/button_icons/change_icon.svg" width={16} height={16} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`}}></Image>
+          <div>Change Product Model</div>
+        </button>
+        <button className="global-button is-grey" onClick={() => setIsOpen(!isOpen)}>
+        <Image src="/button_icons/arrow_down.svg" width={18} height={18} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`, transition: 'transform 200ms ease'}}></Image>
+          <div>See Model Details</div>
+        </button>
         </div>
       </div>
     )

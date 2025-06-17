@@ -186,7 +186,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    cursor: pointer;
   }
   .onboarding_panel_header:hover .panel_close_icon{
     background-color: var(--grey-box);
