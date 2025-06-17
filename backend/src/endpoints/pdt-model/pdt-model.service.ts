@@ -488,7 +488,6 @@ export class PdtModelService {
   }
 
   async updateModelByProductName( product_name: string, updateData: UpdatePdtModelDto, req: Request ) {
-    console.log("updateData ",updateData)
     const startTime = new Date();
     try {
       const templateData = await this.mongodbTemplatesService.getTemplateByType(updateData.type);
