@@ -16,6 +16,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
+import { flushSync } from 'react-dom';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -126,7 +127,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
       setProps((prev) => ({ ...prev, ...customProps }));
     }
   },[schema, customProps])
-
+  
 
   useEffect(() => {
     if (!selectedModelObject?.live_data) return;
@@ -220,28 +221,26 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
     setAddDlgVisible(true);
   };
   const handleDialogShow = () => {
-    if (quillContainerRef.current && !quillInstanceRef.current) {
-      const quill = new Quill(quillContainerRef.current, {
-        theme: 'snow',
-        modules: { toolbar: false }
-      });
-      quillInstanceRef.current = quill;
-      quill.on('text-change', () =>
-        setEditHtml(quill.root.innerHTML)
-      );
-      quill.keyboard.addBinding(
-        { key: 13, format: ['code-block'] },  
-        (range) => {
-          quill.insertText(range.index, '\n', Quill.sources.USER);
-          quill.setSelection(range.index + 1, Quill.sources.SILENT);
-        }
-      );
-    }
-    quillInstanceRef.current!.root.innerHTML = editHtml || '';
-    quillInstanceRef.current!.format('code-block', true);
-    quillInstanceRef.current!.focus();
-  };
+    const q = new Quill(quillContainerRef.current, {
+      theme:  'snow',
+      modules:{ toolbar: false },
+    });
+    quillInstanceRef.current = q;
+    q.on('text-change', () => setEditHtml(q.root.innerHTML));
+    q.keyboard.addBinding({ key: 13, format: ['code-block'] }, r => {
+      q.insertText(r.index, '\n', Quill.sources.USER);
+      q.setSelection(r.index + 1, Quill.sources.SILENT);
+    });
   
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const q = quillInstanceRef.current;
+        if (!q) return;
+        q.clipboard.dangerouslyPasteHTML(0, editHtml || '', 'api');
+        q.formatLine(0, q.getLength(), 'code-block', true);
+      });
+    });
+  };
   const handleDialogHide = () => {
     setEditorOpen(false);
     if (quillInstanceRef.current) {
@@ -286,18 +285,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
 
     return payload;
   }
-
   const onSave = () => {
     if (editKey) {
-      const [t, k] = editKey.split('::');
-      updateField(t, k, { expressionHtml: editHtml });
-    
+      const [, propertyKey] = editKey.split('::');
+      flushSync(() => {
+        updateField(propertyKey, { expressionHtml: editHtml });
+      });
     }
-
-    const payload = buildLiveDataPayload(props, formData);
-
-    console.log('Live-data payload ready to POST:', payload);
-
     setEditorOpen(false);
   };
 
@@ -1135,6 +1129,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData, set
         style={{ width: '50vw',height:"50vh" }}
         onShow={handleDialogShow}  
         onHide={handleDialogHide}
+        appendTo={document.body}
         
       >
         <div

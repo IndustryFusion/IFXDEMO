@@ -16,7 +16,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
 import { PropertiesType } from '../render-field/render-card';
 import { useRouter } from "next/router";
-
+import { flushSync } from 'react-dom';
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
 
@@ -51,7 +51,9 @@ const DATA_TYPE_OPTIONS = [
 ];
 
 function bindingMeta(protocol?: string | string[]) {
-  const proto = Array.isArray(protocol) ? protocol[0] : protocol ?? '';
+  const protoVal = Array.isArray(protocol) ? protocol[0] : protocol;
+  const proto = typeof protoVal === 'string' ? protoVal : '';
+
   switch (proto.toLowerCase()) {
     case 'opc-ua': return { header: 'Node ID', tip: 'e.g. ns=2;s=Device/Status/Speed' };
     case 'mqtt':   return { header: 'Topic', tip: 'e.g. plant1/boiler1/pressure' };
@@ -71,7 +73,7 @@ interface LiveDataSectionProps {
 
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates }) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -160,28 +162,27 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     setAddDlgVisible(true);
   };
   const handleDialogShow = () => {
-    if (quillContainerRef.current && !quillInstanceRef.current) {
-      const quill = new Quill(quillContainerRef.current, {
-        theme: 'snow',
-        modules: { toolbar: false }
-      });
-      quillInstanceRef.current = quill;
-      quill.on('text-change', () =>
-        setEditHtml(quill.root.innerHTML)
-      );
-      quill.keyboard.addBinding(
-        { key: 13, format: ['code-block'] },  
-        (range) => {
-          quill.insertText(range.index, '\n', Quill.sources.USER);
-          quill.setSelection(range.index + 1, Quill.sources.SILENT);
-        }
-      );
-    }
-    quillInstanceRef.current!.root.innerHTML = editHtml || '';
-    quillInstanceRef.current!.format('code-block', true);
-    quillInstanceRef.current!.focus();
-  };
+    const q = new Quill(quillContainerRef.current, {
+      theme:  'snow',
+      modules:{ toolbar: false },
+    });
+    quillInstanceRef.current = q;
+    q.on('text-change', () => setEditHtml(q.root.innerHTML));
+    q.keyboard.addBinding({ key: 13, format: ['code-block'] }, r => {
+      q.insertText(r.index, '\n', Quill.sources.USER);
+      q.setSelection(r.index + 1, Quill.sources.SILENT);
+    });
   
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const q = quillInstanceRef.current;
+        if (!q) return;
+        q.clipboard.dangerouslyPasteHTML(0, editHtml || '', 'api');
+        q.formatLine(0, q.getLength(), 'code-block', true);
+      });
+    });
+  };
+
   const handleDialogHide = () => {
     setEditorOpen(false);
     if (quillInstanceRef.current) {
@@ -229,17 +230,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const onSave = () => {
     if (editKey) {
-      const [t, k] = editKey.split('::');
-      updateField(t, k, { expressionHtml: editHtml });
-    
+      const [, propertyKey] = editKey.split('::');
+      flushSync(() => updateField(propertyKey, { expressionHtml: editHtml }));
     }
-
-    const payload = buildLiveDataPayload(props, formData);
-
-
-
+   setEditKey(null);
     setEditorOpen(false);
   };
+  
 
   const unitOptions = useMemo(() => {
     const schemaUnits = allKeys
@@ -271,6 +268,47 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     });
     return Array.from(topics);
   }, [props]);
+
+  const isVisibleRow = (k: string): boolean => {
+    const p = props[k];
+    if (!p || p.segment !== 'realtime') return false;
+
+    const fts: string[] = Array.isArray(p.functionTopic)
+      ? p.functionTopic
+      : typeof p.functionTopic === 'string'
+        ? [p.functionTopic]
+        : [];
+
+    return fts.some(t => dynamicTopics.includes(t));
+  };
+
+
+  useEffect(() => {
+    const visibleKeys = allKeys.filter(isVisibleRow);
+    if (!visibleKeys.length) return;
+    setFormData(prev => {
+      const updated = { ...prev };
+      let   changed = false;
+      visibleKeys.forEach(key => {
+        const schemaProp = props[key];
+        if (!updated[key]) updated[key] = {};
+        const next = {
+          ...updated[key],
+          unit:           updated[key].unit           ?? schemaProp.unit           ?? '',
+          accuracy:       updated[key].accuracy       ?? schemaProp.accuracy       ?? 0,
+          bindingPoint:   updated[key].bindingPoint   ?? schemaProp.bindingPoint   ?? '',
+          expressionHtml: updated[key].expressionHtml ?? schemaProp.expressionHtml ?? '',
+        };
+
+        if (JSON.stringify(next) !== JSON.stringify(updated[key])) {
+          console.log(`[Live-Data] patching ${key}`, { before: updated[key], after: next });
+          updated[key] = next;
+          changed = true;
+        }
+      });
+      return changed ? updated : prev;            
+    });
+  }, [props, allKeys, dynamicTopics]);
 
   const handleAddCustom = async (payload: {
     dataName:   string;
