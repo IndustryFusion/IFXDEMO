@@ -423,6 +423,10 @@ user-select: none;
 
   padding-right: 36px;
 }
+.ifx-dropdown-with-icon.p-disabled{
+  border-color: transparent !important;
+  background: unset;
+}
 .ifx-dropdown-with-icon::after {
   content: '';
   position: absolute;
@@ -434,6 +438,9 @@ user-select: none;
   background: url('/button_icons/arrow-down-01.svg') no-repeat center/contain;
   z-index: 2;                  
   pointer-events: none;        
+}
+.ifx-dropdown-with-icon.p-disabled::after{
+  background: unset;
 }
 .ifx-dropdown-with-icon.p-inputwrapper-focus{
   border-color: var(--Common-Text-Grey-600, #475467);
@@ -488,6 +495,9 @@ user-select: none;
   border: 2px solid var(--Grey-Box, #F3F3F5);
   background: var(--White, #FFF);
   width: auto;
+}
+.ifx-input-number.p-disabled{
+  border-color: transparent !important;
 }
 
 .global-header-with-icon {

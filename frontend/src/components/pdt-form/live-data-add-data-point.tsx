@@ -66,7 +66,7 @@ export default function AddCustomDataPointDialog({
   const [defaultModelValue, setDefaultModeValue]   = useState<string>("");
   const [singleRows,   setSingleRows]   = useState<SingleRow[]>([makeBlankSingle()]);
   const [multiRows,    setMultiRows]    = useState<MultiRow[]>([]);
-  const [accuracy,     setAccuracy]     = useState<number>(0);
+  const [accuracy,     setAccuracy]     = useState<number | null>();
   const [unit,         setUnit]         = useState<string | null>(null);
   const [selectedMode, setSelectedMode] = useState<'single' | 'multi' | null>(null);
   const [selected,     setSelected]     = useState<typeof ADD_SENTINEL>(ADD_SENTINEL);
@@ -91,7 +91,7 @@ export default function AddCustomDataPointDialog({
       setDataType(null);
       setSingleRows([]);
       setMultiRows([]);
-      setAccuracy(0);
+      setAccuracy(null);
       setUnit(null);
       setSelectedMode(null);
       setSelected(ADD_SENTINEL);
@@ -148,7 +148,7 @@ export default function AddCustomDataPointDialog({
           </Button>
         </div>
       }
-      style={{ width: '40vw', maxHeight: '80vh' }}
+      style={{ width: '100vw', maxHeight: '80vh', maxWidth: '650px' }}
       className="acd-dialog"
       modal
       dismissableMask
@@ -172,17 +172,6 @@ export default function AddCustomDataPointDialog({
             value={dataDescription}
             onChange={e => setDataDescription(e.target.value)}
             placeholder="Enter Custom Data Point Description"
-          />
-        </div>
-        <div className="col">
-          <label>Data Type</label>
-          <Dropdown
-            className="ifx-dropdown-with-icon"
-            filter
-            value={dataType}
-            options={data_type_options}
-            onChange={e => setDataType(e.value)}
-            placeholder="Select Type"
           />
         </div>
       </div>
@@ -218,6 +207,7 @@ export default function AddCustomDataPointDialog({
         <div className="acd-grid cv-one-col">
           <InputText
             value={defaultModelValue}
+            readOnly
             className="ifx-input-text w-full"
             placeholder="eg: ns=2;s=Device1.DataPoint2"
             onChange={(e) => setDefaultModeValue(e.target.value)}
@@ -235,6 +225,7 @@ export default function AddCustomDataPointDialog({
             className="ifx-input-text"
             placeholder={`Option ${i + 1}`}
             value={row.spType}
+            readOnly
             onChange={e => {
               const copy = [...singleRows];
               copy[i].spType = e.target.value;
@@ -245,6 +236,7 @@ export default function AddCustomDataPointDialog({
             className="ifx-input-text"
             placeholder="Value Map"
             value={row.spIndex}
+            readOnly
             onChange={e => {
               const copy = [...singleRows];
               copy[i].spIndex = e.target.value;
@@ -255,6 +247,7 @@ export default function AddCustomDataPointDialog({
             className="ifx-input-text"
             placeholder="eg. Device1.dataPoint1"
             value={row.spText}
+            readOnly
             onChange={e => {
               const copy = [...singleRows];
               copy[i].spText = e.target.value;
@@ -283,6 +276,7 @@ export default function AddCustomDataPointDialog({
             className="ifx-input-text"
             placeholder={`Option ${i + 1}`}
             value={row.label}
+            readOnly
             onChange={e => {
               const copy = [...multiRows]; copy[i].label = e.target.value; setMultiRows(copy);
             }}
@@ -291,6 +285,7 @@ export default function AddCustomDataPointDialog({
             className="ifx-input-text"
             placeholder="e.g. Device.Datapoint"
             value={row.value}
+            readOnly
             onChange={e => {
               const copy = [...multiRows]; copy[i].value = e.target.value; setMultiRows(copy);
             }}
@@ -305,7 +300,7 @@ export default function AddCustomDataPointDialog({
       ))}
 
       {/* Accuracy & Unit */}
-      <div className="acd-grid">
+      <div className="acd-grid mt-2">
         <div className="col">
           <label>Accuracy</label>
           <InputNumber
@@ -313,9 +308,24 @@ export default function AddCustomDataPointDialog({
             mode="decimal"
             minFractionDigits={0}
             maxFractionDigits={2}
+            readOnly
+            disabled
             onValueChange={e => setAccuracy(e.value)}
             inputClassName="ifx-input-number"
-            placeholder="Enter accuracy"
+            placeholder="Eg. 0.01"
+          />
+        </div>
+        <div className="col">
+          <label>Data Type</label>
+          <Dropdown
+            className="ifx-dropdown-with-icon"
+            filter
+            value={dataType}
+            readOnly
+            disabled
+            options={data_type_options}
+            onChange={e => setDataType(e.value)}
+            placeholder="Eg. literal"
           />
         </div>
         <div className="col">
@@ -323,10 +333,12 @@ export default function AddCustomDataPointDialog({
             <Dropdown
               className="ifx-dropdown-with-icon w-full"
               filter editable
+              readOnly
+              disabled
               value={unit}
               options={unitOptions}
               onChange={e => setUnit(e.value)}         
-              placeholder="Select"
+              placeholder="Eg. kg/m3l"
             />
         </div>
       </div>
