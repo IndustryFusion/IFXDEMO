@@ -1,26 +1,15 @@
 import '../../styles/pdt-form/view-live-data-section.css'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dropdown } from 'primereact/dropdown';
-import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Tooltip } from 'primereact/tooltip';
-import { Button } from 'primereact/button';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
 import * as SafeUnits from 'safe-units';
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 import { Dialog } from 'primereact/dialog';
 import "@/styles/pdt-form/live-data-section.css";
-import AddCustomDataPointDialog from './live-data-add-data-point';
-import { getAccessGroup } from "@/utility/indexed-db";
-import { createCustomProperties, updateCustomProperties, deleteCustomProperties } from '@/utility/templates';
-import { PropertiesType } from '../render-field/render-card';
 import { useRouter } from "next/router";
 import { Panel } from 'primereact/panel';
 import InfoElement from '../form-fields/info';
-import Image from 'next/image';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow = { label: string; value: string };
@@ -187,265 +176,6 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
         });
         return map;
     }, [props, dynamicTopics]);
-
-    const renderTable = (topic: string) => {
-        const rows = topicsMap[topic];
-        if (rows.length === 0) return null;
-
-        const valueList = rows.map(k => ({
-            key: k,
-            row: formData?.[k] ?? {}
-        }));
-
-        return (
-            <div className="live-data-table" key={topic}>
-                <h3 className="funtion-topic" id={`${topic}-binding`}>
-                    Function Topic:
-                    <div className="topic-name">{topic}</div>
-                    <img
-                        src="/button_icons/information-circle-grey.svg"
-                        alt="info"
-                        className="topic-outside-icon"
-                    />
-                </h3>
-
-                <DataTable value={valueList} className="p-datatable-sm">
-                    <Column
-                        header="Data Name"
-                        body={(d) => {
-                            const isCustom = !!props[d.key]?.isCustom;
-                            const title = props[d.key]?.title ?? d.key;
-                            const iconSrc = isCustom
-                                ? '/button_icons/Group-grey.svg'
-                                : '/button_icons/Group-blue.svg';
-                            return (
-                                <div className="data-name-cell">
-                                    <img src={iconSrc} alt="group-icon" className="cell-icon" />
-                                    <InputText
-                                        value={title}
-                                        readOnly
-                                        className="ifx-input-text"
-                                    />
-                                </div>
-                            );
-                        }}
-                    />
-                    <Column header="Data Type" body={(d) => (
-                        <Dropdown value={d.row.dataType ?? 'literal'} options={DATA_TYPE_OPTIONS}
-                            onChange={e => updateField(d.key, { dataType: e.value })}
-                            className="ifx-dropdown-with-icon" panelClassName='global_dropdown_panel'
-                            disabled={readOnly}
-                        />
-                    )} />
-                    <Column
-                        headerStyle={{ width: '50%' }}
-                        header={bindingHeader}
-                        body={d => {
-                            const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
-
-                            // ── multi‐path 
-                            if (Array.isArray(bpTemplate) && bpTemplate.length) {
-                                return (
-                                    <div className="binding-list">
-                                        {bpTemplate.map((pt, idx) => {
-
-                                            // ── read initial values ─────────────────────────────
-                                            const normPath = pt.path === 'null' ? '' : pt.path;
-                                            const normMap = pt.map === 'null' ? '' : pt.map;
-
-                                            const savedPath = (formData?.[d.key]?.bindingPoint ?? {}).path ?? normPath;
-                                            const savedMap = (formData?.[d.key]?.bindingPoint ?? {}).map ?? normMap;
-
-                                            return (
-                                                <div key={idx} className="binding-row">
-
-                                                    <InputText value={pt.state} readOnly className="ifx-binding-pill w-full" tooltip={pt?.state?.length > 4 ? pt.state : undefined} tooltipOptions={{ position: 'top' }} />
-
-                                                    {/* path */}
-                                                    <InputText
-                                                        value={savedPath}
-                                                        placeholder="e.g. ns=4;i=32 or /topic/temperature"
-                                                        className="ifx-binding-pill w-full"
-                                                        readOnly={readOnly}
-                                                        onChange={e => {
-                                                            const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                                                            const updatedPoints = currentPaths.map((item, i) => {
-                                                                if (i === idx) {
-                                                                    return {
-                                                                        ...item,
-                                                                        path: e.target.value,
-                                                                    };
-                                                                }
-                                                                return item;
-                                                            });
-
-                                                            updateField(d.key, {
-                                                                bindingPoint: updatedPoints,
-                                                            });
-                                                        }}
-                                                        tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
-                                                    />
-
-                                                    {/* map */}
-                                                    {(pt.map !== "null") && <InputText
-                                                        value={savedMap}
-                                                        placeholder="Value Map"
-                                                        className="ifx-binding-pill w-full"
-                                                        readOnly={readOnly}
-                                                        onChange={e => {
-                                                            const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
-                                                            const updatedPoints = currentPaths.map((item, i) => {
-                                                                if (i === idx) {
-                                                                    return {
-                                                                        ...item,
-                                                                        map: e.target.value,
-                                                                    };
-                                                                }
-                                                                return item;
-                                                            });
-
-                                                            updateField(d.key, {
-                                                                bindingPoint: updatedPoints,
-                                                            });
-                                                        }}
-                                                        tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
-                                                    />}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                );
-                            } else if (typeof bpTemplate === "object") {
-                                return (
-                                    <div className="binding-row">
-                                        <InputText value={bpTemplate.state} readOnly className="ifx-binding-pill w-full" tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined} tooltipOptions={{ position: 'top' }} />
-
-                                        {/* path */}
-                                        <InputText
-                                            value={bpTemplate.path}
-                                            placeholder="e.g ns=4;i=32 or /topic/temperature"
-                                            className="ifx-binding-pill w-full"
-                                            readOnly={readOnly}
-                                            onChange={e =>
-                                                updateField(d.key, {
-                                                    bindingPoint: {
-                                                        ...bpTemplate,
-                                                        path: e.target.value
-                                                    }
-                                                })
-                                            }
-                                            tooltip={bpTemplate.path && bpTemplate.path.length > 4 ? bpTemplate.path : undefined} tooltipOptions={{ position: 'top' }}
-                                        />
-
-                                        {/* map */}
-                                        <InputText
-                                            value={bpTemplate.map}
-                                            placeholder="Value Map"
-                                            className="ifx-binding-pill w-full"
-                                            readOnly={readOnly}
-                                            onChange={e =>
-                                                updateField(d.key, {
-                                                    bindingPoint: {
-                                                        ...bpTemplate,
-                                                        map: e.target.value
-                                                    }
-                                                })
-                                            }
-                                            tooltip={bpTemplate.map && bpTemplate.map.length > 4 ? bpTemplate.map : undefined} tooltipOptions={{ position: 'top' }}
-                                        />
-                                    </div>
-                                );
-                            } else if (bpTemplate === null || bpTemplate === "null" || typeof bpTemplate === "string") {
-                                return (
-                                    <div className="single-binding-row flex gap-2">
-                                        <InputText
-                                            value={bpTemplate && bpTemplate !== "null" ? bpTemplate : ''}
-                                            placeholder="e.g ns=4;i=32 or /topic/temperature"
-                                            className="ifx-input-text w-full"
-                                            readOnly={readOnly}
-                                            onChange={e =>
-                                                updateField(d.key, { bindingPoint: e.target.value })
-                                            }
-                                            tooltip={bpTemplate && bpTemplate.length > 4 ? bpTemplate : undefined} tooltipOptions={{ position: 'top' }}
-                                        />
-                                    </div>
-                                );
-                            } else if (typeof bpTemplate === "string") {
-                                return (
-                                    <InputText
-                                        value={bpTemplate}
-                                        placeholder={'e.g ns=4;i=32 or /topic/temperature'}
-                                        className="ifx-input-text w-full"
-                                        readOnly={readOnly}
-                                        onChange={e =>
-                                            updateField(d.key, { bindingPoint: e.target.value })
-                                        }
-                                        tooltip={bpTemplate && bpTemplate.length > 4 ? bpTemplate : undefined} tooltipOptions={{ position: 'top' }}
-                                    />
-                                );
-                            } else {
-                                return (
-                                    <InputText
-                                        value={d.row.bindingPoint ?? ''}
-                                        placeholder={d.row.bindingPoint ? undefined : 'e.g ns=4;i=32 or /topic/temperature'}
-                                        className="ifx-input-text w-full"
-                                        readOnly={readOnly}
-                                        onChange={e =>
-                                            updateField(d.key, { bindingPoint: e.target.value })
-                                        }
-                                    />
-                                );
-                            }
-                        }}
-                    />
-                    <Column header="Accuracy" body={(d) => (
-                        <InputNumber value={d.row.accuracy ?? props[d.key]?.accuracy ?? 0} mode="decimal" minFractionDigits={0} maxFractionDigits={2}
-                            onValueChange={(e) =>
-                                updateField(d.key, { accuracy: e.value ?? 0 })
-                            }
-                            readOnly={readOnly}
-                            inputStyle={{ maxWidth: '70px' }}
-                            inputClassName="ifx-input-number" />
-                    )} />
-                    <Column header="Unit" body={(d) => (
-
-                        <Dropdown value={d.row.unit ?? props[d.key]?.unit ?? ''} options={unitOptions} editable
-                            onChange={(e) =>
-                                updateField(d.key, { unit: e.value })
-                            }
-                            className="ifx-dropdown-with-icon" filter
-                            panelClassName='global_dropdown_panel'
-                            disabled={readOnly}
-                            style={{ minWidth: '110px' }}
-                        />
-                    )} />
-                    <Column
-                        headerStyle={{ width: '3em' }}
-                        body={d => {
-                            const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
-                            const isCustom = !!props[d.key]?.isCustom;
-                            const iconSrc = !hasExpression
-                                ? '/button_icons/math-grey.svg'
-                                : '/button_icons/math-blue.svg';
-                            const iconClass = isCustom
-                                ? 'cell-icon-code-large'
-                                : 'cell-icon-code-small';
-
-                            return (
-                                <span className='math-icon-background'>
-                                    <img
-                                        src={iconSrc}
-                                        alt="math-icon"
-                                        className={iconClass}
-                                    />
-                                </span>
-                            );
-                        }}
-                    />
-                </DataTable>
-            </div>
-        );
-    };
 
     const onOpenEditor = (topic: string, key: string) => {
         setEditKey(`${topic}::${key}`);
@@ -640,7 +370,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                                         <div className='livedata_panel_value_title'>
 
                                         </div>
-                                        <div className='math-icon-background' style={{ width: 'fit-content' }}>
+                                        <div className='math-icon-background' style={{ width: 'fit-content', marginTop:'10px' }}>
                                             <img
                                                 src={iconSrc}
                                                 alt="math-icon"
@@ -676,7 +406,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                 modal
                 dismissableMask
                 closeOnEscape
-                style={{ width: '50vw', height: "50vh" }}
+                style={{ width: '100vw', maxWidth: '650px', marginInline: '20px' }}
                 onShow={handleDialogShow}
                 onHide={handleDialogHide}
 

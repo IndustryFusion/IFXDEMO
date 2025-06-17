@@ -58,7 +58,7 @@
     border-radius: 4px;
     background-color: var(--common-text-grey-100);
     /* height: 100%; */
-    width: fit-content;
+    /* width: fit-content; */
     /* min-height: 21px; */
 }
 
@@ -75,10 +75,13 @@
 .livedata_panel_value_cell_row{
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
+    gap: 24px;
 }
 .livedata_panel_value_cell_row .livedata_panel_value_cell_data{
     width: 100%;
+    /* text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap; */
 }
 .livedata_panel_value_cell_data span{
     font-weight: 500;
