@@ -267,24 +267,11 @@ export class CertificateService {
 
   async fetchAssetCertificateAndVerify(asset_ifric_id: string, req: Request) {
     try {
-      const registryHeaders = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': req.headers['authorization']
-      };
-      
       let asset_cert_valid = false;
-
-      const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
-      
-      if(getCompanyTwinData.data) {
-        const companyData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-details-id/${getCompanyTwinData.data[0].manufacturer_company_id}`, {headers: registryHeaders});
-        const assetCertificateData = await this.getAssetCertificate(asset_ifric_id, companyData.data[0].company_ifric_id, req);
-        
-        if (assetCertificateData && assetCertificateData.length) {
-          const response = await this.verifyAssetCertificate(asset_ifric_id, assetCertificateData[0].certificate_data);
-          asset_cert_valid = response.data.valid
-        }
+      const assetCertificateData = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
+      if (assetCertificateData && assetCertificateData.length) {
+        const response = await this.verifyAssetCertificate(asset_ifric_id, assetCertificateData[0].certificate_data);
+        asset_cert_valid = response.data.valid
       }
       return { status: 200, asset_cert_valid };
     } catch(err) {

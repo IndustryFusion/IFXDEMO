@@ -21,7 +21,8 @@ export const ConnectivitySection: React.FC<Props> = ({
   templates,
   source,
   setSchema,
-  selectedModelObject
+  selectedModelObject,
+  asset
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
@@ -91,7 +92,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    if(!formData.isConnectivityEditSelected) {
+    if(!formData.isConnectivityEditSelected && selectedModelObject) {
       setFormData((prev: Record<string, any>) => {
         const newFormData = { ...prev };
         const modelProperties =  { ...selectedModelObject.properties };
@@ -99,6 +100,19 @@ export const ConnectivitySection: React.FC<Props> = ({
         connectivityKeys.forEach(key => {
           if (key in modelProperties) {
             newFormData[key] = modelProperties[key]; 
+          } else if (key in newFormData) {
+            delete newFormData[key]; 
+          }
+        });
+        return newFormData;
+      });
+    } else if(!formData.isConnectivityEditSelected && asset) {
+      setFormData((prev: Record<string, any>) => {
+        const newFormData = { ...prev };
+        const connectivityKeys = Object.keys(schema.properties).filter(key => schema.properties[key]?.segment === 'connectivity');
+        connectivityKeys.forEach(key => {
+          if (key in asset) {
+            newFormData[key] = asset[key]; 
           } else if (key in newFormData) {
             delete newFormData[key]; 
           }

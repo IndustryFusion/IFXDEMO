@@ -33,6 +33,7 @@ export interface SectionProps {
   setDraftCreated: React.Dispatch<React.SetStateAction<boolean>>;
   jumpToTemplateDropdown?: () => void;
   selectedModelObject?:any
+  asset?: Record<string, any>;
 }
 
 
@@ -55,6 +56,7 @@ export type MachineModelSectionProps = Pick<
   | 'templates'
   | 'jumpToTemplateDropdown' 
   | 'selectedModelObject' 
+  | 'asset'
 >;
 export type RelationshipSectionProps = Pick<
   SectionProps,

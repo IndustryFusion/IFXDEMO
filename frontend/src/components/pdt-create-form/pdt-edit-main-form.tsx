@@ -12,8 +12,10 @@ import { showToast } from '@/utility/toast';
 import EditPDTMainForm from './pdt-edit-form';
 import { useRouter } from 'next/router';
 import { useToast } from '@/hooks/useToast';
-import { getMongoTemplateByType } from '@/utility/templates';
+import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
 import { getAssetById } from '@/utility/asset';
+import { getAccessGroup } from "@/utility/indexed-db";
+
 export const EditPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -55,11 +57,10 @@ export const EditPDTForm: React.FC = () => {
     templateData?: any,
   ) => {
     setIsDraftMode(true);
-
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(
-        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
+        templateData.title ?? templateData?.title?.replace(' template', '') ?? ''
       );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
@@ -109,52 +110,43 @@ export const EditPDTForm: React.FC = () => {
     if (assetId) {
       fetchData(assetId);
     }
-  }, [assetId]);
+  }, [assetId, templates]);
 
   const fetchData = async (assetId: any) => {
     try {
-      if (assetId) {
+      if (assetId && templates.length) {
         const asset: Asset | any = await getAssetById(assetId);
         // setCurrentTemplateType(asset.type);
         setAsset(asset)
         if (asset) {
-          const templateId = btoa(asset.type);
           const templateName = asset.type.split("/").pop().toLowerCase();
           setAssetType(templateName);
           setAssetCategory(asset.asset_category || "");
-          const response = await getMongoTemplateByType(templateId);
-          if (response && response.data) {
-          // readyOnly : product_name 
-          const modifiedSchema = { ...response.data };
-          if (modifiedSchema.properties) {
-            // product_name read-only
-            if (modifiedSchema.properties.product_name) {
+          let matchingTemplate: Record<string,any> | undefined = { ...templates.find((t) => t.parsedData.$id === asset.type) };
+          if (matchingTemplate) {
+            // readyOnly : product_name 
+            let modifiedSchema = structuredClone(matchingTemplate.parsedData);
+            if (modifiedSchema.properties) {
+              // product_name read-only
               modifiedSchema.properties.product_name = {
                 ...modifiedSchema.properties.product_name,
-                readOnly: true
+                readOnly: true,
               };
             }
-          }
-          setSchema(modifiedSchema);
-        handleNodeSelect('template', asset, modifiedSchema)
-          const transformedData = transformFormDataKeys(asset, modifiedSchema);
-          setFormData(transformedData);
-          setAsset(asset);
-          } else {
-            toast?.current?.show({
-                severity: "error",
-                summary: "Error",
-                detail: "Format error",
-            });
+            
+            const getAccessData = await getAccessGroup();
+            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, matchingTemplate.id, asset.product_name);
+            if(customProperties?.data.length) {
+              const customPropsObj = JSON.parse(customProperties.data[0].properties);
+              modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};
+            }
+            setSchema(modifiedSchema);
+            handleNodeSelect('template', asset, modifiedSchema)
+            const transformedData = transformFormDataKeys(asset, modifiedSchema);
+            setFormData(transformedData);
+            setAsset(asset);
           }
         }
-      } else {
-
-        toast?.current?.show({
-            severity: "error",
-            summary: "Error",
-            detail: "Asset Id not found",
-        });
       }
     } catch (error: any) {
       if (axios.isAxiosError(error) && error.response) {
@@ -316,6 +308,7 @@ export const EditPDTForm: React.FC = () => {
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}
           setDraftCreated={setDraftCreated}
+          asset={asset}
         />
     </div>
   );

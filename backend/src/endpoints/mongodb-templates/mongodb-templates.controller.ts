@@ -39,7 +39,7 @@ export class MongodbTemplatesController {
     }
   }
 
-  @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
+  @Get('/custom-properties/asset-creation/:company_ifric_id/:template_id')
   async getAssetCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string,  @Query('model_name') model_name: string) {
     try {
       return await this.mongodbTemplatesService.getAssetCreationCustomProperties(company_ifric_id, template_id, model_name);

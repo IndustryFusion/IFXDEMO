@@ -143,7 +143,7 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/custom-properties/${company_ifric_id}/${template_id}/asset-creation`,
         {
           params: {
-            model_name
+            model_name: decodeURIComponent(model_name)
           }
         }
       );

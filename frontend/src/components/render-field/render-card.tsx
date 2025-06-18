@@ -178,7 +178,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
         product_type: schema["$id"],
         template_id: selectedTemplate.id,
         apply_to_template: true,
-        model_name: router.pathname.includes("create-pdt") ? productName : "NULL",
+        model_name: (router.pathname.includes("create-pdt") || router.pathname.includes("asset")) ? productName : "NULL",
         properties: ""
       }
       
@@ -215,7 +215,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       const properties: Record<string, PropertiesType> = {
         [newKey]: {
           segment,
-          model: !router.pathname.includes("create-pdt") ? true : false,
+          model: (!router.pathname.includes("create-pdt") || !router.pathname.includes("asset")) ? true : false,
           owner_ref: "manufacturer",
           title: payload.label.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
           description: payload.labelDescription,
@@ -256,7 +256,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       }
       
       customPropertyData.properties = JSON.stringify(properties);
-      if(router.pathname.includes("create-pdt")) {
+      if(router.pathname.includes("create-pdt") || router.pathname.includes("asset")) {
         await createAssetCustomProperties(customPropertyData, productName);
       } else {
         await createModelCustomProperties(customPropertyData);
@@ -280,7 +280,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
     try {
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      if(router.pathname.includes("create-pdt")) {
+      if(router.pathname.includes("create-pdt") || router.pathname.includes("asset")) {
         type TranslationType = { default: boolean; value: string };
         const productName = typeof formData.product_name === "object"
         ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
@@ -331,7 +331,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
     try {
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      if(router.pathname.includes("create-pdt")) {
+      if(router.pathname.includes("create-pdt") || router.pathname.includes("asset")) {
         type TranslationType = { default: boolean; value: string };
         const productName = typeof formData.product_name === "object"
         ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value

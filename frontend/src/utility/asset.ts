@@ -49,23 +49,56 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
     Object.keys(item).forEach((key) => {
       if (key.includes("/")) {
         const newKey = key.split('/').pop() || '';
-          if(item[key].type === "Property") {
-            newItem[newKey] = item[key].value
-            }
-            else if (item[key].type === "Relationship") {
-              newItem[newKey] = item[key].object
-            }
-          }
-          else {
-            if (key == "type" || key == "id" ) {
-              newItem[key] = item[key]
-            } else if(key=="templateId" ){
-                newItem[key] = item[key].value;
+        if(item[key].type === "Property") {
+          const segmentKey = Object.keys(item[key]).find(key => key.includes("segment"));
+          if(item[key][segmentKey].value === "realtime") {
+            const fieldsToExtract = ["accuracy", "bindingPoint", "dataType", "functionTopic", "unit"];
+            const extracted: Record<string, any> = {};
+            for (const [fullKey, valueObj] of Object.entries(item[key])) {
+              const match = fieldsToExtract.find(field => fullKey.endsWith(field));
+              if (match) {
+                extracted[match] = valueObj?.value;
               }
             }
-        });
-      return newItem;
+            if(Array.isArray(extracted.bindingPoint)) {
+              for(let i = 0; i < extracted.bindingPoint.length; i++) {
+                const newObj: Record<string,any> = {};
+                Object.keys(extracted.bindingPoint[i]).forEach((key) => {
+                  const newKey: string = key.split('/').pop() || '';
+                  newObj[newKey] = extracted.bindingPoint[i][key];
+                })
+                extracted.bindingPoint[i] = newObj;
+              }
+            } else if(typeof extracted.bindingPoint === "object") {
+              const newObj: Record<string,any> = {};
+              Object.keys(extracted.bindingPoint).forEach((key) => {
+                const newKey: string = key.split('/').pop() || '';
+                newObj[newKey] = extracted.bindingPoint[key];
+              })
+              extracted.bindingPoint = newObj;
+            }
+            if(!extracted.dataType) {
+              extracted.dataType = 'literal';
+            }
+            newItem[newKey] = extracted;
+          } else {
+            newItem[newKey] = item[key].value
+          }
+        }
+        else if (item[key].type === "Relationship") {
+          newItem[newKey] = item[key].object
+        }
+      }
+      else {
+        if (key == "type" || key == "id" ) {
+          newItem[key] = item[key]
+        } else if(key=="templateId" ){
+          newItem[key] = item[key].value;
+        }
+      }
     });
+    return newItem;
+  });
 };
 
 export const fetchAssets = async () => {
@@ -191,6 +224,7 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
       }
     });
     const responseData = response.data;
+    console.log("responseData ",responseData)
     const mappedData = mapBackendDataToAsset([responseData]);
     return mappedData.length > 0 ? mappedData[0] : null;
   } catch (error: any) {
