@@ -236,6 +236,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
           break;
         case 'string':
           properties[newKey].type = "string";
+          break;
         case 'datetime':
           properties[newKey].type = "date";
           break;

@@ -262,7 +262,7 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave ,initialDa
     console.log("payload",payload)
     switch (selectedType) {
       case 'numeric':
-        payload.numeric = { minValue, maxValue, unit };
+        payload.numeric = { minValue, maxValue, unit: useUnit ? unit : '' };
         break;
       case 'text':
         payload.format = 'textarea';
@@ -292,6 +292,10 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave ,initialDa
           options : enumOptions,
         };
         break;
+      case 'string':
+        payload.enumeration = {
+          dataType: enumDataType
+        };
     }
     onSave(payload, isEdit ? 'edit' : 'add');
   };

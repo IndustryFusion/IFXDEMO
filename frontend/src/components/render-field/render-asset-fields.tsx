@@ -1183,7 +1183,7 @@ useEffect(() => {
               (readOnly)
             }
           />
-        ) : ("unit" in property) ? (
+        ) : (property?.unit && property?.unit.length) ? (
           <span
             // className={`custom-unit-inside ${fieldValue ? 'has-value' : ''}`}
             className='unit-dropdown p-dropdown'
@@ -1273,7 +1273,7 @@ useEffect(() => {
         </span>
       )}
       </div>
-      {property?.unit && property.type !== "number" && (
+      {property?.unit && property?.unit.length && property.type !== "number" && (
         <span className="custom-unit">({property.unit})</span>
       )}
     </label>
