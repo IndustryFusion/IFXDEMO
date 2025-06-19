@@ -26,7 +26,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getAccessGroupData} from "@/utility/auth";
 import { storeAccessGroup } from "@/utility/indexed-db";
-import router, { Router } from "next/router";
+import { useRouter } from "next/router";
 import axios from "axios";
 interface UserData {
   from: string;
@@ -36,6 +36,7 @@ interface UserData {
 function LoginPage() {
   const { t } = useTranslation("login");
   const params = useSearchParams();
+  const router = useRouter();    ;                  
   const [showIfricDialog, setShowIfricDialog] = useState<boolean>(false);
   const [userData, setUserData] = useState<UserData>({
     from: '',
@@ -44,7 +45,16 @@ function LoginPage() {
   });
   const toast = useRef<Toast>(null);
   const ifxSuiteUrl = process.env.NEXT_PUBLIC_IFX_SUITE_FRONTEND_URL;
-  const token = params?.get('token') ?? '';  
+
+  const getParam = (key: string) => {
+    const viaHook = params?.get?.(key);
+    if (viaHook !== null && viaHook !== undefined) return viaHook;
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get(key);
+    }
+    return null;
+  };
+  const token = getParam("token") || ""; 
   const setIndexedDb = async (token: string) => {
     try {
       // fetch access data and store in indexed db and route to asset-overview.
@@ -65,18 +75,18 @@ function LoginPage() {
       }
     }
   }
-    
+
+
   useEffect(() => {
     if (!params) return;
     if (token) {         
     setIndexedDb(token)
     }
+    const from = getParam("from") || "";
+    const user = getParam("user");
 
-    const from = params.get('from') || '';
-    const user = params.get('user');
-    const companyIfricId = params.get('companyIfricId') || '';
-
-    if (from === 'ifric' && user === 'new' && companyIfricId) {
+    const companyIfricId = getParam("companyIfricId") || "";
+    if (from === "ifric" && user === "new" && companyIfricId) {
       setUserData({
         from,
         isNewUser: true,
@@ -84,7 +94,7 @@ function LoginPage() {
       });
       setShowIfricDialog(true);
     }
-  }, [params,token]);
+  }, [params,token,router]);
 
   const showSuccessToast = () => {
     toast.current?.show({
