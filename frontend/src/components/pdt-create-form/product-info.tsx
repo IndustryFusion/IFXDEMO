@@ -55,15 +55,15 @@ export const ProductInfoSection: React.FC<MachineModelSectionProps> = ({
   
   const modelSectionProps = {
 
-    imageUrl:    formData.brand_image as string | undefined,
-    modelType:   formData.brand       as string | undefined,
-    productName: getDefaultTranslation(
+    imageUrl:    formData.brand_image === "NULL" ? undefined : formData.brand_image,
+    modelType:   formData.brand === "NULL" ? undefined : formData.brand,
+    productName: formData.product_name_translations ? getDefaultTranslation(
                   formData.product_name_translations as
                     | Record<string, { value: string; default?: boolean }>
                     | undefined
-                ),
+                ) : formData.product_name,
   
-    brandOwner:  formData.brand_owner as string | undefined,
+    brandOwner:  formData.brand_owner ? undefined : formData.brand_owner,
     isComplete:  (formData.asset_status as string | undefined) === 'complete',
     formData: formData,
     templateProperties: schema.properties,

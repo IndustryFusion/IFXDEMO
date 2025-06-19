@@ -4,6 +4,8 @@ import type { MachineModelSectionProps } from '../pdt-form/types';
 import "@/styles/pdt-form/connectivity-section.css"
 import { Checkbox } from 'primereact/checkbox';
 import { Tooltip } from 'primereact/tooltip';
+import { useRouter } from 'next/router';
+
 type Props = MachineModelSectionProps & { source ?:string,setSchema?: any };
 export const ConnectivitySection: React.FC<Props> = ({
   schema,
@@ -21,11 +23,13 @@ export const ConnectivitySection: React.FC<Props> = ({
   templates,
   source,
   setSchema,
-  selectedModelObject
+  selectedModelObject,
+  asset
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
   const editable =source === 'fromPDT'? !!formData.isConnectivityEditSelected : true;
+  const router = useRouter();
   const shared = {
     formData,
     setFormData,
@@ -91,7 +95,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    if(!formData.isConnectivityEditSelected) {
+    if(!formData.isConnectivityEditSelected && selectedModelObject) {
       setFormData((prev: Record<string, any>) => {
         const newFormData = { ...prev };
         const modelProperties =  { ...selectedModelObject.properties };
@@ -99,6 +103,19 @@ export const ConnectivitySection: React.FC<Props> = ({
         connectivityKeys.forEach(key => {
           if (key in modelProperties) {
             newFormData[key] = modelProperties[key]; 
+          } else if (key in newFormData) {
+            delete newFormData[key]; 
+          }
+        });
+        return newFormData;
+      });
+    } else if(!formData.isConnectivityEditSelected && asset) {
+      setFormData((prev: Record<string, any>) => {
+        const newFormData = { ...prev };
+        const connectivityKeys = Object.keys(schema.properties).filter(key => schema.properties[key]?.segment === 'connectivity');
+        connectivityKeys.forEach(key => {
+          if (key in asset) {
+            newFormData[key] = asset[key]; 
           } else if (key in newFormData) {
             delete newFormData[key]; 
           }
@@ -143,6 +160,7 @@ export const ConnectivitySection: React.FC<Props> = ({
               inputId="toggle-connectivity-edit"
               className="ifx-checkbox"
               checked={editable}
+              disabled={router.pathname.includes("view")}
               onChange={e => {
                 const next = e.checked as boolean;
                 setFormData(prev => ({ ...prev, isConnectivityEditSelected: next }));
@@ -165,21 +183,10 @@ export const ConnectivitySection: React.FC<Props> = ({
       )}
       <div className="connectivity-setting">
       <div className={editable ? '' : 'connectivity-disabled'}>
-        <div className="connectivity-setting-header">
-      
-          <h2 className="section-title">
-            Connectivity Setting
-            <img
-              src="/button_icons/checkmark-circle-02.svg"
-              alt="Verified"
-              className="checkmark-icon-coonectivity"
-            />
-          </h2>
-        </div>
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title="Connectivity"
+          title="Connectivity Setting"
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}
@@ -210,7 +217,7 @@ export const ConnectivitySection: React.FC<Props> = ({
           </h3>
           <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
-              title="Connectivity"
+              title=""
               keys={keys}
               schema={localSchema}
               {...shared}

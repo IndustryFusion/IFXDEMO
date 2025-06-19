@@ -143,7 +143,7 @@ export class MongodbTemplatesService {
       const response = await axios.get(`${templateSandboxUrl}/custom-properties/${company_ifric_id}/${template_id}/asset-creation`,
         {
           params: {
-            model_name
+            model_name: decodeURIComponent(model_name)
           }
         }
       );
@@ -174,9 +174,9 @@ export class MongodbTemplatesService {
     }
   }
 
-  async createAssetCustomProperties(data: Record<string, any>) {
+  async createAssetCustomProperties(data: Record<string, any>, model_name: string) {
     try {
-      const response = await axios.post(`${templateSandboxUrl}/custom-properties/asset-creation`, data);
+      const response = await axios.post(`${templateSandboxUrl}/custom-properties/asset-creation/${model_name}`, data);
       return response.data;
     } catch (error) {
       if (error instanceof HttpException) {

@@ -102,6 +102,29 @@ export const getModelCreationCustomProperties = async(company_ifric_id: string, 
     }
 }
 
+export const getAssetCreationCustomProperties = async(company_ifric_id: string, template_id: string, model_name: string) => {
+    try {
+        return await api.get(
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation/${company_ifric_id}/${template_id}`,
+            {
+                params: {
+                    model_name: encodeURIComponent(model_name)
+                },
+                headers: {
+                "Content-Type": "application/json",
+                },
+            }
+        );
+
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
 export const createModelCustomProperties = async(data: Record<string,any>) => {
     try {
         return await api.post(
@@ -121,10 +144,10 @@ export const createModelCustomProperties = async(data: Record<string,any>) => {
     }
 }
 
-export const createAssetCustomProperties = async(data: Record<string,any>) => {
+export const createAssetCustomProperties = async(data: Record<string,any>, model_name: string) => {
     try {
         return await api.post(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation`, data,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation/${model_name}`, data,
             {
               headers: {
                 "Content-Type": "application/json",

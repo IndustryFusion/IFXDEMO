@@ -39,7 +39,7 @@ export class MongodbTemplatesController {
     }
   }
 
-  @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
+  @Get('/custom-properties/asset-creation/:company_ifric_id/:template_id')
   async getAssetCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string,  @Query('model_name') model_name: string) {
     try {
       return await this.mongodbTemplatesService.getAssetCreationCustomProperties(company_ifric_id, template_id, model_name);
@@ -75,10 +75,10 @@ export class MongodbTemplatesController {
     }
   }
 
-  @Post('/custom-properties/asset-creation')
-  async createAssetCustomProperties(@Body() data: Record<string,any>){
+  @Post('/custom-properties/asset-creation/:model_name')
+  async createAssetCustomProperties(@Body() data: Record<string,any>, @Param('model_name') model_name: string){
     try {
-      return await this.mongodbTemplatesService.createAssetCustomProperties(data);
+      return await this.mongodbTemplatesService.createAssetCustomProperties(data, model_name);
     } catch (err) {
       throw err;
     }

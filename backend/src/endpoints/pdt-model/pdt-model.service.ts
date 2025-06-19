@@ -211,6 +211,15 @@ export class PdtModelService {
         throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
       }
 
+      const customModelProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(data.company_id, templateData.id);
+      if (customModelProperties.length) {
+        const customPropsObj = JSON.parse(customModelProperties[0].properties);
+        templateData.properties = {
+          ...templateData.properties,
+          ...customPropsObj
+        };
+      }
+
       const templateProperties = templateData.properties;
 
       // add translations values and their translations
@@ -479,7 +488,6 @@ export class PdtModelService {
   }
 
   async updateModelByProductName( product_name: string, updateData: UpdatePdtModelDto, req: Request ) {
-    console.log("updateData ",updateData)
     const startTime = new Date();
     try {
       const templateData = await this.mongodbTemplatesService.getTemplateByType(updateData.type);

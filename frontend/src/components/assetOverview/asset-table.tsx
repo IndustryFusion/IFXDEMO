@@ -207,7 +207,7 @@ const AssetTable: React.FC<any> = ({
       icon: <i className="pi pi-eye" />,
       command: () => {
         const assetId = selectedProduct?.id;
-        router.push({ pathname: "/asset-view", query: { value: assetId, type: "asset" } })
+        router.push({ pathname: `/asset/view/${assetId}`})
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <i className="pi pi-eye" />,

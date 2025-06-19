@@ -576,10 +576,18 @@ export class AssetService {
         ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
         : productNameData;
 
-        const customProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName);
+        const customAssetProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName);
+        const customModelProperties = await this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, templateData.id);
+        if (customAssetProperties.length) {
+          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
 
-        if (customProperties.length) {
-          const customPropsObj = JSON.parse(customProperties[0].properties);
+        if (customModelProperties.length) {
+          const customPropsObj = JSON.parse(customModelProperties[0].properties);
           templateData.properties = {
             ...templateData.properties,
             ...customPropsObj
@@ -616,11 +624,11 @@ export class AssetService {
               };
 
               if(templateProperties[key].segment === "realtime") {
-                result[key].bindingPoint = { type: 'Property', value: data.properties[key].bindingPoint },
+                result[key].bindingPoint = { type: 'Property', value: (data.properties[key].bindingPoint === "null" || data.properties[key].bindingPoint === null) ? "" : data.properties[key].bindingPoint},
                 result[key].dataType = { type: 'Property', value: data.properties[key].dataType ?? ""},
                 result[key].accuracy = { type: 'Property', value: data.properties[key].accuracy ?? templateProperties[key].accuracy},
                 result[key].unit = { type: 'Property', value: data.properties[key].unit ?? ""},
-                result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic },
+                result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
                 result[key].value = "NULL";
               } else if (key.includes('template')) {
                 result[key].value = templateProperties[key]['default'];
@@ -1275,10 +1283,48 @@ export class AssetService {
             'Accept': 'application/json',
           },
         });
-  
-        const translationUrl = urlResponse.data['@context'][1]['@vocab'];
+
+        // fetch template data 
+        const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
+
+        if (!templateData || templateData.length === 0) {
+          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+        }
+
+        type TranslationType = { default: boolean; value: string };
+        const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
+        const productName = typeof productNameData === "object"
+        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
+        : productNameData;
+
+        const [ customAssetProperties, customModelProperties ] = await Promise.all([
+          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, templateData.id, productName),
+          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, templateData.id)
+        ])
+
+        if (customAssetProperties.length) {
+          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
+
+        if (customModelProperties.length) {
+          const customPropsObj = JSON.parse(customModelProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
+
+        const templateProperties = templateData.properties;
+        
+        const contextUrl = urlResponse.data['@context'][1]['@vocab'];
         let updatedData = {};
+        
         let assetData = await this.getAssetDataById(id, req);
+      
         Object.keys(data.updatedData).forEach(key => {
           if(key === 'asset_count') {
             return;
@@ -1286,7 +1332,7 @@ export class AssetService {
           const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
           if(actualKey && assetData[actualKey]) {
             // check whether the value has translations. If yes change the required format.
-            if(typeof data.updatedData[key] === 'object' && !Array.isArray(data.updatedData[key])) {
+            if(templateProperties[key] && templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
               let translationData = [], value = "";
               Object.keys(data.updatedData[key]).forEach(translationKey => {
                 const translationValue = data.updatedData[key][translationKey];
@@ -1295,15 +1341,69 @@ export class AssetService {
                   value = translationValue.value
                 }
                 const obj = {
-                  [`${translationUrl}default`]: translationValue.default,
-                  [`${translationUrl}language`]: translationKey,
+                  [`${contextUrl}default`]: translationValue.default,
+                  [`${contextUrl}language`]: translationKey,
                   "value": translationValue.value
                 }
                 translationData.push(obj);
               })
-              updatedData[actualKey] = { ...assetData[actualKey], [`${translationUrl}translation`]: {type: 'Property', value: translationData}, value };
+              updatedData[actualKey] = { ...assetData[actualKey], [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
             } else {
-              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+              if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+                const newObj = {};
+                Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                  newObj[`${contextUrl}key`] = data.updatedData[key][realtimeKey];
+                })
+                updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
+              } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+                updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
+              } else {
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+              }
+            }
+          } else {
+            if(templateProperties[key]) {
+              const defaultValues = {
+                type: "Property",
+                [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
+                [`${contextUrl}segment`]: templateProperties[key].segment,
+                [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
+                value: "NULL"
+              }
+              
+              if(templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
+                let translationData = [], value = "";
+                Object.keys(data.updatedData[key]).forEach(translationKey => {
+                  const translationValue = data.updatedData[key][translationKey];
+                  // set the default value
+                  if(translationValue.default) {
+                    value = translationValue.value
+                  }
+                  const obj = {
+                    [`${contextUrl}default`]: translationValue.default,
+                    [`${contextUrl}language`]: translationKey,
+                    "value": translationValue.value
+                  }
+                  translationData.push(obj);
+                })
+                updatedData[`${contextUrl}${key}`] = { ...defaultValues, [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
+              } else {
+                // if newly added custom field data
+                if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+                  const newObj = {};
+                  Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                    newObj[`${contextUrl}${realtimeKey}`] = {
+                      type: "Property",
+                      value: data.updatedData[key][realtimeKey]
+                    };
+                  })
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, ...newObj };
+                } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, type: "Relationship", object: data.updatedData[key] };
+                } else {
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
+                }
+              }
             }
           }
         });
@@ -1337,6 +1437,7 @@ export class AssetService {
         throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
     } catch (err) {
+      console.log("err ",err.response.data)
       const errorString = `Error for Update Product ${unique_identifier}`;
       if(data.import_mode !== 'Batch') {
         await this.logService.create({

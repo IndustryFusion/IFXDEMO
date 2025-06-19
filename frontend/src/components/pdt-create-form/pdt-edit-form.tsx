@@ -13,10 +13,12 @@ import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util'
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import { createModelObject } from "@/utility/asset";
+import { updateAssetById } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
+import { useRouter } from 'next/router';
+
 const EditPDTMainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -30,11 +32,13 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
   modelObjecType,
   setDraftCreated,
   selectedModelObject,
+  asset,
   ...restProps
   
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-
+  const router = useRouter();
+  const { assetId } = router.query;
   const [steps, setSteps] = useState ([
     { label: 'Product Info', status: 'Not Started' },
     { label: 'Connectivity', status: 'Not Started' },
@@ -65,7 +69,7 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
         return <ProductInfoSection  {...restProps} toast={toast} templates={templates} jumpToTemplateDropdown={jumpToTemplateDropdown}/>;
      
       case 1:
-        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" />;
+        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" selectedModelObject={selectedModelObject} asset={asset}/>;
 
       case 2:
         return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
@@ -142,7 +146,7 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
     return '';
   };
 
-  const handlePDTModelSave = async () => {
+  const handlePDTProductUpdate = async () => {
     try {
       console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
@@ -155,22 +159,11 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
         return;
       }
 
-      const product_name = getDefaultProductName(formData.product_name);
-
       if (!accessGroupData?.company_ifric_id) {
         toast.current?.show({
           severity: 'error',
           summary: 'Error',
           detail: "Company IFRIC ID is missing. Please log in again."
-        });
-        return;
-      }
-
-      if (!product_name) {
-        toast.current?.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Product name is missing.'
         });
         return;
       }
@@ -191,35 +184,40 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
 
 
       const assetCategoryType = schema.title;
-
+      let finalData: Record<string,any> = {
+        ...formData,
+        asset_category: assetCategoryType,
+        asset_status: "incomplete"
+      }
+      delete finalData.type;
+      delete finalData.id;
       const dataToSubmit = {
-        type: modelObjecType,
-        company_id: accessGroupData?.company_ifric_id,
+        company_ifric_id: accessGroupData?.company_ifric_id,
         user_email: accessGroupData?.user_email,
-        import_mode: "MO",
-        crud_mode: "CREATE",
-        product_name: product_name.trim(),
+        import_mode: "Single",
+        crud_mode: "update",
         created_at: new Date(),
-        properties: {
-          ...processedFormData,
+        type: formData.type,
+        updatedData: {
+          ...finalData,
           asset_category: assetCategoryType,
           asset_status: "incomplete"
         },
       };
 
-      const modelObjectResponse = await createModelObject(dataToSubmit);
-      if (modelObjectResponse.status === 201) {
+      const updateResponse = await updateAssetById(typeof assetId  === "string"? assetId : "", dataToSubmit);
+      if (updateResponse) {
           toast.current?.show({
           severity: 'success',
           summary: 'Success',
-          detail: 'PDT Model created successfully'
+          detail: 'Product Updated Successfully'
         });
       }
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
         summary: 'Error',
-        detail: error?.response?.data?.message ?? 'PDT Model save failed',
+        detail: error?.response?.data?.message ?? 'PDT product update failed',
       });
     }
   }
@@ -273,10 +271,10 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
                 type="button"
                 className="global-button"
                 onClick={() => {
-                  handlePDTModelSave()
+                  handlePDTProductUpdate()
                 }}
               >
-                <div>Create Process Data Twin</div>
+                <div>Update Product</div>
               </Button>
             )}
         </div>

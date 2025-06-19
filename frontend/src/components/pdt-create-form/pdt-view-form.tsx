@@ -31,6 +31,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
   modelObjecType,
   setDraftCreated,
   selectedModelObject,
+  asset,
   ...restProps
   
 }) => {
@@ -66,10 +67,10 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
         return <ProductInfoSection  {...restProps} toast={toast} templates={templates} jumpToTemplateDropdown={jumpToTemplateDropdown}/>;
      
       case 1:
-        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" />;
+        return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" selectedModelObject={selectedModelObject} asset={asset}/>;
 
       case 2:
-        return <ProductViewLiveDataSection {...restProps} toast={toast} templates={templates} />;
+        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
       case 3:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
@@ -128,89 +129,6 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
     return '';
   };
 
-  const handlePDTModelSave = async () => {
-    try {
-      console.log("formData ",formData);
-      const accessGroupData = await getAccessGroup();
-      if (!accessGroupData?.access_group?.create) {
-        toast.current?.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: "You don't have permission to create assets."
-        });
-        return;
-      }
-
-      const product_name = getDefaultProductName(formData.product_name);
-
-      if (!accessGroupData?.company_ifric_id) {
-        toast.current?.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: "Company IFRIC ID is missing. Please log in again."
-        });
-        return;
-      }
-
-      if (!product_name) {
-        toast.current?.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Product name is missing.'
-        });
-        return;
-      }
-
-      // Preprocess formData to move translations into the main fields
-      const processedFormData = Object.entries(formData).reduce(
-        (acc, [key, value]) => {
-          if (key.endsWith("_translations") && typeof value === "object") {
-            const baseKey = key.replace("_translations", "");
-            acc[baseKey] = value; 
-          } else if (!key.endsWith("_translations")) {
-            acc[key] = value; 
-          }
-          return acc;
-        },
-        {} as Record<string, any>
-      );
-
-
-      const assetCategoryType = schema.title;
-
-      const dataToSubmit = {
-        type: modelObjecType,
-        company_id: accessGroupData?.company_ifric_id,
-        user_email: accessGroupData?.user_email,
-        import_mode: "MO",
-        crud_mode: "CREATE",
-        product_name: product_name.trim(),
-        created_at: new Date(),
-        properties: {
-          ...processedFormData,
-          asset_category: assetCategoryType,
-          asset_status: "incomplete"
-        },
-      };
-
-      const modelObjectResponse = await createModelObject(dataToSubmit);
-      if (modelObjectResponse.status === 201) {
-          toast.current?.show({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'PDT Model created successfully'
-        });
-      }
-    } catch(error: any) {
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: error?.response?.data?.message ?? 'PDT Model save failed',
-      });
-    }
-  }
-
-
   return (
     <>
       <div style={{height: '100%'}} className='content-container'>
@@ -220,19 +138,6 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
               activeIndex={activeIndex}
               onSelect={setActiveIndex}
             />
-            {activeIndex === 0 && (
-              <div className="product-type-dropdown label-and-input-wrapper"  ref={tplRef} >
-                <TemplateDropdown
-                  templates={templates}
-                  modelObjects={modelObjects}
-                  onNodeSelect={onNodeSelect}
-                  templateName={selectedTemplateName}  
-                  disableTemplateSelection={false}
-                  onDraftSelect={onDraftSelect}
-                  source={source}
-                />
-              </div>
-            )}
             {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
@@ -250,7 +155,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
 
-          {activeIndex < steps.length - 1 ? (
+          {activeIndex < steps.length - 1 && (
               <Button
                 type="button"
                 className="global-button"
@@ -263,16 +168,6 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
                   alt="Next icon"
                 />
                 <div>Next</div>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                className="global-button"
-                onClick={() => {
-                  handlePDTModelSave()
-                }}
-              >
-                <div>Create Process Data Twin</div>
               </Button>
             )}
         </div>

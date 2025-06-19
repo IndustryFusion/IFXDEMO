@@ -83,7 +83,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
 }) => {
   if (!property) return null;
   const value = formData[fieldKey] || "";
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [pdfFileName, setPdfFileName] = useState<string | null>(null);
   const [inputWidth, setInputWidth] = useState(0);
@@ -95,7 +94,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
   const numberInputRef = useRef<HTMLDivElement>(null);
   const unitRef = useRef<HTMLSpanElement>(null);
   const isLogoField = fieldKey === 'logo_manufacturer' || fieldKey === 'brand_image';
-  const isProductImage = fieldKey === 'https://industry-fusion.org/base/v0.1/product_image' ||  fieldKey === 'product_image';
   const isMultiAdd = ( property?.type === 'array') && Array.isArray(property?.enum) && property.enum.length === 0;
   const isMultiPdfUpload =  property?.type === 'object'  && Array.isArray(property?.enum) && property.enum.length === 0;
   const [showTranslationDialog, setShowTranslationDialog] = useState(false);
@@ -119,12 +117,10 @@ const RenderField: React.FC<RenderFieldProps> = ({
       setPdfFileName(value.split('/').pop());
     }
     if (!value || value === 'NULL') {
-      setImagePreview(null);
       setFileName(null);
       setPdfFileName(null);
       setUploadedFiles([]);
-    } else if ((isProductImage || property?.contentMediaType?.startsWith("image/")) && typeof value === 'string') {
-      setImagePreview(value);
+    } else if ((property?.contentMediaType?.startsWith("image/")) && typeof value === 'string') {
       setFileName(value.split('/').pop());
     } else if (property?.contentMediaType === "application/pdf" && typeof value === 'string') {
       setPdfFileName(value.split('/').pop());
@@ -135,7 +131,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
       }));
       setUploadedFiles(existingFiles);
     }
-  }, [value, isProductImage, property?.contentMediaType, isMultiPdfUpload]);  
+  }, [value, property?.contentMediaType, isMultiPdfUpload]);  
   const RenderNonEnumBooleanField = () => {
     const normalizeEclassKey = (key: string) => {
       if (key.startsWith('eclass#')) {
@@ -170,23 +166,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
     }
     return key;
   };
-
-  useEffect(() => {
-    // Load file preview when component mounts or value changes
-    const loadFilePreview = async () => {
-      if (value && typeof value === 'string' && value !== 'NULL') {
-        const fileName = value.split('/').pop();
-        if (fileName && (isProductImage)) {
-          const result = await getFileByNameUtil(fileName, { API_URL, toast });
-          if (result.success && result.data) {
-            setImagePreview(result.data);
-          }
-        }
-      }
-    };
-
-    loadFilePreview();
-  }, [value, isProductImage]);
 
   const renderBooleanField = () => {
     const normalizedKey = normalizeEclassKey(fieldKey);
@@ -661,9 +640,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
       if (isImage) {
         setFileName(file.name);
         const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagePreview(reader.result as string);
-        };
         reader.readAsDataURL(file);
       } else if (isPdf) {
         setPdfFileName(file.name);
@@ -805,7 +781,6 @@ useEffect(() => {
   };
 
   const handleDeleteImage = () => {
-    setImagePreview(null);
     setFileName(null);
     handleChange(fieldKey, null, setFormData, formData, schema);
     if (fileInputRef.current) {
@@ -1280,245 +1255,183 @@ useEffect(() => {
 };
 
   return (
-    // Render product image field separately
-    isProductImage ? (
-      <div className="custom-form-field image-field">
-        <div className="image-field-wrapper">
-          <label className="custom-field-label-above">
-            {t("overview:productImage")}
-          </label>
-          <div className="custom-image-container">
-            <div
-              className="custom-image-upload"
-              onClick={() => {
-                if(!(property.model && (readOnly))) {
-                  if (fileInputRef.current) fileInputRef.current.value = "";
-                  fileInputRef.current?.click()
-                }
-              }}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpg, image/png, image/jpeg" 
-                onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
-                className="custom-hidden"
-              />
-              {imagePreview ? (
-                <div className="custom-image-preview-wrapper">
-                  <img 
-                    src={imagePreview} 
-                    alt="Product" 
-                    className="custom-image-preview"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = "/render-form/camera-01.svg";
-                      target.className = "custom-icon-camera";
+    // Main render for all other field types
+    <div className="custom-field-row">
+    <label className="custom-field-label" htmlFor={fieldKey}>
+      <div style={{ display: 'inline', alignItems: 'center', gap: '0px' }}>
+        {property?.title}
+        {property?.model === true && !(currentPath.includes("/model-object/create") || currentPath.includes("/model-object/edit/"))
+        }
+        {isRequiredField(fieldKey) && (
+          <span className="global-required-asterisk">
+            *
+            </span>
+        )}
+        {property?.description && (
+          <span>
+        <InfoElement content={property.description} position='top' />
+        </span>
+      )}
+      </div>
+      {property?.unit && property.type !== "number" && (
+        <span className="custom-unit">({property.unit})</span>
+      )}
+    </label>
+
+      <div className="custom-field-input">
+        {property?.contentMediaType?.startsWith("image/") ? (
+          <div className="file_uploader_small">
+            <div className="uploaded_files_wrapper">
+              {(fileName || value) && (
+                <div className="uploaded_file_chip">
+                  <div 
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => value && value !== 'NULL' && handleDownload(value, fileName || 'image')}
+                  >
+                    {fileName || value?.split('/').pop() || 'Uploaded Image'}
+                  </div>
+                  <img
+                    src="/render-form/close_icon.svg"
+                    width={16}
+                    height={16}
+                    alt="cancel_icon"
+                    className='custom_input_reset'
+                    onClick={() => {
+                      if(!(property.model && (readOnly))) {
+                        handleDeleteImage()
+                      }
                     }}
                   />
                 </div>
-              ) : (
-                <img src="/render-form/camera-01.svg" alt="Upload" className="custom-icon-camera" />
               )}
-            </div>
-            {imagePreview && (
-              <div className="custom-image-actions">
-                <Button
-                  label={t("overview:change")}
-                  className="custom-button custom-button-change"
-                  onClick={handleChangeClick}
-                  disabled={property.model && (readOnly)}
-                />
-                <Button
-                  label={t("overview:delete")}
-                  className="custom-button custom-button-delete"
-                  onClick={handleDeleteImage}
-                  disabled={property.model && (readOnly)}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    ) : (
-      // Main render for all other field types
-      <div className="custom-field-row">
-      <label className="custom-field-label" htmlFor={fieldKey}>
-        <div style={{ display: 'inline', alignItems: 'center', gap: '0px' }}>
-          {property?.title}
-          {property?.model === true && !(currentPath.includes("/model-object/create") || currentPath.includes("/model-object/edit/"))
-          }
-          {isRequiredField(fieldKey) && (
-            <span className="global-required-asterisk">
-              *
-              </span>
-          )}
-          {property?.description && (
-            <span>
-          <InfoElement content={property.description} position='top' />
-          </span>
-        )}
-        </div>
-        {property?.unit && property.type !== "number" && (
-          <span className="custom-unit">({property.unit})</span>
-        )}
-      </label>
-
-        <div className="custom-field-input">
-          {property?.contentMediaType?.startsWith("image/") ? (
-            <div className="file_uploader_small">
-              <div className="uploaded_files_wrapper">
-                {(imagePreview || fileName || value) && (
-                  <div className="uploaded_file_chip">
-                    <div 
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => value && value !== 'NULL' && handleDownload(value, fileName || 'image')}
-                    >
-                      {fileName || value?.split('/').pop() || 'Uploaded Image'}
-                    </div>
-                    <img
-                      src="/render-form/close_icon.svg"
-                      width={16}
-                      height={16}
-                      alt="cancel_icon"
-                      className='custom_input_reset'
-                      onClick={() => {
-                        if(!(property.model && (readOnly))) {
-                          handleDeleteImage()
-                        }
-                      }}
-                    />
-                  </div>
-                )}
-                <div
-                  className={`upload_button ${(
-                    property.model &&
-                    (readOnly)
-                  ) ? "readonly" : ""}`}
-                  onClick={() => {
-                    if(!(property.model && (readOnly))) {
-                      if (pdfInputRef.current) pdfInputRef.current.value = "";
-                      pdfInputRef.current?.click();
-                    }
-                  }}
-                  tabIndex={0}
-                >
-                  <img
-                    src="/render-form/add_icon.svg"
-                    width={16}
-                    height={16}
-                    alt="upload_icon"
-                  />
-                </div>
-              </div>
-              <input
-                ref={pdfInputRef}
-                type="file"
-                accept={property.contentMediaType}
-                onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
-                style={{ display: 'none' }}
-              />
-            </div>
-          ) : (property?.type === "string" || property?.type === "number") && property.enum ? (
-              renderBooleanField()
-            ) :property?.type === "string" && !property.enum ? (
-            <>
-         {property?.type === "string" && !property.enum
-          ? renderStringInput()
-          : null}
-        </>
-          ) : property?.type === "number" ? (
-            renderNumberOrYear()
-          ) : property?.type === "date" ? (
-           renderDateField()
-          ): property?.type === "boolean" ? (
-            RenderNonEnumBooleanField()
-          ) : property?.enum ||  (property?.type === 'array' && Array.isArray(property.items?.enum)) || isMultiPdfUpload ? (
-            renderEnumField()
-          ): property?.type === "label" ? (
-            <label className="custom-field-label-above">
-            {property?.title}
-          </label>
-          ) : property?.contentMediaType === "application/pdf" ? (
-            <div className="file_uploader_small">
-              <div className="uploaded_files_wrapper">
-                {(pdfFileName || (value && value !== 'NULL')) && (
-                  <div className="uploaded_file_chip">
-                    <div 
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => value && value !== 'NULL' && handleDownload(value, pdfFileName || value.split('/').pop() || 'document.pdf')}
-                    >
-                      {pdfFileName || (value && value !== 'NULL' ? value.split('/').pop() : 'Uploaded PDF')}
-                    </div>
-                    <img
-                      src="/render-form/close_icon.svg"
-                      width={16}
-                      height={16}
-                      alt="cancel_icon"
-                      onClick={handleDeletePdf}
-                    />
-                  </div>
-                )}
-                <div
-                  className="upload_button"
-                  onClick={() => {
+              <div
+                className={`upload_button ${(
+                  property.model &&
+                  (readOnly)
+                ) ? "readonly" : ""}`}
+                onClick={() => {
+                  if(!(property.model && (readOnly))) {
                     if (pdfInputRef.current) pdfInputRef.current.value = "";
                     pdfInputRef.current?.click();
-                  }}
-                  tabIndex={0}
-                >
+                  }
+                }}
+                tabIndex={0}
+              >
+                <img
+                  src="/render-form/add_icon.svg"
+                  width={16}
+                  height={16}
+                  alt="upload_icon"
+                />
+              </div>
+            </div>
+            <input
+              ref={pdfInputRef}
+              type="file"
+              accept={property.contentMediaType}
+              onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
+              style={{ display: 'none' }}
+            />
+          </div>
+        ) : (property?.type === "string" || property?.type === "number") && property.enum ? (
+            renderBooleanField()
+          ) :property?.type === "string" && !property.enum ? (
+          <>
+        {property?.type === "string" && !property.enum
+        ? renderStringInput()
+        : null}
+      </>
+        ) : property?.type === "number" ? (
+          renderNumberOrYear()
+        ) : property?.type === "date" ? (
+          renderDateField()
+        ): property?.type === "boolean" ? (
+          RenderNonEnumBooleanField()
+        ) : property?.enum ||  (property?.type === 'array' && Array.isArray(property.items?.enum)) || isMultiPdfUpload ? (
+          renderEnumField()
+        ): property?.type === "label" ? (
+          <label className="custom-field-label-above">
+          {property?.title}
+        </label>
+        ) : property?.contentMediaType === "application/pdf" ? (
+          <div className="file_uploader_small">
+            <div className="uploaded_files_wrapper">
+              {(pdfFileName || (value && value !== 'NULL')) && (
+                <div className="uploaded_file_chip">
+                  <div 
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => value && value !== 'NULL' && handleDownload(value, pdfFileName || value.split('/').pop() || 'document.pdf')}
+                  >
+                    {pdfFileName || (value && value !== 'NULL' ? value.split('/').pop() : 'Uploaded PDF')}
+                  </div>
                   <img
-                    src="/render-form/add_icon.svg"
+                    src="/render-form/close_icon.svg"
                     width={16}
                     height={16}
-                    alt="upload_icon"
+                    alt="cancel_icon"
+                    onClick={handleDeletePdf}
                   />
                 </div>
+              )}
+              <div
+                className="upload_button"
+                onClick={() => {
+                  if (pdfInputRef.current) pdfInputRef.current.value = "";
+                  pdfInputRef.current?.click();
+                }}
+                tabIndex={0}
+              >
+                <img
+                  src="/render-form/add_icon.svg"
+                  width={16}
+                  height={16}
+                  alt="upload_icon"
+                />
               </div>
-              <input
-                ref={pdfInputRef}
-                type="file"
-                accept="application/pdf"
-                onChange={(e) => handleFileSelect(e.target.files?.[0])}
-                style={{ display: 'none' }}
-              />
-              
             </div>
-          ) : null}
-        </div>
-        
-        {property.isCustom && !router.pathname.includes("view") && (
-          <div className="flex gap-2">
-            <div className='flex gap-2 align-items-center justify-content-center'>
-
-            <img
-              src="/button_icons/pencil-edit-01.svg"
-              width={16}
-              height={16}
-              alt="edit"
-              onClick={() => onEdit?.(fieldKey)}
-              className="field-action-icon"
-              style={{ cursor: 'pointer' }}
+            <input
+              ref={pdfInputRef}
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => handleFileSelect(e.target.files?.[0])}
+              style={{ display: 'none' }}
             />
-            </div>
-         
-            <div className='delete-icon-wrapper'>
-              
-            <img
-              src="/button_icons/delete-02.svg"
-              width={16}
-              height={16}
-              alt="delete"
-              onClick={() => onDelete?.(fieldKey)}
-              className="field-action-icon"
-              style={{ cursor: 'pointer' }}
-            />
-             </div>
-           
+            
           </div>
-        )}
+        ) : null}
       </div>
-    )
+      
+      {property.isCustom && !router.pathname.includes("view") && (
+        <div className="flex gap-2">
+          <div className='flex gap-2 align-items-center justify-content-center'>
+
+          <img
+            src="/button_icons/pencil-edit-01.svg"
+            width={16}
+            height={16}
+            alt="edit"
+            onClick={() => onEdit?.(fieldKey)}
+            className="field-action-icon"
+            style={{ cursor: 'pointer' }}
+          />
+          </div>
+        
+          <div className='delete-icon-wrapper'>
+            
+          <img
+            src="/button_icons/delete-02.svg"
+            width={16}
+            height={16}
+            alt="delete"
+            onClick={() => onDelete?.(fieldKey)}
+            className="field-action-icon"
+            style={{ cursor: 'pointer' }}
+          />
+            </div>
+          
+        </div>
+      )}
+    </div>
   );
 };
 
