@@ -4,6 +4,8 @@ import type { MachineModelSectionProps } from '../pdt-form/types';
 import "@/styles/pdt-form/connectivity-section.css"
 import { Checkbox } from 'primereact/checkbox';
 import { Tooltip } from 'primereact/tooltip';
+import { useRouter } from 'next/router';
+
 type Props = MachineModelSectionProps & { source ?:string,setSchema?: any };
 export const ConnectivitySection: React.FC<Props> = ({
   schema,
@@ -27,6 +29,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
   const editable =source === 'fromPDT'? !!formData.isConnectivityEditSelected : true;
+  const router = useRouter();
   const shared = {
     formData,
     setFormData,
@@ -157,6 +160,7 @@ export const ConnectivitySection: React.FC<Props> = ({
               inputId="toggle-connectivity-edit"
               className="ifx-checkbox"
               checked={editable}
+              disabled={router.pathname.includes("view")}
               onChange={e => {
                 const next = e.checked as boolean;
                 setFormData(prev => ({ ...prev, isConnectivityEditSelected: next }));

@@ -102,7 +102,6 @@ const ProductModelSection: React.FC<Props> = ({
         key =>
           props[key]?.segment === 'identification' &&
           props[key]?.model === true &&
-          !props[key]?.readOnly &&
           !key.includes('asset_serial_number') &&
           !segregatedFieldKeys.includes(key),
       ),

@@ -6,13 +6,23 @@ import { Toast } from 'primereact/toast';
 import type { AppDispatch, RootState } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
-import type { Schema } from '@/interfaces/assetTypes';
+import type { Asset, Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
 import ViewPDTMainForm from './pdt-view-form';
+import { useRouter } from 'next/router';
+import { useToast } from '@/hooks/useToast';
+import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
+import { getAssetById } from '@/utility/asset';
+import { getAccessGroup } from "@/utility/indexed-db";
 export const ViewPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
+  const router = useRouter();
+    const { assetId } = router.query;
+    const toast = useToast()
+    const [asset, setAsset] = useState<Record<string, any>>({});
+    const [assetType, setAssetType] = useState<string>();
 
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
@@ -46,11 +56,10 @@ export const ViewPDTForm: React.FC = () => {
     templateData?: any,
   ) => {
     setIsDraftMode(true);
-
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(
-        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
+        templateData.title ?? templateData?.title?.replace(' template', '') ?? ''
       );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
@@ -95,6 +104,138 @@ export const ViewPDTForm: React.FC = () => {
       return;
     }
   };
+
+  useEffect(() => {
+      if (assetId) {
+        fetchData(assetId);
+      }
+    }, [assetId, templates]);
+
+  const fetchData = async (assetId: any) => {
+      try {
+        if (assetId && templates.length) {
+          const asset: Asset | any = await getAssetById(assetId);
+          // setCurrentTemplateType(asset.type);
+          setAsset(asset)
+          if (asset) {
+            const templateName = asset.type.split("/").pop().toLowerCase();
+            setAssetType(templateName);
+            setAssetCategory(asset.asset_category || "");
+            let matchingTemplate: Record<string,any> | undefined = { ...templates.find((t) => t.parsedData.$id === asset.type) };
+            if (matchingTemplate) {
+              // readyOnly : product_name 
+              let modifiedSchema = structuredClone(matchingTemplate.parsedData);
+              if (modifiedSchema.properties) {
+                // product_name read-only
+                modifiedSchema.properties.product_name = {
+                  ...modifiedSchema.properties.product_name,
+                  readOnly: true,
+                };
+              }
+              
+              const getAccessData = await getAccessGroup();
+              const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, matchingTemplate.id, asset.product_name);
+              if(customProperties?.data.length) {
+                const customPropsObj = JSON.parse(customProperties.data[0].properties);
+                modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};
+              }
+              setSchema(modifiedSchema);
+              handleNodeSelect('template', asset, modifiedSchema)
+              const transformedData = transformFormDataKeys(asset, modifiedSchema);
+              setFormData(transformedData);
+              setAsset(asset);
+            }
+          }
+        }
+      } catch (error: any) {
+        if (axios.isAxiosError(error) && error.response) {
+          toast?.current?.show({
+              severity: "error",
+              summary: "Error",
+              detail: error.response?.data.message,
+          });
+        } else {
+          toast?.current?.show({
+              severity: "error",
+              summary: "Error",
+              detail: "Unable to fetch template",
+          });
+        }
+      }
+    };
+  
+    const transformFormDataKeys = (data: Record<string, any>, schema?: Record<string, any>): Record<string, any> => {
+      return Object.entries(data).reduce((acc, [key, value]) => {
+        let newKey = key.startsWith('eclass#') ? key.replace('eclass#', 'eclass:') : key;
+        if(schema?.properties[newKey]?.type === "arrayOfObject") {
+          if(value && typeof value === "object" && !Array.isArray(value)) {
+            const newObj = Object.entries(value).reduce((obj, [subKey, subValue]) => {
+              const newKey = subKey.split("/").pop();
+              obj[newKey] = subValue;
+              return obj;
+            }, {});
+            acc[newKey] = [newObj];
+          } else {
+            for (let obj of value) {
+              for (const key of Object.keys(obj)) {
+                const newKey = key.split("/").pop();
+                if (newKey !== key) {
+                  obj[newKey] = obj[key];
+                  delete obj[key];
+                }
+              }
+            }
+            acc[newKey] = value;
+          }
+        }
+        else if (value && typeof value === 'object' && 'translations' in value) {
+          let translations = {};
+          
+          if (Array.isArray(value.translations)) {
+            translations = value.translations.reduce((tAcc: any, t: any) => {
+              const language = t['https://industry-fusion.org/base/v0.1/language'];
+              tAcc[language] = {
+                value: t.value,
+                default: t['https://industry-fusion.org/base/v0.1/default']
+              };
+              return tAcc;
+            }, {});
+            acc[newKey] = translations;
+            acc[`${newKey}_translations`] = translations;
+          } 
+          // Handle object format translations
+          else if (typeof value.translations === 'object') {
+            const language = value.translations['https://industry-fusion.org/base/v0.1/language'] || 'english';
+            translations = {
+              [language]: {
+                value: value.translations.value,
+                default: value.translations['https://industry-fusion.org/base/v0.1/default'] || true
+              }
+            };
+            acc[newKey] = translations;
+  
+            acc[`${newKey}_translations`] = translations;
+          }
+        }
+    
+        else if (value && typeof value === 'object' && 'english' in value) {
+          acc[newKey] = value;
+        }
+        else if (value && typeof value === 'object' && typeof value.value === 'string') {
+          acc[newKey] = {
+            english: {
+              value: value.value,
+              default: true
+            }
+          };
+        }
+        else {
+          acc[newKey] = value;
+        }
+  
+        return acc;
+      }, {});
+    };
 
 
   const handleDraftSelect = async (draftId: string) => {
@@ -166,6 +307,7 @@ export const ViewPDTForm: React.FC = () => {
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}
           setDraftCreated={setDraftCreated}
+          asset={asset}
         />
     </div>
   );
