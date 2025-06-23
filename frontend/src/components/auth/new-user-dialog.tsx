@@ -171,9 +171,6 @@ const IndustryFusionDialog: React.FC<IndustryFusionDialogProps> = ({
             />
         </div>
     );
-    if (isLoading) {
-        return null;
-    }
 
      return (
         <>

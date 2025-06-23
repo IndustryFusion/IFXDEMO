@@ -20,6 +20,7 @@
 import axios from "axios";
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
+import { storeAccessGroup } from "./indexed-db";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const REGISTRY_API_URL =process.env.NEXT_PUBLIC_IFRIC_REGISTRY_BACKEND_URL;
@@ -399,6 +400,22 @@ export const addCompanyProductByCompanyIfricId = async (data:any, jwt: string) =
 };
 
 
+export const getAccessGroupData = async(token: string) => {
+    try {
+        const registryHeader = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${token}`
+        };
+        const response = await axios.post(`${BACKEND_API_URL}/auth/get-indexed-db-data`, {token, product_name: "IFX Platform"}, {
+            headers: registryHeader
+        });
+        await storeAccessGroup(response.data.data);
+        return { status: 200, message: "stored data successfully"}
+    } catch(error: any) {
+        throw error;
+    }
+}
 // export const getSubDppAccessByIfricId = async (company_ifric_id: string) => {
 //   try {
 //     const response = await axios.get(

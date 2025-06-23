@@ -37,7 +37,8 @@ import { FindIndexedDbAuthDto } from './dto/token.dto';
 @Injectable()
 export class AuthService {
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
-  private readonly SECRET_KEY = process.env.JWT_SECRET_KEY;
+  private readonly SECRET_KEY = process.env.JWT_SECRET_KEY!;
+  private readonly MASK_SECRET = process.env.MASK_SECRET!;
 
   deriveKey(secret: string): Uint8Array {
     const hash = createHash('sha256');
@@ -47,7 +48,7 @@ export class AuthService {
   
   async encryptData(data: string) {
     const encoder = new TextEncoder();
-    const encryptionKey = await this.deriveKey(process.env.JWT_SECRET);
+    const encryptionKey = await this.deriveKey(this.SECRET_KEY);
 
     const encrypted = await new CompactEncrypt(encoder.encode(data))
     .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
@@ -275,11 +276,7 @@ export class AuthService {
     }
   }
 
-  mask(input: string, key: string): string {
-    return input.split('').map((char, i) =>
-      (char.charCodeAt(0) ^ key.charCodeAt(i % key.length)).toString(16).padStart(2, '0')
-    ).join('');
-  }
+
 
   async logIn(data: FindOneAuthDto) {
     try {
@@ -310,26 +307,54 @@ export class AuthService {
       }
     }
   }
+  
+  private mask(input: string, key: string): string {
+    return input.split('').map((char, i) =>
+      (char.charCodeAt(0) ^ key.charCodeAt(i % key.length)).toString(16).padStart(2, '0')
+    ).join('');
+  }
+  
+  private unmask(masked: string, key: string): string {
+    if (!key) {
+      throw new Error("Mask secret is not defined");
+    }
+    const bytes = masked.match(/.{1,2}/g)!.map((h) => parseInt(h, 16));
+    return String.fromCharCode(
+      ...bytes.map((b, i) => b ^ key.charCodeAt(i % key.length))
+    );
+  }
+  
+
 
   async getIndexedDbData(data: FindIndexedDbAuthDto) {
     try {
-      const decoded = jwt.verify(data.token, this.SECRET_KEY);
-      // Check if there's an inner token
-      if (typeof decoded === 'object' && 'token' in decoded) {
-        const decodedToken = jwt.decode(decoded.token);
-        if (typeof decodedToken === 'object' && decodedToken !== null) {
+
+      const routeToken = data.token
+      const { m: maskedJwt } = jwt.verify(routeToken, this.SECRET_KEY) as { m: string };
+      const registryJwt = this.unmask(maskedJwt, this.MASK_SECRET);
+      const decoded = jwt.decode(registryJwt) as
+        | { sub?: string; user?: string; iat?: number; exp?: number }
+        | null;
+    
+
+      if (!decoded) {
+        throw new HttpException('Cannot decode registryJwt', HttpStatus.UNAUTHORIZED);
+      }
+
           const registryHeader = {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'Authorization': `Bearer ${decoded.token}`
+            Authorization: `Bearer ${registryJwt}`,
           };
-          const registryResponse = await axios.post(`${this.registryUrl}/auth/get-indexed-db-data`,{
-              company_id: decodedToken?.sub,
-              email: decodedToken?.user,
-              product_name: data.product_name
-          }, {
-            headers: registryHeader
-          });
+            const registryResponse = await axios.post(
+        `${this.registryUrl}/auth/get-indexed-db-data`,
+        {
+          company_id:   decoded.sub,
+          email:        decoded.user,
+          product_name: "IFX Platform",
+        },
+        { headers: registryHeader },
+      );
 
           if (registryResponse.data) {
             const encryptedToken = await this.encryptData(registryResponse.data.data.jwt_token);
@@ -338,8 +363,8 @@ export class AuthService {
             return registryResponse.data;
           }
         }
-      }
-    }catch(err) {
+      
+    catch(err) {
       if (err instanceof HttpException) {
         throw err;
       } else if (err instanceof jwt.TokenExpiredError) {
