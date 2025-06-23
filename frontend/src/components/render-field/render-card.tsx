@@ -255,7 +255,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       const properties: Record<string, PropertiesType> = {
         [newKey]: {
           segment,
-          model: (!router.pathname.includes("create-pdt") || !router.pathname.includes("asset")) ? true : false,
+          model: (!router.pathname.includes("create-pdt") && !router.pathname.includes("asset")) ? true : false,
           owner_ref: "manufacturer",
           title: payload.label.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
           description: payload.labelDescription,

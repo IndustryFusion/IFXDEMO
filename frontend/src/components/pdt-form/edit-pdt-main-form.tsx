@@ -215,14 +215,14 @@ export const EditMainForm: React.FC<SectionProps> = ({
           {} as Record<string, any>
         );
   
-        // // check for formData changes for asset status
-        // let asset_status = 'incomplete';
-        // if(allComponentStatus) {
-        //   const values = Object.values(allComponentStatus).includes('inComplete');
-        //   if(!values && formData.product_image) {
-        //     asset_status = 'complete'
-        //   }
-        // }
+        // check for formData changes for asset status
+        let asset_status = 'incomplete';
+        if(allComponentStatus) {
+          const values = Object.values(allComponentStatus).includes('inComplete');
+          if(!values && formData.product_image) {
+            asset_status = 'complete'
+          }
+        }
   
         const assetCategoryType = schema.title;
   
@@ -237,7 +237,7 @@ export const EditMainForm: React.FC<SectionProps> = ({
           properties: {
             ...processedFormData,
             asset_category: assetCategoryType,
-            asset_status: "incomplete"
+            asset_status
           },
         };
 

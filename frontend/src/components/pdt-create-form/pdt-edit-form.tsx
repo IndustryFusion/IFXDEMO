@@ -219,12 +219,18 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
         {} as Record<string, any>
       );
 
+      // check for formData changes for asset status
+      let asset_status = 'incomplete';
+      if(allComponentStatus) {
+        const values = Object.values(allComponentStatus).includes('inComplete');
+        if(!values && formData.product_image && selectedModelObject.properties.asset_status === 'complete') {
+          asset_status = 'complete'
+        }
+      }
 
       const assetCategoryType = schema.title;
       let finalData: Record<string,any> = {
         ...formData,
-        asset_category: assetCategoryType,
-        asset_status: "incomplete"
       }
       delete finalData.type;
       delete finalData.id;
@@ -238,7 +244,7 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
         updatedData: {
           ...finalData,
           asset_category: assetCategoryType,
-          asset_status: "incomplete"
+          asset_status
         },
       };
 

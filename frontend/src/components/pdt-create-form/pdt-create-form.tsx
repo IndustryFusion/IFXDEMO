@@ -182,7 +182,6 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
 
   const handlePDTProductSave = async () => {
     try {
-      console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -235,7 +234,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
       let asset_status = 'incomplete';
       if(allComponentStatus) {
         const values = Object.values(allComponentStatus).includes('inComplete');
-        if(!values && formData.product_image) {
+        if(!values && formData.product_image && selectedModelObject.properties.asset_status === 'complete') {
           asset_status = 'complete'
         }
       }
