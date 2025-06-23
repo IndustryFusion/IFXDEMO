@@ -596,15 +596,7 @@ export class AssetService {
         const templateProperties = templateData.properties;
         for (let key in templateProperties) {
           if (data.properties[key]) {
-            if(templateProperties[key].segment === "connectivity" && templateProperties[key].isCustom && !data.properties.isConnectivityEditSelected) {
-              result[key] = {
-                type: "Property",
-                segment: { type: 'Property', value: templateProperties[key].segment },
-                model: { type: 'Property', value: templateProperties[key].model },
-                owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
-                value: "NULL"
-              };
-            } else if (templateProperties[key].segment==="component") {
+            if (templateProperties[key].segment==="component") {
               let obj = {
                 type: "Relationship",
                 object: "NULL",
