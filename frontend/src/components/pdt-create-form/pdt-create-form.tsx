@@ -32,6 +32,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
   modelObjecType,
   setDraftCreated,
   selectedModelObject,
+  allComponentStatus,
   ...restProps
   
 }) => {
@@ -64,8 +65,44 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
   const handleStepSelect = (newIndex: number) => {
     setSteps(prevSteps => {
       return prevSteps.map((step, index) => {
-        if (index === activeIndex && step.status === "Not Started" && index !== newIndex) {
-          return { ...step, status: "Incomplete" };
+        if (index === activeIndex && index !== newIndex) {
+          const newStep = {...step};
+          if(step.label === "Product Info" && allComponentStatus["Product Info"]) {
+            if(allComponentStatus["Product Info"] === "inComplete") {
+              newStep.status = "inComplete"
+            } else {
+              newStep.status = "complete"
+            }
+          }
+          else if(step.label === "Connectivity" && allComponentStatus["Connectivity Setting"]) {
+            const settingKey = Object.keys(allComponentStatus).find(key => key.includes("Settings"));
+            if(settingKey && allComponentStatus[settingKey] === "complete" && allComponentStatus["Connectivity Setting"] === "complete") {
+              newStep.status = "complete"
+            } else if(!settingKey && allComponentStatus["Connectivity Setting"] === "complete") {
+              newStep.status = "complete"
+            } else {
+              newStep.status = "inComplete"
+            }
+          } else if(step.label === "Operating Parameters" && allComponentStatus["Operational Parameter"]) {
+            if(allComponentStatus["Operational Parameter"] === "complete") {
+              newStep.status = "complete"
+            } else {
+              newStep.status = "inComplete"
+            }
+          } else if(step.label === "Live data" && allComponentStatus["Live Data"]) {
+            if(allComponentStatus["Live Data"] === "complete") {
+              newStep.status = "complete"
+            } else {
+              newStep.status = "inComplete"
+            }
+          } else if(step.label === "Summary" && allComponentStatus["Summary"]) {
+            if(allComponentStatus["Summary"] === "complete") {
+              newStep.status = "complete"
+            } else {
+              newStep.status = "inComplete"
+            }
+          }
+          return newStep;
         }
         return step;
       });
@@ -193,6 +230,15 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         }
         return acc;
       }, {});
+
+      // check for formData changes for asset status
+      let asset_status = 'incomplete';
+      if(allComponentStatus) {
+        const values = Object.values(allComponentStatus).includes('inComplete');
+        if(!values && formData.product_image) {
+          asset_status = 'complete'
+        }
+      }
       
       const dataToSubmit = {
         type: modelObjecType,
@@ -205,7 +251,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         properties: {
           ...transformedProperties,
           asset_category: assetCategoryType,
-          asset_status: "incomplete",
+          asset_status,
           creation_date: moment().format("DD.MM.YYYY HH:mm:ss")
         },
       };

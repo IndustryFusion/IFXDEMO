@@ -296,6 +296,7 @@ export const ViewPDTForm: React.FC = () => {
           API_URL={process.env.NEXT_PUBLIC_IFX_BACKEND_URL!}
           toast={toastRef}
           assetCategory={assetCategory}
+          allComponentStatus={allComponentStatus}
           setAllComponentStatus={setAllComponentStatus}
           templates={templates}
           modelObjects={modelObjects}

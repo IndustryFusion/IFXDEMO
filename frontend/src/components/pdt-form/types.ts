@@ -26,6 +26,7 @@ export interface SectionProps {
   API_URL: string;
   toast: RefObject<Toast>;
   assetCategory?: string;
+  allComponentStatus: Record<string,any>,
   setAllComponentStatus: Dispatch<SetStateAction<Record<string, string>>>;
   isDraftMode: boolean;
   selectedDraft: any | null;
@@ -61,6 +62,7 @@ export type MachineModelSectionProps = Pick<
 export type RelationshipSectionProps = Pick<
   SectionProps,
   | 'schema'
+  | 'setSchema'
   | 'formData'
   | 'setFormData'
   | 'focusedFields'

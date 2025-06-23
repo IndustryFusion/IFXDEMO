@@ -36,6 +36,7 @@ const CustomRadio: React.FC<RadioProps> = ({
 
 export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   schema,
+  setSchema,
   formData,
   setFormData,
   focusedFields,
@@ -63,6 +64,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   const shared = {
     schema,
+    setSchema,
     formData,
     setFormData,
     focusedFields,
@@ -80,16 +82,8 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 
   return (
     <div className="section-wrapper">
-      <h2 className="summary-header m-0 -mb-2">
-        Summary
-        <img
-          src="/button_icons/checkmark-circle-02.svg"
-          alt="verified"
-          className="summary-header-icon ml-2"
-        />
-      </h2>
 
-      <RenderCard title="" keys={summaryKeys} {...shared} />
+      <RenderCard title="Summary" keys={summaryKeys} {...shared} />
     
     </div>
   );

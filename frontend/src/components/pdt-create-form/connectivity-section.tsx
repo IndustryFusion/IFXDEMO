@@ -207,17 +207,9 @@ export const ConnectivitySection: React.FC<Props> = ({
         const headerLabel = protocol.replace(/-/g, ' ').toUpperCase();
         return (
           <div key={protocol} className="protocol-section">
-          <h3 className="section-subtitle">
-            {headerLabel} Settings
-            <img
-              src="/button_icons/alert-circle.svg"
-              alt=""
-              className="connectivity-alert-circle"
-            />
-          </h3>
           <div className={editable ? '' : 'connectivity-disabled'}>
             <RenderCard
-              title=""
+              title={`${headerLabel} Settings`}
               keys={keys}
               schema={localSchema}
               {...shared}

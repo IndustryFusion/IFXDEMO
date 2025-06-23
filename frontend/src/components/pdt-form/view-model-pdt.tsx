@@ -231,6 +231,7 @@ const ViewModelPDT: React.FC = () => {
     <div className="main_content_wrapper-pdt-form-model">
         <ViewMainForm
           schema={schema}
+          setSchema={setSchema}
           formData={formData}
           setFormData={setFormData}
           focusedFields={focusedFields}

@@ -224,6 +224,7 @@ const EditModelPDT: React.FC = () => {
           toast={toastRef}
           assetCategory={assetCategory}
           setAllComponentStatus={setAllComponentStatus}
+          allComponentStatus={allComponentStatus}
           templates={templates}
           modelObjects={modelObjects}
           onNodeSelect={handleNodeSelect}

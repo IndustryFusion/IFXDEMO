@@ -118,16 +118,8 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
         const headerLabel = protocol.replace(/-/g, ' ').toUpperCase();
         return (
           <div key={protocol} className="protocol-section">
-          <h3 className="section-subtitle">
-            {headerLabel} Settings
-            <img
-              src="/button_icons/alert-circle.svg"
-              alt=""
-              className="connectivity-alert-circle"
-            />
-          </h3>
           <RenderCard
-            title=""
+            title={`${headerLabel} Settings`}
             keys={keys}
             schema={localSchema}
             {...shared}

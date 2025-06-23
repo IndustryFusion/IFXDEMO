@@ -28,7 +28,7 @@ interface RenderCardProps {
   assetCategory: string|undefined;
   defaultExpanded: boolean;
   changedFields?: Record<string, any>;
-  setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  setAllComponentStatus?: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   sectionRef?: React.RefObject<HTMLDivElement>; 
   templates: any;
   setSchema: Dispatch<SetStateAction<Schema>>;
@@ -90,6 +90,46 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const [localKeys, setLocalKeys] = useState<string[]>(keys);   
   const [localSchema, setLocalSchema] = useState<any>(schema);  
   const router = useRouter(); 
+  const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
+
+  useEffect(() => {
+    const count = keys.reduce((acc, key) => {
+      const value = formData[key];
+      console.log("value ",value)
+      if (
+        value &&
+        !(typeof value === "string" && value === "NULL") &&
+        !(Array.isArray(value) && !value.length) &&
+        !(
+          typeof value === "object" &&
+          Object.values(value).some(
+            (item) => typeof item === "object" && item.default === true && item.value === ""
+          )
+        )
+      ) {
+        return acc + 1; // Only count valid values
+      }
+      return acc;
+    }, 0);
+
+    let filteredKeys = keys;
+    if (formData.batch_type === "Batch with Group") {
+      filteredKeys = keys.filter((key:string) => !batchWithGroupExcludedKeys.includes(key));
+    }else if(formData.batch_type === "Batch with Serial Number"){
+      filteredKeys = keys.filter((key:string) => !batchWithSerialNumberExcludedKeys.includes(key));
+    }else if(formData.batch_type === "Batch without Serial Number"){
+      filteredKeys = keys.filter((key:string) => !batchWithoutSerialNumberExcludedKeys.includes(key));
+    }else if(formData.batch_type === "NULL" || formData.batch_type === ""|| !formData.batch_type ){
+      filteredKeys = keys.filter((key:string) => !batchTypeNullExcludedKeys.includes(key));
+    }
+    
+    const newComponentStatus: "complete" | "inComplete" = count > 0 && count === filteredKeys.length ? "complete" : "inComplete"
+
+    if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
+      lastStatusRef.current = newComponentStatus;         
+      setAllComponentStatus((p) => ({ ...p, [title]: newComponentStatus }));
+    }
+  }, [keys, formData]);
 
   // Clean form data by removing NULL and NaN values
   const cleanFormData = useMemo(() => {
@@ -385,11 +425,19 @@ const RenderCard: React.FC<RenderCardProps> = ({
           <div className="custom-header-content">
           <div className="custom-card-title-wrapper">
             <h3 className="custom-card-title">{title}</h3>
-            <img
-              src="/button_icons/checkmark-circle-02.svg"
-              alt="Verified"
-              className="checkmark-icon"
-            />
+            { lastStatusRef.current === "complete" ? 
+              <img
+                src="/button_icons/checkmark-circle-02.svg"
+                alt="Verified"
+                className="checkmark-icon"
+              />
+              :
+              <img
+                src="/button_icons/alert-circle-orange.svg"
+                alt="Verified"
+                className="checkmark-icon"
+              />
+            }
           </div>
           {!router.pathname.includes("view") &&
             <div className='custom-card-title-wrapper'>
