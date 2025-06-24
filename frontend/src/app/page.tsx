@@ -16,15 +16,54 @@
 
 'use client'
 
-import { useEffect } from "react";
-import { useRouter } from 'next/navigation'
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from 'next/navigation'
+import { getAccessGroupData } from "@/utility/auth";
+import axios from "axios";
 
 export default function WelcomePage() {
   const router = useRouter();
-  //const [accessToken, setAccessToken] = useState(localStorage.getItem('accessToken') || null);
+  const params = useSearchParams();
+  const ifxSuiteUrl = process.env.NEXT_PUBLIC_IFX_SUITE_FRONTEND_URL;
+  const getParam = (key: string) => {
+     const viaHook = params?.get?.(key);
+     if (viaHook !== null && viaHook !== undefined) return viaHook;
+     if (typeof window !== "undefined") {
+       return new URLSearchParams(window.location.search).get(key);
+     }
+     return null;
+   };
+   const token = getParam("token") || ""; 
+   const setIndexedDb = async (token: string) => {
+     try {
+       // fetch access data and store in indexed db and route to asset-overview.
+       await getAccessGroupData(token);
+       router.push('/dashboard');
+     } catch (error: any) {
+       console.log("error inside page ",error);
+       if (axios.isAxiosError(error)) {
+         if (error?.response && error?.response?.status === 401) {
+           window.location.href = `${ifxSuiteUrl}/home`;   
+         } else {
+           console.error("Error response:", error.response?.data.message);
+         
+         }
+       } else {
+         console.error("Error:", error);
+    
+       }
+     }
+   }
+   useEffect(() => {
+    if (token) {         
+      setIndexedDb(token)
+     }
+   }, [token,router]);
+
   useEffect(() => {
-    // Always do navigations after the first render
-    router.push('/auth/login');
+    if (!token) {       
+      router.push('/auth/login');
+    }
   }, [])
   
   return (
