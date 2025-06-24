@@ -62,8 +62,7 @@ export default function WelcomePage() {
      setToken(getParam('token') || getParam('jwt'));   
    }, []);
    
-   useEffect(() => {
-     if (token === null) return;           
+   useEffect(() => {        
      if (token) {
        setIndexedDb(token);
      } else {
