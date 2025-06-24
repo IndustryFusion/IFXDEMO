@@ -23,19 +23,7 @@ import axios from "axios";
 
 export default function WelcomePage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const [token, setToken] = useState<string | null>(null);
   const ifxSuiteUrl = process.env.NEXT_PUBLIC_IFX_SUITE_FRONTEND_URL;
-  const getParam = (key: string) => {
-     const viaHook = params?.get?.(key);
-     if (viaHook !== null && viaHook !== undefined) return viaHook;
-     if (typeof window !== "undefined") {
-       return new URLSearchParams(window.location.search).get(key);
-     }
-     return null;
-   };
-
-
    const setIndexedDb = async (token: string) => {
      try {
        // fetch access data and store in indexed db and route to asset-overview.
@@ -58,18 +46,19 @@ export default function WelcomePage() {
    }
 
 
-   useEffect(() => {
-     setToken(getParam('token') || getParam('jwt'));   
-   }, []);
+
    
    useEffect(() => {
-     if (token === null) return;           
-     if (token) {
-       setIndexedDb(token);
-     } else {
-       router.push('/auth/login');
-     }
-   }, [token]);
+    const params = new URLSearchParams(window.location.search)
+    const token = params.get('token') ?? ''
+
+    if (token) {
+      setIndexedDb(token)
+    } else {
+      router.push('/auth/login')
+    }
+  }, [])
+
   
   return (
     <main className="flex min-h-screen flex-col items-center justify-between p-24">
