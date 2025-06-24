@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DataTable }       from 'primereact/datatable';
 import { Column }          from 'primereact/column';
 import { Tag }             from 'primereact/tag';
@@ -16,8 +16,10 @@ import { useRouter } from 'next/router';
 
 export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   schema,
+  setSchema,
   templates,
-  toast
+  toast,
+  setAllComponentStatus
 }) => {
 
   const [showDialog,        setShowDialog]        = useState(false);
@@ -27,6 +29,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   const [relationshipType,  setRelationshipType]  = useState('');
   const [componentCode,     setComponentCode]     = useState('');
   const router = useRouter(); 
+  const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
 
   const [rows, setRows] = useState(() => {
     const props = schema.properties ?? {};
@@ -50,6 +53,32 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         };
       });
   });
+
+  useEffect(() => {
+    if(rows) {
+      let count = 0;
+      rows.forEach((value: Record<string,any>) => {
+        if (
+          value &&
+          !(value.productType === '-' && value.productType === "") &&
+          !(value.componentName === '-' && value.componentName === "") &&
+          !(value.className === '-' && value.className === "") &&
+          !(value.relationType === '-' && value.relationType === "") &&
+          !(value.component === '-' && value.component === "")
+        ) {
+          count + 1; // Only count valid values
+        }
+      });
+      console.log("count ",count)
+      const newComponentStatus: "complete" | "inComplete" = count > 0 && count === rows.length ? "complete" : "inComplete"
+    
+      if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
+        lastStatusRef.current = newComponentStatus;         
+        setAllComponentStatus((p) => ({ ...p, "Relationships": newComponentStatus }));
+      }
+    }
+      
+  }, [rows]);
 
   const componentNameBody = (row: any) => (
     <div className="component-cell">{row.componentName}</div>
@@ -134,6 +163,23 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         }
       ]);
 
+      setSchema((prev: any) => ({
+        ...prev,
+        properties: { ...prev.properties, 
+            [key]: {
+            relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.parsedData["$id"] : componentName,
+            class: classType,
+            relationship_type: relationshipType,
+            title: componentName,
+            description: componentCode,
+            segment: "component",
+            model: false,
+            isCustom: true,
+            owner_ref: "application"
+          }
+        }
+      }))
+
 
       setProductType('');
       setClassType('');
@@ -155,11 +201,20 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
       <div className="relationships-header-wrapper -mb-2">
         <p className="section-title-relationships">Relationships</p>
         <span className="global-required-asterisk">*</span>
-        <img
-          src="/button_icons/checkmark-circle-02.svg"
-          alt="Verified"
-          className="checkmark-icon"
-        />
+        {
+          lastStatusRef.current === "complete" ?
+          <img
+            src="/button_icons/checkmark-circle-02.svg"
+            alt="Verified"
+            className="checkmark-icon-connectivity"
+          />
+          :
+          <img
+            src="/button_icons/alert-circle.svg"
+            alt="alert"
+            className="global-header-icon"
+          />
+        }
       </div>
 
       <DataTable value={rows} dataKey="id" stripedRows className="relationships-datatable">

@@ -71,9 +71,10 @@ interface LiveDataSectionProps {
   templates: Record<string, any>[];
   source?: string;   
   selectedModelObject?:any,
+  setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject}) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject, setAllComponentStatus}) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -106,6 +107,60 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const readOnly = router.asPath.includes('view');
   const prevFormRef = useRef<Record<string, any>>({});
   console.log("formData ",formData)
+
+  const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
+  
+  const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
+    if(Array.isArray(bindingPoint)) {
+      return bindingPoint.some((value) => value.state === '' || value.path === '');
+    } else if(typeof bindingPoint === "object") {
+      return bindingPoint.state === '' || bindingPoint.path === '';
+    } else {
+      return bindingPoint === "null" || bindingPoint === '';
+    }
+  }
+
+  const isVisibleRow = (k: string): boolean => {
+    const p = props[k];
+    if (!p || p.segment !== 'realtime') return false;
+
+    const fts: string[] = Array.isArray(p.functionTopic)
+      ? p.functionTopic
+      : typeof p.functionTopic === 'string'
+        ? [p.functionTopic]
+        : [];
+
+    return fts.some(t => dynamicTopics.includes(t));
+  };
+  
+  useEffect(() => {
+    if(allKeys) {
+      const keys = allKeys.filter(isVisibleRow);
+      const count = keys.reduce((acc, key) => {
+        const value = formData[key];
+        if (
+          value &&
+          !(typeof value === "string" && value === "NULL") &&
+          !(Array.isArray(value) && !value.length) &&
+          !(
+            typeof value === "object" && value.bindingPoint && checkBindingPointValue(value.bindingPoint)
+          )
+        ) {
+          return acc + 1; // Only count valid values
+        }
+        return acc;
+      }, 0);
+      console.log("count ",count)
+      console.log("keys.length ",keys.length)
+      const newComponentStatus: "complete" | "inComplete" = count > 0 && count === keys.length ? "complete" : "inComplete"
+    
+      if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
+        lastStatusRef.current = newComponentStatus;         
+        setAllComponentStatus((p) => ({ ...p, "Live Data": newComponentStatus }));
+      }
+    }
+    
+  }, [allKeys, formData]);
   
   const showProtocolToggle = useMemo(() => {
     if (source !== 'fromPDT') return false;
@@ -861,7 +916,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                             readOnly={readOnly} 
                             className="ifx-binding-pill w-full" 
                             onChange={e => {
-                              const updatedPoints = pt.map((item, i) => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
                                 if (i === idx) {
                                   return {
                                     ...item,
@@ -886,7 +941,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
-                              const updatedPoints = pt.map((item, i) => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
                                 if (i === idx) {
                                   return {
                                     ...item,
@@ -910,7 +965,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
-                              const updatedPoints = pt.map((item, i) => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
                                 if (i === idx) {
                                   return {
                                     ...item,
@@ -1121,11 +1176,20 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       <section className="section-wrapper">
         <h2 className="global-header-with-icon -mb-4">
           Live Data
-          <img
-            src="/button_icons/alert-circle.svg"
-            alt="alert"
-            className="global-header-icon"
-          />
+          {
+            lastStatusRef.current === "complete" ?
+            <img
+              src="/button_icons/checkmark-circle-02.svg"
+              alt="Verified"
+              className="checkmark-icon-connectivity"
+            />
+            :
+            <img
+              src="/button_icons/alert-circle.svg"
+              alt="alert"
+              className="global-header-icon"
+            />
+          }
         </h2>
         
         {showProtocolToggle && (

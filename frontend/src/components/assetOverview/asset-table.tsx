@@ -401,8 +401,7 @@ const AssetTable: React.FC<any> = ({
   const handleRowClick = (rowData: any) => {
     const id = rowData?.data?.id ?? ""; 
     router.push({
-      pathname: "/asset-view",
-      query: { value: String(id), type: "asset" }, 
+      pathname: `/asset/view/${id}`
     } as any); 
   };
 

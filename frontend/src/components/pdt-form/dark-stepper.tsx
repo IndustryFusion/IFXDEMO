@@ -22,7 +22,7 @@ const DarkStepper: React.FC<Props> = ({
   <nav className={`if-stepper ${className}`}>
     {items.map((it, idx) => {
       const isActive = idx === activeIndex;
-      const isDone   = it.status === "Complete";
+      const isDone   = it.status === "complete";
 
       return (
         <>
@@ -34,7 +34,7 @@ const DarkStepper: React.FC<Props> = ({
         >
           <div className="if-step-num">{idx + 1}</div>
           <div className="if-step-content">
-          {it.status === "Incomplete" && !isActive && (
+          {it.status === "inComplete" && !isActive && (
               <img
                 src="/button_icons/alert-circle.svg"
                 alt=""

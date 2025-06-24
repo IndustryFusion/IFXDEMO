@@ -81,6 +81,7 @@ export const CreatePDTForm: React.FC = () => {
       delete filteredData.properties;
       delete filteredData.live_data;
       delete filteredData.relationship;
+      delete filteredData.templateData;
       setFormData(filteredData);
       setModelObjecType(parsed.$id);
       setAssetCategory(parsed.title?.replace(' template', '') ?? '');
@@ -160,6 +161,7 @@ export const CreatePDTForm: React.FC = () => {
           API_URL={process.env.NEXT_PUBLIC_IFX_BACKEND_URL!}
           toast={toastRef}
           assetCategory={assetCategory}
+          allComponentStatus={allComponentStatus}
           setAllComponentStatus={setAllComponentStatus}
           templates={templates}
           modelObjects={modelObjects}

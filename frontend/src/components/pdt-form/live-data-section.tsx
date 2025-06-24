@@ -70,10 +70,10 @@ interface LiveDataSectionProps {
   setFormData: (v: React.SetStateAction<Record<string, any>>) => void;
   toast: any;
   templates: Record<string, any>[];
-
+  setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates }) => {
+const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates, setAllComponentStatus }) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -100,8 +100,44 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const [dlgTopic,       setDlgTopic]     = useState<string | null>(null);
   const router = useRouter(); 
   const readOnly = router.asPath.includes('view');
+  const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
 
+  const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
+    if(Array.isArray(bindingPoint)) {
+      return bindingPoint.some((value) => value.state === '' || value.path === '');
+    } else if(typeof bindingPoint === "object") {
+      return bindingPoint.state === '' || bindingPoint.path === '';
+    } else {
+      return bindingPoint === "null" || bindingPoint === '';
+    }
+  }
 
+  useEffect(() => {
+    if(allKeys) {
+      const keys = allKeys.filter(isVisibleRow);
+      const count = keys.reduce((acc, key) => {
+        const value = formData[key];
+        if (
+          value &&
+          !(typeof value === "string" && value === "NULL") &&
+          !(Array.isArray(value) && !value.length) &&
+          !(
+            typeof value === "object" && value.bindingPoint && checkBindingPointValue(value.bindingPoint)
+          )
+        ) {
+          return acc + 1; // Only count valid values
+        }
+        return acc;
+      }, 0);
+      const newComponentStatus: "complete" | "inComplete" = count > 0 && count === keys.length ? "complete" : "inComplete"
+    
+      if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
+        lastStatusRef.current = newComponentStatus;         
+        setAllComponentStatus((p) => ({ ...p, "Live Data": newComponentStatus }));
+      }
+    }
+    
+  }, [allKeys, formData]);
  
   useEffect(() => {
     // if(Object.keys(props).length === 0) {
@@ -1115,11 +1151,20 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       <section className="section-wrapper">
         <h2 className="global-header-with-icon -mb-4">
           Live Data
-          <img
-            src="/button_icons/alert-circle.svg"
-            alt="alert"
-            className="global-header-icon"
-          />
+          {
+            lastStatusRef.current === "complete" ?
+            <img
+              src="/button_icons/checkmark-circle-02.svg"
+              alt="Verified"
+              className="checkmark-icon-connectivity"
+            />
+            :
+            <img
+              src="/button_icons/alert-circle.svg"
+              alt="alert"
+              className="global-header-icon"
+            />
+          }
         </h2>
         
         {dynamicTopics.map((topic) => renderTable(topic))}

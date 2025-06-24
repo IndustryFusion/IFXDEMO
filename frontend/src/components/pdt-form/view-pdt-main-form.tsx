@@ -24,6 +24,7 @@ interface ViewMainFormProps{
     templates: any[];
     modelObjects: any[];
     schema: Schema;
+    setSchema: any;
     formData: Record<string, any>;
     setFormData: Dispatch<SetStateAction<Record<string, any>>>;
     focusedFields: Record<string, boolean>;
