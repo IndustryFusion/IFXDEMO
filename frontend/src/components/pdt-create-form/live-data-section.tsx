@@ -106,7 +106,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const router = useRouter(); 
   const readOnly = router.asPath.includes('view');
   const prevFormRef = useRef<Record<string, any>>({});
-  console.log("formData ",formData)
 
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
   
@@ -150,8 +149,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         }
         return acc;
       }, 0);
-      console.log("count ",count)
-      console.log("keys.length ",keys.length)
       const newComponentStatus: "complete" | "inComplete" = count > 0 && count === keys.length ? "complete" : "inComplete"
     
       if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
@@ -230,7 +227,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
-    const current = formData?.[key]?.expressionHtml ?? '';
+    const current = formData?.[key]?.customConfig ?? '';
     setEditHtml(current);
     setEditorOpen(true);
   };
@@ -334,7 +331,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
             conversionUnit: row.customUnit,
-            expressionHtml: row.expressionHtml ?? ''
+            customConfig: row.customConfig ?? ''
           });
         }
       });
@@ -346,7 +343,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     if (editKey) {
       const [, propertyKey] = editKey.split('::');
       flushSync(() => {
-        updateField(propertyKey, { expressionHtml: editHtml });
+        updateField(propertyKey, { customConfig: editHtml });
       });
     }
     setEditorOpen(false);
@@ -1082,7 +1079,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
-              const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
+              const hasExpression = !!formData?.[d.key]?.customConfig?.trim();
               const isCustom = !!props[d.key]?.isCustom;
               const iconSrc  = !hasExpression
                 ? '/button_icons/math-grey.svg'
