@@ -181,7 +181,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                         bindingPoint: row.bindingPoint,
                         accuracy: row.accuracy,
                         conversionUnit: row.customUnit,
-                        expressionHtml: row.expressionHtml ?? ''
+                        customConfig: row.customConfig ?? ''
                     });
                 }
             });
@@ -232,7 +232,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
 
     const onOpenEditor = (topic: string, key: string) => {
         setEditKey(`${topic}::${key}`);
-        const current = formData?.[key]?.expressionHtml ?? '';
+        const current = formData?.[key]?.customConfig ?? '';
         setEditHtml(current);
         setEditorOpen(true);
     };
@@ -367,7 +367,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                     {valueList.map((d) => {
                         const isCustom = !!props[d.key]?.isCustom;
                         const title = props[d.key]?.title ?? d.key;
-                        const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
+                        const hasExpression = !!formData?.[d.key]?.customConfig?.trim();
                         const iconSrc = !hasExpression
                             ? '/button_icons/math-grey.svg'
                             : '/button_icons/math-blue.svg';

@@ -52,7 +52,7 @@ export const mapBackendDataToAsset = (backendData: any[]): Asset[] => {
         if(item[key].type === "Property") {
           const segmentKey = Object.keys(item[key]).find(key => key.includes("segment"));
           if(item[key][segmentKey].value === "realtime") {
-            const fieldsToExtract = ["accuracy", "bindingPoint", "dataType", "functionTopic", "unit"];
+            const fieldsToExtract = ["accuracy", "bindingPoint", "dataType", "functionTopic", "unit", "customConfig"];
             const extracted: Record<string, any> = {};
             for (const [fullKey, valueObj] of Object.entries(item[key])) {
               const match = fieldsToExtract.find(field => fullKey.endsWith(field));
@@ -224,7 +224,6 @@ export const getAssetById = async (assetId: string): Promise<Asset | null> => {
       }
     });
     const responseData = response.data;
-    console.log("responseData ",responseData)
     const mappedData = mapBackendDataToAsset([responseData]);
     return mappedData.length > 0 ? mappedData[0] : null;
   } catch (error: any) {

@@ -621,6 +621,7 @@ export class AssetService {
                 result[key].accuracy = { type: 'Property', value: data.properties[key].accuracy ?? templateProperties[key].accuracy},
                 result[key].unit = { type: 'Property', value: data.properties[key].unit ?? ""},
                 result[key].functionTopic = { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                result[key].customConfig = { type: 'Property', value: (data.properties[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig},
                 result[key].value = "NULL";
               } else if (key.includes('template')) {
                 result[key].value = templateProperties[key]['default'];
@@ -715,6 +716,7 @@ export class AssetService {
                   accuracy: { type: 'Property', value: templateProperties[key].accuracy },
                   unit: { type: 'Property', value: templateProperties[key].unit ?? ""},
                   functionTopic: { type: 'Property', value: templateProperties[key].functionTopic },
+                  customConfig : { type: 'Property', value: (data.properties[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig},
                 };
               } else {
                 if (templateProperties[key].unit !== undefined) {
@@ -1344,7 +1346,7 @@ export class AssetService {
               if(templateProperties[key] && templateProperties[key].segment === "realtime") {
                 const newObj = {};
                 Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
-                  newObj[`${contextUrl}key`] = data.updatedData[key][realtimeKey];
+                  newObj[`${contextUrl}${realtimeKey}`] = (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey];
                 })
                 updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
@@ -1386,7 +1388,7 @@ export class AssetService {
                   Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
                     newObj[`${contextUrl}${realtimeKey}`] = {
                       type: "Property",
-                      value: data.updatedData[key][realtimeKey]
+                      value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
                     };
                   })
                   updatedData[`${contextUrl}${key}`] = { ...defaultValues, ...newObj };

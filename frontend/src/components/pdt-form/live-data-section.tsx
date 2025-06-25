@@ -150,7 +150,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const onOpenEditor = (topic: string, key: string) => {
     setEditKey(`${topic}::${key}`);                
-    const current = formData?.[key]?.expressionHtml ?? '';
+    const current = formData?.[key]?.customConfig ?? '';
     setEditHtml(current);
     setEditorOpen(true);
   };
@@ -255,7 +255,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
             bindingPoint: row.bindingPoint,
             accuracy: row.accuracy,
             conversionUnit: row.customUnit,
-            expressionHtml: row.expressionHtml ?? ''
+            customConfig: row.customConfig ?? ''
           });
         }
       });
@@ -267,7 +267,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const onSave = () => {
     if (editKey) {
       const [, propertyKey] = editKey.split('::');
-      flushSync(() => updateField(propertyKey, { expressionHtml: editHtml }));
+      flushSync(() => updateField(propertyKey, { customConfig: editHtml }));
     }
    setEditKey(null);
     setEditorOpen(false);
@@ -334,7 +334,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           unit:           updated[key].unit           ?? schemaProp.unit           ?? '',
           accuracy:       updated[key].accuracy       ?? schemaProp.accuracy       ?? 0,
           bindingPoint:   updated[key].bindingPoint   ?? schemaProp.bindingPoint   ?? '',
-          expressionHtml: updated[key].expressionHtml ?? schemaProp.expressionHtml ?? '',
+          customConfig: updated[key].customConfig ?? schemaProp.customConfig ?? '',
         };
 
         if (JSON.stringify(next) !== JSON.stringify(updated[key])) {
@@ -1057,7 +1057,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
          <Column
             headerStyle={{ width: '3em' }}
             body={d => {
-              const hasExpression = !!formData?.[d.key]?.expressionHtml?.trim();
+              const hasExpression = !!formData?.[d.key]?.customConfig?.trim();
               const isCustom = !!props[d.key]?.isCustom;
               const iconSrc  = !hasExpression
                 ? '/button_icons/math-grey.svg'
