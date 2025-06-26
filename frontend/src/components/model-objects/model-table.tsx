@@ -193,6 +193,15 @@ const ModelTable:React.FC<any> = ({
       ),
       disabled: !accessgroupIndexDb?.access_group?.create,
     },
+    ...(!selectedProduct?.modelObject?.pdt_flag
+    ? [{ 
+        label: t("overview:menu_item_11"),
+        icon: <img src="/menu-model/edit-icon.svg" alt="generatepdt" width={16} height={16} />,
+        command: () => {
+          router.push(`/model-object/edit/${encodeProductName}?type=model-edit&source=generate-pdt`);
+        },
+      }]
+    : []),
     // {
     //   label:"Auto Cert. On",
     //   icon: <img src="/menu-model/onhover/auto-cert-on.svg" alt="Auto Cert. On"  />,
