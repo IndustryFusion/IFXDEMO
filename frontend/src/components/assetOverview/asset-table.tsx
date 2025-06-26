@@ -41,7 +41,7 @@ import axios from "axios";
 import { useRouter } from 'next/router';
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { customAccessTemplate } from "@/utility/restriction";
-import { PdtHeader } from "@/utility/model-table";
+import { flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, ProductsHeader, skuBodyTemplate, skuHeader } from "@/utility/model-table";
 
 
 const AssetTable: React.FC<any> = ({
@@ -270,11 +270,10 @@ const AssetTable: React.FC<any> = ({
       sortable: true,
     },
     {
-      columnKey: "isPDT",
-      field: "isPDT",
-      header: typeHeader,
-      body: typeBodyTemplate,
-      sortable: true,
+      columnKey: 'flags',
+      header: FlagHeader,
+      body: flagBodyTemplate,
+      sortable: false
     },
     {
       columnKey: "brand",
@@ -296,107 +295,43 @@ const AssetTable: React.FC<any> = ({
         return e.data;
       }
     },
-    {
-      field: "id",
-      header: ifricIdHeader(t),
-      body: assetIdBodyTemplate,
-      columnKey: "ifricId",
-      sortable: true,
-    },
-    {
-      columnKey: "batchNumber",
-      field: `batch_number`,
-      header: batchNumberHeader(t),
-      body: batchNumberBodyTemplate,
-      sortable: true,
-    },
-    {
-      columnKey: "pdtFlag",
-      field: "pdt_flag",
-      header: PdtHeader(t),
-      //body: pdtFlagBodyTemplate,
-      sortable: true
-    },
-    ...(filterBatches === "Batch with Serial Number" ? [{
-      columnKey: "serialNumber",
-      field: `asset_serial_number`,
-      header: serialNumberHeader(t),
-      body: serialNumberBodyTemplate,
-      sortable: true,
-      sortFunction: (e) => {
-        e.data.sort((a, b) => {
-          const aData = a.asset_serial_number;
-          const bData = b.asset_serial_number;
-    
-          if (e.order === 1) {
-            return aData.localeCompare(bData);
-          } else {
-            return bData.localeCompare(aData);
+      {
+          columnKey: "sku",
+          field: "sku",
+          header: skuHeader(),
+          body: skuBodyTemplate,
+          // sortable: true,
+          sortFunction: (e) => {
+            const sortedData = [...e.data]; 
+            sortedData.sort((a, b) => {
+              const aData = a.modelObject?.properties?.stock_keeping_unit || "";
+              const bData = b.modelObject?.properties?.stock_keeping_unit || "";
+              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+            });
+            return sortedData;
           }
-        });
-        return e.data;
-      }
-    }] :[]),
-    ...(filterBatches === "Batch with Group"
-      ? [
-          {
-            columnKey: "groupId",
-            field: "batch_group_id",
-            header: groupIdHeader(t),
-            body: groupIdBodyTemplate,
-            sortable: true,
-          }
-        ]
-   : []),
-    {
-      columnKey: "created",
-      field: `created`,
-      header: createdHeader(t),
-      body: createdAtBodyTemplate,
-      sortable: true,
-      sortFunction: (e) => {
-        const sortedData = [...e.data].sort((a, b) => {
-          const aDate = moment(a.creation_date, "DD.MM.YYYY HH:mm:ss");
-          const bDate = moment(b.creation_date, "DD.MM.YYYY HH:mm:ss");
-    
-          if (!aDate.isValid() || !bDate.isValid()) {
-            return 0; 
-          }
-
-          if (e.order === 1) {
-            return aDate - bDate; 
-          } else {
-            return bDate - aDate; 
-          }
-        });
-        return sortedData;
-      }
-    },
-    {
-      columnKey: "Certificate",
-      field: `certificate`,
-      header: certificateHeader(t),
-      body: certificateBodyTemplate,
-      sortable: true,
-      sortFunction: (e) => {
-        e.data.sort((a, b) => {
-          const aValid = a.asset_cert_valid; 
-          const bValid = b.asset_cert_valid;
-    
-          if (e.order === 1) { 
-            return aValid === bValid ? 0 : aValid ? 1 : -1;
-          } else { 
-            return aValid === bValid ? 0 : aValid ? -1 : 1;
-          }
-        });
-        return e.data;
-      }
-    },
-    {
-      columnKey: "actions",
-      body: actionItemsTemplate,
-    },
-  ];
+        },
+           {
+              columnKey: "Products",
+              field: "products",
+              header: ProductsHeader(t),
+              body: productsBodyTemplate,
+              // sortable: true,
+              sortFunction: (e) => {
+                const sortedData = [...e.data];
+            
+                sortedData.sort((a, b) => {
+                  const aData = a.total_assets ?? 0; 
+                  const bData = b.total_assets ?? 0;
+            
+                  return e.order === 1 ? aData - bData : bData - aData;
+                });
+            
+                return sortedData;
+              }
+            },
+   
+      ];
 
   const handleRowClick = (rowData: any) => {
     const id = rowData?.data?.id ?? ""; 
@@ -549,7 +484,7 @@ const AssetTable: React.FC<any> = ({
       </div>
     )
   }
-
+  console.log("assetsData",assetsData)
   return (
     <>   
       <ContextMenu

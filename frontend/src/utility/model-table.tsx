@@ -142,17 +142,59 @@ export const productNameHeader = (
       </div>
     );
   };
-
-  export const assetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
+  export const FlagHeader = () => <>Label Name</>
+  export const assetTypeBodyTemplate = (rowData: any): React.ReactNode => {
     const assetType = rowData?.modelObject?.type?.split("/").pop();
     const formattedType= formatString(assetType)
     return <p className="tr-text">{formattedType}</p>;
   };
 
-  export const pdtFlagBodyTemplate =(rowData:any)=>{
-    return <p className="tr-text">{rowData?.pdt_flag ? "True" :"False"}</p>
+  export const pdtFlagBodyTemplate = (rowData: any) => {
+    const isPdt = Boolean(rowData?.modelObject?.pdt_flag);
+  
+    return (
+      <div className={isPdt ? "ifx-pdt-flag" : "ifx-dpp-flag"}>
+        <span className="flag-text">
+          {isPdt ? "PDT" : "DPP"}
+        </span>
+      </div>
+    );
+  };
+  export const flagBodyTemplate = (rowData: any) => {
+    const { isNewPDT, isRetroFit } = rowData
+  
+    // collect the badges we need
+    const badges = []
+    if (isNewPDT) {
+      // always show PDT when isNewPDT
+      badges.push(
+        <span key="pdt" className="ifx-pdt-flag">
+          <span className="flag-text">PDT</span>
+        </span>
+      )
+      // show DPP only if not retrofit
+      if (!isRetroFit) {
+        badges.push(
+          <span key="dpp" className="ifx-dpp-flag">
+            <span className="flag-text">DPP</span>
+          </span>
+        )
+      }
+    } else if (!isRetroFit) {
+      // when not isNewPDT and not retrofit, show DPP
+      badges.push(
+        <span key="dpp" className="ifx-dpp-flag">
+          <span className="flag-text">DPP</span>
+        </span>
+      )
+    }
+  
+    return <div style={{ display: 'flex', gap: 4 }}>{badges}</div>
   }
-
+  export const created = (rowData: any): React.ReactNode => {
+   
+    return <p className="tr-text">{rowData?.modelObject?.meta_data?.created_at as string}</p>;
+  };
   export const skuBodyTemplate = (rowData: Asset): React.ReactNode =>{
     const {stock_keeping_unit}=rowData?.modelObject?.properties ?? {};
     return (

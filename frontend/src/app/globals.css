@@ -633,3 +633,48 @@ user-select: none;
   border-color: #ddd !important;
   cursor: not-allowed;
 }
+
+
+.ifx-pdt-flag{
+  display: flex;
+  height: 20px;
+  padding: 4px 6px;
+  width: 50px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: var(--ifx-tint-blue-900-primary, #3CA0C9);
+}
+
+
+.ifx-dpp-flag{
+  display: flex;
+  height: 30px;
+  width: 50px;
+  padding: 4px 6px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: var(--Common-Text-Grey-100, #F2F4F7);
+}
+
+/* common to both flags */
+.flag-text {
+  font-family: "League Spartan";
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 10px; /* 76.923% */
+}
+
+/* DPP (grey text on light bg) */
+.ifx-dpp-flag .flag-text {
+  color: var(--Common-Text-Grey-900, #10182B);
+}
+
+/* PDT (white text on blue bg) */
+.ifx-pdt-flag .flag-text {
+  color: var(--White, #FFF);
+}
