@@ -3,7 +3,8 @@ import { productNameHeader, productTypeHeader,assetTypeBodyTemplate, brandBodyTe
   certificateHeader, createdAtBodyTemplate, createdHeader, productNameBodyTemplate,
    ProductsHeader, skuBodyTemplate, skuHeader ,productsBodyTemplate,
    pdtFlagBodyTemplate,
-   PdtHeader} from '@/utility/model-table';
+   PdtHeader,
+   created} from '@/utility/model-table';
 import moment from 'moment';
 import { Column } from 'primereact/column';
 import { DataTable } from 'primereact/datatable';
@@ -90,25 +91,34 @@ const ModelTable:React.FC<any> = ({
     {
       columnKey: "productName",
       field: `product_name`,
-      header: productNameHeader(t, toggleColor, isBlue),
+      // header: productNameHeader(t, toggleColor, isBlue),
+      header:"Product Model Name",
       body: productNameBodyTemplate,
-      sortable: true,
-      headerStyle: { width: "25rem" },
+      // sortable: true,
+      // headerStyle: { width: "25rem" },
     },
     {
       columnKey: "type",
       field: "type",
       header: productTypeHeader(t),
       body: assetTypeBodyTemplate,
-      sortable: true,
-      headerStyle: { width: "23rem" },
+      // sortable: true,
+      // headerStyle: { width: "23rem" },
+    },
+    {
+      columnKey: "pdtFlag",
+      field: "pdt_flag",
+      // header: PdtHeader(t),
+      header: "Label Name",
+      body: pdtFlagBodyTemplate,
+      // sortable: true
     },
     {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
       body: brandBodyTemplate,
-      sortable: true,
+      // sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
         sortedData.sort((a, b) => {
@@ -129,7 +139,8 @@ const ModelTable:React.FC<any> = ({
       field: "sku",
       header: skuHeader(),
       body: skuBodyTemplate,
-      sortable: true,
+      // sortable: true,
+      //  headerStyle: { width: "23rem" },
       sortFunction: (e) => {
         const sortedData = [...e.data]; 
         sortedData.sort((a, b) => {
@@ -141,18 +152,19 @@ const ModelTable:React.FC<any> = ({
       }
     },
     {
-      columnKey: "pdtFlag",
-      field: "pdt_flag",
-      header: PdtHeader(t),
-      body: pdtFlagBodyTemplate,
-      sortable: true
+      columnKey: "created",
+      field: "created_date",
+      // header: PdtHeader(t),
+      header: "Created",
+      body: created,
+      // sortable: true
     },
     {
       columnKey: "Products",
       field: "products",
       header: ProductsHeader(t),
       body: productsBodyTemplate,
-      sortable: true,
+      // sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data];
     
@@ -291,7 +303,7 @@ const ModelTable:React.FC<any> = ({
       disabled: !accessgroupIndexDb?.access_group?.read,
     },
   ];
-
+console.log("assetsData",assetsData)
   const emptyMessage = () => {
     return (
       <div className="products_empty_state_wrapper">
