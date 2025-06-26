@@ -41,7 +41,7 @@ import axios from "axios";
 import { useRouter } from 'next/router';
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { customAccessTemplate } from "@/utility/restriction";
-import { flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, ProductsHeader, skuBodyTemplate, skuHeader } from "@/utility/model-table";
+import { created1, flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, productsBodyTemplate1, ProductsHeader, skuBodyTemplate, skuBodyTemplate1, skuHeader } from "@/utility/model-table";
 
 
 const AssetTable: React.FC<any> = ({
@@ -273,14 +273,16 @@ const AssetTable: React.FC<any> = ({
       field: `product_name`,
       header: productNameHeader(t, toggleColor, isBlue),
       body: productNameBodyTemplate,
-      sortable: true
+      sortable: false,
+
     },
     {
       columnKey: "type",
       field: "type",
       header: productTypeHeader(t),
       body: assetTypeBodyTemplate,
-      sortable: true,
+      sortable: false,
+
     },
     {
       columnKey: 'flags',
@@ -293,7 +295,8 @@ const AssetTable: React.FC<any> = ({
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
       body: brandBodyTemplate,
-      sortable: true,
+  
+      sortable: false,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
           const aData = a["eclass:brand"] || null;
@@ -312,23 +315,31 @@ const AssetTable: React.FC<any> = ({
           columnKey: "sku",
           field: "sku",
           header: skuHeader(),
-          body: skuBodyTemplate,
+          body: skuBodyTemplate1,
+          headerStyle: { width: "8rem" }, 
           // sortable: true,
-          sortFunction: (e) => {
-            const sortedData = [...e.data]; 
-            sortedData.sort((a, b) => {
-              const aData = a.modelObject?.properties?.stock_keeping_unit || "";
-              const bData = b.modelObject?.properties?.stock_keeping_unit || "";
-              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
-            });
-            return sortedData;
-          }
+          // sortFunction: (e) => {
+          //   const sortedData = [...e.data]; 
+          //   sortedData.sort((a, b) => {
+          //     const aData = a.modelObject?.properties?.stock_keeping_unit || "";
+          //     const bData = b.modelObject?.properties?.stock_keeping_unit || "";
+          //     return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+          //   });
+          //   return sortedData;
+          // }
+        },
+        {
+          columnKey: "created",
+          field: "created",
+          header: "Created",
+          body: created1,
+          // sortable: true,
         },
            {
               columnKey: "Products",
               field: "products",
               header: ProductsHeader(t),
-              body: productsBodyTemplate,
+              body: productsBodyTemplate1,
               // sortable: true,
               sortFunction: (e) => {
                 const sortedData = [...e.data];

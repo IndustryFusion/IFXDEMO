@@ -637,7 +637,7 @@ user-select: none;
 
 .ifx-pdt-flag{
   display: flex;
-  height: 20px;
+  height: 25px;
   padding: 4px 6px;
   width: 50px;
   justify-content: center;
@@ -650,7 +650,7 @@ user-select: none;
 
 .ifx-dpp-flag{
   display: flex;
-  height: 30px;
+  height: 25px;
   width: 50px;
   padding: 4px 6px;
   justify-content: center;

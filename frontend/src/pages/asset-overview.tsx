@@ -28,11 +28,6 @@ import { Toast, ToastMessage } from "primereact/toast";
 import { ContextMenu } from "primereact/contextmenu";
 import { Asset, AssetDraft } from "@/interfaces/assetTypes";
 import {
-  fetchAssets,
-  prefixJsonKeys,
-  postJsonData,
-  importExcelFile,
-  importCsvFile,
   getCompanyIfricId,
   fetchArchiveData,
   fetchQrCodeByLevel
@@ -720,6 +715,7 @@ const handleRefresh = ()=>{
               setActiveTab={setActiveTab}
               accessgroupIndexDb={accessgroupIndexDb?.access_group}
             />
+              
             {activeTab === "Assets" && (
               <div
                 className={`overview-cards-container ${

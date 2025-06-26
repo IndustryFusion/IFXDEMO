@@ -22,7 +22,7 @@ export const ifricIdHeader = (t: (key: string) => string): React.ReactNode => {
   return (
     <div className="flex gap-1 align-items-center">
       <p>{t("overview:id")} </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   );
 };
@@ -33,7 +33,7 @@ export const productTypeHeader = (
   return (
     <div className="flex gap-1 align-items-center">
       <p>{t("overview:assetType")} </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   );
 };
@@ -44,7 +44,7 @@ export const manufacturerHeader = (
   return (
     <div className="flex gap-1 align-items-center">
       <p>{t("overview:manufacturer")} </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+  
     </div>
   );
 };
@@ -101,7 +101,7 @@ export const productNameHeader = (
   return (
     <div className="flex gap-1 align-items-center" >
       <p>{t("overview:productName")} </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+     
     </div>
   );
 };
@@ -110,7 +110,7 @@ export const typeHeader =()=>{
   return(
     <div className="flex gap-1 align-items-center">
       <p>Type</p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   )
 }
@@ -123,7 +123,7 @@ export const brandHeader = (
   return (
     <div className="flex gap-1 align-items-center" >
       <p>{t("overview:brand")} </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   );
 };
@@ -134,7 +134,7 @@ export const modelTypeHeader = (
   return (
     <div className="flex gap-1 align-items-center">
       <p>Template Type </p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   );
 };
@@ -145,7 +145,7 @@ export const groupIdHeader = (
   return (
     <div className="flex gap-1 align-items-center">
       <p>Group Id</p>
-      <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
     </div>
   );
 };

@@ -19,7 +19,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center" >
         <p className="m-0">{t("overview:productName")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
       </div>
     );
   };
@@ -30,7 +30,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">{t("overview:assetType")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
       </div>
     );
   };
@@ -41,7 +41,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">{t("overview:batch")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
       </div>
     );
   };
@@ -52,7 +52,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">{t("overview:created")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
       </div>
     );
   };
@@ -61,7 +61,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">SKU</p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+     
       </div>
     );
   }
@@ -71,7 +71,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">{t("overview:second_header_text")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+   
       </div>
     );
   }
@@ -82,7 +82,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">PDT</p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+
       </div>
     );
   }
@@ -93,7 +93,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center">
         <p className="m-0">{t("overview:certificate")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+ 
       </div>
     );
   };
@@ -106,7 +106,7 @@ export const productNameHeader = (
     return (
       <div className="flex gap-1 align-items-center" >
         <p className="m-0">{t("overview:brand")} </p>
-        <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
+       
       </div>
     );
   };
@@ -161,42 +161,71 @@ export const productNameHeader = (
     );
   };
   export const flagBodyTemplate = (rowData: any) => {
-    const { isNewPDT, isRetroFit } = rowData
+
+    const isNewPdt   = rowData.isNewPdt   ?? false;
+    const isRetroFit = rowData.isRetroFit ?? false;
   
-    // collect the badges we need
-    const badges = []
-    if (isNewPDT) {
-      // always show PDT when isNewPDT
+    const badges: React.ReactNode[] = [];
+  
+
+    if (isNewPdt && !isRetroFit) {
+      badges.push(
+        <span key="pdt" className="ifx-pdt-flag">
+          <span className="flag-text">PDT</span>
+        </span>,
+        <span key="dpp" className="ifx-dpp-flag">
+          <span className="flag-text">DPP</span>
+        </span>
+      );
+    }
+  
+
+    if (isNewPdt && isRetroFit) {
       badges.push(
         <span key="pdt" className="ifx-pdt-flag">
           <span className="flag-text">PDT</span>
         </span>
-      )
-      // show DPP only if not retrofit
-      if (!isRetroFit) {
-        badges.push(
-          <span key="dpp" className="ifx-dpp-flag">
-            <span className="flag-text">DPP</span>
-          </span>
-        )
-      }
-    } else if (!isRetroFit) {
-      // when not isNewPDT and not retrofit, show DPP
+      );
+    }
+  
+    if (!isNewPdt && !isRetroFit) {
       badges.push(
         <span key="dpp" className="ifx-dpp-flag">
           <span className="flag-text">DPP</span>
         </span>
-      )
+      );
     }
   
-    return <div style={{ display: 'flex', gap: 4 }}>{badges}</div>
-  }
-  export const created = (rowData: any): React.ReactNode => {
-   
-    return <p className="tr-text">{rowData?.modelObject?.meta_data?.created_at as string}</p>;
+    return <div style={{ display: "flex", gap: 4 }}>{badges}</div>;
   };
+  
+  export const created = (rowData: any): React.ReactNode => {
+    const iso = rowData?.modelObject?.meta_data?.created_at as string | undefined;
+    if (!iso) return null;
+  
+
+    const [datePart, timePartRaw] = iso.split("T");
+    const timePart = timePartRaw?.slice(0, 8) ?? "";        
+  
+    return (
+      <p className="tr-text">
+
+        <span style={{ color: "#475467" }}>{datePart}</span>{" "}
+
+        <span style={{ color: "#98A2B3" }}>{timePart}</span>
+      </p>
+    );
+  };
+  
+
   export const skuBodyTemplate = (rowData: Asset): React.ReactNode =>{
     const {stock_keeping_unit}=rowData?.modelObject?.properties ?? {};
+    return (
+    <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
+  )
+  }
+  export const skuBodyTemplate1 = (rowData: any): React.ReactNode =>{
+    const {stock_keeping_unit}=rowData ?? {};
     return (
     <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
   )
@@ -204,6 +233,25 @@ export const productNameHeader = (
   export const productsBodyTemplate =(rowData: Asset): React.ReactNode =>{
     return <p className="tr-text">{rowData?.total_assets}</p>;
   }
+  export const productsBodyTemplate1 =(rowData: any): React.ReactNode =>{
+    return <p className="tr-text">{rowData?.total_assets}</p>;
+  }
+  export const created1 = (rowData: any): React.ReactNode => {
+    const raw = rowData?.creation_date as string | undefined;      
+    if (!raw) return null;
+  
+    const [datePart, timePart] = raw.split(" ");               
+  
+    return (
+      <p className="tr-text">
+   
+        <span style={{ color: "#475467" }}>{datePart}</span>{" "}
+  
+        <span style={{ color: "#98A2B3" }}>{timePart}</span>
+      </p>
+    );
+  };
+  
 
   export const brandBodyTemplate = (rowData: Asset| undefined): React.ReactNode => {
     return (

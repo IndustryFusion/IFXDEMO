@@ -95,7 +95,7 @@ const ModelTable:React.FC<any> = ({
       header:"Product Model Name",
       body: productNameBodyTemplate,
       // sortable: true,
-      headerStyle: { width: "25rem" },
+      // headerStyle: { width: "25rem" },
     },
     {
       columnKey: "type",
@@ -103,7 +103,7 @@ const ModelTable:React.FC<any> = ({
       header: productTypeHeader(t),
       body: assetTypeBodyTemplate,
       // sortable: true,
-      headerStyle: { width: "23rem" },
+      // headerStyle: { width: "23rem" },
     },
     {
       columnKey: "pdtFlag",
@@ -140,6 +140,7 @@ const ModelTable:React.FC<any> = ({
       header: skuHeader(),
       body: skuBodyTemplate,
       // sortable: true,
+      //  headerStyle: { width: "23rem" },
       sortFunction: (e) => {
         const sortedData = [...e.data]; 
         sortedData.sort((a, b) => {
