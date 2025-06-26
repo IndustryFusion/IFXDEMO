@@ -47,7 +47,9 @@ export default function NavigationBar() {
         "/asset-overview": "Products Overview",
         "/asset/create/create-asset": "Create Product",
         "/asset/edit": "Edit Product",
+        "/asset/edit/generatePdt": "Generate PDT",
         "/model-object/edit": "Edit Product Model",
+        "/model-object/edit/generatePdt": "Generate Model PDT",
         "/model-object/product-model-view": "Product Model View",
         "/model-object/pdt-model": "Create Digital Twin",
         "/help-center": t("sidebar.helpCenter")
@@ -217,14 +219,23 @@ export default function NavigationBar() {
                 label: routeMap["/asset-series"],
                 template: (item) => <Link href="/asset-series">{item.label}</Link>,
             });
-            breadcrumbs.push({
-                label: routeMap["/model-object/edit"]
-            });
+
+            if(asPath.includes("generate-pdt")) {
+                breadcrumbs.push({
+                    label: routeMap["/asset/edit/generatePdt"]
+                });
+                setPageTitle(decodeURIComponent(routeMap["/model-object/edit/generatePdt"]));
+            } else {
+                breadcrumbs.push({
+                    label: routeMap["/model-object/edit"]
+                });
+                setPageTitle(decodeURIComponent(routeMap["/model-object/edit"]));
+            }
+            
             breadcrumbs.push({
                 label: decodeURIComponent(segments[2])
             });
             setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/model-object/edit"]));
             return;
         } else if (segments[0] === "model-object" && segments[1] === "product-model-view"){
             breadcrumbs.push({
@@ -270,11 +281,19 @@ export default function NavigationBar() {
                 label: routeMap["/asset-overview"],
                 template: (item) => <Link href="/asset-overview">{item.label}</Link>,
             });
-            breadcrumbs.push({
-                label: routeMap["/asset/edit"]
-            });
+            if(asPath.includes("generate-pdt")) {
+                breadcrumbs.push({
+                    label: routeMap["/asset/edit/generatePdt"]
+                });
+                setPageTitle(decodeURIComponent(routeMap["/asset/edit/generatePdt"]));
+            } else {
+                breadcrumbs.push({
+                    label: routeMap["/asset/edit"]
+                });
+                setPageTitle(decodeURIComponent(routeMap["/asset/edit"]));
+            }
+            
             setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/asset/edit"]));
             return;
         }
 

@@ -76,6 +76,7 @@
     "no_batch_archive": "Keine Produktchargen wurden archiviert oder gelöscht",
     "menu_item_9": "Produkt Erstellen",
     "menu_item_10": "Charge Erstellen",
+    "menu_item_11": "PDT generieren",
     "empty_message_products": "Keine Produkte verfügbar",
     "esc_text": "Esc zum Abwählen",
     "products_select_text": "Ausgewählte Produkte",

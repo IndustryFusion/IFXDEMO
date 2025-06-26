@@ -146,6 +146,19 @@ const AssetTable: React.FC<any> = ({
         }
       },
     },
+    ...(!selectedProduct?.isNewPdt
+    ? [{ 
+        label: t("overview:menu_item_11"),
+        icon: <img src="/menu-model/edit-icon.svg" alt="Certificate" width={16} height={16} />,
+        command: () => {
+          if (selectedProduct && selectedProduct.id) {
+            router.push(`/asset/edit/${selectedProduct.id}?source=generate-pdt`);
+          } else {
+            showToast(toast, "error", "Error", "No product selected for editing");
+          }
+        },
+      }]
+    : []),
     {
       label: t("overview:menu_item_2"),
       icon: <img src="/menu-model/print-icon.svg" alt="Print" width={16} height={16} />,

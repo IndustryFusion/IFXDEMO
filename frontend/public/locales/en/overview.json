@@ -77,6 +77,7 @@
     "no_batch_archive": "No Product Batches are Archived / Deleted",
     "menu_item_9": "Create Product",
     "menu_item_10": "Create Batch",
+    "menu_item_11": "Generate PDT",
     "empty_message_products": "No Products Available",
     "esc_text": "Esc to deselect",
     "products_select_text": "Products selected",
