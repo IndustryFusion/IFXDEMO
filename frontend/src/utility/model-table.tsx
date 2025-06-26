@@ -150,7 +150,7 @@ export const productNameHeader = (
   };
 
   export const pdtFlagBodyTemplate =(rowData:any)=>{
-    return <p className="tr-text">{rowData?.pdt_flag ? "True" :"False"}</p>
+    return <p className="tr-text">{rowData?.modelObject?.pdt_flag ? "True" :"False"}</p>
   }
 
   export const skuBodyTemplate = (rowData: Asset): React.ReactNode =>{
