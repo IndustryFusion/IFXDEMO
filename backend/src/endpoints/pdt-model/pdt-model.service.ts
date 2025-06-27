@@ -41,14 +41,9 @@ export class PdtModelService {
         let templateIds = await Promise.all(
           mongoTemplateIds.map(async (template) => {
             try {
-              const response = await this.mongodbTemplatesService.getTemplateById(template.title);
-              if(response.length) {
-                const templateData = JSON.parse(response[0].template_data);
-                if (templateData.properties?.ifx_ready) {
-                  return template.id;
-                }
-              } else {
-                return [];
+              const templateData = JSON.parse(template.template_data);
+              if (templateData.properties?.ifx_ready) {
+                return templateData["$id"]
               }
             } catch {
               return [];
