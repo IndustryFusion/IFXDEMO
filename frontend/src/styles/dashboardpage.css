@@ -29,11 +29,12 @@
 }
 
 .dashboard-section-title {
-  color: #10182b;
-  font-family: "League Spartan", sans-serif;
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
   font-size: 20px;
+  font-style: normal;
   font-weight: 500;
-  line-height: 28px;
+  letter-spacing: -0.2px;
 }
 
 .dashboard-quick-action-card {
@@ -151,10 +152,18 @@
 }
 
 .dashboard-link {
-  color: #3ca0c9;
+  display: flex;
+  align-items: center;
   font-weight: 500;
-  font-size: 14px;
   text-decoration: none;
+  gap: 2px;
+  color: var(--ifx-tint-blue-900-primary, #3CA0C9);
+  text-align: right;
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
 }
 
 .product-name {
@@ -272,36 +281,95 @@
   color: #2478a0;
 }
 
-.dashboard-product-table .p-datatable {
-  border: none;
-}
-
+/* Table Header Styles */
 .dashboard-product-table .p-datatable-thead>tr>th {
-  background-color: #f9fafb;
-  font-weight: 600;
-  color: #10182b;
+  background: var(--Common-Text-Grey-100, #F2F4F7);
+  color: var(--Common-Text-Grey-900, #10182B);
+  font-family: "League Spartan";
   font-size: 14px;
-  border: none;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.07px;
+  padding: 20px;
+  /* Padding around heading text */
 }
 
+/* Table Body Cell Styles */
 .dashboard-product-table .p-datatable-tbody>tr>td {
   font-size: 14px;
   color: #475467;
   border: none;
+  padding: 10px;
   vertical-align: middle;
 }
 
-.dashboard-product-table .p-datatable-thead>tr>th,
-.dashboard-product-table .p-datatable-tbody>tr>td {
-  padding: 0.75rem 1rem;
-  vertical-align: middle;
-  border: none;
-}
-
+/* Product Name Cell (Image + Bold Text) */
 .product-name-cell {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 500;
+  font-weight: 700;
   color: #1a1a1a;
+}
+
+/* dashboardpage.css */
+
+.custom-page-report {
+  color: var(--Common-Text-Grey-400, #98A2B3);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.custom-paginator-dropdown-ts {
+  border: none;
+
+}
+
+.paginator-right-title {
+  color: var(--Common-Text-Grey-400, #98A2B3);
+  font-family: "League Spartan";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.custom-paginator-dropdown select {
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.p-paginator {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+
+  border-radius: 10px;
+  color: var(--black-primary);
+  border-radius: 10px;
+  border: 2px solid var(--ifx-tint-blue-900-primary, #3CA0C9);
+  background: var(--White, #FFF);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  height: 32px;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page {
+  font-family: "League Spartan";
+  color: var(--grey-secondary);
+  border-radius: 10px;
+  border: 2px solid #e6e6e6;
+  background: var(--white);
+  height: 35px;
 }
