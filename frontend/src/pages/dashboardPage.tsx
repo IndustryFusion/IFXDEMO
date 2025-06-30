@@ -156,7 +156,7 @@ const DashboardPage = () => {
                     </div>
 
                     <FeatureBanner />
-                    <Datatable />
+                    <Datatable toggleColor={() => {}} isBlue={false} />
                 </div>
             </div>
         </div>
