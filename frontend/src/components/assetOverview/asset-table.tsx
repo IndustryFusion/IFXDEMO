@@ -354,6 +354,10 @@ const AssetTable: React.FC<any> = ({
                 return sortedData;
               }
             },
+             {
+      columnKey: "actions",
+      body: actionItemsTemplate,
+    }
    
       ];
 
