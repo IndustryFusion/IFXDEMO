@@ -264,7 +264,7 @@ const AssetTable: React.FC<any> = ({
 
   const columnConfig = [
     {
-      selectionMode: "multiple" as "multiple",
+      selectionMode: "multiple",
       headerStyle: { width: "3rem" },
       columnKey: "assetSelectCheckBox",
     },

@@ -610,12 +610,26 @@ body {
 }
 
 /* Hide checkboxes in DataTable */
-/* .custom-row-padding .asset-dynamic-table */
-.custom-row-padding .p-checkbox-box {
-  visibility: hidden;
+/* Make header checkbox border always visible */
+.custom-row-padding thead .p-checkbox-box {
+  border: 2px solid #ced4da;
 }
-.custom-row-padding .p-checkbox-box:hover .p-checkbox-box {
-  visibility: visible;
+
+/* Row checkboxes: hide border by default */
+.custom-row-padding tbody .p-checkbox-box {
+  border: none;
+  background-color: transparent;
+  transition: all 0.2s ease;
+}
+
+/* Row checkbox: show border on hover */
+.custom-row-padding tbody .p-checkbox-box:hover {
+  border: 1px solid #ccc;
+}
+
+/* Row checkbox: when selected, show gray background and border */
+.custom-row-padding tbody .p-checkbox.p-highlight .p-checkbox-box {
+  background-color: #e0e0e0; /* light gray */
   border: 1px solid #ccc;
 }
 
@@ -1426,3 +1440,46 @@ background-size: 12px 11px;
 .table-max-width {
   max-width: 13rem;
 }
+
+
+.model-data-table .p-checkbox .p-checkbox-box.p-highlight,
+.model-table .p-checkbox .p-checkbox-box.p-highlight,
+.asset-table .p-checkbox .p-checkbox-box.p-highlight {
+  background-color: var(--black);
+  border: 2px solid var(--black);
+}
+
+.model-data-table .p-checkbox .p-checkbox-box.p-highlight svg,
+.model-table .p-checkbox .p-checkbox-box.p-highlight svg,
+.asset-table .p-checkbox .p-checkbox-box.p-highlight svg {
+  color: white;
+}
+
+.model-data-table thead .p-checkbox .p-checkbox-box,
+.model-table thead .p-checkbox .p-checkbox-box,
+.asset-table thead .p-checkbox .p-checkbox-box {
+  border: 2px solid #ccc; /* or use your preferred default color */
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+
+.model-data-table tbody .p-checkbox .p-checkbox-box,
+.model-table tbody .p-checkbox .p-checkbox-box,
+.asset-table tbody .p-checkbox .p-checkbox-box {
+  border: 2px solid transparent; /* Invisible initially */
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+
+.model-data-table .p-checkbox .p-checkbox-box:hover,
+.model-table .p-checkbox .p-checkbox-box:hover,
+.asset-table .p-checkbox .p-checkbox-box:hover {
+  border-color: var(--fusion-blue); /* Show blue border on hover */
+}
+
+.model-data-table .p-checkbox .p-checkbox-box:hover svg,
+.model-table .p-checkbox .p-checkbox-box:hover svg,
+.asset-table .p-checkbox .p-checkbox-box:hover svg {
+ color: white;
+}
+
