@@ -48,7 +48,7 @@ export class PdtAssetCacheService {
       // verfiy asset
       const assetCertificate = await this.certificateModel.find({asset_ifric_id: data.id});
       if(assetCertificate.length) {
-        const response = await this.certificateService.verifyAssetCertificate(data.id, assetCertificate[0].certificate_data);
+        const response = await this.certificateService.verifyAssetCertificate(data.id);
         filteredData.asset_cert_valid = response.data.valid;
       } else {
         filteredData.asset_cert_valid = false;

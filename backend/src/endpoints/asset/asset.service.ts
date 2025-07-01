@@ -1148,7 +1148,7 @@ export class AssetService {
     }
   }
 
-  async createBatchCertificate(assetIds: string[], company_ifric_id: string, user_email: string, req: Request) {
+  async createBatchCertificate(assetIds: string[], company_ifric_id: string, user_email: string, req: Request, privateKey?: string) {
     try {
       const registryHeaders = {
         'Content-Type': 'application/json',
@@ -1165,14 +1165,14 @@ export class AssetService {
       if(companySubscriptionAndSubscriptionDppAccessResponse && companySubscriptionAndSubscriptionDppAccessResponse.data.company_subscription.current_term_ends_at) {
         // generate certificate for the above count of asset
         if(totalCertCount >= 50) {
-          await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, assetIds, user_email, req);
+          await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, assetIds, user_email, req, privateKey);
         } else {
           if(totalCertCount <= 0) {
             throw new HttpException("product certificate limit exceeded please buy plan to add limits", HttpStatus.CONFLICT);
           } else {
             // send the required count of assetIds
             const batchAssetIds: string[] = assetIds.slice(0, totalCertCount);
-            await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, batchAssetIds, user_email, req);
+            await this.certificateService.generateBatchWiseAssetCertificates(company_ifric_id, batchAssetIds, user_email, req, privateKey);
           }
         }
        
@@ -1208,7 +1208,7 @@ export class AssetService {
     }
   }
 
-  async certifyModelAssets(data: { product_name: string, company_ifric_id: string, user_email: string }, req: Request) {
+  async certifyModelAssets(data: { product_name: string, company_ifric_id: string, user_email: string, privateKey: string }, req: Request) {
     try {
       const productSpecificAssets = await this.pdtAssetCacheModel.find({company_ifric_id: data.company_ifric_id, product_name: data.product_name, archived: false, asset_cert_valid: false});
       if(!productSpecificAssets.length) {
