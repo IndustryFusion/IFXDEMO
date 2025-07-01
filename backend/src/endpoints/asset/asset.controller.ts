@@ -217,7 +217,7 @@ export class AssetController {
       }
     },
   })
-  async certifyModelAssets(@Body() data: { company_ifric_id: string, product_name: string, user_email: string }, @Req() req: Request) {
+  async certifyModelAssets(@Body() data: { company_ifric_id: string, product_name: string, user_email: string, privateKey: string }, @Req() req: Request) {
     return await this.assetService.certifyModelAssets(data, req);
   }
 
