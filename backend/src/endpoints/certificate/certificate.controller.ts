@@ -30,9 +30,9 @@ export class CertificateController {
       required: ['asset_ifric_id', 'expiry'],
     },
   })  
-  async generateAssetCertificate(@Body() data: CreateAssetCertificateDto) {
+  async generateAssetCertificate(@Body() data: CreateAssetCertificateDto, @Req() req: Request) {
     try {
-      return await this.certificateService.generateAssetCertificate(data.asset_ifric_id, new Date(data.expiry));
+      return await this.certificateService.generateAssetCertificate(data.asset_ifric_id, new Date(data.expiry), req, data.privateKey);
     } catch(err) {
       throw err;
     }
@@ -50,9 +50,9 @@ export class CertificateController {
       }
     },
   })  
-  async generateBatchAssetCertificates(@Body() data: {assetIds: string[], expiry: Date}) {
+  async generateBatchAssetCertificates(@Body() data: {assetIds: string[], expiry: Date, privateKey?: string}, @Req() req: Request) {
     try {
-      return await this.certificateService.generateBatchAssetCertificates(data.assetIds, data.expiry);
+      return await this.certificateService.generateBatchAssetCertificates(data.assetIds, data.expiry, req, data.privateKey);
     } catch(err) {
       throw err;
     }
@@ -79,7 +79,7 @@ export class CertificateController {
   })    
   async verifyAssetCertificate(@Body() data: {asset_ifric_id: string; certificate_data: string;}) {
     try {
-      const response = await this.certificateService.verifyAssetCertificate(data.asset_ifric_id, data.certificate_data);
+      const response = await this.certificateService.verifyAssetCertificate(data.asset_ifric_id);
       return response.data;  
     } catch(err) {
       throw err;

@@ -34,6 +34,15 @@ export class Certificate {
 
   @Prop()
   asset_ifric_id: string;
+
+  @Prop()
+  vc_id: string;
+
+  @Prop()
+  topic_id: string;
+
+  @Prop()
+  sequence_number: number;
 }
 
 export const CertificateSchema = SchemaFactory.createForClass(Certificate);
