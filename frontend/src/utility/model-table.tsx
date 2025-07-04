@@ -151,18 +151,29 @@ export const productNameHeader = (
 
   export const pdtFlagBodyTemplate = (rowData: any) => {
     const isPdt = Boolean(rowData?.modelObject?.isPDT ?? false);
-  
+    const isDPP = Boolean(rowData?.modelObject?.isDPP ?? false);
     return (
-      <div className={isPdt ? "ifx-pdt-flag" : "ifx-dpp-flag"}>
-        <span className="flag-text">
-          {isPdt ? "PDT" : "DPP"}
-        </span>
+      <div style={{ display: "flex", gap: 4 }}>
+        {isPdt &&
+          <div className={"ifx-pdt-flag"}>
+            <span className="flag-text">
+              PDT
+            </span>
+          </div>
+        }
+        {isDPP &&
+          <div className={"ifx-dpp-flag"}>
+            <span className="flag-text">
+              DPP
+            </span>
+          </div>
+        }
       </div>
     );
   };
   export const flagBodyTemplate = (rowData: any) => {
 
-    const isPDT = rowData.isPDT   ?? false;
+    const isPDT   = rowData.isPDT   ?? false;
     const isDPP = rowData.isDPP ?? false;
     const badges: React.ReactNode[] = [];
 
