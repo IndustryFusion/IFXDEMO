@@ -162,25 +162,11 @@ export const productNameHeader = (
   };
   export const flagBodyTemplate = (rowData: any) => {
 
-    const isPDT   = rowData.isPDT   ?? false;
-    const isRetroFit = rowData.isRetroFit ?? false;
-  
+    const isPDT = rowData.isPDT   ?? false;
+    const isDPP = rowData.isDPP ?? false;
     const badges: React.ReactNode[] = [];
-  
 
-    if (isPDT && !isRetroFit) {
-      badges.push(
-        <span key="pdt" className="ifx-pdt-flag">
-          <span className="flag-text">PDT</span>
-        </span>,
-        <span key="dpp" className="ifx-dpp-flag">
-          <span className="flag-text">DPP</span>
-        </span>
-      );
-    }
-  
-
-    if (isPDT && isRetroFit) {
+    if (isPDT) {
       badges.push(
         <span key="pdt" className="ifx-pdt-flag">
           <span className="flag-text">PDT</span>
@@ -188,7 +174,7 @@ export const productNameHeader = (
       );
     }
   
-    if (!isPDT && !isRetroFit) {
+    if (isDPP) {
       badges.push(
         <span key="dpp" className="ifx-dpp-flag">
           <span className="flag-text">DPP</span>

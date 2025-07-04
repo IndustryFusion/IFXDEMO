@@ -310,9 +310,8 @@ export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {
 export const typeBodyTemplate = (rowData: any):React.ReactNode =>{
 return(
   <div className="pdt-text-container">
-    {rowData?.isPDT ?
-     <p className="pdt-text">PDT</p> : 
-     <p className="tag-text">DPP</p>}
+    {rowData?.isPDT && <p className="pdt-text">PDT</p>}
+    {rowData?.isDPP && <p className="pdt-text">DPP</p>} 
   </div>
 )
 }
