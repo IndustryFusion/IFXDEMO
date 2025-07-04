@@ -571,7 +571,7 @@ export class PdtModelService {
       updateData.properties = modelObjectProperties;
       updateData.live_data = liveDataProperties;
       updateData.relationship = relationshipProperties;
-
+      updateData.isPDT = true;
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
         { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },

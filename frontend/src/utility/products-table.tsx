@@ -308,12 +308,27 @@ export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {
 };
 
 export const typeBodyTemplate = (rowData: any):React.ReactNode =>{
-return(
-  <div className="pdt-text-container">
-    {rowData?.isPDT && <p className="pdt-text">PDT</p>}
-    {rowData?.isDPP && <p className="pdt-text">DPP</p>} 
-  </div>
-)
+  const isPDT   = rowData.isPDT ?? false;
+  const isDPP = rowData.isDPP ?? false;
+  const badges: React.ReactNode[] = [];
+
+  if (isPDT) {
+    badges.push(
+      <span key="pdt" className="ifx-pdt-flag">
+        <span className="flag-text">PDT</span>
+      </span>
+    );
+  }
+
+  if (isDPP) {
+    badges.push(
+      <span key="dpp" className="ifx-dpp-flag">
+        <span className="flag-text">DPP</span>
+      </span>
+    );
+  }
+
+  return <div style={{ display: "flex", gap: 4 }}>{badges}</div>;
 }
 
 export const checkboxContainer = (

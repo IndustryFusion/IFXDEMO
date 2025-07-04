@@ -141,13 +141,6 @@ const AssetSeriesTable: React.FC<any> = ({
       body: batchNumberBodyTemplate,
       sortable: true
     },
-    {
-      columnKey: "pdtFlag",
-      field: "isPDT",
-      header: PdtHeader(t),
-      // body: pdtFlagBodyTemplate,
-      sortable: true
-    },
     ...(filterBatches === "Batch with Serial Number" ?
      [ {
       columnKey: "serialNumber",

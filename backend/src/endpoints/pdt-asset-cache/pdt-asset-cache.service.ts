@@ -176,6 +176,8 @@ export class PdtAssetCacheService {
         return obj;
       }, {} as Partial<CreatePdtAssetCacheDto>);
 
+      // set pdt to true when updated.
+      updatedData.isPDT = true;
       return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
