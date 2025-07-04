@@ -142,7 +142,7 @@ export const productNameHeader = (
       </div>
     );
   };
-  export const FlagHeader = () => <>Label Name</>
+  export const FlagHeader = () => <>Type</>
   export const assetTypeBodyTemplate = (rowData: any): React.ReactNode => {
     const assetType = rowData?.modelObject?.type?.split("/").pop();
     const formattedType= formatString(assetType)

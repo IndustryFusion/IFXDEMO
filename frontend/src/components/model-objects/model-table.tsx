@@ -109,7 +109,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "pdtFlag",
       field: "isPDT",
       // header: PdtHeader(t),
-      header: "Label Name",
+      header: "Type",
       body: pdtFlagBodyTemplate,
       // sortable: true
     },
