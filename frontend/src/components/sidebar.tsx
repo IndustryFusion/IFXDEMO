@@ -290,7 +290,7 @@ function Sidebar() {
               {t("sidebar.passCreator")}
             </div>
           </Button> */}
-          <div
+          {/* <div
             className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
               }`}
           >
@@ -404,8 +404,8 @@ function Sidebar() {
             >
               {t("sidebar.settings")}
             </div>
-          </Button>
-          {sidebarOpen && (
+          </Button> */}
+          {/* {sidebarOpen && (
             <Panel className="sidebar_plans_panel" toggleable headerTemplate={plansHeader} collapsed={!showPlans} onToggle={() => setShowPlans((prev) => !prev)}>
               <div className="pass_quota_container">
                 <div className="progress_title_wrapper">
@@ -475,7 +475,7 @@ function Sidebar() {
           )}
           {visible && (
             <SettingsDialog visible={visible} setVisible={setVisible} buyPlans={buyPlans} />
-          )}
+          )} */}
         </div>
       </div>
     </div>
