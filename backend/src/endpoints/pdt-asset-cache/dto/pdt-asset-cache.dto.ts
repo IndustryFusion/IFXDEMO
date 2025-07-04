@@ -12,7 +12,7 @@ export class CreatePdtAssetCacheDto {
     asset_cert_valid: boolean;
     printed: boolean;
     isRetroFit?: boolean;
-    isNewPdt?: boolean;
+    isPDT?: boolean;
     isGateway?: boolean;
     isServer?: boolean;
     ownerCompany?: Record<string,any> | string;
@@ -31,7 +31,7 @@ export class UpdatePdtAssetCacheDto {
     asset_cert_valid?: boolean;
     printed?: boolean;
     isRetroFit?: boolean;
-    isNewPdt?: boolean;
+    isPDT?: boolean;
     isGateway?: boolean;
     isServer?: boolean;
     ownerCompany?: Record<string,any>;

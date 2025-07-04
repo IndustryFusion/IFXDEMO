@@ -143,7 +143,7 @@ const AssetSeriesTable: React.FC<any> = ({
     },
     {
       columnKey: "pdtFlag",
-      field: "pdt_flag",
+      field: "isPDT",
       header: PdtHeader(t),
       // body: pdtFlagBodyTemplate,
       sortable: true

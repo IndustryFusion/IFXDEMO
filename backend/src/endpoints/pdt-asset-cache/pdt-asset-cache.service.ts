@@ -62,13 +62,15 @@ export class PdtAssetCacheService {
       const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
       const companyData = await this.authService.getCompanyDetails(data.company_ifric_id, req);
       if(companyCategoryResponse.data === "factory_owner") {
-        filteredData.isRetroFit = true;
         filteredData.manufacturerCompany = "NULL";
         filteredData.ownerCompany = companyData[0];
       } else {
-        filteredData.isRetroFit = false;
         filteredData.ownerCompany = "NULL";
         filteredData.manufacturerCompany = companyData[0];
+      }
+
+      if(companyCategoryResponse.data !== "manufacturer") {
+        filteredData.isRetroFit = true;
       }
       
       // Save to MongoDB

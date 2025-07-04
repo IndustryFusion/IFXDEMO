@@ -107,7 +107,7 @@ const ModelTable:React.FC<any> = ({
     },
     {
       columnKey: "pdtFlag",
-      field: "pdt_flag",
+      field: "isPDT",
       // header: PdtHeader(t),
       header: "Label Name",
       body: pdtFlagBodyTemplate,
@@ -205,7 +205,7 @@ const ModelTable:React.FC<any> = ({
       ),
       disabled: !accessgroupIndexDb?.access_group?.create,
     },
-    ...(!selectedProduct?.modelObject?.pdt_flag
+    ...(!selectedProduct?.modelObject?.isPDT
     ? [{ 
         label: t("overview:menu_item_11"),
         icon: <img src="/menu-model/edit-icon.svg" alt="generatepdt" width={16} height={16} />,

@@ -146,7 +146,7 @@ const AssetTable: React.FC<any> = ({
         }
       },
     },
-    ...(!selectedProduct?.isNewPdt
+    ...(!selectedProduct?.isPDT
     ? [{ 
         label: t("overview:menu_item_11"),
         icon: <img src="/menu-model/edit-icon.svg" alt="Certificate" width={16} height={16} />,

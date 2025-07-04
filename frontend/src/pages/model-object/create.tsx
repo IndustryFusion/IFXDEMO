@@ -648,7 +648,6 @@ const handleSectionScroll = (section: string, offset = 16) => {
       },
       archived: false, //not dynamic
       auto_cert: autoCertify,
-      pdt_flag: false, //not dynamic
       pdt_count: 10, //not dynamic
       user_email: accessGroupData?.user_email,
       import_mode: "MO",

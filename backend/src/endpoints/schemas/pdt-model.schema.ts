@@ -52,7 +52,13 @@ export class PDTModel {
   auto_cert: boolean;
 
   @Prop({ type: Boolean, default: false })
-  pdt_flag: boolean;
+  isPDT: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  isDPP: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  isRetroFit: boolean;
 
   @Prop({ type: Number, default: 0 })
   pdt_count: number;
