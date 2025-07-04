@@ -766,7 +766,7 @@ export class AssetService {
             await this.pdtModelService.updatePdtAssetCount(result['product_name'].value, 1, "add");
 
             // add newly created asset in asset cache
-            result.isNewPdt = true;
+            result.isPDT = true;
             await this.pdtAssetCacheService.create({ ...result, company_ifric_id: data.company_ifric_id }, req);
           }
 
@@ -1359,7 +1359,7 @@ export class AssetService {
             if(templateProperties[key]) {
               const defaultValues = {
                 type: "Property",
-                [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
+                [`${contextUrl}model`]: templateProperties[key].model,
                 [`${contextUrl}segment`]: templateProperties[key].segment,
                 [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
                 value: "NULL"

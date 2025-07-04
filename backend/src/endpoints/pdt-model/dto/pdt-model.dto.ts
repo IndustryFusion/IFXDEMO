@@ -8,7 +8,9 @@ export class CreatePdtModelDto {
     relationship?: Record<string, any>;
     archived?: boolean;
     auto_cert?: boolean;
-    pdt_flag?: boolean;
+    isPDT?: boolean;
+    isDPP?: boolean;
+    isRetroFit?: boolean;
     pdt_count?: number;
     user_email?: string;
     import_mode?: string;
@@ -24,7 +26,7 @@ export class UpdatePdtModelDto {
     properties?: Record<string, any>;
     archived?: boolean;
     auto_cert?: boolean;
-    pdt_flag?: boolean;
+    isPDT?: boolean;
     pdt_count?: number;
     user_email?: string;
     import_mode?: string;

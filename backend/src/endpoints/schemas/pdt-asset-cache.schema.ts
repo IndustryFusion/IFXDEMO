@@ -67,7 +67,10 @@ export class PdtAssetCache extends Document {
   isRetroFit: boolean;
 
   @Prop({ type: Boolean, default: false })
-  isNewPdt: boolean;
+  isPDT: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  isDPP: boolean;
 
   @Prop({ type: Boolean, default: false })
   isGateway: boolean;

@@ -82,6 +82,7 @@ export class PdtModelService {
                   asset_count: model.asset_count,
                   archived: model.archived,
                   auto_cert: model.auto_cert,
+                  isDPP: true,
                   meta_data : {
                     created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
                     updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
@@ -160,6 +161,7 @@ export class PdtModelService {
                           ...asset,
                           manufacturerCompany: companyData[0],
                           ownerCompany: "NULL",
+                          isDPP: true,
                           meta_data : {
                             created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
                             updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
@@ -252,11 +254,21 @@ export class PdtModelService {
           }
         }
       }
+
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_id}`,{headers: registryHeaders});
+      if(companyCategoryResponse.data !== "manufacturer") {
+        data.isRetroFit = true;
+      }
       
       data.properties = modelObjectProperties;
       data.live_data = liveDataProperties;
       data.relationship = relationshipProperties;
-      data.pdt_flag = true;
+      data.isPDT = true;
       data.meta_data = {
         created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
         updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
