@@ -1,19 +1,20 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
-import { CreateAssetDraftDto } from './dto/asset-draft.dto';
+import { Injectable } from '@nestjs/common';
+import { CreateModelPdtDraftDto } from './dto/model-pdt-draft.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { AssetDraft } from '../schemas/asset-draft.schema';
+import { ModelPDTDraft } from '../schemas/model-pdt-draft.schema';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import * as moment from 'moment';
 
 @Injectable()
-export class AssetDraftService {
+export class ModelPdtDraftService {
   constructor(
-    @InjectModel(AssetDraft.name)
-    private assetDraftModel: Model<AssetDraft>,
+    @InjectModel(ModelPDTDraft.name)
+    private modelPdtDraftModel: Model<ModelPDTDraft>,
   ){}
 
-  async create(data: CreateAssetDraftDto) {
+ 
+  async create (data: CreateModelPdtDraftDto) {
     try {
       let productName : string | null = null;
       if(data.properties.product_name) {
@@ -28,28 +29,29 @@ export class AssetDraftService {
           productName = data.properties.product_name;
         }
       }
-      
-      // if product name exist check if already present and add random number if exist
+
+      // if product name exist 
       if(productName) {
-        const draftData = await this.assetDraftModel.find({draft_name: productName});
-        if(draftData.length) {
-          productName = `${productName}_${Math.random() * 9000}_ad`;
+        const existing = await this.modelPdtDraftModel.findOne({
+          draft_name: productName,
+          company_ifric_id: data.company_ifric_id,
+        });
+        if (existing) {
+          return {
+            alreadyExists: true,
+            draft: existing,
+          };
         }
       } else {
-        productName = `draft_${Math.random() * 9000}_ad`;
+        productName = `draft_${Math.random() * 9000}_md`;
       }
-      
-      const modelDraftData = new this.assetDraftModel({
-        draft_type: "asset",
+      const modelDraftData = new this.modelPdtDraftModel({
+        draft_type: "ModelPDTDraft",
         type: data.type,
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
-        created_at: new Date(),
-        properties: data.properties,
-        meta_data: {
-          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-        }
+        created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
+        properties: data.properties
       })
       return await modelDraftData.save();
     } catch(err) {
@@ -63,7 +65,7 @@ export class AssetDraftService {
 
   async findAllByCompanyIfricId(company_ifric_id: string) {
     try {
-      return await this.assetDraftModel.find({company_ifric_id});
+      return await this.modelPdtDraftModel.find({company_ifric_id});
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -75,7 +77,7 @@ export class AssetDraftService {
 
   async findById(id: string) {
     try {
-      return await this.assetDraftModel.findById(id);
+      return await this.modelPdtDraftModel.findById(id);
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -87,7 +89,7 @@ export class AssetDraftService {
 
   async findByName(draft_name: string) {
     try {
-      return await this.assetDraftModel.find({draft_name});
+      return await this.modelPdtDraftModel.find({draft_name});
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -97,13 +99,13 @@ export class AssetDraftService {
     }
   }
 
-  async updateByName(draft_name: string, data: CreateAssetDraftDto) {
+  async updateByName(draft_name: string, data: CreateModelPdtDraftDto) {
     try {
-      const checkNameResponse = await this.assetDraftModel.find({draft_name});
+      const checkNameResponse = await this.modelPdtDraftModel.find({draft_name, company_ifric_id: data.company_ifric_id});
       if(checkNameResponse.length) {
-        return await this.assetDraftModel.findOneAndUpdate(
+        return await this.modelPdtDraftModel.findOneAndUpdate(
           { draft_name },
-          { $set: { properties: data.properties, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]") } },
+          { $set: { properties:data.properties } },
           { new : true }
         );
       } else {
@@ -118,16 +120,15 @@ export class AssetDraftService {
     }
   }
 
-  async updateById(id: string, data: CreateAssetDraftDto) {
+  async updateById(id: string, data: CreateModelPdtDraftDto) {
     try {
-      const checkNameResponse = await this.assetDraftModel.findById(id);
+      const checkNameResponse = await this.modelPdtDraftModel.findById(id);
       if(checkNameResponse) {
-        return await this.assetDraftModel.findByIdAndUpdate(
+        return await this.modelPdtDraftModel.findByIdAndUpdate(
           id,
           { properties: data.properties,
-            draft_name: data.draft_name,
-            created_at: new Date(),
-            "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")
+            draft_name: data.draft_name, 
+            created_at: moment().format("DD.MM.YYYY HH:mm:ss"),    
            },
           { new : true }
         );
@@ -143,40 +144,30 @@ export class AssetDraftService {
     }
   }
 
-  async deleteById(_id: string) {
+  async archive(company_ifric_id: string, draft_name: string) {
     try {
-      return await this.assetDraftModel.deleteOne({_id});
+      return await this.modelPdtDraftModel.updateOne({company_ifric_id, draft_name}, {archived: true}, {new: true, upsert: true})
     } catch(err) {
-      if(err.response) {
-        throw new HttpException(err.response.data.message, err.response.status);
-      } else {
-        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
-      }
-    }
-  }
-  async deleteByName(company_ifric_id: string, draft_name: string) {
-    try {
-      return await this.assetDraftModel.deleteOne({company_ifric_id, draft_name});
-    } catch(err) {
-      if(err.response) {
-        throw new HttpException(err.response.data.message, err.response.status);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }
 
-  async deleteAssetDrafts(data: Record<string, any>[]) {
+  async unArchive(company_ifric_id: string, draft_name: string) {
     try {
-      const assetDraftIds = data.map((value) => value._id);
-      return await this.assetDraftModel.deleteMany({_id: {$in: assetDraftIds}});
-    } catch(error) {
-      if (error instanceof HttpException) {
-        throw error;
-      } else if(error.response) {
-        throw new HttpException(error.response.data.message, error.response.status);
+      return await this.modelPdtDraftModel.updateOne({company_ifric_id, draft_name}, {archived: false}, {new: true, upsert: true})
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
       } else {
-        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }

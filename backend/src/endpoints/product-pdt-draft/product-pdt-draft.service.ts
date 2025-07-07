@@ -1,20 +1,20 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
-import { CreateModelDraftDto } from './dto/model-draft.dto';
+import { Injectable } from '@nestjs/common';
+import { CreateProductPDTDraftDto } from './dto/product-pdt-draft.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { ModelDraft } from '../schemas/model-draft.schema';
+import { ProductPDTDraft } from '../schemas/product-pdt-draft.schema';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import * as moment from 'moment';
 
 @Injectable()
-export class ModelDraftService {
+export class ProductPdtDraftService {
   constructor(
-    @InjectModel(ModelDraft.name)
-    private modelDraftModel: Model<ModelDraft>,
+    @InjectModel(ProductPDTDraft.name)
+    private productPdtModel: Model<ProductPDTDraft>,
   ){}
 
- 
-  async create (data: CreateModelDraftDto) {
+
+  async create(data: CreateProductPDTDraftDto) {
     try {
       let productName : string | null = null;
       if(data.properties.product_name) {
@@ -29,27 +29,30 @@ export class ModelDraftService {
           productName = data.properties.product_name;
         }
       }
-
-      // if product name exist check if already present and add random number if exist
+      
+      // 2. If productName exists
       if(productName) {
-        const draftData = await this.modelDraftModel.find({draft_name: productName});
-        if(draftData.length) {
-          productName = `${productName}_${Math.random() * 9000}_md`;
+        const existing = await this.productPdtModel.findOne({
+          draft_name: productName,
+          company_ifric_id: data.company_ifric_id,
+        });
+        if (existing) {
+          return {
+            alreadyExists: true,
+            draft: existing,
+          };
         }
       } else {
-        productName = `draft_${Math.random() * 9000}_md`;
+        productName = `draft_${Math.random() * 9000}_ad`;
       }
-      const modelDraftData = new this.modelDraftModel({
-        draft_type: "model",
+      
+      const modelDraftData = new this.productPdtModel({
+        draft_type: "ProductPDTDraft",
         type: data.type,
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
-        created_at: new Date(),
-        properties: data.properties,
-        meta_data: {
-          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-        }
+        created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
+        properties: data.properties
       })
       return await modelDraftData.save();
     } catch(err) {
@@ -63,7 +66,7 @@ export class ModelDraftService {
 
   async findAllByCompanyIfricId(company_ifric_id: string) {
     try {
-      return await this.modelDraftModel.find({company_ifric_id});
+      return await this.productPdtModel.find({company_ifric_id});
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -75,7 +78,7 @@ export class ModelDraftService {
 
   async findById(id: string) {
     try {
-      return await this.modelDraftModel.findById(id);
+      return await this.productPdtModel.findById(id);
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -87,7 +90,7 @@ export class ModelDraftService {
 
   async findByName(draft_name: string) {
     try {
-      return await this.modelDraftModel.find({draft_name});
+      return await this.productPdtModel.find({draft_name});
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -97,13 +100,13 @@ export class ModelDraftService {
     }
   }
 
-  async updateByName(draft_name: string, data: CreateModelDraftDto) {
+  async updateByName(draft_name: string, data: CreateProductPDTDraftDto) {
     try {
-      const checkNameResponse = await this.modelDraftModel.find({draft_name});
+      const checkNameResponse = await this.productPdtModel.find({draft_name, company_ifric_id: data.company_ifric_id});
       if(checkNameResponse.length) {
-        return await this.modelDraftModel.findOneAndUpdate(
-          { draft_name },
-          { $set: { properties:data.properties, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]") } },
+        return await this.productPdtModel.findOneAndUpdate(
+          { draft_name, company_ifric_id: data.company_ifric_id },
+          { $set: { properties:data.properties } },
           { new : true }
         );
       } else {
@@ -118,16 +121,15 @@ export class ModelDraftService {
     }
   }
 
-  async updateById(id: string, data: CreateModelDraftDto) {
+  async updateById(id: string, data: CreateProductPDTDraftDto) {
     try {
-      const checkNameResponse = await this.modelDraftModel.findById(id);
+      const checkNameResponse = await this.productPdtModel.findById(id);
       if(checkNameResponse) {
-        return await this.modelDraftModel.findByIdAndUpdate(
+        return await this.productPdtModel.findByIdAndUpdate(
           id,
           { properties: data.properties,
-            draft_name: data.draft_name, 
-            created_at: new Date() ,    
-            "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")
+            draft_name: data.draft_name, // added to update draft name from frontend
+            created_at: moment().format("DD.MM.YYYY HH:mm:ss"),    // added to update created_at...  it will help user to see in frontend when last time he edited that draft
            },
           { new : true }
         );
@@ -143,41 +145,30 @@ export class ModelDraftService {
     }
   }
 
-  async deleteById(_id: string) {
+  async archive(company_ifric_id: string, draft_name: string) {
     try {
-      return await this.modelDraftModel.deleteOne({_id});
+      return await this.productPdtModel.updateOne({company_ifric_id, draft_name}, {archived: true}, {new: true, upsert: true})
     } catch(err) {
-      if(err.response) {
-        throw new HttpException(err.response.data.message, err.response.status);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }
 
-  async deleteByName(company_ifric_id: string, draft_name: string) {
+  async unArchive(company_ifric_id: string, draft_name: string) {
     try {
-      return await this.modelDraftModel.deleteOne({company_ifric_id, draft_name});
+      return await this.productPdtModel.updateOne({company_ifric_id, draft_name}, {archived: false}, {new: true, upsert: true})
     } catch(err) {
-      if(err.response) {
-        throw new HttpException(err.response.data.message, err.response.status);
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
-      }
-    }
-  }
-
-  async deleteModelDrafts(data: Record<string, any>[]) {
-    try {
-      const modelDraftIds = data.map((value) => value._id);
-      return await this.modelDraftModel.deleteMany({_id: {$in: modelDraftIds}});
-    } catch(error) {
-      if (error instanceof HttpException) {
-        throw error;
-      } else if(error.response) {
-        throw new HttpException(error.response.data.message, error.response.status);
-      } else {
-        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }

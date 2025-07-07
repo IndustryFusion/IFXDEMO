@@ -1,4 +1,4 @@
-export class CreateModelDraftDto {
+export class CreateProductPDTDraftDto {
     type?: string;
     title?: string;
     company_ifric_id? : string;
