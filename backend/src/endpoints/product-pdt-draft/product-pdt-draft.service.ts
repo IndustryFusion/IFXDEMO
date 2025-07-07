@@ -52,7 +52,11 @@ export class ProductPdtDraftService {
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
         created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
-        properties: data.properties
+        properties: data.properties,
+        meta_data: {
+          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        }
       })
       return await modelDraftData.save();
     } catch(err) {
@@ -106,7 +110,7 @@ export class ProductPdtDraftService {
       if(checkNameResponse.length) {
         return await this.productPdtModel.findOneAndUpdate(
           { draft_name, company_ifric_id: data.company_ifric_id },
-          { $set: { properties:data.properties } },
+          { $set: { properties:data.properties, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]") } },
           { new : true }
         );
       } else {
