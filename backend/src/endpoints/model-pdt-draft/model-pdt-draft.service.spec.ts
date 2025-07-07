@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AssetDraftService } from './asset-draft.service';
+import { ModelPdtDraftService } from './model-pdt-draft.service';
 
-describe('AssetDraftService', () => {
-  let service: AssetDraftService;
+describe('ModelPdtDraftService', () => {
+  let service: ModelPdtDraftService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AssetDraftService],
+      providers: [ModelPdtDraftService],
     }).compile();
 
-    service = module.get<AssetDraftService>(AssetDraftService);
+    service = module.get<ModelPdtDraftService>(ModelPdtDraftService);
   });
 
   it('should be defined', () => {

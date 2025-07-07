@@ -4,7 +4,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 
 @Schema()
-export class ModelDraft extends Document {
+export class ModelPDTDraft extends Document {
   @Prop()
   draft_type: string;
 
@@ -25,6 +25,9 @@ export class ModelDraft extends Document {
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
   meta_data: Record<string,any>;
+
+  @Prop({type: Boolean, default: false})
+  archived: boolean;
 }
 
-export const ModelDraftSchema = SchemaFactory.createForClass(ModelDraft);
+export const ModelPDTDraftSchema = SchemaFactory.createForClass(ModelPDTDraft);

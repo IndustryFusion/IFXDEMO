@@ -1,12 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { ProductPdtDraftService } from './product-pdt-draft.service';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
-import { AssetDraftService } from './asset-draft.service';
-import { CreateAssetDraftDto } from './dto/asset-draft.dto';
+import { CreateProductPDTDraftDto } from './dto/product-pdt-draft.dto';
 
-@Controller('asset-draft')
-export class AssetDraftController {
-  constructor(private readonly assetDraftService: AssetDraftService) {}
-
+@Controller('product-pdt-draft')
+export class ProductPdtDraftController {
+  constructor(private readonly productPdtDraftService: ProductPdtDraftService) {}
   @Post()
   @ApiBody({
     schema: {
@@ -25,23 +24,23 @@ export class AssetDraftController {
       },
     },
   })
-  create(@Body() data: CreateAssetDraftDto) {
-    return this.assetDraftService.create(data);
+  create(@Body() data: CreateProductPDTDraftDto) {
+    return this.productPdtDraftService.create(data);
   }
 
   @Get('get-all-draft/:company_ifric_id')
   findAllByCompanyIfricId(@Param('company_ifric_id') company_ifric_id: string) {
-    return this.assetDraftService.findAllByCompanyIfricId(company_ifric_id);
+    return this.productPdtDraftService.findAllByCompanyIfricId(company_ifric_id);
   }
 
   @Get('get-draft-by-id/:id')
   findById(@Param('id') id: string) {
-    return this.assetDraftService.findById(id);
+    return this.productPdtDraftService.findById(id);
   }
 
   @Get('get-draft-by-name/:draft_name')
   findByName(@Param('draft_name') draft_name: string) {
-    return this.assetDraftService.findByName(draft_name);
+    return this.productPdtDraftService.findByName(draft_name);
   }
 
   @Patch('update-draft-by-id/:id')
@@ -62,8 +61,8 @@ export class AssetDraftController {
       },
     },
   })
-  updateById(@Param('id') id: string, @Body() data: CreateAssetDraftDto) {
-    return this.assetDraftService.updateById(id, data);
+  updateById(@Param('id') id: string, @Body() data: CreateProductPDTDraftDto) {
+    return this.productPdtDraftService.updateById(id, data);
   }
 
   @Patch('update-draft-by-name/:draft_name')
@@ -84,33 +83,17 @@ export class AssetDraftController {
       },
     },
   })
-  updateByName(@Param('draft_name') draft_name: string, @Body() data: CreateAssetDraftDto) {
-    return this.assetDraftService.updateByName(draft_name, data);
+  updateByName(@Param('draft_name') draft_name: string, @Body() data: CreateProductPDTDraftDto) {
+    return this.productPdtDraftService.updateByName(draft_name, data);
   }
 
-  @Delete('delete-draft-by-id/:id')
-  deleteById(@Param('id') id: string) {
-    return this.assetDraftService.deleteById(id);
+  @Patch('archive/:company_ifric_id/:draft_name')
+  archive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
+    return this.productPdtDraftService.archive(company_ifric_id, draft_name);
   }
 
-  @Delete('delete-draft-by-name/:company_ifric_id/:draft_name')
-  deleteByName(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
-    return this.assetDraftService.deleteByName(company_ifric_id, draft_name);
-  }
-
-  @Delete('delete-selected-asset-draft')
-  @ApiOperation({ summary: 'Delete multiple asset drafts' })
-  @ApiBody({ 
-    description: 'Array of asset drafts to delete', 
-    schema: {
-      type: 'array',
-      items: {
-        type: 'object',
-        example: { id: 'model-id-1' }
-      }
-    }
-  })
-  async deleteModels(@Body() data: Record<string, any>[]) {
-    return this.assetDraftService.deleteAssetDrafts(data);
+  @Patch('unarchive/:company_ifric_id/:draft_name')
+  unArchive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
+    return this.productPdtDraftService.unArchive(company_ifric_id, draft_name);
   }
 }

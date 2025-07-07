@@ -42,9 +42,7 @@ import { HelpcenterController } from './endpoints/helpcenter/helpcenter.controll
 import { HelpcenterService } from './endpoints/helpcenter/helpcenter.service';
 import { EmailService } from './endpoints/helpcenter/email.service';
 import { HelpCenterSchema, HelpCenter } from './endpoints/schemas/help-center.schema';
-import { AssetDraft, AssetDraftSchema } from './endpoints/schemas/asset-draft.schema';
-import { AssetDraftController } from './endpoints/asset-draft/asset-draft.controller';
-import { AssetDraftService } from './endpoints/asset-draft/asset-draft.service';
+import { ProductPDTDraft, ProductPDTDraftSchema } from './endpoints/schemas/product-pdt-draft.schema';
 import { PDTModelSchema, PDTModel } from './endpoints/schemas/pdt-model.schema';
 import { PdtModelController } from './endpoints/pdt-model/pdt-model.controller';
 import { PdtModelService } from './endpoints/pdt-model/pdt-model.service';
@@ -54,9 +52,11 @@ import { PdtAssetCacheController } from './endpoints/pdt-asset-cache/pdt-asset-c
 import { PdtAssetCacheService } from './endpoints/pdt-asset-cache/pdt-asset-cache.service';
 import { PdtAssetCache, PdtAssetCacheSchema } from './endpoints/schemas/pdt-asset-cache.schema';
 import { LogSchema, Log } from './endpoints/schemas/log.schema';
-import { ModelDraft, ModelDraftSchema } from './endpoints/schemas/model-draft.schema';
-import { ModelDraftController } from './endpoints/model-draft/model-draft.controller';
-import { ModelDraftService } from './endpoints/model-draft/model-draft.service';
+import { ModelPDTDraft, ModelPDTDraftSchema } from './endpoints/schemas/model-pdt-draft.schema';
+import { ProductPdtDraftController } from './endpoints/product-pdt-draft/product-pdt-draft.controller';
+import { ProductPdtDraftService } from './endpoints/product-pdt-draft/product-pdt-draft.service';
+import { ModelPdtDraftController } from './endpoints/model-pdt-draft/model-pdt-draft.controller';
+import { ModelPdtDraftService } from './endpoints/model-pdt-draft/model-pdt-draft.service';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -68,11 +68,11 @@ const mongoURI = process.env.MONGO_URL;
       { name: Contract.name, schema: ContractSchema },
       { name: Binding.name, schema: BindingSchema },
       { name: HelpCenter.name, schema: HelpCenterSchema },
-      { name: AssetDraft.name, schema: AssetDraftSchema },
+      { name: ProductPDTDraft.name, schema: ProductPDTDraftSchema },
       { name: PDTModel.name, schema: PDTModelSchema },
       { name: PdtAssetCache.name, schema: PdtAssetCacheSchema },
       { name: Log.name, schema: LogSchema },
-      { name: ModelDraft.name, schema: ModelDraftSchema },
+      { name: ModelPDTDraft.name, schema: ModelPDTDraftSchema },
     ]),
     JwtModule.register({
       global: true,
@@ -90,11 +90,11 @@ const mongoURI = process.env.MONGO_URL;
     ContractController,
     BindingController,
     HelpcenterController,
-    AssetDraftController,
     PdtModelController,
     LogController,
     PdtAssetCacheController,
-    ModelDraftController
+    ProductPdtDraftController,
+    ModelPdtDraftController
   ],
   providers: [
     AppService,
@@ -107,11 +107,11 @@ const mongoURI = process.env.MONGO_URL;
     BindingService,
     HelpcenterService,
     EmailService,
-    AssetDraftService,
     PdtModelService,
     LogService,
     PdtAssetCacheService,
-    ModelDraftService
+    ProductPdtDraftService,
+    ModelPdtDraftService
   ],
 })
 export class AppModule {}
