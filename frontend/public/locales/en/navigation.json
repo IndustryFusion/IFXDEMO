@@ -67,7 +67,11 @@
         "of": "of",
         "remaining": "remaining",
         "managePlan": "Manage Plan & Addons",
-        "comingSoon": "Coming Soon"
+        "comingSoon": "Coming Soon",
+        "back_to_if": "Back to IndustryFusion",
+        "buy_components": "Buy Components",
+        "integration_guide": "Integration Guide",
+        "app_development": "App Development"
     },
     "profile": {
         "noProductsAvailable": "No products available",

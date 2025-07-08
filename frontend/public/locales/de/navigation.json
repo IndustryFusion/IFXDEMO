@@ -67,7 +67,11 @@
         "of": "von",
         "remaining": "verbleibend",
         "managePlan": "Plan & Add-ons verwalten",
-        "comingSoon": "Demnächst verfügbar"
+        "comingSoon": "Demnächst verfügbar",
+        "back_to_if": "Zurück zu IndustryFusion",
+        "buy_components": "Komponenten kaufen",
+        "integration_guide": "Integrationshandbuch",
+        "app_development": "App-Entwicklung"
     },
     "profile": {
         "noProductsAvailable": "Keine Produkte verfügbar",

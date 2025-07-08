@@ -56,15 +56,26 @@ body {
   overflow: hidden;
 }
 .sidebar_content {
-  padding: 10px 15px 40px 15px;
-  height: calc(100vh - 94px);
+  padding: 10px 15px 24px 15px;
+  height: calc(100vh - 92px);
   overflow-y: auto;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   /* margin-top: 10px; */
 }
 .sidebar_link_wrapper {
   overflow: hidden;
   min-width: 40px;
+  flex-shrink: 0;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+
 }
 .sidebar_navlink {
   border: none;
@@ -90,7 +101,7 @@ body {
 .sidebar_navlink:hover,
 .sidebar_navlink:focus,
 .sidebar_navlink:active {
-  background-color: #f3f3f5;
+  background-color: var(--common-text-grey-100);
   outline: none !important;
   box-shadow: none !important;
   border: none !important;
@@ -102,6 +113,28 @@ body {
 .sidebar_navlink_text {
   opacity: 1;
   transition: opacity 200ms ease;
+}
+.sidebar_navlink.if_button{
+margin-top: auto;
+background-color: var(--common-text-grey-100);
+transition: padding 200ms ease;
+margin-bottom: 0px;
+border-radius: 12px;
+font-weight: 600;
+}
+.sidebar_navlink.if_button:is(:hover, :focus-visible){
+  background-color: var(--common-text-grey-200);
+}
+.sidebar_navlink.if_button img:first-child{
+  transition: all 200ms ease;
+  }
+.sidebar_navlink.if_button.mini_version{
+  padding: 7px;
+  border-radius: 8px;
+}
+.sidebar_navlink.if_button.mini_version img:first-child{
+  width: 27px;
+  height: 27px;
 }
 .sidebar_tooltip{
   border-radius: 6px;
@@ -126,7 +159,7 @@ body {
 .link_group_title {
   font-size: 14px;
   font-weight: 500;
-  color: #95989a;
+  color: var(--common-text-grey-400);
   text-transform: uppercase;
   margin-top: 25px;
   margin-bottom: 10px;
@@ -348,4 +381,30 @@ body {
 
 body:has(.dashboard_content_wrapper) .sidebar_header .sidebar_open{
   margin-top: 11px;
+}
+.pdt_sidebar_badge{
+  padding: 2px 6px;
+  background-color: var(--ifx-shades-900);
+  font-weight: 600;
+  color: white;
+  font-size: 14px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 4px;
+  margin-block: -2px;
+}
+.pdt_sidebar_badge>div{
+  padding-top: 2px;
+}
+.pdt_sidebar_badge::before{
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-image: url("/sidebar/pdt_badge_icon.svg");
+  background-position: center;
+  background-size: 12px;
+  background-repeat: no-repeat;
+  margin-right: 5px;
 }
