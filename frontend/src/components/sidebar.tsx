@@ -134,6 +134,20 @@ function Sidebar() {
     }
   }, [visible]);
 
+  const handleIFNavigation = () =>{
+    const env = process.env.NEXT_PUBLIC_ENVIRONMENT;
+    console.log("env", env)
+    if(env === "dev"){
+      router.push("https://dev-platform.ifric.org/")
+    }
+    else if(env === "local"){
+      router.push("http://localhost:3003/")
+    }
+    else {
+      router.push("https://platform.ifric.org/")
+    }
+  }
+
 
   return (
     <div
@@ -146,9 +160,9 @@ function Sidebar() {
         <div className="sidebar_logo_wrapper">
           <img
             src="/sidebar/logo_expanded.svg"
-            width={205}
-            height={38}
-            alt="IFRIC logo"
+            width={152}
+            height={40}
+            alt="PDT Manager logo"
             onClick={() => handleRoute("dashboard")}
             style={{ cursor: "pointer" }}
           ></img>
@@ -241,6 +255,93 @@ function Sidebar() {
             >
               {t("sidebar.assets")}
             </div>
+            <div className="pdt_sidebar_badge"><div>PDT</div></div>
+          </Button>
+          <div
+            className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+              }`}
+          >
+            IndustryFusion-X
+          </div>
+          <Button
+            className="sidebar_navlink"
+            tooltip={t("sidebar.comingSoon")}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+          >
+            <img
+              src="/sidebar/ifx_monochrome_icon.svg"
+              width={18}
+              height={18}
+              alt="Buy Components Icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.buy_components")}
+            </div>
+          </Button>
+          <Button
+            className="sidebar_navlink"
+            tooltip={t("sidebar.comingSoon")}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+          >
+            <img
+              src="/sidebar/integration_guide_icon.svg"
+              width={18}
+              height={18}
+              alt="Integration Guide Icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.integration_guide")}
+            </div>
+          </Button>
+          <Button
+            className="sidebar_navlink"
+            tooltip={t("sidebar.comingSoon")}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+          >
+            <img
+              src="/sidebar/app_development_icon.svg"
+              width={18}
+              height={18}
+              alt="Buy Components Icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              {t("sidebar.app_development")}
+            </div>
+          </Button>
+          <Button
+            className={`sidebar_navlink if_button ${!sidebarOpen ? 'mini_version' : ''}`}
+            tooltip={!sidebarOpen ? t("sidebar.back_to_if") : undefined}
+            tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
+            onClick={()=>handleIFNavigation()}
+          >
+            <img
+              src="/sidebar/if_logo.svg"
+              width={40}
+              height={40}
+              alt="Buy Components Icon"
+            />
+            <div
+              className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
+                }`}
+            >
+              IndustryFusion
+            </div>
+            <img
+              src="/sidebar/back_arrow_icon.svg"
+              width={16}
+              height={16}
+              alt="Back arrow"
+              style={{marginLeft: 'auto'}}
+            />
           </Button>
           {/* <Button
             className={`sidebar_navlink ${router.pathname === "/batches" ? "is_active" : ""
