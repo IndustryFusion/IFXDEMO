@@ -940,6 +940,7 @@ const handleTabChange = (tab: string)=>{
                 <ContextMenu
                   model={menuModel}
                   ref={cm}
+                  className='global_context_menu'
                   onHide={() => setSelectedProduct(null)}
                 />
               )}

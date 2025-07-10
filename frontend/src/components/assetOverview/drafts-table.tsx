@@ -11,7 +11,8 @@ import {
     brandHeader,
     brandBodyTemplate,
     certificateHeader,
-    certificateBodyTemplate
+    certificateBodyTemplate,
+    draftProductNameHeader
   } from "@/utility/products-table";
 import moment from 'moment';
 import { useRouter } from 'next/router';
@@ -120,7 +121,7 @@ const DraftsTable: React.FC<any> = (
         {
           columnKey: "productName",
           field: "properties.product_name",
-          header: productNameHeader(t, toggleColor, isBlue),
+          header: draftProductNameHeader(t, toggleColor, isBlue),
           body: draftProductNameTemplate,
           sortFunction: (e) => {
             const sortedData = [...e.data].sort((a, b) => {
@@ -374,6 +375,7 @@ const DraftsTable: React.FC<any> = (
         <>   
           <Toast ref={toast} />
           <ContextMenu
+          className='global_context_menu'
             model={menuModel}
             ref={cm}
             onHide={() => setSelectedProduct(null)}

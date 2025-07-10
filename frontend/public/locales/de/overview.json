@@ -4,6 +4,7 @@
     "modelObject":"Modellobjekt",
     "export": "Produkt erstellen",
     "productName": "Produktname",
+    "draftName": "Entwurf Name",
     "productNames": "Produktnamen",
     "id": "IFRIC ID",
     "productImage": "Produkt Bild",

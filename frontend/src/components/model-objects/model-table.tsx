@@ -109,7 +109,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "pdtFlag",
       field: "isPDT",
       // header: PdtHeader(t),
-      header: "Type",
+      header: "Label Name",
       body: pdtFlagBodyTemplate,
       // sortable: true
     },
@@ -155,7 +155,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "created",
       field: "created_date",
       // header: PdtHeader(t),
-      header: "Created",
+      header: "Created Date",
       body: created,
       // sortable: true
     },
@@ -330,6 +330,7 @@ console.log("assetsData",assetsData)
                 <ContextMenu
                   model={menuModel}
                   ref={cm}
+                  className='global_context_menu'
                   //onHide={() => setSelectedProduct(null)}
                 />
         )}
@@ -347,11 +348,11 @@ console.log("assetsData",assetsData)
           showOverviewCards ? "show-overview" : "hide-overview"
         }`}
         tableStyle={{
-          width: "100%",
-          overflow: "auto"
+          width: "calc(100vw- 500px)",
+          // overflow: "auto"
         }}
         scrollable
-        scrollHeight={`calc(100vh - 10px)`}
+        // scrollHeight={`calc(100vh - 10px)`}
         onRowClick={(rowData)=>{
          return  router.push(`/asset-series-details/${encodeURIComponent(rowData?.data?.modelObject?.product_name)}`)
         } }

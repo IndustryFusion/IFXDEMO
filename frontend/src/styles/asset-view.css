@@ -91,7 +91,7 @@
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
   font-size: 12px;
   /* padding: 1rem 0.5rem; */
-  margin-bottom: 4px;
+  /* margin-bottom: 4px; */
 }
 .p-tabview .p-tabview-nav {
   display: flex;

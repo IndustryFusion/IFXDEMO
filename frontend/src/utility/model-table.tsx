@@ -1,3 +1,4 @@
+import TruncatedCell from "@/components/model-objects/truncated-cell";
 import { Asset } from "@/interfaces/assetTypes";
 import { useRouter } from "next/router";
 
@@ -18,8 +19,18 @@ export const productNameHeader = (
   ) => {
     return (
       <div className="flex gap-1 align-items-center" >
+        <p className="m-0">{t("overview:draftName")} </p>
+      </div>
+    );
+  };
+  export const draftProductNameHeader = (
+    t: (key: string) => string,
+    toggleColor: () => void,
+    isBlue: boolean
+  ) => {
+    return (
+      <div className="flex gap-1 align-items-center" >
         <p className="m-0">{t("overview:productName")} </p>
-
       </div>
     );
   };
@@ -81,7 +92,7 @@ export const productNameHeader = (
   ) => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p className="m-0">PDT</p>
+        <p className="m-0">Label Name</p>
 
       </div>
     );
@@ -138,15 +149,17 @@ export const productNameHeader = (
         ) : (
           <div className="no-product-img">{rowData?.product_name[0]?.toUpperCase()}</div>
         )}
-        <p className="overview-black-text">{rowData?.product_name}</p>
+        {/* <p className="overview-black-text">{rowData?.product_name}</p> */}
+        <TruncatedCell text={rowData?.product_name} className="overview-black-text" maxWidth="13vw" width="13vw" />
       </div>
     );
   };
-  export const FlagHeader = () => <>Type</>
+  export const FlagHeader = () => <>Label Name</>
   export const assetTypeBodyTemplate = (rowData: any): React.ReactNode => {
     const assetType = rowData?.modelObject?.type?.split("/").pop();
     const formattedType= formatString(assetType)
-    return <p className="tr-text">{formattedType}</p>;
+    // return <p className="tr-text">{formattedType}</p>;
+    return <TruncatedCell className="tr-text" text={formattedType} maxWidth="10vw" />
   };
 
   export const pdtFlagBodyTemplate = (rowData: any) => {
@@ -202,10 +215,10 @@ export const productNameHeader = (
   
 
     const [datePart, timePartRaw] = iso.split("T");
-    const timePart = timePartRaw?.slice(0, 8) ?? "";        
+    const timePart = timePartRaw?.slice(0, 5) ?? "";        
   
     return (
-      <p className="tr-text">
+      <p className="tr-text-date-format">
 
         <span style={{ color: "#475467" }}>{datePart}</span>{" "}
 
@@ -218,13 +231,15 @@ export const productNameHeader = (
   export const skuBodyTemplate = (rowData: Asset): React.ReactNode =>{
     const {stock_keeping_unit}=rowData?.modelObject?.properties ?? {};
     return (
-    <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
+    // <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
+    <TruncatedCell text={stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit } maxWidth="10vw" className="tr-text" />
   )
   }
   export const skuBodyTemplate1 = (rowData: any): React.ReactNode =>{
     const {stock_keeping_unit}=rowData ?? {};
     return (
-    <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
+    // <p className="tr-text">{stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit }</p>
+    <TruncatedCell text={stock_keeping_unit==="NULL" || stock_keeping_unit===undefined ? "--" :stock_keeping_unit } maxWidth="10vw" className="tr-text" />
   )
   }
   export const productsBodyTemplate =(rowData: Asset): React.ReactNode =>{
@@ -240,7 +255,7 @@ export const productNameHeader = (
     const [datePart, timePart] = raw.split(" ");               
   
     return (
-      <p className="tr-text">
+      <p className="tr-text-date-format">
    
         <span style={{ color: "#475467" }}>{datePart}</span>{" "}
   
@@ -262,7 +277,8 @@ export const productNameHeader = (
         ) : (
           rowData?.modelObject?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.modelObject?.properties["eclass:brand"][0].toUpperCase()} </div> 
         )}
-        <p className="overview-black-text">{getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")}</p>
+        {/* <p className="overview-black-text">{getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")}</p> */}
+        <TruncatedCell text={getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")} maxWidth="11vw" className="overview-black-text" />
       </div>
     );
   };

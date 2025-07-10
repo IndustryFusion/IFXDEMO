@@ -10,6 +10,7 @@ import { showToast } from "./toast";
 import axios from "axios";
 import { useTranslation } from "next-i18next";
 import ImportAssetDropdown from "@/components/assetOverview/download-asset";
+import TruncatedCell from "@/components/model-objects/truncated-cell";
 
 export const formatString = (str?: string): string => {
   if (!str) return ''; // Return an empty string if str is undefined or falsy
@@ -106,11 +107,23 @@ export const productNameHeader = (
     </div>
   );
 };
+export const draftProductNameHeader = (
+  t: (key: string) => string,
+  toggleColor?: () => void,
+  isBlue?: boolean
+) => {
+  return (
+    <div className="flex gap-1 align-items-center" >
+      <p>{t("overview:draftName")} </p>
+     
+    </div>
+  );
+};
 
 export const typeHeader =()=>{
   return(
     <div className="flex gap-1 align-items-center">
-      <p>Type</p>
+      <p>Label Name</p>
 
     </div>
   )
@@ -220,7 +233,8 @@ export const productNameBodyTemplate = (rowData: Asset): React.ReactNode => {
       ) : (
         <div className="no-product-img">{rowData.product_name[0].toUpperCase()}</div>
       )}
-      <p className="tr-text-black">{rowData.product_name}</p>
+      {/* <p className="tr-text-black">{rowData.product_name}</p> */}
+      <TruncatedCell text={rowData.product_name} className="tr-text-black" maxWidth="13vw" />
     </div>
   );
 };
@@ -245,7 +259,8 @@ export const brandBodyTemplate = (rowData: Asset): React.ReactNode => {
       ) : (
         rowData["eclass:brand"] && <div className="no-product-img">{rowData["eclass:brand"][0].toUpperCase()} </div> 
       )}
-      <p className="tr-text-black">{getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")}</p>
+      {/* <p className="tr-text-black">{getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")}</p> */}
+      <TruncatedCell text={getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")} maxWidth="11vw" className="tr-text-black" />
     </div>
   );
 };
@@ -253,7 +268,8 @@ export const brandBodyTemplate = (rowData: Asset): React.ReactNode => {
 export const assetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
   const assetType = rowData?.type?.split("/").pop();
   const formattedType= formatString(assetType)
-  return <p className="tr-text-grey">{formattedType}</p>;
+  // return <p className="tr-text-grey">{formattedType}</p>;
+  return <TruncatedCell className="tr-text" text={formattedType} maxWidth="10vw" />
 };
 
 export const serialNumberBodyTemplate = (rowData: Asset): React.ReactNode => {
@@ -275,7 +291,7 @@ export const createdAtBodyTemplate = (rowData: Asset): React.ReactNode => {
   const formattedTime = time?.slice(0, 5); // Extract only HH:MM
 
   return (
-    <p className="">
+    <p className="tr-text-date-format">
       <span className="tr-text-grey">{date} </span>
        <span className="tr-created-text">{formattedTime}</span>
     </p>
