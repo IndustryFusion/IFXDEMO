@@ -260,7 +260,7 @@ export const brandBodyTemplate = (rowData: Asset): React.ReactNode => {
         rowData["eclass:brand"] && <div className="no-product-img">{rowData["eclass:brand"][0].toUpperCase()} </div> 
       )}
       {/* <p className="tr-text-black">{getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")}</p> */}
-      <TruncatedCell text={getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")} maxWidth="11vw" className="tr-text-black" />
+      <TruncatedCell text={getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")} maxWidth="11vw" width="11vw" className="tr-text-black" />
     </div>
   );
 };
@@ -367,7 +367,6 @@ export const checkboxContainer = (
   setSelectedArchiveId?: React.Dispatch<React.SetStateAction<string>>
 ): React.ReactNode | null => {
 
-  console.log("setUnArchiveAllDialogVisible here is", setUnArchiveAllDialogVisible);
   
   
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -421,7 +420,6 @@ export const checkboxContainer = (
   if (!showAssetSelected) {
     return null; // Early return if showSelectedAsset is false
   } else if (assetsSelected.length > 0) {
-    console.log("assetsSelected here", assetsSelected?.length);
     
     return (
       <>

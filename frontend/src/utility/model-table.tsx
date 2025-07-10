@@ -184,6 +184,28 @@ export const productNameHeader = (
       </div>
     );
   };
+  export const pdtModelDraftFlagTemplate = (rowData: any) => {
+    const isPdt = Boolean(rowData?.properties?.isPDT ?? false);
+    const isDPP = Boolean(rowData?.properties?.isDPP ?? false);
+    return (
+      <div style={{ display: "flex", gap: 4 }}>
+        {isPdt &&
+          <div className={"ifx-pdt-flag"}>
+            <span className="flag-text">
+              PDT
+            </span>
+          </div>
+        }
+        {isDPP &&
+          <div className={"ifx-dpp-flag"}>
+            <span className="flag-text">
+              DPP
+            </span>
+          </div>
+        }
+      </div>
+    );
+  };
   export const flagBodyTemplate = (rowData: any) => {
 
     const isPDT   = rowData.isPDT   ?? false;
@@ -286,6 +308,23 @@ export const productNameHeader = (
   
   export const createdAtBodyTemplate = (rowData: Asset): React.ReactNode => {
     return <p className="tr-text">{rowData?.modelObject?.properties?.creation_date}</p>;
+  };
+  export const createdAtBodyTemplateModelArchive = (rowData: any): React.ReactNode => {
+    const iso = rowData?.meta_data?.created_at as string | undefined;
+    if (!iso) return null;
+  
+
+    const [datePart, timePartRaw] = iso.split("T");
+    const timePart = timePartRaw?.slice(0, 5) ?? "";        
+  
+    return (
+      <p className="tr-text-date-format">
+
+        <span style={{ color: "#475467" }}>{datePart}</span>{" "}
+
+        <span style={{ color: "#98A2B3" }}>{timePart}</span>
+      </p>
+    );
   };
   
   export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {

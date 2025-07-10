@@ -38,7 +38,7 @@ const OverviewCards: React.FC<OverviewCardsProps> = (
           <h3 className="overview-card-heading">{t("overview:card_text_1")}</h3>
           <p className="overview-card-sub-heading">{totalAssets} {t("overview:second_header_text")}</p>
         </div>
-        <div
+        {/* <div
           className={`overview-card ${activeOverviewCard?.certifiedAssets ? "overview-card-active" : ""}`}
           onClick={() => setActiveOverviewCard({ allAssets: false, certifiedAssets: true, uncertifiedAssets: false })}
         >
@@ -59,6 +59,26 @@ const OverviewCards: React.FC<OverviewCardsProps> = (
           </div>
           <h3 className="overview-card-heading">{t("overview:card_text_3")}</h3>
           <p className="overview-card-sub-heading">{uncertifiedAssets} {t("overview:second_header_text")}</p>
+        </div> */}
+        <div
+          className={`overview-card ${activeOverviewCard?.certifiedAssets ? "overview-card-active" : ""}`}
+        >
+          <div className="flex justify-content-between">
+            <img src="/overview-cards/my_products.svg" alt="all-products" />
+            {/* <p className="overview-card-value">{certifiedAssetsPercent}%</p> */}
+          </div>
+          <h3 className="overview-card-heading">{t("overview:card_text_21")}</h3>
+          <p className="overview-card-sub-heading">0 {t("overview:second_header_text")}</p>
+        </div>
+        <div
+          className={`overview-card ${activeOverviewCard?.uncertifiedAssets ? "overview-card-active" : ""}`}
+        >
+          <div className="flex justify-content-between">
+            <img src="/overview-cards/external_products.svg" alt="all-products" />
+            {/* <p className="overview-card-value">{uncertifiedAssetsPercent}%</p> */}
+          </div>
+          <h3 className="overview-card-heading">{t("overview:card_text_31")}</h3>
+          <p className="overview-card-sub-heading">0 {t("overview:second_header_text")}</p>
         </div>
       </div>
     </div>

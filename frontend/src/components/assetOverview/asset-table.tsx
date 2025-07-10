@@ -89,7 +89,6 @@ const AssetTable: React.FC<any> = ({
   const assetData = useSelector((state: RootState) => state.assetsSlice.assets);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
 
-  console.log("activeTab here is", activeTab);
   
 
   const customTemplate = (label, icon) => {
@@ -512,7 +511,7 @@ const AssetTable: React.FC<any> = ({
       </div>
     )
   }
-  console.log("assetsData",assetsData)
+  
   return (
     <>   
       <ContextMenu

@@ -1,5 +1,5 @@
 
-import {  productNameHeader, productTypeHeader,brandHeader, certificateHeader, createdHeader,ProductsHeader, skuHeader, pdtFlagBodyTemplate} from '@/utility/model-table';
+import {  productNameHeader, productTypeHeader,brandHeader, certificateHeader, createdHeader,ProductsHeader, skuHeader, pdtFlagBodyTemplate, pdtModelDraftFlagTemplate} from '@/utility/model-table';
 import moment from 'moment';
 import { Column } from 'primereact/column';
 import { DataTable } from 'primereact/datatable';
@@ -90,7 +90,7 @@ useEffect(() => {
       header: productNameHeader(t, toggleColor, isBlue),
       body: productNameBodyTemplate,
       sortable: true,
-      headerStyle: { width: "26rem" },
+      // headerStyle: { width: "26rem" },
       sortFunction: (e) => {
         const sortedData = [...e.data]; // Create a shallow copy to avoid modifying a read-only array
     
@@ -116,7 +116,7 @@ useEffect(() => {
       field: "isPDT",
       // header: PdtHeader(t),
       header: "Label Name",
-      body: pdtFlagBodyTemplate,
+      body: pdtModelDraftFlagTemplate,
       // sortable: true
     },
     {

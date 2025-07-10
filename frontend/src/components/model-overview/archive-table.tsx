@@ -11,9 +11,9 @@ import { productNameHeader, productTypeHeader, brandHeader,
   certificateHeader, createdHeader,
    ProductsHeader,  skuHeader,
    PdtHeader,
-   pdtFlagBodyTemplate,
-   createdAtBodyTemplate,
-   draftProductNameHeader, 
+   draftProductNameHeader,
+   createdAtBodyTemplateModelArchive,
+   flagBodyTemplate, 
    } from '@/utility/model-table';
 
 import { Column } from 'primereact/column';
@@ -160,7 +160,7 @@ const archiveColumnConfig = [
     columnKey: "pdtFlag",
     field: "isPDT",
     header: PdtHeader(t),
-    body: pdtFlagBodyTemplate,
+    body: flagBodyTemplate,
     // sortable: true
   },
   {
@@ -212,7 +212,7 @@ const archiveColumnConfig = [
     field: "created_date",
     // header: PdtHeader(t),
     header: "Created Date",
-    body: createdAtBodyTemplate,
+    body: createdAtBodyTemplateModelArchive,
     // sortable: true
   },
   {
@@ -246,7 +246,6 @@ useEffect(() => {
   setRangeDisplay(`${startRow}-${endRow}`);
 }, [currentPage, selectedRowsPerPage, archiveData]);
 
-console.log("THISSSSS", [...filterArchiveModels ].reverse())
 
   const menuModel = [
     {

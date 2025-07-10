@@ -19,7 +19,7 @@
     gap: 4rem;
 }
 .overview-card-wrapper{
-    padding: 24px;
+    padding: 32px;
 }
 .overview-card-heading,
 .overview-card-value{
@@ -40,7 +40,7 @@
     line-height: normal;
  }
  .hide-text{
-    color:  var(--ifx-shades-900);
+    color:  #3874C9;
     text-align: right;
     font-family: "League Spartan";
     font-size: 16px;

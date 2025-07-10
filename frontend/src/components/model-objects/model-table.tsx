@@ -303,7 +303,6 @@ const ModelTable:React.FC<any> = ({
       disabled: !accessgroupIndexDb?.access_group?.read,
     },
   ];
-console.log("assetsData",assetsData)
   const emptyMessage = () => {
     return (
       <div className="products_empty_state_wrapper">
