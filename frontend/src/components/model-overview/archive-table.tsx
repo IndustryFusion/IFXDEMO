@@ -13,7 +13,8 @@ import { productNameHeader, productTypeHeader, brandHeader,
    PdtHeader,
    draftProductNameHeader,
    createdAtBodyTemplateModelArchive,
-   flagBodyTemplate, 
+   flagBodyTemplate,
+   createdAtBodyTemplate
    } from '@/utility/model-table';
 
 import { Column } from 'primereact/column';

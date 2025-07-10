@@ -239,6 +239,7 @@ const AssetOverView: React.FC = () => {
     setError(null);
     try {
       const response = await fetchAssetDraftsByCompanyIfricId(BACKEND_API_URL, toast);
+      console.log("productDrafts", response)
       if(response) {
         setAssetDraftsData(response.reverse());
         setOriginalAssetDraftsData(response.reverse());
