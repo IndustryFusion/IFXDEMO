@@ -56,7 +56,7 @@ body {
   overflow: hidden;
 }
 .sidebar_content {
-  padding: 10px 15px 24px 15px;
+  padding: 10px 15px 32px 15px;
   height: calc(100vh - 92px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -120,6 +120,7 @@ background-color: var(--common-text-grey-100);
 transition: padding 200ms ease;
 margin-bottom: 0px;
 border-radius: 12px;
+font-size: 18px;
 font-weight: 600;
 }
 .sidebar_navlink.if_button:is(:hover, :focus-visible){

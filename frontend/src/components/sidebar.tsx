@@ -337,8 +337,8 @@ function Sidebar() {
             </div>
             <img
               src="/sidebar/back_arrow_icon.svg"
-              width={16}
-              height={16}
+              width={18}
+              height={18}
               alt="Back arrow"
               style={{marginLeft: 'auto'}}
             />
