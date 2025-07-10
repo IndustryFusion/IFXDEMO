@@ -357,7 +357,6 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
     if (!companyIfricId) {
       throw new Error('Company IFRIC ID is missing');
     }
-    console.log("API_URL", API_URL)
 
     const response = await axios.get(`${API_URL}/product-pdt-draft/get-all-draft/${companyIfricId}`, {
       headers: {
