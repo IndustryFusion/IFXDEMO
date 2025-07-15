@@ -357,7 +357,7 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
       throw new Error('Company IFRIC ID is missing');
     }
 
-    const response = await axios.get(`${API_URL}/asset-draft/get-all-draft/${companyIfricId}`, {
+    const response = await axios.get(`${API_URL}/product-pdt-draft/get-all-draft/${companyIfricId}`, {
       headers: {
         'Content-Type': 'application/json'
       },
@@ -518,7 +518,7 @@ export const getAllModelsByCompanyIfricId = async (API_URL: string | undefined,t
       throw new Error("Company IFRIC ID is missing");
     }
 
-    const response = await axios.get(`${API_URL}/model-draft/get-all-draft/${companyIfricId}`, {
+    const response = await axios.get(`${API_URL}/model-pdt-draft/get-all-draft/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/json",
       },
