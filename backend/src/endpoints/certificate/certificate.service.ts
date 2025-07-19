@@ -318,8 +318,9 @@ export class CertificateService {
 
   async verifyAssetCertificate(asset_ifric_id: string) {
     try {
+      const assetCertificateData = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
       return await axios.post(`${this.icidUrl}/certificate/verify-asset-certificate`,{
-        asset_ifric_id
+        sequence_number: String(assetCertificateData[0].sequence_number)
       }, {
         headers: {
           'Content-Type': 'application/json'
