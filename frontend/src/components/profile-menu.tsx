@@ -106,6 +106,10 @@ export default function ProfileMenu() {
             } else {
                 showToast(toast, "error", "Logout Failed", "An error occurred during logout");
             }
+        } finally {
+            setTimeout(() => {
+                router.push('/auth/login');
+            }, 500);
         }
     };
 
