@@ -41,11 +41,11 @@ export class CertificateService {
       const response = await axios.post(`${this.icidUrl}/certificate/create-asset-certificate`,{
         asset_ifric_id,
         expiry,
-        holderDid: getCompanyCert.data.hedera_did_id,
+        holderDid: getCompanyCert.data[0].hedera_did_id,
         location: "EU",
         status: "active",
         privateKey,
-        subAccountId: getCompanyCert.data.hedera_account_id,
+        subAccountId: getCompanyCert.data[0].hedera_account_id,
       }, {
         headers: {
           'Content-Type': 'application/json'
@@ -112,17 +112,17 @@ export class CertificateService {
         assetIds: records,
         expiry,
         location: "EU",
-        holderDid: getCompanyCert.data.hedera_did_id,
+        holderDid: getCompanyCert.data[0].hedera_did_id,
         privateKey: privateKey,
-        subAccountId: getCompanyCert.data.hedera_account_id,
+        subAccountId: getCompanyCert.data[0].hedera_account_id,
       }, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
-      console.log("response from icid ",response.data.length)
-      if(response.data.length) {
-        for(let value of response.data) {
+
+      if(response.data.results.length) {
+        for(let value of response.data.results) {
           const certificateValue = new this.certificateModel({
             created_on: new Date(),
             expiry_on: new Date(expiry),
@@ -318,8 +318,9 @@ export class CertificateService {
 
   async verifyAssetCertificate(asset_ifric_id: string) {
     try {
+      const assetCertificateData = await this.certificateModel.find({asset_ifric_id}).sort({expiry_on:-1, created_on:-1});
       return await axios.post(`${this.icidUrl}/certificate/verify-asset-certificate`,{
-        asset_ifric_id
+        sequence_number: String(assetCertificateData[0].sequence_number)
       }, {
         headers: {
           'Content-Type': 'application/json'
