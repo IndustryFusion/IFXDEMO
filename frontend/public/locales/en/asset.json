@@ -111,9 +111,9 @@
         "change_model": "Change Product Model"
     },
     "productModel": "Product Model",
-    "productModelDraft": "Product Model",
+    "productModelDraft": "Model Draft",
     "selectProductModel": "Select Product Model",
-    "selectDraft": "Select Product Model",
+    "selectDraft": "Select Model Draft",
     "chooseFromSavedDraft": "Choose from saved drafts",
     "chooseFromProductModel": "Choose from Product Model",
     "search_template": "Search templates/product models...",

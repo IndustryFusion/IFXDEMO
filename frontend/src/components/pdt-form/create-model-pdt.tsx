@@ -5,12 +5,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
 import { MainForm } from './pdt-main-form';
 import type { AppDispatch, RootState } from '@/redux/store';
-import { fetchTemplates } from '@/redux/templates/templatesSlice';
+import { fetchTemplates, updateTemplateData } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
-import '@/styles/pdt-form/index.css'
+import '@/styles/pdt-form/index.css';
+import { store } from '@/redux/store';
+
 const CreateModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -18,7 +20,7 @@ const CreateModelPDT: React.FC = () => {
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
   const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
-  const modelObjects    = useSelector((s: RootState) => s.modelObjects.items);
+  const modelObjects    = useSelector((s: RootState) => s.modelObjects.modelObjects);
 
 
   const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
@@ -39,7 +41,7 @@ const CreateModelPDT: React.FC = () => {
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
   /* ───────── handleNodeSelect ───────── */
-  const handleNodeSelect = (
+  const handleNodeSelect = async (
     nodeType: 'template' | 'modelObject',
     data: any,
     templateData?: any,
@@ -49,13 +51,19 @@ const CreateModelPDT: React.FC = () => {
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(
-        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
+        data.title ?? data?.title?.replace(' template', '') ?? ''
       );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
 
-      const template = templateDetails[data._id || data.id];
-      if (template?.parsedData) {
+      let template = templateDetails[data._id || data.id];
+      if(template) {
+        if(!template.parsedData) {
+          const resultAction = await dispatch(updateTemplateData(template.title));
+          if (updateTemplateData.fulfilled.match(resultAction)) {
+            template = store.getState().templates.templateDetails[template.id];
+          }
+        }
         setModelObjecType(template.parsedData.$id);
         setTemplateProperties(template.parsedData.properties || {});
         setSchema(template.parsedData as Schema);
@@ -78,17 +86,20 @@ const CreateModelPDT: React.FC = () => {
     try {
       const draft = await getModelDraftById(draftId);
 
-      const matchId = Object.keys(templateDetails).find(
-        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
-      );
+      let matchedTemplate = templateDetails[draft.type];
 
-      if (!matchId) {
+      if (!matchedTemplate) {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
         return;
       }
 
-      const matched = templateDetails[matchId];
+      if(!matchedTemplate.parsedData) {
+        const resultAction = await dispatch(updateTemplateData(matchedTemplate.title));
+        if (updateTemplateData.fulfilled.match(resultAction)) {
+          matchedTemplate = store.getState().templates.templateDetails[matchedTemplate.id];
+        }
+      }
 
       setFormData(draft.properties);
       setModelObjecType(draft.type);
@@ -96,10 +107,10 @@ const CreateModelPDT: React.FC = () => {
       setIsDraftMode(true);
 
       setSelectedDraft(draft);
-      setExpandedTemplateId(matchId);
+      setExpandedTemplateId(draft.type);
 
-      setTemplateProperties(matched.parsedData.properties || {});
-      setSchema(matched.parsedData as Schema);
+      setTemplateProperties(matchedTemplate.parsedData.properties || {});
+      setSchema(matchedTemplate.parsedData || {});
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);
