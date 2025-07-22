@@ -77,11 +77,11 @@ const ViewModelPDT: React.FC = () => {
                 "Error",
                 "Template not found for this model object"
               );
-              router.push("/asset-overview");
+              router.push("/asset-series");
             }
           } else {
             showToast(toastRef, "error", "Error", "Model object not found");
-            router.push("/asset-overview");
+            router.push("/asset-series");
           }
         }
       }
@@ -185,7 +185,6 @@ const ViewModelPDT: React.FC = () => {
       }
 
       if(!matchedTemplate.parsedData) {
-        await dispatch(updateTemplateData(matchedTemplate.title));
         const resultAction = await dispatch(updateTemplateData(matchedTemplate.title));
         if (updateTemplateData.fulfilled.match(resultAction)) {
           matchedTemplate = store.getState().templates.templateDetails[matchedTemplate.id];
