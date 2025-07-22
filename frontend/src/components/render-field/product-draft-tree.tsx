@@ -142,7 +142,7 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
       </div>
 
       <OverlayPanel appendTo={typeSwitchContainerRef.current} ref={overlayPanelRef} className="global_dropdown_panel match-dropdown-width" >
-        <div className="product_models_search_input">
+        <div className="product_draft_search_input">
           <div className="search-box">
             <InputText
               placeholder={t("asset:search_template")}

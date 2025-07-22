@@ -68,7 +68,7 @@ import { fetchAssetsRedux } from "@/redux/asset/assetsSlice";
 import ArchiveTable from "@/components/assetOverview/archive-table";
 import { createStyledQrCode, fetchGlobalQrCodeMetadata, fetchQrCodeImage, fetchQrCodeMetadata, generateStyledQrCodeBlob, getAssetQrUrl } from "@/utility/qrCodes";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFRIC_PLATFORM_BACKEND_URL;
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
 const context = process.env.CONTEXT;
 type ExpandValue = {

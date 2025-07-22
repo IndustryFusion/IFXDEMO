@@ -14,10 +14,10 @@
 // limitations under the License.
 //
 
-import React, { useState, useEffect, ReactNode } from "react";
+import React, { useState, useEffect, ReactNode, useCallback, useRef } from "react";
 import { Tree, TreeProps } from "primereact/tree";
 import { InputText } from "primereact/inputtext";
-import "../../styles/template-model-object-sidebar.css";
+import "@/styles/model-object.css";
 import { filterAndHighlightTreeData } from "@/utility/tree-structure-template-modelObject";
 import { formatString } from "@/utility/products-table";
 import { useRouter } from "next/router";
@@ -37,6 +37,7 @@ interface TreeNode {
   className?: string;
   selectable?: boolean;
   leaf?: boolean;
+  type?: string; // Added to support "template" or "folder"
 }
 
 interface TemplateSidebarProps {
@@ -48,8 +49,7 @@ interface TemplateSidebarProps {
     data: any,
     templateData?: any
   ) => void;
-  disableTemplateSelection?: boolean; 
-  autoExpand?: boolean;
+  disableTemplateSelection?: boolean;
 }
 
 interface TreeNodeWithHighlight {
@@ -62,8 +62,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   modelObjects,
   onNodeSelect,
   templateName,
-  disableTemplateSelection,
-  autoExpand
+  disableTemplateSelection
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [treeData, setTreeData] = useState<TreeNodeWithHighlight[]>();
@@ -78,10 +77,9 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   const { t } = useTranslation(["overview"]);
   const transformModelObjects = (
     templateType: string,
-    nodes: any[] | undefined,    
+    nodes: any[],
     templateData: any
   ): TreeNode[] => {
-    if (!Array.isArray(nodes) || nodes.length === 0) return []; 
     return nodes
       .filter((node) => node.type === templateType)
       .map((node) => ({
@@ -120,62 +118,108 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     );
   }
 
+  const buildTreeFromPaths = (templates: any[]): TreeNode[] => {
+    const root: TreeNode[] = [];
 
-  const createTreeData = (): TreeNode[] =>
-    templates.map((template) => {
-      const parsedData = template.parsedData || template;
-      const children = transformModelObjects(
-        parsedData.$id,
-        modelObjects,
-        parsedData
-      );
-      return {
-        key: template.id,
-        label: createIFXReadyAndTemplateNameLabel(template),
-        data: { type: "template", ...template, parsedData },
-        type: "template",
-        selectable: currentPath.includes('model-object/create') ? true : false || currentPath.includes('model-object/pdt-model') ? true : false,
-        children,
-      };
-    });
+    for (const template of templates) {
+      const parsedData = template;
+      const path = template.fullPath?.split(" > ");
+      const isCreateMode = currentPath.includes("model-object/pdt-model");
+
+      if (!path?.length) continue;
+
+
+      // === Normal hierarchy build with modelObject children ===
+      let currentLevel = root;
+
+      for (let i = 0; i < path.length; i++) {
+        const label = path[i];
+        const isLeaf = i === path.length - 1;
+
+        let node = currentLevel.find((n) => n.label === label);
+
+        if (!node) {
+          node = {
+            key: isLeaf ? template.id : label + "-" + Math.random(),
+            label,
+            data: isLeaf
+              ? {
+                type: "template",
+                ...template,
+                parsedData,
+              }
+              : undefined,
+            type: isLeaf ? "template" : "folder",
+            selectable: isLeaf && isCreateMode,
+          };
+
+          // 🧠 Add model object children only at leaf level
+          if (isLeaf && !isCreateMode) {
+            node.children = transformModelObjects(
+              template.id,
+              modelObjects,
+              parsedData
+            );
+          } else {
+            node.children = [];
+          }
+
+          currentLevel.push(node);
+        }
+
+        if (!isLeaf) {
+          currentLevel = node.children!;
+        }
+      }
+    }
+    return root;
+  };
+
+  const createTreeData = useCallback((): TreeNode[] => {
+    const res = buildTreeFromPaths(templates);
+    return res;
+  }, [templates, currentPath]);
 
   useEffect(() => {
     const initialTreeData = createTreeData();
     setTreeData(initialTreeData);
-    if(templateName.length > 0) {
-      initialTreeData.forEach((value) => {
-   
-        if(value.children && value.children.length > 0) {
-          value.children.forEach(child => {
-            if(child.data.product_name == templateName) {
-              onNodeSelect("modelObject", child.data, child.data.templateData);
-            }   
-          });
+  }, [createTreeData, templateName]);
+
+  useEffect(() => {
+     if (!treeData?.length) return;
+    const expandKeys: Record<string, boolean> = {};
+    const queue = [...treeData]; 
+    while (queue.length) {
+      const node: any = queue.shift();
+      if (!node || !node.key) continue;
+
+      expandKeys[node.key] = true;
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          if (typeof child === "object" && child !== null) {
+            queue.push(child);
+          }
         }
-      })
+      } else if (typeof node.children === "object" && node.children !== null) {
+        queue.push(node.children);
+      }
     }
-    if (autoExpand) {
-      const exp: Record<string, boolean> = {};
-      initialTreeData.forEach(node => {
-        if (node.children?.length) exp[node.key!] = true;
-      });
-      setExpandedKeys(exp);
-    }
-  }, [templates, modelObjects]);
+    setExpandedKeys(expandKeys);
+  }, [treeData])
 
   useEffect(() => {
     filterAndHighlightTreeData(searchTerm, treeData, createTreeData, setTreeData, setExpandedKeys);
   }, [searchTerm]);
 
-  const handleSelect: TreeProps["onSelect"] = (event:any) => {
+  const handleSelect: TreeProps["onSelect"] = (event: any) => {
     const node = event.node;
 
     if (node) {
       if (disableTemplateSelection) {
-       return; 
+        return; 
       }
       if (node.type === "template") {
-        onNodeSelect('template', node.data, node.data.parsedData.properties);
+        onNodeSelect("template", node.data);
       } else {
         onNodeSelect("modelObject", node.data, node.data.templateData);
       }
@@ -186,7 +230,6 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     <div className="template-sidebar-model-object ">
       <div className="product_models_search_input">
         <div className="search-box">
-        <span className="p-input-icon-left w-full">
           <InputText
             placeholder={t("overview:search_template")}
             value={searchTerm}
@@ -194,22 +237,40 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
             className="w-full template-search"
           />
           <i className="pi pi-search search-icon" />
-        </span>
         </div>
       </div>
-      {isLoading ? (
+      {isLoading && (!treeData || treeData?.length == 0) ? (
         <div className="loader-position"> <LoadingCircle /></div>) : (
-          <Tree
-            value={treeData}
-            selectionMode="single"
-            selectionKeys={selectedKey}
-            onSelectionChange={(e) => setSelectedKey(e.value)}
-            onSelect={handleSelect}
-            expandedKeys={expandedKeys}
-            onToggle={(e) => setExpandedKeys(e.value)}
-            className="templates-tree-container overflow-auto"
-          />
-        )}
+        <Tree
+          value={treeData}
+          selectionMode="single"
+          selectionKeys={selectedKey}
+          onSelectionChange={(e) => setSelectedKey(e.value)}
+          onSelect={handleSelect}
+          expandedKeys={expandedKeys}
+          onToggle={(e) => setExpandedKeys(e.value)}
+          className="templates-tree-container overflow-auto"
+          nodeTemplate={(node, options) => (
+            <div
+              className="flex align-items-center cursor-pointer w-full"
+              onClick={(e) => {
+                const target = e.target as HTMLElement;
+
+                // Expand/collapse if node has children and click is not on arrow
+                if (!target.closest(".p-tree-toggler") && node.children?.length) {
+                  options.onTogglerClick?.(e);
+                }
+
+                // Select the node
+                (options as any).onClick?.(e);
+              }}
+            >
+              {(options as any).togglerElement}
+              <span className="ml-2">{node.label}</span>
+            </div>
+          )}
+        />
+      )}
     </div>
   );
 };

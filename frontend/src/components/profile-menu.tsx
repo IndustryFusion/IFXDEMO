@@ -27,6 +27,7 @@ import { showToast } from '@/utility/toast';
 import { Toast } from 'primereact/toast';
 import router from "next/router";
 import axios from 'axios';
+import { resetReduxState } from '../redux/store';
 
 interface Product {
     _id: string;
@@ -84,9 +85,14 @@ export default function ProfileMenu() {
     };
     const handleLogout = async () => {
         try {
-            if (userData && userData.user_email) {
+            const accessGroupData = await getAccessGroup();
+            if (accessGroupData?.user_email) {
                 await clearIndexedDbOnLogout();
                 showToast(toast, 'success', 'Logout Successful', 'You have been logged out');
+                setUserData(null);
+
+                // reset redux after successfull logout
+                await resetReduxState();
                 setTimeout(() => {
                     router.push('/auth/login');
                 }, 500);
@@ -100,6 +106,10 @@ export default function ProfileMenu() {
             } else {
                 showToast(toast, "error", "Logout Failed", "An error occurred during logout");
             }
+        } finally {
+            setTimeout(() => {
+                router.push('/auth/login');
+            }, 500);
         }
     };
 
