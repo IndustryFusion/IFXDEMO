@@ -20,6 +20,8 @@ import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { updateModelObject } from "@/utility/asset";
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 
 export const EditMainForm: React.FC<SectionProps> = ({
   toast,
@@ -254,6 +256,8 @@ export const EditMainForm: React.FC<SectionProps> = ({
             summary: 'Success',
             detail: 'PDT Model updated successfully'
           });
+          await dispatch(fetchAssetSeriesAsync());
+          await dispatch(fetchModelObjects());
           setTimeout(() =>{
             router.push("/asset-series");
           },2000)
