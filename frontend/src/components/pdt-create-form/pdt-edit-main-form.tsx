@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
 import type { AppDispatch, RootState } from '@/redux/store';
-import { fetchTemplates } from '@/redux/templates/templatesSlice';
+import { fetchTemplates, updateTemplateData } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Asset, Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/useToast';
 import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
 import { getAssetById } from '@/utility/asset';
 import { getAccessGroup } from "@/utility/indexed-db";
+import { store } from '@/redux/store';
 
 export const EditPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -51,7 +52,7 @@ export const EditPDTForm: React.FC = () => {
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
 
   /* ───────── handleNodeSelect ───────── */
-  const handleNodeSelect = (
+  const handleNodeSelect = async (
     nodeType: 'template' | 'modelObject',
     data: any,
     templateData?: any,
@@ -65,11 +66,17 @@ export const EditPDTForm: React.FC = () => {
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
 
-      const template = templateDetails[data._id || data.id];
-      if (template?.parsedData) {
-        setModelObjecType(template.parsedData.$id);
-        setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData as Schema);
+      let template = templateDetails[data._id || data.id];
+      if(template) {
+          if(!template.parsedData) {
+            const resultAction = await dispatch(updateTemplateData(template.title));
+            if (updateTemplateData.fulfilled.match(resultAction)) {
+              template = store.getState().templates.templateDetails[template.id];
+            }
+          } 
+          setModelObjecType(template.parsedData.$id);
+          setTemplateProperties(template.parsedData.properties || {});
+          setSchema(template.parsedData || {});
 
         const assetCategoryType = template.parsedData.title.replace(' template', '');
         setAssetCategory(assetCategoryType);
@@ -82,20 +89,25 @@ export const EditPDTForm: React.FC = () => {
     if (nodeType === 'modelObject' && templateData) {
       setTemplateKey(k => k + 1);
   
-      // `templateData` may be either the whole template or just `parsedData`.
-      const parsed = templateData.parsedData ?? templateData;
+      if(!templateData.parsedData) {
+        const resultAction = await dispatch(updateTemplateData(templateData.title));
+        if (updateTemplateData.fulfilled.match(resultAction)) {
+          templateData = store.getState().templates.templateDetails[templateData.id];
+        }
+      }
   
       // Fill the form with the object’s actual data
       setFormData(data.properties || {});
-      setModelObjecType(parsed.$id);
-      setAssetCategory(parsed.title?.replace(' template', '') ?? '');
-  
+      setModelObjecType(templateData.parsedData.$id);
+      const assetCategoryType = templateData.parsedData.title.replace(' template', '');
+      setAssetCategory(assetCategoryType);
+
       // Update form-rendering helpers
-      setTemplateProperties(parsed.properties || {});
-      setSchema(parsed as Schema);
+      setTemplateProperties(templateData.parsedData.properties || {});
+      setSchema(templateData.parsedData || {});
   
       // Useful for headings / breadcrumbs in the UI
-      setSelectedTemplateName(parsed.title?.replace(' template', '') ?? '');
+      setSelectedTemplateName(templateData.parsed.title?.replace(' template', '') ?? '');
       setExpandedTemplateId(templateData._id || templateData.id);
   
       // Clear any draft / template selection states
@@ -122,9 +134,15 @@ export const EditPDTForm: React.FC = () => {
           const templateName = asset.type.split("/").pop().toLowerCase();
           setAssetType(templateName);
           setAssetCategory(asset.asset_category || "");
-          let matchingTemplate: Record<string,any> | undefined = { ...templates.find((t) => t.parsedData.$id === asset.type) };
+          let matchingTemplate: Record<string,any> | undefined = templateDetails[asset.type];
           if (matchingTemplate) {
             // readyOnly : product_name 
+            if(!matchingTemplate.parsedData) {
+              const resultAction = await dispatch(updateTemplateData(matchingTemplate.title));
+              if (updateTemplateData.fulfilled.match(resultAction)) {
+                matchingTemplate = store.getState().templates.templateDetails[matchingTemplate.id];
+              }
+            }
             let modifiedSchema = structuredClone(matchingTemplate.parsedData);
             if (modifiedSchema.properties) {
               // product_name read-only
@@ -243,17 +261,20 @@ export const EditPDTForm: React.FC = () => {
     try {
       const draft = await getModelDraftById(draftId);
 
-      const matchId = Object.keys(templateDetails).find(
-        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
-      );
+      let matchedTemplate = templateDetails[draft.type];
 
-      if (!matchId) {
+      if (!matchedTemplate) {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
         return;
       }
 
-      const matched = templateDetails[matchId];
+      if(!matchedTemplate.parsedData) {
+        const resultAction = await dispatch(updateTemplateData(matchedTemplate.title));
+        if (updateTemplateData.fulfilled.match(resultAction)) {
+          matchedTemplate = store.getState().templates.templateDetails[matchedTemplate.id];
+        }
+      }
 
       setFormData(draft.properties);
       setModelObjecType(draft.type);
@@ -261,10 +282,10 @@ export const EditPDTForm: React.FC = () => {
       setIsDraftMode(true);
 
       setSelectedDraft(draft);
-      setExpandedTemplateId(matchId);
+      setExpandedTemplateId(draft.type);
 
-      setTemplateProperties(matched.parsedData.properties || {});
-      setSchema(matched.parsedData as Schema);
+      setTemplateProperties(matchedTemplate.parsedData.properties || {});
+      setSchema(matchedTemplate.parsedData || {});
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);

@@ -31,7 +31,8 @@ import { getDisplayValue } from "@/utility/form-util";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
-import { fetchTemplates } from "@/redux/templates/templatesSlice";
+import { fetchTemplates, updateTemplateData } from "@/redux/templates/templatesSlice";
+import { store } from '@/redux/store';
 
 interface AssetDetailsCardProps {
   asset: string | undefined;
@@ -65,6 +66,9 @@ export default function AssetDetailsCard({
   const dispatch = useDispatch<AppDispatch>();
   const templates = useSelector(
     (state: RootState) => state.templates.templates
+  );
+  const templateDetails = useSelector(
+    (state: RootState) => state.templates.templateDetails
   );
   const { query } = router;
 
@@ -270,9 +274,14 @@ export default function AssetDetailsCard({
           basicInfoData.type = type;
 
           if (templates.length > 0) {
-            const template = templates.find((t) => t.parsedData.$id === type);
+            let template = templateDetails[type];
 
-
+            if(!template.parsedData) {
+              const resultAction = await dispatch(updateTemplateData(template.title));
+              if (updateTemplateData.fulfilled.match(resultAction)) {
+                template = store.getState().templates.templateDetails[template.id];
+              }
+            }
             const filteredProperties = Object.entries(
               template?.parsedData?.properties || {}
             )

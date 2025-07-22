@@ -38,28 +38,30 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const [activeMode, setActiveMode] = useState<'productType' | 'draft'>('productType');
   const [selectedLabel, setSelectedLabel] = useState<string>("");
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
+  const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>(templates);
   const dispatch = useDispatch<AppDispatch>();
-  useEffect(() => {
-    if (templateName) setSelectedLabel(templateName);
-  }, [templateName]);
   useEffect(() => {
     if (typeSwitchContainerRef.current) {
       setAppendTarget(typeSwitchContainerRef.current);
     }
   }, [activeMode]);
 
+  useEffect(() => {
+    if(source !== "fromProductModelPage") {
+      const filteredTemplates = templates.filter(template =>
+        modelObjects.some(model => model.type === template.id)
+      );
+      setFilteredTemplates(filteredTemplates);
+    } else {
+      setFilteredTemplates(templates);
+    }
+}, [templates, modelObjects, source]);
+
   const onTriggerClick = (e: MouseEvent<HTMLDivElement>) => {
     if (activeMode === 'productType' && !disableTemplateSelection && overlayPanelRef.current) {
       overlayPanelRef.current.toggle(e);
     }
   };
-  const visibleTemplates = React.useMemo(() => {
-    if (source!="productType") return templates;
-     return templates.filter(tpl => {
-         const id = tpl?.parsedData?.$id ?? tpl.$id ?? tpl._id;
-         return modelObjects.some(obj => obj.type === id);
-        });
-  }, [templates, modelObjects, source]);
   const getLabelText = () => {
     if (activeMode === 'productType' && source === 'fromProductModelPage') {
       return t("asset:productType");
@@ -153,12 +155,11 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
        
         {activeMode === 'productType' && (
           <TemplateSidebar
-            templates={visibleTemplates}
+            templates={filteredTemplates}
             modelObjects={modelObjects}
             onNodeSelect={handleNodeSelect}
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
-            autoExpand={true}      
           />
         )}
       
