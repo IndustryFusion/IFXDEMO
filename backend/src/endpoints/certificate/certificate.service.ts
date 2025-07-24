@@ -37,12 +37,17 @@ export class CertificateService {
       if(getCompanyCert.data.length === 0) {
         throw new HttpException('No Company Certificate found. Please create one', HttpStatus.BAD_REQUEST);
       }
+            
+      const companyData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-details/${company_ifric_id}`,{headers: registryHeaders});
+      if(!(companyData.data.length)) {
+        throw new HttpException("No company found with the provided ID", HttpStatus.NOT_FOUND);
+      }
       // create a new certificate if it is expired
       const response = await axios.post(`${this.icidUrl}/certificate/create-asset-certificate`,{
         asset_ifric_id,
         expiry,
         holderDid: getCompanyCert.data[0].hedera_did_id,
-        location: "EU",
+        location: companyData.data[0]['country'],
         status: "active",
         privateKey,
         subAccountId: getCompanyCert.data[0].hedera_account_id,
@@ -91,6 +96,7 @@ export class CertificateService {
         'Accept': 'application/json',
         'Authorization': req.headers['authorization']
       };
+      
       // check whether the company id is the manufacturer of the asset
       const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${assetIds[0]}`, {headers: registryHeaders});
       if(!getCompanyAssetData.data.company_ifric_id) {
@@ -103,6 +109,11 @@ export class CertificateService {
         throw new HttpException('No Company Certificate found. Please create one', HttpStatus.BAD_REQUEST);
       }
 
+      const companyData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-details/${company_ifric_id}`,{headers: registryHeaders});
+      if(!(companyData.data.length)) {
+        throw new HttpException("No company found with the provided ID", HttpStatus.NOT_FOUND);
+      }
+
       const records: Record<string, any>[] = assetIds.map(assetId => ({
         twinUrn: assetId,
         status: "active"
@@ -111,7 +122,7 @@ export class CertificateService {
       const response = await axios.post(`${this.icidUrl}/certificate/create-batch-asset-certificate`,{
         assetIds: records,
         expiry,
-        location: "EU",
+        location: companyData.data[0]['country'],
         holderDid: getCompanyCert.data[0].hedera_did_id,
         privateKey: privateKey,
         subAccountId: getCompanyCert.data[0].hedera_account_id,
