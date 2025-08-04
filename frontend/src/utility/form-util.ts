@@ -132,7 +132,7 @@ export const handleDraftSave =async(
    
   }
   try{
-    const response = await api.post(`${API_URL}/product-pdt-draft'`, draftData, {
+    const response = await api.post(`${API_URL}/product-pdt-draft`, draftData, {
             headers: {
               "Content-Type": "application/json",
               Accept: "application/json",
@@ -284,7 +284,7 @@ export const handleReset = (event: React.MouseEvent, formData: any, setFormData:
 export const updateDraftById = async (draftId: string, updatedData: any, toast: RefObject<Toast>) => {
   console.log("updatedData",updatedData)
   try {
-    const response = await axios.patch(`${API_URL}/asset-draft/update-draft-by-id/${draftId}`, updatedData);
+    const response = await axios.patch(`${API_URL}/product-pdt-draft/update-draft-by-id/${draftId}`, updatedData);
     console.log("response",response)
     return response.data;
   } catch (error:any) {
@@ -303,7 +303,7 @@ export const updateDraftById = async (draftId: string, updatedData: any, toast: 
 export const deleteDraftById = async (draftId: string, toast: RefObject<Toast>) => {
   console.log("draftId",draftId)
   try {
-    await axios.delete(`${API_URL}/asset-draft/delete-draft-by-id/${draftId}`);
+    await axios.delete(`${API_URL}/product-pdt-draft/delete-draft-by-id/${draftId}`);
     showToast(toast, "success", "Success", "Draft deleted successfully");
   } catch (error) {
     console.error("Error deleting draft:", error);
@@ -357,7 +357,7 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
       throw new Error('Company IFRIC ID is missing');
     }
 
-    const response = await axios.get(`${API_URL}/asset-draft/get-all-draft/${companyIfricId}`, {
+    const response = await axios.get(`${API_URL}/product-pdt-draft/get-all-draft/${companyIfricId}`, {
       headers: {
         'Content-Type': 'application/json'
       },
@@ -472,7 +472,7 @@ export const handleModelDraftSave = async (
  */
 export const deleteModelDraftById = async (id: string, toast: RefObject<Toast>) => {
   try {
-    const response = await axios.delete(`${API_URL}/model-draft/delete-draft-by-id/${id}`);
+    const response = await axios.delete(`${API_URL}/model-pdt-draft/delete-draft-by-id/${id}`);
     return response.data;
   } catch (error) {
     throw error;
@@ -485,7 +485,7 @@ export const deleteModelDraftById = async (id: string, toast: RefObject<Toast>) 
  */
 export const deleteModelDraftByName = async (draftName: string) => {
   try {
-    const response = await axios.delete(`${API_URL}/model-draft/delete-draft-by-name/${draftName}`);
+    const response = await axios.delete(`${API_URL}/model-pdt-draft/delete-draft-by-name/${draftName}`);
     return response.data;
   } catch (error) {
     throw error;
@@ -510,28 +510,10 @@ export const getModelDraftById = async (id: string) => {
  * @param id Draft ID
  * @param data Updated draft data
  */
-export const updateModelDraftById = async (
-  id: string,
-  data: any,
-  toast: RefObject<Toast>
-) => {
-
-  const { draft_name, properties } = data;
-  const cleanProps = { ...properties };
-  delete cleanProps.meta_data;
-  delete cleanProps._id;
-  delete cleanProps.created_at;
-  delete cleanProps.__v;
-  delete cleanProps.type;
-  delete cleanProps.company_id
-
-  const payload = { draft_name, properties: cleanProps };
-
+export const updateModelDraftById = async (id: string, data: any, toast: RefObject<Toast>) => {
   try {
-    const response = await axios.patch(
-      `${API_URL}/model-pdt-draft/update-draft-by-id/${id}`,
-      payload
-    );
+    const response = await axios.patch(`${API_URL}/model-pdt-draft/update-draft-by-id/${id}`, data);
+    console.log("response",response)
     return response.data;
   } catch (error: any) {
     if (axios.isAxiosError(error) && error.response?.status === 413) {
@@ -715,7 +697,7 @@ export const handleAssetDraftSave =async(
     setDraftDialog(true);
   }
   try{
-    const response = await api.post(`${API_URL}/asset-draft`, draftData, {
+    const response = await api.post(`${API_URL}/product-pdt-draft`, draftData, {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -748,7 +730,7 @@ export const handleAssetDraftSave =async(
 
 export const fetchDraftById = async (draftId: string) => {
   try {
-    const response = await axios.get(`${API_URL}/asset-draft/get-draft-by-id/${draftId}`);
+    const response = await axios.get(`${API_URL}/product-pdt-draft/get-draft-by-id/${draftId}`);
     return response.data;
   } catch (error) {
     throw error;

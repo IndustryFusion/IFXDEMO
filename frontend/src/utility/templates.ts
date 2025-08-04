@@ -42,7 +42,7 @@ export const getMongoTemplates = async() => {
     }
 }
 
-export const getMongoTemplateByTtile = async(title: string) => {
+export const getMongoTemplateByTitle = async(title: string) => {
     try {
         return await api.get(
             `${BACKEND_API_URL}/mongodb-templates/${encodeURIComponent(title)}`,
@@ -85,7 +85,7 @@ export const getMongoTemplateByType = async(templateId: string) => {
 export const getModelCreationCustomProperties = async(company_ifric_id: string, template_id: string) => {
     try {
         return await api.get(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/model-creation/${company_ifric_id}/${template_id}`,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/model-creation/${company_ifric_id}/${btoa(template_id)}`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -105,7 +105,7 @@ export const getModelCreationCustomProperties = async(company_ifric_id: string, 
 export const getAssetCreationCustomProperties = async(company_ifric_id: string, template_id: string, model_name: string) => {
     try {
         return await api.get(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation/${company_ifric_id}/${template_id}`,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/asset-creation/${company_ifric_id}/${btoa(template_id)}`,
             {
                 params: {
                     model_name: encodeURIComponent(model_name)
@@ -166,7 +166,7 @@ export const createAssetCustomProperties = async(data: Record<string,any>, model
 export const updateCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, data: Record<string,any>) => {
     try {
         return await api.patch(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${custom_property_key}`, data,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${btoa(template_id)}/${custom_property_key}`, data,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -185,7 +185,7 @@ export const updateCustomProperties = async(company_ifric_id: string, template_i
 export const updateAssetCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, data: Record<string,any>, model_name: string) => {
     try {
         return await api.patch(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${model_name}/${custom_property_key}`, data,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${btoa(template_id)}/${model_name}/${custom_property_key}`, data,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -204,7 +204,7 @@ export const updateAssetCustomProperties = async(company_ifric_id: string, templ
 export const deleteCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string) => {
     try {
         return await api.delete(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${custom_property_key}`,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${btoa(template_id)}/${custom_property_key}`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -223,7 +223,7 @@ export const deleteCustomProperties = async(company_ifric_id: string, template_i
 export const deleteAssetCustomProperties = async(company_ifric_id: string, template_id: string, custom_property_key: string, model_name: string) => {
     try {
         return await api.delete(
-            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${template_id}/${model_name}/${custom_property_key}`,
+            `${BACKEND_API_URL}/mongodb-templates/custom-properties/${company_ifric_id}/${btoa(template_id)}/${model_name}/${custom_property_key}`,
             {
               headers: {
                 "Content-Type": "application/json",

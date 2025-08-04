@@ -174,7 +174,7 @@ const AssetSeries = () => {
       label: t("overview:menu_item_5"),
       icon: <IoEyeOutline />,
       command: () => {
-        router.push({ pathname: "/asset-series/model-view", query: {value: encodedProductName, type: "model"} })
+        router.push({ pathname: "/model-object/product-model-view", query: {value: encodedProductName, type: "model"} })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,
@@ -814,7 +814,7 @@ const AssetSeries = () => {
       icon: <i className="pi pi-eye" />,
       command: () => {
         const assetId = selectedProduct?.id;
-        router.push({ pathname: "/asset-view", query: { value: assetId, type: "model" } })
+        router.push({ pathname: `/asset/view/${assetId}`})
       },
     },
     {

@@ -108,9 +108,7 @@ export async function storeAccessGroup(loginData: LoginData) : Promise<void> {
         throw error;
     }
 }
-export async function getAccessGroup(): Promise<AccessGroupData> {
-
-    
+export async function getAccessGroup(): Promise<AccessGroupData | null> {
     try {
         const db = await openDatabase();
         await ensureObjectStore(db, "accessGroupStore");
@@ -121,9 +119,7 @@ export async function getAccessGroup(): Promise<AccessGroupData> {
             const request = objectStore.get("accessGroup");
             request.onsuccess = async () => {
                 const result = request.result as AccessGroupData;
-                if (result) {
-                    resolve(result);
-                }
+                resolve(result);
             };
             request.onerror = function (event) {
                 console.error("Error retrieving access group data: " + (event.target as IDBRequest).error);

@@ -4,12 +4,14 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
 import type { AppDispatch, RootState } from '@/redux/store';
-import { fetchTemplates } from '@/redux/templates/templatesSlice';
+import { fetchTemplates, updateTemplateData } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
 import CreatePDTMainForm from './pdt-create-form';
+import { store } from '@/redux/store';
+
 export const CreatePDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -40,7 +42,7 @@ export const CreatePDTForm: React.FC = () => {
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
 
   /* ───────── handleNodeSelect ───────── */
-  const handleNodeSelect = (
+  const handleNodeSelect = async (
     nodeType: 'template' | 'modelObject',
     data: any,
     templateData?: any,
@@ -50,18 +52,20 @@ export const CreatePDTForm: React.FC = () => {
 
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
-      setSelectedTemplateName(
-        data.title ?? data.parsedData?.title?.replace(' template', '') ?? ''
-      );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
-
-      const template = templateDetails[data._id || data.id];
-      if (template?.parsedData) {
+      let template = templateDetails[data._id || data.id];
+      setSelectedTemplateName(template.title);
+      if(template) {
+        if(!template.parsedData) {
+          const resultAction = await dispatch(updateTemplateData(template.title));
+          if (updateTemplateData.fulfilled.match(resultAction)) {
+            templateData = store.getState().templates.templateDetails[templateData.id];
+          }
+        } 
         setModelObjecType(template.parsedData.$id);
         setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData as Schema);
-
+        setSchema(template.parsedData || {});
         const assetCategoryType = template.parsedData.title.replace(' template', '');
         setAssetCategory(assetCategoryType);
 
@@ -72,9 +76,6 @@ export const CreatePDTForm: React.FC = () => {
     console.log("templateData",templateData)
     if (nodeType === 'modelObject' && templateData) {
       setTemplateKey(k => k + 1);
-  
-      // `templateData` may be either the whole template or just `parsedData`.
-      const parsed = templateData.parsedData ?? templateData;
       
       // Fill the form with the object’s actual data
       let filteredData = { ...data, ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
@@ -83,16 +84,24 @@ export const CreatePDTForm: React.FC = () => {
       delete filteredData.relationship;
       delete filteredData.templateData;
       setFormData(filteredData);
-      setModelObjecType(parsed.$id);
-      setAssetCategory(parsed.title?.replace(' template', '') ?? '');
-  
-      // Update form-rendering helpers
-      setTemplateProperties(parsed.properties || {});
-      setSchema(parsed as Schema);
-  
-      // Useful for headings / breadcrumbs in the UI
-      setSelectedTemplateName(parsed.title?.replace(' template', '') ?? '');
-      setExpandedTemplateId(templateData._id || templateData.id);
+
+      if(templateData) {
+        if(!templateData.parsedData) {
+          const resultAction = await dispatch(updateTemplateData(templateData.title));
+          if (updateTemplateData.fulfilled.match(resultAction)) {
+            templateData = store.getState().templates.templateDetails[templateData.id];
+          }
+        } 
+        setModelObjecType(templateData.parsedData.$id);
+        setTemplateProperties(templateData.parsedData.properties || {});
+        setSchema(templateData.parsedData || {});
+        const assetCategoryType = templateData.parsedData.title.replace(' template', '');
+        setAssetCategory(assetCategoryType);
+        
+        // Useful for headings / breadcrumbs in the UI
+        setSelectedTemplateName(templateData.parsedData.title?.replace(' template', '') ?? '');
+        setExpandedTemplateId(templateData._id || templateData.id);
+      }
   
       // Clear any draft / template selection states
       setSelectedTemplate(null);
@@ -107,17 +116,22 @@ export const CreatePDTForm: React.FC = () => {
     try {
       const draft = await getModelDraftById(draftId);
 
-      const matchId = Object.keys(templateDetails).find(
-        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
-      );
+      let matchedTemplate = templateDetails[draft.type];
 
-      if (!matchId) {
+      if (!matchedTemplate) {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
         return;
       }
-
-      const matched = templateDetails[matchId];
+      if(!matchedTemplate.parsedData) {
+        const resultAction = await dispatch(updateTemplateData(matchedTemplate.title));
+        if (updateTemplateData.fulfilled.match(resultAction)) {
+          matchedTemplate = store.getState().templates.templateDetails[matchedTemplate.id];
+        }
+      } 
+      setTemplateProperties(matchedTemplate.parsedData.properties || {});
+      setSchema(matchedTemplate.parsedData || {});
+  
 
       setFormData(draft.properties);
       setModelObjecType(draft.type);
@@ -125,10 +139,7 @@ export const CreatePDTForm: React.FC = () => {
       setIsDraftMode(true);
 
       setSelectedDraft(draft);
-      setExpandedTemplateId(matchId);
-
-      setTemplateProperties(matched.parsedData.properties || {});
-      setSchema(matched.parsedData as Schema);
+      setExpandedTemplateId(draft.type);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);
