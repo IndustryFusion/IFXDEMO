@@ -238,3 +238,25 @@ export const deleteAssetCustomProperties = async(company_ifric_id: string, templ
         }
     }
 }
+
+export const getMongoTemplateByTitle = async(title: string) => {
+    try {
+        console.log("filtered")
+        return await api.get(
+            `${BACKEND_API_URL}/mongodb-templates/${encodeURIComponent(title)}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+
+    } catch(error: any) {
+
+        if (error?.response && error?.response?.status === 401) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}

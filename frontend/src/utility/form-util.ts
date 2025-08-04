@@ -132,7 +132,7 @@ export const handleDraftSave =async(
    
   }
   try{
-    const response = await api.post(`${API_URL}/asset-draft`, draftData, {
+    const response = await api.post(`${API_URL}/product-pdt-draft'`, draftData, {
             headers: {
               "Content-Type": "application/json",
               Accept: "application/json",
@@ -381,7 +381,45 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
     throw error;
   }
 };
+export function normalizeTranslations(
+  data: Record<string, any>,
+  getTranslationValue: (obj: any) => string
+): Record<string, any> {
+  const out: Record<string, any> = {};
 
+  for (const [key, val] of Object.entries(data)) {
+    if (key.endsWith("_translations")) {
+      out[key] = val;
+    } else if (
+      data.hasOwnProperty(`${key}_translations`) &&
+      typeof val === "object"
+    ) {
+      out[key] = getTranslationValue(val);
+    } else {
+      out[key] = val;
+    }
+  }
+
+  return out;
+}
+export const getTranslationValue = (field: any): string => {
+
+  if (!field) return '';
+  if(field === "NULL" || field === undefined){
+    return "--"
+  }
+  
+  if (typeof field === 'object') {
+    const defaultTranslation = Object.entries(field).find(([_, trans]: [string, any]) => trans.default);
+    if (defaultTranslation) {
+      return defaultTranslation[1].value;
+    }
+    const firstTranslation = Object.values(field)[0];
+    return firstTranslation?.value || '';
+  }
+  
+  return field;
+};
 export const handleModelDraftSave = async (
   API_URL: string,
   toast: RefObject<Toast>,
@@ -393,18 +431,21 @@ export const handleModelDraftSave = async (
   const nonEmptyValues = Object.fromEntries(
     Object.entries(formData).filter(([_, value]) => value != null && value !== "")
   );
+  const {_id,draft_name,company_ifric_id: _company,created_at,__v,type,creation_date,id, draft_type,meta_data, company_id,company_ifric_id,...propsWithoutMeta} = nonEmptyValues;
+  const normalizedProps = normalizeTranslations(propsWithoutMeta,getTranslationValue);
 
   const draftData = {
     type: modelObjecType,
     company_ifric_id: await getCompanyIfricId(),
-    properties: { ...nonEmptyValues },
+    properties: { ...normalizedProps },
     isDraft: true,
   };
 
   try {
-    const response = await axios.post(`${API_URL}/model-draft`, draftData, {
+    const response = await axios.post(`${API_URL}/model-pdt-draft`, draftData, {
       headers: { "Content-Type": "application/json" },
     });
+    console.log("draftData",draftData)
     console.log("response",response)
     if (response.status === 201 || response.status === 200) {
       showToast(toast, "success", "Success", "Draft saved successfully");
@@ -412,6 +453,7 @@ export const handleModelDraftSave = async (
       setDraftCreated(true);
     }
   } catch (error) {
+    console.log("error",error)
     if (axios.isAxiosError(error)) {
       if (error?.response && error?.response?.status === 401) {
         updatePopupVisible(true);
@@ -456,7 +498,7 @@ export const deleteModelDraftByName = async (draftName: string) => {
  */
 export const getModelDraftById = async (id: string) => {
   try {
-    const response = await axios.get(`${API_URL}/model-draft/get-draft-by-id/${id._id}`);
+    const response = await axios.get(`${API_URL}/model-pdt-draft/get-draft-by-id/${id._id}`);
     return response.data;
   } catch (error) {
     throw error;
@@ -468,12 +510,37 @@ export const getModelDraftById = async (id: string) => {
  * @param id Draft ID
  * @param data Updated draft data
  */
-export const updateModelDraftById = async (id: string, data: any, toast: RefObject<Toast>) => {
+export const updateModelDraftById = async (
+  id: string,
+  data: any,
+  toast: RefObject<Toast>
+) => {
+
+  const { draft_name, properties } = data;
+  const cleanProps = { ...properties };
+  delete cleanProps.meta_data;
+  delete cleanProps._id;
+  delete cleanProps.created_at;
+  delete cleanProps.__v;
+  delete cleanProps.type;
+  delete cleanProps.company_id
+
+  const payload = { draft_name, properties: cleanProps };
+
   try {
-    const response = await axios.patch(`${API_URL}/model-draft/update-draft-by-id/${id}`, data);
-    console.log("response",response)
+    const response = await axios.patch(
+      `${API_URL}/model-pdt-draft/update-draft-by-id/${id}`,
+      payload
+    );
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
+    if (axios.isAxiosError(error) && error.response?.status === 413) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Update failed',
+        detail: 'Payload too large—stripped out meta_data and other internals.',
+      });
+    }
     throw error;
   }
 };
@@ -518,7 +585,7 @@ export const getAllModelsByCompanyIfricId = async (API_URL: string | undefined,t
       throw new Error("Company IFRIC ID is missing");
     }
 
-    const response = await axios.get(`${API_URL}/model-draft/get-all-draft/${companyIfricId}`, {
+    const response = await axios.get(`${API_URL}/model-pdt-draft/get-all-draft/${companyIfricId}`, {
       headers: {
         "Content-Type": "application/json",
       },

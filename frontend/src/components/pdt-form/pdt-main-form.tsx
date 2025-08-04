@@ -21,6 +21,7 @@ import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { showToast } from '@/utility/toast';
 
 export const MainForm: React.FC<SectionProps> = ({
   toast,
@@ -142,6 +143,8 @@ export const MainForm: React.FC<SectionProps> = ({
           },
           toast
         );
+        showToast(toast, "success", "Success", "Draft updated successfully");
+           
       } else {
         await handleModelDraftSave(
           restProps.API_URL,
