@@ -50,7 +50,6 @@ export class ModelPdtDraftService {
         type: data.type,
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
-        created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
         properties: data.properties,
         meta_data: {
           created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
@@ -132,7 +131,7 @@ export class ModelPdtDraftService {
           id,
           { properties: data.properties,
             draft_name: data.draft_name, 
-            created_at: moment().format("DD.MM.YYYY HH:mm:ss"),    
+            'meta_data.updated_at': moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
            },
           { new : true }
         );

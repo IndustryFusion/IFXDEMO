@@ -13,6 +13,7 @@ interface DraftDialogProps {
   onSave: () => Promise<void>;
   onCancel: () => void;
   isTemplateMode?: boolean;
+  isUpdate: boolean;    
 }
 
 const ModelDraftDialog: React.FC<DraftDialogProps> = ({
@@ -20,23 +21,24 @@ const ModelDraftDialog: React.FC<DraftDialogProps> = ({
   setDraftDialog,
   onSave,
   onCancel,
-  isTemplateMode = false
+  isTemplateMode = false,
+  isUpdate
 }) => {
   const { t } = useTranslation(["overview", "asset"]);
   const header = () => (
-    <h4 className="m-0"> {isTemplateMode ? t("asset:createNew") : t("asset:updateChange")} </h4>
+    <h4 className="m-0"> {!isUpdate  ? t("asset:createNew") : t("asset:updateChange")} </h4>
   );
 
   const footerContent = (
-    <div>
+    <div className="dialog-footer">
       <Button
         label={t("asset:cancel")}
-        className="cancel-btn draft-cancel"
+        className="global-button  is-grey"
         onClick={onCancel}
       />
       <Button
-        label={isTemplateMode ? t("asset:createDraft") : t("asset:updateDraft")}
-        className="action-btn-save draft-save"
+        label={!isUpdate  ? t("asset:createDraft") : t("asset:updateDraft")}
+        className="global-button"
         onClick={onSave}
         autoFocus
       />
@@ -47,14 +49,17 @@ const ModelDraftDialog: React.FC<DraftDialogProps> = ({
     <Dialog
       visible={draftDialog}
       style={{ width: "600px" }}
+      className="dialog-global"
       header={header}
+      modal
+      dismissableMask
       footer={footerContent}
       onHide={() => setDraftDialog(false)}
       closeOnEscape={false}
       closable={false}
     >
       <div className="mb-4 mt-5 draft-text">
-        {isTemplateMode ? 
+        {!isUpdate ? 
           t("asset:draftText") :
           t("asset:draftText2")
         }
