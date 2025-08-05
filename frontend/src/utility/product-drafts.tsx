@@ -175,7 +175,7 @@ export const deleteSelectedModelDrafts = async (data: Record<string,any>) => {
 
 export const getAssetDraftByName = async (draftName: string) => {
   try {
-    return await axios.get(`${BACKEND_API_URL}/asset-draft/get-draft-by-name/${draftName}`, 
+    return await axios.get(`${BACKEND_API_URL}/product-pdt-draft/get-draft-by-name/${draftName}`, 
       {
       headers: {
         "Content-Type": "application/json",
@@ -186,3 +186,26 @@ export const getAssetDraftByName = async (draftName: string) => {
   }
 }
 
+export const extractFirstDraft = (res: any) => {
+  if (!res) return null;
+
+
+  if (Array.isArray(res?.data)) return res.data[0] ?? null;
+
+  if (res?.data && typeof res.data === 'object' && !Array.isArray(res.data)) return res.data;
+
+  if (typeof res === 'object' && !Array.isArray(res) && res?._id) return res;
+
+  if (Array.isArray(res)) return res[0] ?? null;
+
+  return null;
+};
+
+
+
+export const updateBodyProductDraft = (props: Record<string, any> = {}) => {
+  const disallowed = new Set(['metaData', 'meta_data', 'type', '_id', '__v','company_id']);
+  return Object.fromEntries(
+    Object.entries(props).filter(([k]) => !disallowed.has(k))
+  );
+};

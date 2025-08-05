@@ -112,7 +112,7 @@ export const handleDraftSave =async(
   currentTemplateType:string | null
 )=>{
 
-  console.log("formData here",formData);
+
   let draftData ;
   const nonEmptyValues = Object.fromEntries(
     Object.entries(formData).filter(([key, value]) => value != null && value !== "")
@@ -123,11 +123,12 @@ export const handleDraftSave =async(
   
 
   if(hasNonEmptyValue(formData)){
-    console.log("nonEmptyValues", nonEmptyValues);
+    const {type,creation_date,id, created_at,_id,meta_data, draft_type, company_id, draft_name,company_ifric_id,__v,...propsWithoutMeta} = nonEmptyValues;
+    const normalizedProps = normalizeTranslations(propsWithoutMeta,getTranslationValue);
     draftData = {
       type: currentTemplateType, 
       company_ifric_id:  await getCompanyIfricId(),
-      properties: { ...nonEmptyValues}
+      properties: { ...normalizedProps}
     }
    
   }
@@ -282,10 +283,10 @@ export const handleReset = (event: React.MouseEvent, formData: any, setFormData:
 };
 
 export const updateDraftById = async (draftId: string, updatedData: any, toast: RefObject<Toast>) => {
-  console.log("updatedData",updatedData)
+
   try {
     const response = await axios.patch(`${API_URL}/product-pdt-draft/update-draft-by-id/${draftId}`, updatedData);
-    console.log("response",response)
+
     return response.data;
   } catch (error:any) {
     console.error("Error updating draft:", error);
