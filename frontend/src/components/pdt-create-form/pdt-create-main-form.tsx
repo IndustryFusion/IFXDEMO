@@ -15,6 +15,7 @@ import { useRouter } from 'next/router';
 import { store } from '@/redux/store';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
+type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export const CreatePDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
@@ -241,11 +242,18 @@ export const CreatePDTForm: React.FC = () => {
       e.returnValue = '';
     };
 
-    const popStateGuard = (state: { as: string }) => {
-      if (continueNavRef.current) { continueNavRef.current = false; return true; }
+    const popStateGuard = ({ as }: PopStateInput) => {
+     
+      if (continueNavRef.current) {
+        continueNavRef.current = false;
+        return true;
+      }
+      if (as === router.asPath) return true;
+
       if (isDirty) {
-        setPendingUrl(state.as);
+        setPendingUrl(as);     
         setPendingIsPop(true);
+
         setIsResolvingMode(true);
         Promise.resolve()
           .then(() => resolveDraftMode())
@@ -254,7 +262,7 @@ export const CreatePDTForm: React.FC = () => {
             setDraftDialog(true);
           });
 
-        return false;
+        return false;         
       }
       return true;
     };
@@ -277,6 +285,12 @@ export const CreatePDTForm: React.FC = () => {
       }
     }
     return '';
+  };
+
+  const goToPending = (as?: string | null) => {
+    if (!as) return;
+    continueNavRef.current = true;
+    Promise.resolve().then(() => router.push(as));
   };
 
   const handleDialogSave = useCallback(async () => {
@@ -312,17 +326,12 @@ export const CreatePDTForm: React.FC = () => {
 
       setIsDirty(false);
       setDraftDialog(false);
-      continueNavRef.current = true;
 
-      if (pendingIsPop) {
-        setPendingIsPop(false);
-        setPendingUrl(null);
-        router.back();
-      } else if (pendingUrl) {
-        const target = pendingUrl;
-        setPendingUrl(null);
-        router.push(target);
-      }
+      const target = pendingUrl;   
+      setPendingIsPop(false);
+      setPendingUrl(null);
+
+      if (target) goToPending(target);
     } catch (err: any) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Unable to save draft.';
       showToast(toastRef, 'error', 'Save failed', msg);
@@ -341,17 +350,14 @@ export const CreatePDTForm: React.FC = () => {
   const handleDialogCancel = useCallback(() => {
     setDraftDialog(false);
     setIsDirty(false);
-    continueNavRef.current = true;
-    if (pendingIsPop) {
-      setPendingIsPop(false);
-      setPendingUrl(null);
-      router.back();
-    } else if (pendingUrl) {
-      const target = pendingUrl;
-      setPendingUrl(null);
-      router.push(target);
-    }
-  }, [pendingIsPop, pendingUrl, router]);
+
+    const target = pendingUrl; 
+    setPendingIsPop(false);
+    setPendingUrl(null);
+
+    if (target) goToPending(target);
+  }, [pendingUrl]);
+
 
   return (
     <div className="main_content_wrapper-pdt-form-model">

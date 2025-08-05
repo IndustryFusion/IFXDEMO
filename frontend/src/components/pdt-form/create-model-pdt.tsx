@@ -15,7 +15,7 @@ import { store } from '@/redux/store';
 import ModelDraftDialog from '../draft/model-draft-dialog';
 import { useRouter } from 'next/router';
 import { getModelDraftByName } from '@/utility/model-drafts';
-
+type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export type MainFormHandle = {
   saveDraft: () => Promise<void>;
 };
@@ -55,7 +55,7 @@ const CreateModelPDT: React.FC = () => {
   const [pendingUrl, setPendingUrl]           = useState<string | null>(null);
   const mainFormRef = useRef<MainFormHandle>(null);
   const [pendingIsPop, setPendingIsPop]       = useState(false);
-
+  
   const continueNavRef = useRef(false); 
 
   const extractFirstDraft = (res: any) =>
@@ -222,12 +222,21 @@ const CreateModelPDT: React.FC = () => {
       e.returnValue = ''; 
     };
 
-  const popStateGuard = (state: { as: string }) => {
-    if (continueNavRef.current) { continueNavRef.current = false; return true; }
-    if (isDirty) {
-      setPendingUrl(state.as);
-      setPendingIsPop(true);
 
+
+  const popStateGuard = ({ as }: PopStateInput) => {
+
+    if (continueNavRef.current) { 
+      continueNavRef.current = false; 
+      return true; 
+    }
+
+
+    if (as === router.asPath) return true;
+
+    if (isDirty) {
+      setPendingUrl(as);         
+      setPendingIsPop(true);
       setIsResolvingMode(true);
       Promise.resolve()
         .then(() => resolveDraftMode())
@@ -235,9 +244,9 @@ const CreateModelPDT: React.FC = () => {
           setIsResolvingMode(false);
           setDraftDialog(true);
         });
-
-      return false;
+      return false;              
     }
+
     return true;
   };
 
@@ -252,45 +261,45 @@ const CreateModelPDT: React.FC = () => {
     };
   }, [isDirty, router]);
 
+  const goToPending = (as?: string | null) => {
+    if (!as) return;
+
+    continueNavRef.current = true;
+
+    Promise.resolve().then(() => router.push(as));
+  };
 
   const handleDialogSave = useCallback(async () => {
     try {
-      await mainFormRef.current?.saveDraft(); 
+      await mainFormRef.current?.saveDraft();
       setIsDirty(false);
       setDraftDialog(false);
-      continueNavRef.current = true; 
-      if (pendingIsPop) {
-        setPendingIsPop(false);
-        setPendingUrl(null);
-        router.back();        
-      } else if (pendingUrl) {
-        const target = pendingUrl;
-        setPendingUrl(null);
-        setPendingUrl(null);
-        router.push(target);   
+
+      const target = pendingUrl;      
+      setPendingIsPop(false);
+      setPendingUrl(null);
+
+      if (target) {
+        goToPending(target);
       }
     } catch {
-      
+
     }
-  }, [pendingIsPop, pendingUrl, router, setIsDirty]);
-
-
+  }, [pendingUrl]);
 
   const handleDialogCancel = useCallback(() => {
     setDraftDialog(false);
-
     setIsDirty(false);
-    continueNavRef.current = true; 
-    if (pendingIsPop) {
-      setPendingIsPop(false);
-      setPendingUrl(null);
-      router.back();            
-    } else if (pendingUrl) {
-      const target = pendingUrl;
-      setPendingUrl(null);
-      router.push(target);      
+
+    const target = pendingUrl;
+    setPendingIsPop(false);
+    setPendingUrl(null);
+
+    if (target) {
+      goToPending(target);
     }
-  }, [pendingIsPop, pendingUrl, router, setIsDirty]);
+  }, [pendingUrl]);
+
 
   return (
     <div className="main_content_wrapper-pdt-form-model">
