@@ -122,6 +122,8 @@ const AssetSeries = () => {
   const cm = useRef<any>(null);
   const isAssetSeriesPresent = useSelector((state: RootState) => state.assetSeries.isDataPresent);
   const [archiveData, setArchiveData] = useState([]);
+
+
   
 
   const fetchDraftModels = async () => {
