@@ -39,7 +39,7 @@ const ModelDraftDialog: React.FC<DraftDialogProps> = ({
   );
 
   const footerContent = (
-    <div className="dialog-footer">
+    <div className="dialog-footer -mt-1">
       <Button
         label={t("asset:cancel")}
         className="global-button is-grey"
@@ -60,7 +60,7 @@ const ModelDraftDialog: React.FC<DraftDialogProps> = ({
   const NameLine = () => {
     if (!productName) return null;
     return (
-      <div className="text-sm" style={{ opacity: 0.85 }}>
+      <div className="mt-5" style={{ opacity: 0.85 }}>
         {isResolving
           ? t("asset:checkingExisting")
           : isUpdate

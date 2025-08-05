@@ -32,9 +32,8 @@ const DraftDialog: React.FC<DraftDialogProps> = ({
   const header = () => (
     <h4 className="m-0"> {!isUpdate  ? t("asset:createNew") : t("asset:updateChange")} </h4>
   );
-  console.log("draftDialog",draftDialog)
   const footerContent = (
-    <div className="dialog-footer">
+    <div className="dialog-footer -mt-2">
       <Button
         label={t("asset:cancel")}
         className="global-button is-grey"
@@ -62,7 +61,7 @@ const DraftDialog: React.FC<DraftDialogProps> = ({
       closeOnEscape={false}
       closable={false}
     >
-      <div className="mb-4 mt-5 draft-text">
+      <div className="mb-4 draft-text">
         {!isUpdate  ? 
           t("asset:draftText") :
           t("asset:draftText2")
