@@ -3,8 +3,9 @@ import { useRouter } from "next/router";
 import { formatString } from "./products-table";
 import moment from "moment";
 import TruncatedCell from "@/components/model-objects/truncated-cell";
+import axios from "axios";
 
-
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 export const getProductName = (productName: any) => {
   if (!productName) return '';
 
@@ -107,3 +108,17 @@ export const getProductName = (productName: any) => {
     
     return field;
   };
+
+
+export const getModelDraftByName = async (draftName: string) => {
+  try {
+    return await axios.get(`${BACKEND_API_URL}/model-pdt-draft/get-draft-by-name/${draftName}`, 
+      {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+  } catch(err) {
+    throw err;
+  }
+}

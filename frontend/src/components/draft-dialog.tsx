@@ -1,8 +1,7 @@
-import React, { Dispatch, SetStateAction, useRef } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { Toast } from 'primereact/toast';
-import { updateDraftById } from '@/utility/form-util';
+import { useTranslation } from 'next-i18next';
 
 interface DraftDialogProps {
   draftDialog: boolean;
@@ -13,85 +12,74 @@ interface DraftDialogProps {
   selectedDraftId?: string;
   onCancel?: () => void;
   onSave?: () => void;
+  isUpdate: boolean;
+  isResolving?: boolean;
+  productName?: string;
 }
 
 const DraftDialog: React.FC<DraftDialogProps> = ({
   draftDialog,
   setDraftDialog,
-  formValues,
-  setDraftCreated,
-  selectedDraftId,
   onCancel,
-  onSave
+  onSave,
+  isUpdate,
+  isResolving,
+  productName
 }) => {
-  const toast = useRef<Toast>(null);
-
-  const handleUpdate = async () => {
-    if (!selectedDraftId) return;
-
-    try {
-      const updatedData = {
-        properties: formValues,
-        created_at: new Date().toISOString(),
-      };
-
-      await updateDraftById(selectedDraftId, updatedData, toast);
-      
-      if (toast.current) {
-        toast.current.show({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Draft updated successfully'
-        });
-      }
-      
-      setDraftCreated(true);
-      setDraftDialog(false);
-      onSave?.();
-    } catch (error) {
-      console.error('Error updating draft:', error);
-    }
-  };
+  const { t } = useTranslation('asset');
 
   const handleCancel = () => {
     setDraftDialog(false);
     onCancel?.();
   };
 
+  const headerText    = isUpdate ? t('updateDraft')    : t('saveDraft');
+  const primaryLabel  = isUpdate ? t('updateDraft')    : t('saveAsDraft');
+  const bodyText      = isResolving
+    ? t('checkingExisting')
+    : isUpdate
+      ? t('draftText2')
+      : t('draftText');
+
   const footerContent = (
     <div>
       <Button
-        label="Cancel"
+        label={t('cancel')}
         className="cancel-btn"
         onClick={handleCancel}
+        disabled={!!isResolving}
       />
       <Button
-        label="Update the Draft"
+        label={primaryLabel}
         className="action-btn-save"
-        onClick={handleUpdate}
+        onClick={() => onSave?.()}
         autoFocus
+        disabled={!!isResolving}
       />
     </div>
   );
 
   return (
-    <>
-      <Toast ref={toast} />
-      <Dialog
-        className="draft-dialog"
-        style={{ width: "600px" }}
-        visible={draftDialog}
-        onHide={handleCancel}
-        header="Update Draft"
-        footer={footerContent}
-        dismissableMask
-        closeOnEscape
-      >
-        <div className="mb-4 mt-5 draft-text">
-          Do you want to update this draft with your changes?
+    <Dialog
+      className="draft-dialog"
+      style={{ width: '600px' }}
+      visible={draftDialog}
+      onHide={handleCancel}
+      header={headerText}
+      footer={footerContent}
+      dismissableMask
+      closeOnEscape
+    >
+      <div className="mb-3 draft-text">{bodyText}</div>
+
+      {!isResolving && productName && (
+        <div className="text-sm" style={{ opacity: 0.8 }}>
+          {isUpdate
+            ? t('existingDraft', { name: productName })
+            : t('noExistingDraft', { name: productName })}
         </div>
-      </Dialog>
-    </>
+      )}
+    </Dialog>
   );
 };
 
