@@ -132,45 +132,48 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
   const handleSaveAndCloseDraft = async () => {
     try {
-      const name = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
+      const name = getDefaultProductName((restProps as any).formData?.product_name);
       if (!name) {
-        toast.current?.show({
-          severity: 'warn',
-          summary: 'Missing Model Name',
-          detail: 'Please enter a Model Name to save a draft.'
-        });
+        await handleModelDraftSave(
+          (restProps as any).API_URL,
+          toast,
+          () => {}, 
+          (restProps as any).formData,
+          setDraftCreated,
+          modelObjecType
+        );
+        dispatch(fetchModelDrafts({ toast }));
+        setIsDirty(false);
         return;
       }
+
       const extractFirst = (res: any) =>
         Array.isArray(res?.data) ? res.data[0] ?? null
-        : (res?.data && typeof res.data === 'object') ? res.data
-        : (res && typeof res === 'object') ? res
+        : (res?.data && typeof res.data === 'object')   ? res.data
+        : (res && typeof res === 'object')              ? res
         : null;
 
       const sanitizeProperties = (props: Record<string, any> = {}) => {
-        const ban = new Set(['metaData', 'meta_data', 'type', '_id', '__v']);
-        return Object.fromEntries(Object.entries(props).filter(([k]) => !ban.has(k)));
+        const ban = new Set(['metaData','meta_data','type','_id','__v']);
+        return Object.fromEntries(
+          Object.entries(props).filter(([k]) => !ban.has(k))
+        );
       };
 
-      const resp = await getModelDraftByName(name).catch(() => null);
-      const existing = extractFirst(resp);
+      const resp       = await getModelDraftByName(name).catch(() => null);
+      const existing   = extractFirst(resp);
       const existingId = existing?._id || existing?.id || null;
+
       const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
-      const normalizedProps = normalizeTranslations(propsWithoutMeta, getTranslationValue);
-
-
+      const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
 
       if (existingId) {
         await updateModelDraftById(
           existingId,
-          {
-            ...existing,                                  
-            properties: normalizedProps
-            
-          },
+          { ...existing, properties: normalizedProps },
           toast
         );
-        showToast(toast, "success", "Success", "Draft updated successfully");
+        showToast(toast, 'success', 'Success', 'Draft updated successfully');
       } else {
         await handleModelDraftSave(
           (restProps as any).API_URL,
@@ -184,6 +187,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
       dispatch(fetchModelDrafts({ toast }));
       setIsDirty(false);
+
     } catch (err: any) {
       console.error(err);
       toast.current?.show({
@@ -193,6 +197,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
       });
     }
   };
+
 
 
   useImperativeHandle(ref, () => ({
