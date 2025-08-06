@@ -77,9 +77,20 @@ const CreateModelPDT: React.FC = () => {
 
 
 
+
   const resolveDraftMode = useCallback(async () => {
-    const name = getDefaultProductName(formData?.product_name ?? '').trim();
-    if (!name) { setIsUpdateMode(false); return; }
+
+    if (!Object.prototype.hasOwnProperty.call(formData ?? {}, 'product_name')) {
+      setIsUpdateMode(false);
+      return;
+    }
+
+    const name = getDefaultProductName((formData as any).product_name);
+    if (!name) {
+      setIsUpdateMode(false);
+      return;
+    }
+
     try {
       const resp = await getModelDraftByName(name);
       const doc = extractFirstDraft(resp);
@@ -89,6 +100,7 @@ const CreateModelPDT: React.FC = () => {
       setIsUpdateMode(false);
     }
   }, [formData?.product_name]);
+
 
   useEffect(() => {
     if (!draftDialog) return;
