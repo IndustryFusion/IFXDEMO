@@ -20,8 +20,12 @@ import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { updateModelObject } from "@/utility/asset";
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
+
 import { showToast } from '@/utility/toast';
 import { getModelDraftByName } from '@/utility/model-drafts';
+
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
@@ -289,6 +293,8 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
             summary: 'Success',
             detail: 'PDT Model updated successfully'
           });
+          await dispatch(fetchAssetSeriesAsync());
+          await dispatch(fetchModelObjects());
           setTimeout(() =>{
             router.push("/asset-series");
           },2000)

@@ -21,6 +21,9 @@ import { createModelObject } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
+
 import { showToast } from '@/utility/toast';
 import type { MainFormHandle } from './create-model-pdt'; 
 import { getModelDraftByName } from '@/utility/model-drafts';
@@ -28,6 +31,7 @@ type ExtraProps = {
   isDirty: boolean;              
   setIsDirty: (v: boolean) => void; 
 };
+
 
 export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   (
@@ -297,7 +301,8 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
-        dispatch(fetchAssetSeriesAsync());
+        await dispatch(fetchAssetSeriesAsync());
+        await dispatch(fetchModelObjects());
         setTimeout(()=>{
           router.push("/asset-series");
         },1000)
