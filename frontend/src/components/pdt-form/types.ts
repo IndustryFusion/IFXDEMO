@@ -5,8 +5,10 @@ import type { Schema } from '@/interfaces/assetTypes';
 
 export interface SectionProps {
   source: string;
-  onDraftSelect: (draft: any) => void;
+  onDraftSelect?: (draft: any) => void;
+  setIsDirty?:boolean;
   templates: any[];
+  onSaveDraft?:any;
   selectedTemplateName: string;
   onNodeSelect: (
     nodeType: 'template' | 'modelObject',
@@ -29,7 +31,7 @@ export interface SectionProps {
   allComponentStatus: Record<string,any>,
   setAllComponentStatus: Dispatch<SetStateAction<Record<string, string>>>;
   isDraftMode: boolean;
-  selectedDraft: any | null;
+  selectedDraft?: any | null;
   modelObjecType: string;
   setDraftCreated: React.Dispatch<React.SetStateAction<boolean>>;
   jumpToTemplateDropdown?: () => void;

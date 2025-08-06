@@ -95,7 +95,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
   useEffect(() => {
     const count = keys.reduce((acc, key) => {
       const value = formData[key];
-      console.log("value ",value)
+  
       if (
         value &&
         !(typeof value === "string" && value === "NULL") &&

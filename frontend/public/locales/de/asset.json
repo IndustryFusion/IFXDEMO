@@ -120,5 +120,11 @@
     "batchSettings": "Batch-Einstellungen",
     "batchType": "Chargentyp auswählen",
     "productType": "Produkttyp",
-    "selectProductType": "Produkttyp auswählen"
+    "selectProductType": "Produkttyp auswählen",
+    "checkingExisting": "Überprüfe vorhandene Entwürfe…",
+    "existingDraft": "Vorhandener Entwurf für {{name}} gefunden. Dieser wird aktualisiert.",
+    "noExistingDraft": "Kein Entwurf für {{name}} gefunden. Es wird ein neuer Entwurf erstellt.",
+    "saveDraft":        "Entwurf speichern",
+    "saveAsDraft":      "Als Entwurf speichern"
+
 }

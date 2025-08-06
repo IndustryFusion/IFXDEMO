@@ -238,3 +238,4 @@ export const deleteAssetCustomProperties = async(company_ifric_id: string, templ
         }
     }
 }
+

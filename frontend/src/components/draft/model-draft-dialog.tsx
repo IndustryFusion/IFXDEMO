@@ -1,9 +1,9 @@
 import React from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { Toast } from 'primereact/toast';
 import "@/styles/draft/draft-dialog.css"
 import { useTranslation } from 'next-i18next';
+
 interface DraftDialogProps {
   draftDialog: boolean;
   setDraftDialog: (show: boolean) => void;
@@ -13,6 +13,11 @@ interface DraftDialogProps {
   onSave: () => Promise<void>;
   onCancel: () => void;
   isTemplateMode?: boolean;
+  isUpdate: boolean;
+
+
+  productName?: string;     
+  isResolving?: boolean;   
 }
 
 const ModelDraftDialog: React.FC<DraftDialogProps> = ({
@@ -20,45 +25,70 @@ const ModelDraftDialog: React.FC<DraftDialogProps> = ({
   setDraftDialog,
   onSave,
   onCancel,
-  isTemplateMode = false
+  isTemplateMode = false,
+  isUpdate,
+  productName,
+  isResolving
 }) => {
   const { t } = useTranslation(["overview", "asset"]);
+
   const header = () => (
-    <h4 className="m-0"> {isTemplateMode ? t("asset:createNew") : t("asset:updateChange")} </h4>
+    <h4 className="m-0">
+      {!isUpdate ? t("asset:createNew") : t("asset:updateChange")}
+    </h4>
   );
 
   const footerContent = (
-    <div>
+    <div className="dialog-footer -mt-1">
       <Button
         label={t("asset:cancel")}
-        className="cancel-btn draft-cancel"
+        className="global-button is-grey"
         onClick={onCancel}
+        disabled={!!isResolving}
       />
       <Button
-        label={isTemplateMode ? t("asset:createDraft") : t("asset:updateDraft")}
-        className="action-btn-save draft-save"
+        label={!isUpdate ? t("asset:createDraft") : t("asset:updateDraft")}
+        className="global-button"
         onClick={onSave}
         autoFocus
+        disabled={!!isResolving}
+        loading={!!isResolving}
       />
     </div>
   );
+
+  const NameLine = () => {
+    if (!productName) return null;
+    return (
+      <div className="mt-5" style={{ opacity: 0.85 }}>
+        {isResolving
+          ? t("asset:checkingExisting")
+          : isUpdate
+            ? t("asset:existingDraft",  { name: productName })
+            : t("asset:noExistingDraft", { name: productName })}
+      </div>
+    );
+  };
+
 
   return (
     <Dialog
       visible={draftDialog}
       style={{ width: "600px" }}
+      className="dialog-global"
       header={header}
+      modal
+      dismissableMask
       footer={footerContent}
       onHide={() => setDraftDialog(false)}
       closeOnEscape={false}
       closable={false}
     >
-      <div className="mb-4 mt-5 draft-text">
-        {isTemplateMode ? 
-          t("asset:draftText") :
-          t("asset:draftText2")
-        }
+      <div className="mb-3 draft-text">
+        {!isUpdate ? t("asset:draftText") : t("asset:draftText2")}
       </div>
+
+      <NameLine />
     </Dialog>
   );
 };

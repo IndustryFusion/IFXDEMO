@@ -678,3 +678,56 @@ user-select: none;
 .ifx-pdt-flag .flag-text {
   color: var(--White, #FFF);
 }
+
+/* ------------------------------------------------------------------
+  Global dialog styling 
+  ------------------------------------------------------------------ */
+
+/* wrapper : add to the root Dialog via className="dialog-global" */
+.dialog-global .p-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: normal;
+}
+
+.dialog-global .p-dialog-footer {
+  border-top: 1px solid var(--Dividers, #E6E6E6);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  box-sizing: border-box;
+}
+
+/* put this class on the footer <div> you render inside <Dialog footer={…}> */
+.dialog-footer {
+  padding: 0.1rem 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+/* headline text inside the dialog body */
+.dialog-message-header {
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 1.5rem;
+}
+
+/* body copy text */
+.dialog-body {
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
+  margin-top: 1rem;
+}
