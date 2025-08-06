@@ -296,7 +296,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || !isDirty || Object.keys(restProps.formData).length === 0}  
+            disabled={!isDirty}  
           >
             <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
             <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
