@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
@@ -12,11 +12,18 @@ import { getModelDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
 import '@/styles/pdt-form/index.css';
 import { store } from '@/redux/store';
+import ModelDraftDialog from '../draft/model-draft-dialog';
+import { useRouter } from 'next/router';
+import { getModelDraftByName } from '@/utility/model-drafts';
+type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
+export type MainFormHandle = {
+  saveDraft: () => Promise<void>;
+};
 
 const CreateModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
-
+  const router    = useRouter();
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
   const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
@@ -40,7 +47,67 @@ const CreateModelPDT: React.FC = () => {
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
-  /* ───────── handleNodeSelect ───────── */
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
+  
+  const [isResolvingMode, setIsResolvingMode] = useState(false);
+  const [isDirty, setIsDirty]                 = useState(false);
+  const [draftDialog, setDraftDialog]         = useState(false);
+  const [pendingUrl, setPendingUrl]           = useState<string | null>(null);
+  const mainFormRef = useRef<MainFormHandle>(null);
+  const [pendingIsPop, setPendingIsPop]       = useState(false);
+  
+  const continueNavRef = useRef(false); 
+
+  const extractFirstDraft = (res: any) =>
+    Array.isArray(res?.data) ? res.data[0] ?? null
+    : (res?.data && typeof res.data === 'object') ? res.data
+    : (res && typeof res === 'object') ? res
+    : null;
+
+  const getDefaultProductName = (productName: Record<string, any> | string): string => {
+    if (typeof productName === 'string') return productName;
+    if (productName && typeof productName === 'object') {
+      for (const lang in productName) {
+        if (productName[lang]?.default === true) return productName[lang].value || '';
+      }
+    }
+    return '';
+  };
+
+
+
+
+
+  const resolveDraftMode = useCallback(async () => {
+
+    if (!Object.prototype.hasOwnProperty.call(formData ?? {}, 'product_name')) {
+      setIsUpdateMode(false);
+      return;
+    }
+
+    const name = getDefaultProductName((formData as any).product_name);
+    if (!name) {
+      setIsUpdateMode(false);
+      return;
+    }
+
+    try {
+      const resp = await getModelDraftByName(name);
+      const doc = extractFirstDraft(resp);
+      const id  = doc?._id || doc?.id || null;
+      setIsUpdateMode(Boolean(id));
+    } catch {
+      setIsUpdateMode(false);
+    }
+  }, [formData?.product_name]);
+
+
+  useEffect(() => {
+    if (!draftDialog) return;
+    const t = setTimeout(() => resolveDraftMode(), 250); 
+    return () => clearTimeout(t);
+  }, [draftDialog, formData?.product_name, resolveDraftMode]);
+
   const handleNodeSelect = async (
     nodeType: 'template' | 'modelObject',
     data: any,
@@ -73,6 +140,7 @@ const CreateModelPDT: React.FC = () => {
 
         setFormData({});
         setSelectedDraft(null);
+        setIsDirty(false);
       }
     }
 
@@ -81,7 +149,19 @@ const CreateModelPDT: React.FC = () => {
     }
   };
 
+  const handleFormDataChange = useCallback(
+    (updater: any) => {
+      setFormData(prev => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
 
+        if (JSON.stringify(prev) !== JSON.stringify(next)) {
+          setIsDirty(true);
+        }
+        return next;
+      });
+    },
+    []
+  );
   const handleDraftSelect = async (draftId: string) => {
     try {
       const draft = await getModelDraftById(draftId);
@@ -111,6 +191,7 @@ const CreateModelPDT: React.FC = () => {
 
       setTemplateProperties(matchedTemplate.parsedData.properties || {});
       setSchema(matchedTemplate.parsedData || {});
+      setIsDirty(false);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);
@@ -126,14 +207,120 @@ const CreateModelPDT: React.FC = () => {
     dispatch(fetchModelObjects());
   }, [dispatch]);
 
+  useEffect(() => {
+    const handleRouteChangeStart = (url: string) => {
+      if (continueNavRef.current) { continueNavRef.current = false; return; }
+      if (!isDirty) return;
+      if (url === router.asPath) return;
+
+      setPendingUrl(url);
+      setPendingIsPop(false);
+
+      setIsResolvingMode(true);
+      Promise.resolve()
+        .then(() => resolveDraftMode())
+        .finally(() => {
+          setIsResolvingMode(false);
+          setDraftDialog(true);
+        });
+
+      router.events.emit('routeChangeError');
+      throw 'Route change aborted by unsaved changes';
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+       if (!isDirty || continueNavRef.current) return;
+      e.preventDefault();
+      e.returnValue = ''; 
+    };
+
+
+
+  const popStateGuard = ({ as }: PopStateInput) => {
+
+    if (continueNavRef.current) { 
+      continueNavRef.current = false; 
+      return true; 
+    }
+
+
+    if (as === router.asPath) return true;
+
+    if (isDirty) {
+      setPendingUrl(as);         
+      setPendingIsPop(true);
+      setIsResolvingMode(true);
+      Promise.resolve()
+        .then(() => resolveDraftMode())
+        .finally(() => {
+          setIsResolvingMode(false);
+          setDraftDialog(true);
+        });
+      return false;              
+    }
+
+    return true;
+  };
+
+    router.events.on('routeChangeStart', handleRouteChangeStart);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    router.beforePopState(popStateGuard as any);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChangeStart);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      router.beforePopState(() => true);
+    };
+  }, [isDirty, router]);
+
+  const goToPending = (as?: string | null) => {
+    if (!as) return;
+
+    continueNavRef.current = true;
+
+    Promise.resolve().then(() => router.push(as));
+  };
+
+  const handleDialogSave = useCallback(async () => {
+    try {
+      await mainFormRef.current?.saveDraft();
+      setIsDirty(false);
+      setDraftDialog(false);
+
+      const target = pendingUrl;      
+      setPendingIsPop(false);
+      setPendingUrl(null);
+
+      if (target) {
+        goToPending(target);
+      }
+    } catch {
+
+    }
+  }, [pendingUrl]);
+
+  const handleDialogCancel = useCallback(() => {
+    setDraftDialog(false);
+    setIsDirty(false);
+
+    const target = pendingUrl;
+    setPendingIsPop(false);
+    setPendingUrl(null);
+
+    if (target) {
+      goToPending(target);
+    }
+  }, [pendingUrl]);
+
 
   return (
     <div className="main_content_wrapper-pdt-form-model">
         <MainForm
+          ref={mainFormRef}           
           schema={schema}
           setSchema={setSchema}
           formData={formData}
-          setFormData={setFormData}
+          setFormData={handleFormDataChange}
           selectedTemplateName={selectedTemplateName}
           focusedFields={focusedFields}
           setFocusedFields={setFocusedFields}
@@ -154,7 +341,26 @@ const CreateModelPDT: React.FC = () => {
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}
           setDraftCreated={setDraftCreated}
+          isDirty={isDirty}
+          setIsDirty={setIsDirty}
         />
+      <ModelDraftDialog
+        draftDialog={draftDialog}
+        setDraftDialog={setDraftDialog}
+        onSave={handleDialogSave}
+        onCancel={handleDialogCancel}
+        isUpdate={isUpdateMode}
+
+        isResolving={isResolvingMode}
+        productName={
+          typeof formData?.product_name === 'string'
+            ? formData.product_name
+            : Object.values(formData?.product_name ?? {}).find((x: any) => x?.default)?.value || ''
+        }
+      />
+
+
+
     </div>
   );
 };

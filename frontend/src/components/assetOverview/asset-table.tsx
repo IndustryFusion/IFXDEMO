@@ -512,7 +512,7 @@ const AssetTable: React.FC<any> = ({
       </div>
     )
   }
-  console.log("assetsData",assetsData)
+  
   return (
     <>   
       <ContextMenu

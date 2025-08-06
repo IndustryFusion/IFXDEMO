@@ -51,7 +51,6 @@ export class ProductPdtDraftService {
         type: data.type,
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
-        created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
         properties: data.properties,
         meta_data: {
           created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
@@ -133,7 +132,7 @@ export class ProductPdtDraftService {
           id,
           { properties: data.properties,
             draft_name: data.draft_name, // added to update draft name from frontend
-            created_at: moment().format("DD.MM.YYYY HH:mm:ss"),    // added to update created_at...  it will help user to see in frontend when last time he edited that draft
+            'meta_data.updated_at': moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
            },
           { new : true }
         );
