@@ -6,7 +6,9 @@ import type { Schema } from '@/interfaces/assetTypes';
 export interface SectionProps {
   source: string;
   onDraftSelect?: (draft: any) => void;
+  setIsDirty?:boolean;
   templates: any[];
+  onSaveDraft?:any;
   selectedTemplateName: string;
   onNodeSelect: (
     nodeType: 'template' | 'modelObject',
