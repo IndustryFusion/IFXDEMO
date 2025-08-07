@@ -2,6 +2,7 @@ import { Asset } from "@/interfaces/assetTypes";
 import { formatString, getTranslationValue } from "./products-table";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
+import TruncatedCell from "@/components/model-objects/truncated-cell";
 
 export const productNameBodyTemplate = (rowData: any): React.ReactNode => {
     return (
@@ -20,7 +21,8 @@ export const productNameBodyTemplate = (rowData: any): React.ReactNode => {
         ) : (
           <div className="no-product-img">{rowData?.product_name[0]?.toUpperCase()}</div>
         )}
-        <p className="overview-black-text">{rowData?.product_name}</p>
+        {/* <p className="overview-black-text">{rowData?.product_name}</p> */}
+        <TruncatedCell text={rowData?.product_name} className="tr-text-black" maxWidth="13vw" width="13vw" />
       </div>
     );
   };
@@ -28,7 +30,8 @@ export const productNameBodyTemplate = (rowData: any): React.ReactNode => {
   export const assetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
     const assetType = rowData?.type?.split("/").pop();
     const formattedType= formatString(assetType)
-    return <p className="tr-text">{formattedType}</p>;
+    // return <p className="tr-text">{formattedType}</p>;
+    return <TruncatedCell className="tr-text" text={formattedType} maxWidth="10vw" width="10vw" />
   };
 
   
@@ -44,7 +47,8 @@ export const productNameBodyTemplate = (rowData: any): React.ReactNode => {
         ) : (
           rowData?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.properties["eclass:brand"][0].toUpperCase()} </div> 
         )}
-        <p className="overview-black-text">{getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")}</p>
+        {/* <p className="overview-black-text">{getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")}</p> */}
+        <TruncatedCell text={getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")} maxWidth="11vw" className="overview-black-text" width="11vw"/>
       </div>
     );
   };

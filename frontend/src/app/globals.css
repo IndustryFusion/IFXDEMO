@@ -637,9 +637,10 @@ user-select: none;
 
 .ifx-pdt-flag{
   display: flex;
-  height: 25px;
+  height: 20px;
   padding: 4px 6px;
-  width: 50px;
+  width: fit-content;
+  min-width: 30px;
   justify-content: center;
   align-items: center;
   gap: 4px;
@@ -650,8 +651,9 @@ user-select: none;
 
 .ifx-dpp-flag{
   display: flex;
-  height: 25px;
-  width: 50px;
+  height: 20px;
+  width: fit-content;
+  min-width: 30px;
   padding: 4px 6px;
   justify-content: center;
   align-items: center;
@@ -667,6 +669,8 @@ user-select: none;
   font-style: normal;
   font-weight: 700;
   line-height: 10px; /* 76.923% */
+  padding-top: 2px;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* DPP (grey text on light bg) */
@@ -679,6 +683,150 @@ user-select: none;
   color: var(--White, #FFF);
 }
 
+.global_context_menu{
+  border-radius: 8px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25) !important;
+  border: none;
+  overflow: hidden;
+  padding: 8px;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link{
+  margin: 0px !important;
+  border-radius: 6px;
+  padding-block: 10px;
+  box-shadow: none;
+  border: none;
+  background-color: transparent;
+  color: var(--black) !important
+}
+.global_context_menu.p-contextmenu .p-menuitem-link .p-menuitem-text{
+  color: inherit !important;
+  filter: none !important;
+}
+.global_context_menu>ul{
+display:flex;
+flex-direction: column;
+gap: 0px;
+}
+.global_context_menu.p-contextmenu .p-menuitem.p-menuitem-active .p-menuitem-link {
+  background-color: transparent !important;
+  color: var(--black) !important;
+  filter: none !important;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link:not(.p-disabled):hover{
+  background-color: var(--common-text-grey-100) !important;
+  color: var(--ifx-shades-900) !important;
+  filter: none !important;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link:not(.p-disabled):hover img{
+  color: var(--ifx-shades-900) !important;
+  filter: brightness(0) saturate(100%) invert(47%) sepia(57%) saturate(385%) hue-rotate(168deg) brightness(95%) contrast(95%) !important;
+}
+.truncate-dynamic {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-font-smoothing: antialiased;
+  display: block;
+}
+/* ------------------------------------------------------------------
+  Global dialog styling 
+  ------------------------------------------------------------------ */
+
+/* wrapper : add to the root Dialog via className="dialog-global" */
+.dialog-global .p-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: normal;
+}
+
+.dialog-global .p-dialog-footer {
+  border-top: 1px solid var(--Dividers, #E6E6E6);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  box-sizing: border-box;
+}
+
+/* put this class on the footer <div> you render inside <Dialog footer={…}> */
+.dialog-footer {
+  padding: 0.1rem 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+/* headline text inside the dialog body */
+.dialog-message-header {
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 1.5rem;
+}
+
+/* body copy text */
+.dialog-body {
+  color: #2B2B2B;
+  font-family: "League Spartan", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
+  margin-top: 1rem;
+}
+.global_context_menu{
+  border-radius: 8px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25) !important;
+  border: none;
+  overflow: hidden;
+  padding: 8px;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link{
+  margin: 0px !important;
+  border-radius: 6px;
+  padding-block: 10px;
+  box-shadow: none;
+  border: none;
+  background-color: transparent;
+  color: var(--black) !important
+}
+.global_context_menu.p-contextmenu .p-menuitem-link .p-menuitem-text{
+  color: inherit !important;
+  filter: none !important;
+}
+.global_context_menu>ul{
+display:flex;
+flex-direction: column;
+gap: 0px;
+}
+.global_context_menu.p-contextmenu .p-menuitem.p-menuitem-active .p-menuitem-link {
+  background-color: transparent !important;
+  color: var(--black) !important;
+  filter: none !important;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link:not(.p-disabled):hover{
+  background-color: var(--common-text-grey-100) !important;
+  color: var(--ifx-shades-900) !important;
+  filter: none !important;
+}
+.global_context_menu.p-contextmenu .p-menuitem-link:not(.p-disabled):hover img{
+  color: var(--ifx-shades-900) !important;
+  filter: brightness(0) saturate(100%) invert(47%) sepia(57%) saturate(385%) hue-rotate(168deg) brightness(95%) contrast(95%) !important;
+}
+.truncate-dynamic {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-font-smoothing: antialiased;
+  display: block;
+}
 /* ------------------------------------------------------------------
   Global dialog styling 
   ------------------------------------------------------------------ */

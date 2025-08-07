@@ -11,6 +11,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { Toast } from "primereact/toast";
 import { useTranslation } from "next-i18next";
 import { customDataTableTemplate } from "@/utility/restriction";
+import { importAssets } from "@/utility/asset";
 
 const SeriesHeader: React.FC<any> = (
   { assetSeriesCount, 
@@ -99,6 +100,20 @@ const SeriesHeader: React.FC<any> = (
     Draft: "overview:drafts",
     Archive: "overview:archives", 
     };
+
+    const handleImportAsset = async () => {
+      try {
+        const response = await importAssets();
+        showToast(toast,'success', 'Success', response?.data.message);
+      } catch(error: any) {
+        console.error("Failed to fetch access group:", error);
+        if (axios.isAxiosError(error)) {
+          showToast(toast,'error', 'Error', error.response?.data.message);
+        } else {
+          showToast(toast,"error", "Error", "Failed to import assets");
+        }
+      }
+    }
 
   return (
     <>
@@ -207,6 +222,16 @@ const SeriesHeader: React.FC<any> = (
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
             </div>
+            <Button
+              className="global-button import_items_button"
+              disabled={accessgroupIndexDb?.create !== true} 
+              tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
+              tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
+              onClick={() => handleImportAsset()}
+            >
+              Import Models
+              <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20}/>
+            </Button>
           </div>
         </div>
       </div>

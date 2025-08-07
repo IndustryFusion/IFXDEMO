@@ -33,8 +33,9 @@
   aspect-ratio: 1 / 1;
   border-radius: 70px;
   overflow: hidden;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+  /* object-fit: scale-down; */
 }
 .profile-name {
   color: var(--black-primary);
@@ -92,7 +93,7 @@
 }
 .p-datatable .p-datatable-tbody > tr > td {
   border: none;
-  border-bottom: 1px solid #e6e6e6;
+  border-bottom: 1px solid var(--common-text-grey-100);
 }
 .user-heading {
   color: var(--black-primary);

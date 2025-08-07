@@ -4,14 +4,16 @@
     background: var(--White, #FFF);
     padding: 16px;
     cursor: pointer;
+    user-select: none;
 }
 .disable-overview-card{
     background-color: #F3F3F5;
     opacity: 0.3;
-    cursor: none;
+    /* cursor: none; */
 }
 .overview-card-active{
-    border: 3px solid var(--Fusion-Blue, #3874C9); 
+    border: 3px solid var(--ifx-shades-900); 
+    -webkit-font-smoothing: antialiased;
 }
 .overview-card-container {
     display: grid;
@@ -19,21 +21,21 @@
     gap: 1rem;
 }
 .overview-card-wrapper{
-    padding: 28px 24px 16px 24px;
+    padding: 24px;
 }
 .overview-card-heading,
 .overview-card-value{
-    color:  #2B2B2B;
+    color:  var(--black);
     font-family: "League Spartan";
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
     line-height: normal;
     margin-bottom: 9px;
-    margin-top: 9px;
+    margin-top: 12px;
 }
 .overview-card-sub-heading{
-    color:  #5F5F5F;
+    color:  var(--common-text-grey-600);
     font-family: "League Spartan";
     font-size: 16px;
     font-style: normal;
@@ -42,7 +44,7 @@
     margin: 0;
  }
  .hide-text{
-    color:  #3874C9;
+    color:  var(--ifx-shades-900);
     text-align: right;
     font-family: "League Spartan";
     font-size: 16px;

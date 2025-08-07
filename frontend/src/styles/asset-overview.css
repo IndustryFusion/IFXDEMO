@@ -264,9 +264,10 @@ body {
   font-style: normal;
   line-height: normal;
   margin: 0;
-  padding: 20px 24px 16px 24px;
+  padding: 16px 24px 13px 24px;
   border-right: 1px solid #e6e6e6;
   min-width: 240px;
+  -webkit-font-smoothing: antialiased;
 }
 
 .asset-count {
@@ -418,13 +419,19 @@ body {
 .search-input {
   /* padding: 6px 0px 3px 28px; */
   width: 232px;
-  border: 2px solid #e6e6e6;
+  border: 2px solid var(--common-text-grey-100);
   border-radius: 8px;
   padding: 0;
+  min-height: 24px;
   padding-left: 28px;
   padding-top: 5px;
   padding-bottom: 5px;
+  transition: border 200ms ease;
 }
+.search-input:focus-visible{
+  border-color: var(--ifx-shades-900);
+}
+.search-input
 .add-icon {
   font-size: 22px;
   color: #fff;
@@ -439,14 +446,15 @@ body {
 
 .pi.pi-angle-up,
 .pi.pi-angle-down {
-  color: var(--black-primary);
+  color: var(--black);
   font-size: 13px;
 }
 
 .search-input::placeholder {
-  color: var(--grey-secondary);
+  color: var(--common-text-grey-400) !important;
   font-size: 16px;
   font-weight: 500;
+  -webkit-font-smoothing: antialiased;
 }
 
 .p-inputtext .p-component {
@@ -456,7 +464,7 @@ body {
 .right-content ul {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 6px;
   margin: 0;
   padding: 0;
 }
@@ -532,7 +540,7 @@ body {
 
 .p-datatable .p-datatable-tbody > tr > td {
   border: none;
-  border-bottom: 1px solid #e6e6e6;
+  border-bottom: 1px solid var(--common-text-grey-100);
 }
 .p-paginator .p-paginator-last {
   margin-left: -3px !important;
@@ -568,31 +576,51 @@ body {
 /** checkbox-container:end**/
 /** tab styling:start**/
 .asset-tabs .p-tabview-nav-container {
-  padding-left: 26px;
-  padding-top: 22px;
+  /* padding-left: 26px;
+  padding-top: 22px; */
 }
-
+div:has(> .asset-tabs){
+  align-self: center;
+  padding-left: 24px;
+}
 .p-tabview .p-tabview-panels {
   padding: 0;
 }
 
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
   padding: 0;
-  margin-right: 16px;
+  border-radius: 0px;
+  padding-block: 10px;
+  /* margin-right: 16px; */
 }
 
 .p-tabview .p-tabview-nav {
   border: 0px solid transparent;
+  display: flex;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 5px;
+  flex-wrap: nowrap
 }
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  border-color: var(--blue-new);
-  color: var(--black-primary);
-  border-width: 0 0 4px 0;
+  /* border-color: var(--blue-new);
+  color: var(--black-primary); */
+  /* border-width: 0 0 4px 0; */
 }
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link .p-tabview-title {
-  font-weight: 600;
+  font-weight: 600 !important;
+  color: var(--black);
+}
+.p-tabview-ink-bar{
+  background-color: var(--ifx-shades-900);
+  display: block;
+  height: 4px;
+  position: absolute;
+  top: auto;
+  bottom: 4px;
+  transition: all 500ms ease;
 }
 
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
@@ -607,6 +635,7 @@ body {
   font-style: normal;
   font-weight: 400;
   line-height: normal;
+  color: var(--common-text-grey-400)
 }
 
 /* Hide checkboxes in DataTable */
@@ -1026,10 +1055,16 @@ svg.p-icon {
   width: 271px;
 }
 .custom-row-padding .p-datatable-tbody > tr > td {
-  padding: 10px 14px;
+  padding: 14px 10px;
+}
+.custom-row-padding .p-datatable-tbody > tr{
+  height: fit-content;
 }
 .custom-row-padding .p-datatable-thead {
-  background-color: #f3f3f5;
+  background-color: var(--common-text-grey-100);
+}
+.custom-row-padding .p-datatable-thead th{
+  padding: 14px 10px !important;
 }
 .custom-row-padding .p-datatable-tbody > tr:hover {
   border-radius: 2px;
@@ -1242,8 +1277,8 @@ color: var(--black)
   place-items: center;
   font-size: 15px;
   font-weight: 500;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 70px;
   color: white;
   background-color: #2b2b2b;
@@ -1316,19 +1351,25 @@ color: var(--black)
   background-color: #fff !important;
 }
 .global-button.is-grey.dropdown.table_filter_dropdown{
-border: none;
-box-shadow: none;
+border: none !important;
+box-shadow: none !important;
 background-color: transparent;
 }
 
 .global-button.is-grey.dropdown.table_filter_dropdown .p-dropdown .p-dropdown-label{
-color: #95989A;
+color: var(--common-text-grey-400);
 font-weight: 400;
 margin-left: -5px;
 margin-top: 2px;
 }
 .global-button.is-grey.dropdown.table_filter_dropdown:hover{
   background-color: #f3f3f5;
+}
+.global-button.is-grey.dropdown.table_filter_dropdown:hover .p-dropdown-label{
+  color: var(--black)
+}
+.global-button.is-grey.dropdown.table_filter_dropdown:hover img{
+  filter: brightness(40%);
 }
 .filter_dropdown_group_title{
 color: #2a2a2a;
@@ -1394,7 +1435,7 @@ background-size: 12px 11px;
   border: none;
   box-shadow: none;
   font-family: inherit;
-  color: #95989A;
+  color: var(--common-text-grey-400);
   font-size: 16px;
   font-weight: 400;
   cursor: pointer;
@@ -1404,7 +1445,7 @@ background-size: 12px 11px;
 .table_manage_columns_btn.selected{
   background-color: #f3f3f5;
   border-color: #E6E6E6;
-  color: #2b2b2b;
+  color: var(--black);
 }
 .table_manage_columns_btn:hover{
   background-color: #f3f3f5;
@@ -1481,5 +1522,8 @@ background-size: 12px 11px;
 .model-table .p-checkbox .p-checkbox-box:hover svg,
 .asset-table .p-checkbox .p-checkbox-box:hover svg {
  color: white;
+}
+.global-button.import_items_button{
+  height: 34.5px;
 }
 

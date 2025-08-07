@@ -89,7 +89,6 @@ const AssetTable: React.FC<any> = ({
   const assetData = useSelector((state: RootState) => state.assetsSlice.assets);
   const [showSelectedAsset, setShowSelectedAsset] = useState(false);
 
-  console.log("activeTab here is", activeTab);
   
 
   const customTemplate = (label, icon) => {
@@ -335,25 +334,25 @@ const AssetTable: React.FC<any> = ({
           body: created1,
           // sortable: true,
         },
-           {
-              columnKey: "Products",
-              field: "products",
-              header: ProductsHeader(t),
-              body: productsBodyTemplate1,
-              // sortable: true,
-              sortFunction: (e) => {
-                const sortedData = [...e.data];
+          //  {
+          //     columnKey: "Products",
+          //     field: "products",
+          //     header: ProductsHeader(t),
+          //     body: productsBodyTemplate1,
+          //     // sortable: true,
+          //     sortFunction: (e) => {
+          //       const sortedData = [...e.data];
             
-                sortedData.sort((a, b) => {
-                  const aData = a.total_assets ?? 0; 
-                  const bData = b.total_assets ?? 0;
+          //       sortedData.sort((a, b) => {
+          //         const aData = a.total_assets ?? 0; 
+          //         const bData = b.total_assets ?? 0;
             
-                  return e.order === 1 ? aData - bData : bData - aData;
-                });
+          //         return e.order === 1 ? aData - bData : bData - aData;
+          //       });
             
-                return sortedData;
-              }
-            },
+          //       return sortedData;
+          //     }
+          //   },
              {
       columnKey: "actions",
       body: actionItemsTemplate,
@@ -518,6 +517,7 @@ const AssetTable: React.FC<any> = ({
       <ContextMenu
         model={menuModel}
         ref={cm}
+        className='global_context_menu'
         onHide={() => setSelectedProduct(null)}
       />
       {checkboxContainer(

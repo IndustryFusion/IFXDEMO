@@ -180,16 +180,16 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
             </div>
-            <div className="global-button is-grey dropdown"></div>
+            {/* <div className="global-button is-grey dropdown"></div> */}
             <Button
-              className="add-asset-btn flex justify-content-center align-items-center border-none black_button_hover"
+              className="global-button import_items_button"
               disabled={accessgroupIndexDb?.create !== true} 
               tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
               tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
               onClick={() => handleImportAsset()}
             >
               Import Models
-              <img src="/plus-icon.svg" alt="plus icon" />
+              <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
             </Button>
             <div className="global-button is-grey dropdown"></div>
             {/* <div className={` global-button product-create-btn

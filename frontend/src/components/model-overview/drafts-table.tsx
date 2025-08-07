@@ -1,5 +1,5 @@
 
-import {  productNameHeader, productTypeHeader,brandHeader, certificateHeader, createdHeader,ProductsHeader, skuHeader} from '@/utility/model-table';
+import {  productNameHeader, productTypeHeader,brandHeader, certificateHeader, createdHeader,ProductsHeader, skuHeader, pdtFlagBodyTemplate, pdtModelDraftFlagTemplate} from '@/utility/model-table';
 import moment from 'moment';
 import { Column } from 'primereact/column';
 import { DataTable } from 'primereact/datatable';
@@ -90,7 +90,7 @@ useEffect(() => {
       header: productNameHeader(t, toggleColor, isBlue),
       body: productNameBodyTemplate,
       sortable: true,
-      headerStyle: { width: "26rem" },
+      // headerStyle: { width: "26rem" },
       sortFunction: (e) => {
         const sortedData = [...e.data]; // Create a shallow copy to avoid modifying a read-only array
     
@@ -110,6 +110,14 @@ useEffect(() => {
       header: productTypeHeader(t),
       body: assetTypeBodyTemplate,
       sortable: true,
+    },
+    {
+      columnKey: "pdtFlag",
+      field: "isPDT",
+      // header: PdtHeader(t),
+      header: "Label Name",
+      body: pdtModelDraftFlagTemplate,
+      // sortable: true
     },
     {
       columnKey: "brand",
@@ -284,6 +292,7 @@ useEffect(() => {
                   <ContextMenu
                         model={menuModel}
                         ref={cm}
+                        className='global_context_menu'
                         //onHide={() => setSelectedProduct(null)}
                       />
                 </>

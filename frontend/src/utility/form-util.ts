@@ -364,7 +364,6 @@ export const fetchAssetDraftsByCompanyIfricId = async (API_URL: string, toast: R
       },
       withCredentials: true
     });
-    console.log("response",response)
     if (response.status === 200) {
       return response.data;
     } 

@@ -1,4 +1,4 @@
-import { createdAtBodyTemplate, assetIdBodyTemplate,draftAssetTypeBodyTemplate, draftBatchNumberBodyTemplate, draftBrandBodyTemplate, draftProductNameTemplate, getTranslationValue, serialNumberBodyTemplate, serialNumberHeader, getProductName } from '@/utility/product-drafts';
+import { createdAtBodyTemplate, assetIdBodyTemplate,draftAssetTypeBodyTemplate, draftBatchNumberBodyTemplate, draftBrandBodyTemplate, draftProductNameTemplate, getTranslationValue, serialNumberBodyTemplate, serialNumberHeader, getProductName, typeBodyTemplatePdtDraft } from '@/utility/product-drafts';
 import {
     assetTypeBodyTemplate,
     ifricIdHeader,
@@ -11,7 +11,10 @@ import {
     brandHeader,
     brandBodyTemplate,
     certificateHeader,
-    certificateBodyTemplate
+    certificateBodyTemplate,
+    draftProductNameHeader,
+    typeHeader,
+    typeBodyTemplate
   } from "@/utility/products-table";
 import moment from 'moment';
 import { useRouter } from 'next/router';
@@ -35,6 +38,7 @@ import CloneDialog from "@/components/assetOverview/clone-dialog";
 import Image from 'next/image';
 import { checkboxContainer } from "@/utility/products-table";
 import { customAccessTemplate } from "@/utility/restriction";
+import { skuBodyTemplate1, skuHeader } from '@/utility/model-table';
 
 const DraftsTable: React.FC<any> = (
     {
@@ -120,7 +124,7 @@ const DraftsTable: React.FC<any> = (
         {
           columnKey: "productName",
           field: "properties.product_name",
-          header: productNameHeader(t, toggleColor, isBlue),
+          header: draftProductNameHeader(t, toggleColor, isBlue),
           body: draftProductNameTemplate,
           sortFunction: (e) => {
             const sortedData = [...e.data].sort((a, b) => {
@@ -139,6 +143,13 @@ const DraftsTable: React.FC<any> = (
           field: "type",
           header: productTypeHeader(t),
           body: draftAssetTypeBodyTemplate,
+          sortable: true,
+        },
+        {
+          columnKey: "isPDT",
+          field: "isPDT",
+          header: typeHeader,
+          body: typeBodyTemplatePdtDraft,
           sortable: true,
         },
         {
@@ -161,42 +172,49 @@ const DraftsTable: React.FC<any> = (
             return e.data;
           }
         },
+        // {
+        //   columnKey: "batchNumber",
+        //   field: `batch_number`,
+        //   header: batchNumberHeader(t),
+        //   body: draftBatchNumberBodyTemplate,
+        //   sortable: true,
+        //   sortFunction: (e) => {
+        //     const sortedData = [...e.data].sort((a, b) => {
+        //       const aData = String(a?.properties?.batch_number || "").toLowerCase();
+        //       const bData = String(b?.properties?.batch_number || "").toLowerCase();
+        //       return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+        //     });
+        //     return sortedData;
+        //   }
+        // },
+        // {
+        //   columnKey: "serialNumber",
+        //   field: `serial_number`,
+        //   header: serialNumberHeader(t),
+        //   body: serialNumberBodyTemplate,
+        //   sortable: true,
+        //   sortFunction: (e) => {
+        //     const sortedData = [...e.data].sort((a, b) => {
+        //       const aData = String(a?.properties?.asset_serial_number || "").toLowerCase();
+        //       const bData = String(b?.properties?.asset_serial_number || "").toLowerCase();
+        //       return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+        //     });
+        //     return sortedData;
+        //   }
+        // },
         {
-          columnKey: "batchNumber",
-          field: `batch_number`,
-          header: batchNumberHeader(t),
-          body: draftBatchNumberBodyTemplate,
-          sortable: true,
-          sortFunction: (e) => {
-            const sortedData = [...e.data].sort((a, b) => {
-              const aData = String(a?.properties?.batch_number || "").toLowerCase();
-              const bData = String(b?.properties?.batch_number || "").toLowerCase();
-              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
-            });
-            return sortedData;
-          }
-        },
-        {
-          columnKey: "serialNumber",
-          field: `serial_number`,
-          header: serialNumberHeader(t),
-          body: serialNumberBodyTemplate,
-          sortable: true,
-          sortFunction: (e) => {
-            const sortedData = [...e.data].sort((a, b) => {
-              const aData = String(a?.properties?.asset_serial_number || "").toLowerCase();
-              const bData = String(b?.properties?.asset_serial_number || "").toLowerCase();
-              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
-            });
-            return sortedData;
-          }
+          columnKey: "sku",
+          field: "sku",
+          header: skuHeader(),
+          body: skuBodyTemplate1,
+          headerStyle: { width: "8rem" }, 
         },
         {
           columnKey: "created",
           field: `created`,
-          header: createdHeader(t),
+          header: "Created",
           body: createdAtBodyTemplate,
-          sortable: true,
+          sortable: false,
           sortFunction: (e) => {
             const sortedData = [...e.data].sort((a, b) => {
               const aDate = moment(a.created_at, moment.ISO_8601, true);
@@ -374,6 +392,7 @@ const DraftsTable: React.FC<any> = (
         <>   
           <Toast ref={toast} />
           <ContextMenu
+          className='global_context_menu'
             model={menuModel}
             ref={cm}
             onHide={() => setSelectedProduct(null)}

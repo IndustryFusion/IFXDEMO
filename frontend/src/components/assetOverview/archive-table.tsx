@@ -43,7 +43,7 @@ import Image from 'next/image';
 import DeleteDialog from "@/components/assetOverview/delete-dialog";
 import { deleteAsset } from "@/utility/asset-overview";
 import { customAccessTemplate } from "@/utility/restriction";
-import { PdtHeader } from '@/utility/model-table';
+import { PdtHeader, skuBodyTemplate1, skuHeader } from '@/utility/model-table';
 
 const ArchiveTable:React.FC<any> = ({archiveData,activeTab, assetIdBodyTemplate, selectedRowsPerPage,
    currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength
@@ -231,30 +231,37 @@ const archiveColumnConfig = [
     }
   },
   {
-    field: "id",
-    header: ifricIdHeader(t),
-    body: assetIdBodyTemplate,
-    columnKey: "ifricId",
-    sortable: true,
+    columnKey: "sku",
+    field: "sku",
+    header: skuHeader(),
+    body: skuBodyTemplate1,
+    headerStyle: { width: "8rem" }, 
   },
-  {
-    columnKey: "batchNumber",
-    field: `batch_number`,
-    header: batchNumberHeader(t),
-    body: batchNumberBodyTemplate,
-    sortable: true,
-  },
-  {
-    columnKey: "pdtFlag",
-    field: "isPDT",
-    header: PdtHeader(t),
-    //body: pdtFlagBodyTemplate,
-    sortable: true
-  },
+  // {
+  //   field: "id",
+  //   header: ifricIdHeader(t),
+  //   body: assetIdBodyTemplate,
+  //   columnKey: "ifricId",
+  //   sortable: true,
+  // },
+  // {
+  //   columnKey: "batchNumber",
+  //   field: `batch_number`,
+  //   header: batchNumberHeader(t),
+  //   body: batchNumberBodyTemplate,
+  //   sortable: true,
+  // },
+  // {
+  //   columnKey: "pdtFlag",
+  //   field: "isPDT",
+  //   header: PdtHeader(t),
+  //   //body: pdtFlagBodyTemplate,
+  //   sortable: true
+  // },
   {
     columnKey: "created",
     field: `created`,
-    header: createdHeader(t),
+    header: "Created",
     body: createdAtBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
@@ -275,26 +282,26 @@ const archiveColumnConfig = [
       return sortedData;
     }
   },
-  {
-    columnKey: "Certificate",
-    field: `certificate`,
-    header: certificateHeader(t),
-    body: certificateBodyTemplate,
-    sortable: true,
-    sortFunction: (e) => {
-      e.data.sort((a, b) => {
-        const aValid = a.asset_cert_valid; 
-        const bValid = b.asset_cert_valid;
+  // {
+  //   columnKey: "Certificate",
+  //   field: `certificate`,
+  //   header: certificateHeader(t),
+  //   body: certificateBodyTemplate,
+  //   sortable: true,
+  //   sortFunction: (e) => {
+  //     e.data.sort((a, b) => {
+  //       const aValid = a.asset_cert_valid; 
+  //       const bValid = b.asset_cert_valid;
   
-        if (e.order === 1) { 
-          return aValid === bValid ? 0 : aValid ? 1 : -1;
-        } else { 
-          return aValid === bValid ? 0 : aValid ? -1 : 1;
-        }
-      });
-      return e.data;
-    }
-  },
+  //       if (e.order === 1) { 
+  //         return aValid === bValid ? 0 : aValid ? 1 : -1;
+  //       } else { 
+  //         return aValid === bValid ? 0 : aValid ? -1 : 1;
+  //       }
+  //     });
+  //     return e.data;
+  //   }
+  // },
   {
     columnKey: "actions",
     body: actionItemsTemplate,
@@ -550,6 +557,7 @@ const emptyMessage = () => {
                 <ContextMenu
                   model={menuModel}
                   ref={cm}
+                  className='global_context_menu'
                   //onHide={() => setSelectedProduct(null)}
                 />
          )}
