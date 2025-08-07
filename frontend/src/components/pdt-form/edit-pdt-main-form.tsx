@@ -20,16 +20,18 @@ import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { updateModelObject } from "@/utility/asset";
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
+
 import { showToast } from '@/utility/toast';
 import { getModelDraftByName } from '@/utility/model-drafts';
+
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
 };
-import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
-import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 
 export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
   const {

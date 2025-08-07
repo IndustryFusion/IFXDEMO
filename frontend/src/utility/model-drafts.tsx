@@ -4,6 +4,7 @@ import { formatString } from "./products-table";
 import moment from "moment";
 import TruncatedCell from "@/components/model-objects/truncated-cell";
 import axios from "axios";
+import axios from "axios";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 export const getProductName = (productName: any) => {

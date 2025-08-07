@@ -510,28 +510,10 @@ export const getModelDraftById = async (id: string) => {
  * @param id Draft ID
  * @param data Updated draft data
  */
-export const updateModelDraftById = async (
-  id: string,
-  data: any,
-  toast: RefObject<Toast>
-) => {
-
-  const { draft_name, properties } = data;
-  const cleanProps = { ...properties };
-  delete cleanProps.meta_data;
-  delete cleanProps._id;
-  delete cleanProps.created_at;
-  delete cleanProps.__v;
-  delete cleanProps.type;
-  delete cleanProps.company_id
-
-  const payload = { draft_name, properties: cleanProps };
-
+export const updateModelDraftById = async (id: string, data: any, toast: RefObject<Toast>) => {
   try {
-    const response = await axios.patch(
-      `${API_URL}/model-pdt-draft/update-draft-by-id/${id}`,
-      payload
-    );
+    const response = await axios.patch(`${API_URL}/model-pdt-draft/update-draft-by-id/${id}`, data);
+    console.log("response",response)
     return response.data;
   } catch (error: any) {
     if (axios.isAxiosError(error) && error.response?.status === 413) {
