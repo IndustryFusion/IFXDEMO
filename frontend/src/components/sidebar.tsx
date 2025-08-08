@@ -138,13 +138,13 @@ function Sidebar() {
     const env = process.env.NEXT_PUBLIC_ENVIRONMENT;
     console.log("env", env)
     if(env === "dev"){
-      router.push("https://dev-platform.ifric.org/")
+      router.push("https://dev-platform.industry-fusion.com/")
     }
     else if(env === "local"){
       router.push("http://localhost:3003/")
     }
     else {
-      router.push("https://platform.ifric.org/")
+      router.push("https://platform.industry-fusion.com/")
     }
   }
 
