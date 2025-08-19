@@ -57,6 +57,8 @@ import { ProductPdtDraftController } from './endpoints/product-pdt-draft/product
 import { ProductPdtDraftService } from './endpoints/product-pdt-draft/product-pdt-draft.service';
 import { ModelPdtDraftController } from './endpoints/model-pdt-draft/model-pdt-draft.controller';
 import { ModelPdtDraftService } from './endpoints/model-pdt-draft/model-pdt-draft.service';
+import { CompanyController } from './endpoints/company/company.controller';
+import { CompanyService } from './endpoints/company/company.service';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -94,7 +96,8 @@ const mongoURI = process.env.MONGO_URL;
     LogController,
     PdtAssetCacheController,
     ProductPdtDraftController,
-    ModelPdtDraftController
+    ModelPdtDraftController,
+    CompanyController
   ],
   providers: [
     AppService,
@@ -111,7 +114,8 @@ const mongoURI = process.env.MONGO_URL;
     LogService,
     PdtAssetCacheService,
     ProductPdtDraftService,
-    ModelPdtDraftService
+    ModelPdtDraftService,
+    CompanyService
   ],
 })
 export class AppModule {}

@@ -1,0 +1,89 @@
+import { Injectable } from '@nestjs/common';
+import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
+import { PDTModel } from '../schemas/pdt-model.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { Request } from 'express';
+import axios from 'axios';
+
+@Injectable()
+export class CompanyService {
+  constructor(
+    @InjectModel(PdtAssetCache.name)
+    private readonly pdtAssetCacheModel: Model<PdtAssetCache>,
+    @InjectModel(PDTModel.name)
+    private pdtModel: Model<PDTModel>,
+  ){}
+
+  private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+
+  async companyProductAndModels (companyName: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const companyResponse = await axios.get(`${this.registryUrl}/auth/get-company-details-by-name/${companyName}`,{headers: registryHeaders});
+      if(companyResponse.data.length) {
+        const company_ifric_id = companyResponse.data[0].company_ifric_id;
+        const assetData = await this.pdtAssetCacheModel.aggregate([
+          { $match: { company_ifric_id } },
+          {
+            $group: {
+              _id: "$type",
+              doc: { $first: "$$ROOT" } 
+            }
+          },
+          {
+            $replaceRoot: { newRoot: "$doc" } 
+          },
+          {
+            $project: {
+              _id: 0, 
+              template_type: "$type",
+              template_name: "$product_name",
+              company_name: { $literal: companyResponse.data[0].company_name }
+            }
+          }
+        ]);
+
+        const modelData = await this.pdtModel.aggregate([
+          { $match: { company_id: company_ifric_id } },
+          {
+            $group: {
+              _id: "$product_name",
+              doc: { $first: "$$ROOT" } 
+            }
+          },
+          {
+            $replaceRoot: { newRoot: "$doc" } 
+          },
+          {
+            $project: {
+              _id: 0, 
+              model_name: "$product_name",
+              product_type: "$type",
+              product_category: "$properties.asset_category",
+              company_name: { $literal: companyResponse.data[0].company_name }
+            }
+          }
+        ]);
+        return {
+          company_name: { $literal: companyResponse.data[0].company_name },
+          assetData,
+          modelData
+        }
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+}

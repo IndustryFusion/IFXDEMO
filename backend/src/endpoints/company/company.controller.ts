@@ -1,0 +1,15 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import { CompanyService } from './company.service';
+import { AuthGuard } from '../auth/auth.guard';
+import { Request } from 'express';
+
+@Controller('company')
+export class CompanyController {
+  constructor(private readonly companyService: CompanyService) {}
+
+  @UseGuards(AuthGuard)
+  @Get(':companyName/products-and-models')
+  companyProductAndModels(@Param('companyName') companyName: string, @Req() req: Request) {
+    return this.companyService.companyProductAndModels(companyName, req);
+  }
+}
