@@ -61,6 +61,12 @@ export class PdtModelController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('get-all-models/:count')
+  getAllModels(@Req() req: Request, @Param('count') count: string) {
+    return this.pdtModelService.getAllModels(req, +count);
+  }
+
+  @UseGuards(AuthGuard)
   @Get(':id')
   @ApiOperation({ summary: 'Find a model object by ID' })
   @ApiParam({ name: 'id', description: 'Model object ID' })

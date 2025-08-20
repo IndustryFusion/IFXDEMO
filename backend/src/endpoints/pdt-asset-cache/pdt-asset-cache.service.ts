@@ -101,6 +101,40 @@ export class PdtAssetCacheService {
     }
   }
 
+  async getUniqueTypeProducts(count: number) {
+    try {
+      return await this.pdtAssetCacheModel.aggregate([
+        {
+          $group: {
+            _id: "$type",
+            doc: { $first: "$$ROOT" } 
+          }
+        },
+        {
+          $replaceRoot: { newRoot: "$doc" } 
+        },
+        {
+          $project: {
+            _id: 0, 
+            template_type: "$type",
+            template_name: "$product_name"
+          }
+        },
+        {
+          $sort: { template_type: 1 } 
+        }
+      ]).skip(count - 20).limit(20);
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async unArchivedCompanyAssets(company_ifric_id: string) {
     try {
       return await this.pdtAssetCacheModel.find({company_ifric_id, archived: false});

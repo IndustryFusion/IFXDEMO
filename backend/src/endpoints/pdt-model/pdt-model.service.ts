@@ -449,6 +449,63 @@ export class PdtModelService {
     }
   }
 
+  async getAllModels(req: Request, count: number) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      const models = await this.pdtModel.aggregate([
+        {
+          $group: {
+            _id: "$product_name",
+            doc: { $first: "$$ROOT" } 
+          }
+        },
+        {
+          $replaceRoot: { newRoot: "$doc" } 
+        },
+        {
+          $project: {
+            _id: 0, 
+            model_name: "$product_name",
+            product_type: "$type",
+            product_category: "$properties.asset_category",
+            product_image: "$properties.product_image",
+            company_ifric_id: "$company_id"
+          }
+        }
+      ]).skip(count - 20).limit(20);
+
+      const companyNames = {};
+      for (const p of models) {
+        if(!companyNames[p.company_ifric_id]) {
+          const companyResponse = await axios.get(
+            `${this.registryUrl}/auth/get-company-details/${p.company_ifric_id}`,
+            { headers: registryHeaders }
+          );
+          companyNames[p.company_ifric_id] = companyResponse.data[0]?.company_name;
+          p.company_name = companyResponse.data[0]?.company_name;
+        } else {
+          p.company_name = companyNames[p.company_ifric_id];
+        }
+        delete p.company_ifric_id;
+      }
+
+      return models;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async findAllAssetSeriesByCompanyIfricId(companyIfricId: string, req: Request) {
     try {
       const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: false });
