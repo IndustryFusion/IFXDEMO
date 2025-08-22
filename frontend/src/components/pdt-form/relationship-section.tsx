@@ -32,9 +32,6 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   const [componentCode,     setComponentCode]     = useState('');
   const router = useRouter(); 
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
-  const templateDetails = useSelector(
-    (state: RootState) => state.templates.templateDetails
-  );
 
   const [rows, setRows] = useState(() => {
     const props = schema.properties ?? {};
@@ -132,7 +129,6 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
 
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      const selectedProductTypeTemplate = templateDetails[productType];
       const key = `has${componentName.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}`;
       const createData = {
         company_ifric_id: companyData.company_ifric_id,
@@ -141,7 +137,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         apply_to_template: true,
         properties: JSON.stringify({
           [key]: {
-          relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.id : componentName,
+          relationship: productType,
           class: classType,
           relationship_type: relationshipType,
           title: componentName,
@@ -172,7 +168,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         ...prev,
         properties: { ...prev.properties, 
             [key]: {
-            relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.id : componentName,
+            relationship: productType,
             class: classType,
             relationship_type: relationshipType,
             title: componentName,

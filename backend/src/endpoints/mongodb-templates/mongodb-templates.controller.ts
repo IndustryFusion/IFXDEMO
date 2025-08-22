@@ -30,6 +30,33 @@ export class MongodbTemplatesController {
     }
   }
 
+  @Get('/filter')
+  filterTemplate(@Query('query') query: string) {
+    try {
+      return this.mongodbTemplatesService.searchTemplateByLevel(decodeURIComponent(query));
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Get('/h1')
+  getH1Templates() {
+    try {
+      return this.mongodbTemplatesService.getH1Templates();
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Get('/hierarchy-level/:h1Value')
+  getChildrenTemplates(@Param('h1Value') h1Value: string) {
+    try {
+      return this.mongodbTemplatesService.getChildrenTemplates(h1Value);
+    } catch (err) {
+      throw err;
+    }
+  }
+
   @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
   async getModelCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string) {
     try {
@@ -61,6 +88,15 @@ export class MongodbTemplatesController {
   async getTemplateById(@Param('id') id: string){
     try {
       return await this.mongodbTemplatesService.getTemplateById(id);
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @Post('/by-leaf-type')
+  getAllTemplatesByLeafType(@Body() types: string[]) {
+    try {
+      return this.mongodbTemplatesService.getAllTemplatesByLeafType(types);
     } catch (err) {
       throw err;
     }

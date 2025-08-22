@@ -11,6 +11,11 @@ import { filterAndHighlightTreeDataDraft } from '@/utility/tree-structure-templa
 import '@/styles/template-dropdown-tree.css';
 import { TreeNode } from 'primereact/treenode';
 import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
+import { getAllTemplatesByLeafType } from "@/utility/templates";
+import LoadingCircle from "../loading-circle";
+import { updateModelDraftTree, updateProductDraftTree } from '@/redux/treeData/treeDataSlice';
+import { getModelDraftTypes, getAssetDraftTypes } from "@/utility/product-drafts";
+import { getCompanyIfricId } from "@/utility/asset";
 
 interface DraftTreeProps {
   onDraftSelect: (draft: any) => void;
@@ -18,13 +23,76 @@ interface DraftTreeProps {
   disabled?: boolean;
   setActiveMode: (mode: 'productType' | 'draft') => void;
   source?: string;
+  templates: Record<string,any>[];
 }
+
+export const transformDrafts = (
+  templateType: string,
+  nodes: any[]
+): TreeNode[] => {
+  const normalize = (str: string) => str.trim().toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '');
+  return nodes
+    .filter((node) => normalize(node.type) === normalize(templateType))
+    .map((node) => ({
+      key: node._id,
+      label: node.draft_name || "Unnamed Draft",
+      data: node,
+      icon: "pi pi-file",
+      selectable: true,
+    }));
+};
+
+export const buildTreeFromPathsForDrafts = (templates: any[], drafts: Record<string,any>[]): TreeNode[] => {
+  const root: TreeNode[] = [];
+
+  for (const template of templates) {
+    const path = template.fullPath?.split(" > ");
+
+    if (!path?.length) continue;
+
+
+    // === Normal hierarchy build with modelObject children ===
+    let currentLevel = root;
+
+    for (let i = 0; i < path.length; i++) {
+      const label = path[i];
+      const isLeaf = i === path.length - 1;
+
+      let node = currentLevel.find((n) => n.label === label);
+
+      if (!node) {
+        node = {
+          key: isLeaf ? template.id : label + "-" + Math.random(),
+          label,
+          selectable: false,
+        };
+        if (isLeaf) {
+          node.children = transformDrafts(
+            template.id,
+            drafts
+          );
+        } else {
+          node.children = [];
+        }
+
+        currentLevel.push(node);
+      }
+
+      if (!isLeaf) {
+        currentLevel = node.children!;
+      }
+    }
+  }
+
+  return root;
+};
 
 const TemplateDraftTree: React.FC<DraftTreeProps> = ({ 
   onDraftSelect, 
   disabled = false, 
   setActiveMode,
-  source 
+  source,
+  templates
 }) => {
   const overlayPanelRef = useRef<OverlayPanel>(null);
   const typeSwitchContainerRef = useRef<HTMLDivElement>(null);
@@ -38,49 +106,75 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [expandedKeys, setExpandedKeys] = useState<{ [key: string]: boolean }>({});
   const [originalTreeData, setOriginalTreeData] = useState<TreeNode[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>([]);
+  const modelDraftTreeData = useSelector((state: RootState) => state.treeData.modelDraftsTree);
+  const productDraftTreeData = useSelector((state: RootState) => state.treeData.productDraftsTree);
   
-  const draftsToProcess = (source === 'fromCreateProductPage' || source === 'fromCreateProductBatchPage') 
+  const draftsToProcess = source === 'fromCreateProductPage'
     ? assetDrafts 
     : modelDrafts;
+  console.log("draftsToProcess ",draftsToProcess)
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        let data = [];
+        const companyIfricId = await getCompanyIfricId();
+        if(source === 'fromCreateProductPage') {
+          data = await getAssetDraftTypes(companyIfricId);
+        } else {
+          data = await getModelDraftTypes(companyIfricId);
+        }
+        
+        const allTemplates = await getAllTemplatesByLeafType(data); 
+        setFilteredTemplates(allTemplates?.data ?? []);
+      } catch (error) {
+        console.error("Error fetching templates:", error);
+      }
+    };
+
+    if (draftsToProcess?.length && !filteredTemplates.length) {
+      fetchTemplates();
+    }
+  }, [draftsToProcess, templates]);
 
   useEffect(() => {
-    if (source === 'fromCreateProductPage' || source === 'fromCreateProductBatchPage') {
-      dispatch(fetchDrafts({ toast: null }));
+    console.log("is it hitting every time")
+    if (source === 'fromCreateProductPage') {
+      if(!assetDrafts.length) {
+        dispatch(fetchDrafts({ toast: null }));
+      }
     } else {
-      dispatch(fetchModelDrafts({ toast: null }));
+      if(!modelDrafts.length) {
+        dispatch(fetchModelDrafts({ toast: null }));
+      }
     }
   }, [dispatch, source]);
 
   useEffect(() => {
-    if (!draftsToProcess || draftsToProcess.length === 0) return;
-    
-    const groupedDrafts: Record<string, TreeNode> = {};
- 
-    draftsToProcess.forEach((draft) => {
-      const type = draft.type ;
-
-      if (!groupedDrafts[type]) {
-        groupedDrafts[type] = {
-          key: type,
-          label: getAssetTypeDisplay(type),
-          selectable: false,
-          children: [],
-        };
+    if (treeData.length) return;
+    if(source === 'fromCreateProductPage' && productDraftTreeData.length > 0) {
+      setTreeData(productDraftTreeData);
+      setLoading(false);
+      setOriginalTreeData(productDraftTreeData);
+    } else if(source === "fromProductModelPage" && modelDraftTreeData.length > 0) {
+      setTreeData(modelDraftTreeData);
+      setLoading(false);
+      setOriginalTreeData(modelDraftTreeData);
+    } else if(filteredTemplates.length && draftsToProcess.length) {
+      const finalTree = buildTreeFromPathsForDrafts(filteredTemplates, draftsToProcess);
+      setTreeData(finalTree);
+      setLoading(false);
+      setOriginalTreeData(finalTree);
+      if(source === 'fromCreateProductPage') {
+        dispatch(updateProductDraftTree(finalTree));
+      } else {
+        dispatch(updateModelDraftTree(finalTree));
       }
-
-      groupedDrafts[type].children!.push({
-        key: draft._id,
-        label: draft.draft_name,
-        data: draft,
-        icon: 'pi pi-file',
-        selectable: true,
-      });
-    });
-
-    const finalTree = Object.values(groupedDrafts);
-    setTreeData(finalTree);
-    setOriginalTreeData(finalTree);
-  }, [draftsToProcess, t]);
+    } else {
+      setLoading(false);
+    }
+  }, [draftsToProcess, t, filteredTemplates]);
 
   useEffect(() => {
     filterAndHighlightTreeDataDraft(
@@ -91,6 +185,28 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
       setExpandedKeys
     );
   }, [searchTerm, originalTreeData]);
+
+  useEffect(() => {
+    if (!treeData?.length) return;
+    const expandKeys: Record<string, boolean> = {};
+    const queue = [...treeData]; 
+    while (queue.length) {
+      const node: any = queue.shift();
+      if (!node || !node.key) continue;
+
+      expandKeys[node.key] = true;
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          if (typeof child === "object" && child !== null) {
+            queue.push(child);
+          }
+        }
+      } else if (typeof node.children === "object" && node.children !== null) {
+        queue.push(node.children);
+      }
+    }
+    setExpandedKeys(expandKeys);
+  }, [treeData])
 
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!disabled) {
@@ -113,10 +229,10 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
     <div className={`dropdown-like-container ${disabled ? 'disabled' : ''}`}>
       <div className="label-and-input-wrapper">
         <label className="dropdown-label1">
-          {t("asset:productModelDraft")}
+          {source === 'fromCreateProductPage' ? t("asset:productDraft") : t("asset:productModelDraft")}
           <span className="global-required-asterisk">*</span>
           <img
-            src="/render-form/info_icon.svg"
+            src="/render-form/information-circle.svg"
             width="16"
             height="16"
             alt={t("common:info")}
@@ -129,10 +245,10 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
 
         <div
         ref={typeSwitchContainerRef}
-          className={`dropdown-input ${disabled ? 'disabled' : ''}`}
+          className={`dropdown-input text-overflow-hidden ${disabled ? 'disabled' : ''}`}
           onClick={handleClick}
         >
-          <span>{selectedLabel || t("asset:selectDraft")}</span>
+          <span>{selectedLabel || (source === 'fromCreateProductPage' ? t("asset:selectProductDraft") : t("asset:selectDraft"))}</span>
           <i className="pi pi-chevron-down dropdown-caret" />
         </div>
       </div>
@@ -142,7 +258,7 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
       </div>
 
       <OverlayPanel appendTo={typeSwitchContainerRef.current} ref={overlayPanelRef} className="global_dropdown_panel match-dropdown-width" >
-        <div className="product_draft_search_input">
+        <div className="product_models_search_input">
           <div className="search-box">
             <InputText
               placeholder={t("asset:search_template")}
@@ -153,7 +269,8 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
             <i className="pi pi-search search-icon" />
           </div>
         </div>
-
+        {loading ? (
+          <div className="loader-position"> <LoadingCircle /></div>) : (
         <Tree
           value={treeData}
           selectionMode="single"
@@ -166,12 +283,14 @@ const TemplateDraftTree: React.FC<DraftTreeProps> = ({
             if (node?.data) {
               setSelectedLabel(node.label || '');
               onDraftSelect(node.data);
+              overlayPanelRef.current?.hide();
             }
           }}
           expandedKeys={expandedKeys}
           onToggle={(e) => setExpandedKeys(e.value)}
           className="templates-tree-container"
         />
+        )}
       </OverlayPanel>
     </div>
   );

@@ -91,6 +91,12 @@ export class PdtModelController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('get-unique-types/:company_ifric_id')
+  findUniqueTypes(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.pdtModelService.findUniqueTypes(company_ifric_id);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('get-archived-company-models/:company_ifric_id')
   unArchivedCompanyModels(@Param('company_ifric_id') company_ifric_id: string) {
     return this.pdtModelService.archivedCompanyModels(company_ifric_id);

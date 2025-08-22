@@ -79,6 +79,18 @@ export class ProductPdtDraftService {
     }
   }
 
+  async findUniqueTypes(company_ifric_id: string) {
+    try {
+      return await this.productPdtModel.distinct('type', { company_ifric_id });
+    } catch(err) {
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async findById(id: string) {
     try {
       return await this.productPdtModel.findById(id);

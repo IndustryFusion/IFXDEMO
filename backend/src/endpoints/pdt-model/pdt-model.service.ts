@@ -536,6 +536,18 @@ export class PdtModelService {
     }
   }
 
+  async findUniqueTypes(company_ifric_id: string) {
+    try {
+      return await this.pdtModel.distinct('type', { company_id: company_ifric_id });
+    } catch(err) {
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async archivedCompanyModels(companyIfricId: string) {
     try {
       const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: true }).exec();

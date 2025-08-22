@@ -42,6 +42,11 @@ export class ModelPdtDraftController {
     return this.modelPdtDraftService.findAllByCompanyIfricId(company_ifric_id);
   }
 
+  @Get('get-unique-types/:company_ifric_id')
+  findUniqueTypes(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.modelPdtDraftService.findUniqueTypes(company_ifric_id);
+  }
+
   @Get('get-draft-by-id/:id')
   @ApiParam({
     name: 'id',

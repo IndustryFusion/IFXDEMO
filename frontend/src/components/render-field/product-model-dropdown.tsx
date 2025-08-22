@@ -160,6 +160,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             onNodeSelect={handleNodeSelect}
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
+            source={source}
           />
         )}
       

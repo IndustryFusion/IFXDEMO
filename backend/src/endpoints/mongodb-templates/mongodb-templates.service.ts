@@ -46,6 +46,53 @@ export class MongodbTemplatesService {
     }
   }
 
+  async searchTemplateByLevel(query: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/filter`, {
+        params: {query}
+      });
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getH1Templates() {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/h1`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getChildrenTemplates(h1Value: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/hierarchy-level/${h1Value}`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async getTemplateById(id: string) {
     try {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/${id}`);
@@ -54,6 +101,21 @@ export class MongodbTemplatesService {
       if (error instanceof HttpException) {
         throw error;
       } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getAllTemplatesByLeafType(types: string[]) {
+    try {
+      const response = await axios.post(`${templateSandboxUrl}/templates/by-leaf-type`,types);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
         throw new HttpException(error.response.data.message, error.response.status);
       } else {
         throw new HttpException(error.message, HttpStatus.NOT_FOUND);

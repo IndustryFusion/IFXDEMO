@@ -31,8 +31,8 @@ import { getDisplayValue } from "@/utility/form-util";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
-import { fetchTemplates, updateTemplateData } from "@/redux/templates/templatesSlice";
 import { store } from '@/redux/store';
+import { getMongoTemplateByType } from "@/utility/templates";
 
 interface AssetDetailsCardProps {
   asset: string | undefined;
@@ -66,9 +66,6 @@ export default function AssetDetailsCard({
   const dispatch = useDispatch<AppDispatch>();
   const templates = useSelector(
     (state: RootState) => state.templates.templates
-  );
-  const templateDetails = useSelector(
-    (state: RootState) => state.templates.templateDetails
   );
   const { query } = router;
 
@@ -245,8 +242,6 @@ export default function AssetDetailsCard({
         : await fetchModelObjectById(asset);
 
       if (response && Object.keys(response.data).length > 0) {
-   
-
         const {
           data: responseData,
           data: { id, type, _id },
@@ -274,16 +269,10 @@ export default function AssetDetailsCard({
           basicInfoData.type = type;
 
           if (templates.length > 0) {
-            let template = templateDetails[type];
-
-            if(!template.parsedData) {
-              const resultAction = await dispatch(updateTemplateData(template.title));
-              if (updateTemplateData.fulfilled.match(resultAction)) {
-                template = store.getState().templates.templateDetails[template.id];
-              }
-            }
+            const response = await getMongoTemplateByType(btoa(type));
+            const template = response?.data;
             const filteredProperties = Object.entries(
-              template?.parsedData?.properties || {}
+              template?.properties || {}
             )
               .filter(([, value]) => value.segment || value.unit)
               .map(([key, value]) => ({
