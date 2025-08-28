@@ -95,11 +95,10 @@ export const CreatePDTForm: React.FC = () => {
       setFormData(filteredData);
 
       if(templateData) {
-        console.log("templateData ",templateData)
         let response = await getMongoTemplateByType(btoa(templateData.id));
         if(response && response.data) {
           const template = response.data;
-          setModelObjecType(templateData.$id);
+          setModelObjecType(template.$id);
           setTemplateProperties(template.properties || {});
           setSchema(template || {});
           const assetCategoryType = template.title.replace(' template', '');
@@ -121,10 +120,9 @@ export const CreatePDTForm: React.FC = () => {
     }
   };
 
-  const handleDraftSelect = async (draftId: string) => {
+  const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
-      const draft = await getModelDraftById(draftId);
-
+      console.log("draft ",draft)
       const response = await getMongoTemplateByType(btoa(draft.type));
       if(response && response.data) {
         let template = response.data;
@@ -367,7 +365,7 @@ export const CreatePDTForm: React.FC = () => {
           modelObjects={modelObjects}
           selectedModelObject={selectedModelObject}
           onNodeSelect={handleNodeSelect}
-          // onDraftSelect={handleDraftSelect}
+          onDraftSelect={handleDraftSelect}
           source="productType"
           isDraftMode={isDraftMode}
           // selectedDraft={selectedDraft}

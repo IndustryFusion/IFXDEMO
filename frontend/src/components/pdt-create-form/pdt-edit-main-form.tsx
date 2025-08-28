@@ -13,7 +13,7 @@ import EditPDTMainForm from './pdt-edit-form';
 import { useRouter } from 'next/router';
 import { useToast } from '@/hooks/useToast';
 import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
-import { getAssetById } from '@/utility/asset';
+import { getAssetById, getCompanyIfricId } from '@/utility/asset';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { store } from '@/redux/store';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
@@ -23,7 +23,7 @@ export const EditPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
   const router = useRouter();
-  const { assetId } = router.query;
+  const { assetId, draft_name, draft } = router.query;
   const toast = useToast()
   const [asset, setAsset] = useState<Record<string, any>>({});
   const [assetType, setAssetType] = useState<string>();
@@ -66,7 +66,6 @@ export const EditPDTForm: React.FC = () => {
     data: any,
     templateData?: any,
   ) => {
-    setIsDraftMode(true);
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(
@@ -118,10 +117,63 @@ export const EditPDTForm: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (assetId) {
-      fetchData(assetId);
+  const fetchAssetDraftData = async (draftName: string) => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      if (!companyIfricId) {
+        showToast(toastRef, "error", "Error", "Company Industry Fusion ID is missing.");
+        return;
+      }
+
+      const response: any = await getAssetDraftByName(draftName);
+      if (response.data.length) {
+        const draftData = response.data[0];
+        const transformedData = {
+          ...(draftData.properties || {}),
+          type: draftData.type || "",
+          id: draftData._id || "",
+          draft_name: draftData.draft_name || "",
+          product_name: draftData.properties.product_name || ""
+        };
+
+        const formattedData = transformFormDataKeys(transformedData);
+        setFormData(formattedData);
+        setAsset(transformedData);
+        if (draftData.type) {
+          const templateId = btoa(draftData.type);
+          setModelObjecType(templateId);
+          const templateName = draftData.type.split("/").pop()?.toLowerCase() || "";
+          setAssetType(templateName);
+          setAssetCategory(draftData.properties?.asset_category || "");
+          try {
+            const templateResponse = await getMongoTemplateByType(templateId);
+            if (templateResponse && templateResponse.data) {
+              setSchema(templateResponse.data);
+              setSelectedTemplateName(templateResponse.data.title?.replace(' template', '') ?? '');
+            } else {
+              showToast(toastRef, "error", "Error", "Failed to retrieve template format");
+            }
+          } catch (templateError) {
+            showToast(toastRef, "error", "Error", "Draft is missing type information");
+          }
+        } else {
+          showToast(toastRef, "error", "Error", t("asset:draftMissingType"));
+        }
+      } else {
+        showToast(toastRef, "error", "Error", response.error || "No draft found with this name");
+      }
+    } catch (error) {
+      showToast(toastRef, "error", "Error", "Failed to retrieve template format");
     }
+  };
+
+  useEffect(() => {
+    if(draft && draft_name) {
+      setIsDraftMode(true);
+      fetchAssetDraftData(draft_name);
+    } else if (assetId) {
+      fetchData(assetId);
+    } 
   }, [assetId, templates]);
 
   const fetchData = async (assetId: any) => {

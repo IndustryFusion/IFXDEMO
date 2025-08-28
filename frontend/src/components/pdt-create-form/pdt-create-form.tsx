@@ -333,7 +333,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                   templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
                   onDraftSelect={onDraftSelect}
-                  source={source}
+                  source="fromCreateProductPage"
                 />
               </div>
             )}

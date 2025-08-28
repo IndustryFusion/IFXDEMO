@@ -157,10 +157,8 @@ const CreateModelPDT: React.FC = () => {
     },
     []
   );
-  const handleDraftSelect = async (draftId: string) => {
+  const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
-      const draft = await getModelDraftById(draftId);
-
       const response = await getMongoTemplateByType(btoa(draft.type)); 
       if(response && response.data) {
         const template = response.data;

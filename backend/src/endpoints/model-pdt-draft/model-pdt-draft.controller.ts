@@ -127,13 +127,39 @@ export class ModelPdtDraftController {
     return this.modelPdtDraftService.updateByName(draft_name, data);
   }
 
-  @Patch('archive/:company_ifric_id/:draft_name')
-  archive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
-    return this.modelPdtDraftService.archive(company_ifric_id, draft_name);
+  @Delete('delete-draft-by-id/:id')
+  @ApiParam({
+    name: 'id',
+    description: 'ID of the draft to delete',
+    example: 'abcdef1234567890',
+  })
+  deleteById(@Param('id') id: string) {
+    return this.modelPdtDraftService.deleteById(id);
   }
 
-  @Patch('unarchive/:company_ifric_id/:draft_name')
-  unArchive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
-    return this.modelPdtDraftService.unArchive(company_ifric_id, draft_name);
+  @Delete('delete-draft-by-name/:company_ifric_id/:draft_name')
+  @ApiParam({
+    name: 'draft_name',
+    description: 'Name of the draft to delete',
+    example: 'Draft Model Name',
+  })
+  deleteByName(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
+    return this.modelPdtDraftService.deleteByName(company_ifric_id, draft_name);
+  }
+
+  @Delete('bulk-delete/:company_ifric_id')
+  @ApiOperation({ summary: 'Delete multiple model drafts' })
+  @ApiBody({ 
+    description: 'Array of model drafts to delete', 
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        example: { id: 'model-id-1' }
+      }
+    }
+  })
+  async bulkDelete(@Param('company_ifric_id') company_ifric_id: string, @Body() data: Record<string, any>[]) {
+    return this.modelPdtDraftService.bulkDelete(company_ifric_id, data);
   }
 }

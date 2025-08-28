@@ -92,13 +92,29 @@ export class ProductPdtDraftController {
     return this.productPdtDraftService.updateByName(draft_name, data);
   }
 
-  @Patch('archive/:company_ifric_id/:draft_name')
-  archive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
-    return this.productPdtDraftService.archive(company_ifric_id, draft_name);
+  @Delete('delete-draft-by-id/:id')
+  deleteById(@Param('id') id: string) {
+    return this.productPdtDraftService.deleteById(id);
   }
 
-  @Patch('unarchive/:company_ifric_id/:draft_name')
-  unArchive(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
-    return this.productPdtDraftService.unArchive(company_ifric_id, draft_name);
+  @Delete('delete-draft-by-name/:company_ifric_id/:draft_name')
+  deleteByName(@Param('company_ifric_id') company_ifric_id: string, @Param('draft_name') draft_name: string) {
+    return this.productPdtDraftService.deleteByName(company_ifric_id, draft_name);
+  }
+
+  @Delete('delete-selected-asset-draft')
+  @ApiOperation({ summary: 'Delete multiple asset drafts' })
+  @ApiBody({ 
+    description: 'Array of asset drafts to delete', 
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        example: { id: 'model-id-1' }
+      }
+    }
+  })
+  async deleteProductDrafts(@Body() data: Record<string, any>[]) {
+    return this.productPdtDraftService.deleteProductDrafts(data);
   }
 }

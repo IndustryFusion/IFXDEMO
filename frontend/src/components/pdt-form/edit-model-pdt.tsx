@@ -106,6 +106,23 @@ const EditModelPDT: React.FC = () => {
       return next;
     });
   }, []);
+
+  const fetchModelDraftData = async (draftName: string) => {
+    try {
+      const response:any = await getModelDraftByName(draftName);
+      if (response.success === true) {
+        if(draftName) {
+          const draftData = response.data;
+          const template = response.data;
+          const encodedTemplateId = btoa(draftData.type);
+          setExpandedTemplateId(encodedTemplateId);
+          handleNodeSelect("modelObject", draftData);
+        }
+      }
+    } catch (error) {
+      showToast(toastRef, "error", "Error", "Failed to fetch draft");
+    }
+  };
   
   useEffect(() => {
     if(type === "model-edit") {
@@ -130,8 +147,9 @@ const EditModelPDT: React.FC = () => {
           }
         }
       }
-    } else if(type === "draft") {
-      // fetchDraftData(encodedProductName);
+    } else if(type === "draft-edit") {
+      setIsDraftMode(true);
+      fetchModelDraftData(encodedProductName);
     }else if(type === "modelArchive"){
       
     }
@@ -249,8 +267,6 @@ const EditModelPDT: React.FC = () => {
     nodeType: 'template' | 'modelObject',
     data: any,
   ) => {
-    setIsDraftMode(true);
-
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(

@@ -19,13 +19,13 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
-import { updateModelObject } from "@/utility/asset";
+import { updateModelObject, getCompanyIfricId, updateModelDraftByName } from "@/utility/asset";
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 
 import { showToast } from '@/utility/toast';
 import { getModelDraftByName } from '@/utility/model-drafts';
-
+import Image from "next/image";
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
@@ -311,6 +311,82 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
       }
     }
 
+  const updateModelDraft = async (draftName: string, formData: Record<string, any>) => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      if (!companyIfricId) {
+        showToast(toast, "error", "Error", "Company Industry Fusion ID is missing.");
+        return;
+      }
+
+      const { _id, draft_type, company_id, type, draft_name,company_ifric_id,created_at,__v,id,...cleanData} = formData
+      const completeData = normalizeTranslations(cleanData, getTranslationValue);
+      
+      const response:any = await updateModelDraftByName(draftName as string, { company_ifric_id: companyIfricId, properties: completeData });
+      if (response.success === true) {
+        showToast(toast, "success", "Success", "Model Draft Updated Successfully")
+        return {
+          success:true
+        }
+      } else {
+        throw new Error(response.error || "Failed to update model draft");
+      }
+    } catch (error: any) {
+      showToast(toast, "error", "Error", error.message || "An unexpected error occurred");
+      return false;
+    } finally {
+      // update draft redux 
+      dispatch(fetchModelDrafts({ toast }));
+      // setTimeout(() => {
+      //   goToPreviousRoute(router)
+      // }, 1000);
+    }
+  };
+
+  const handleUpdateDraft = async () => {
+    try {
+      const accessGroup = await getAccessGroup();
+      if (!accessGroup?.access_group?.update) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      // Flatten formData and remove unnecessary keys
+      const submissionData = Object.entries(formData).reduce(
+        (acc, [key, value]) => {
+          if (value !== "" && value !== null && value !== undefined) {
+            // Exclude nested properties
+            if (key === "properties" && typeof value === "object") {
+              Object.assign(acc, value); // Flatten the nested `properties`
+            } else if (key !== "templateData") {
+              acc[key] = value; // Add non-templateData fields
+            }
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+      let { productName } = router.query as {
+        productName: string,
+        type: string
+      };
+      updateModelDraft(productName, { ...submissionData })
+    } catch(error: any) {
+      toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.response?.data?.message ?? 'Model Draft Update failed',
+        });
+        setTimeout(() =>{
+          router.push("/asset-series");
+        },2000)
+    }
+  }
+
 
   return (
     <>
@@ -337,16 +413,6 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
             {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
-            className="global-button is-grey mr-2"
-            type="button"
-            onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || Object.keys(restProps.formData).length === 0}
-          >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-          </Button>
-
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
@@ -366,6 +432,15 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 <div>Next</div>
               </Button>
             ) : (
+              isDraftMode ? 
+              <Button
+                onClick={handleUpdateDraft}
+                className="global-button is-grey"
+              >
+                <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
+                <div>Update Draft</div>
+              </Button>         
+              :                      
               <Button
                 type="button"
                 className="global-button"

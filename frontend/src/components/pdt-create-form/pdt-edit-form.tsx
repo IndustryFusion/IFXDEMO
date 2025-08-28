@@ -22,6 +22,9 @@ import axios from 'axios';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
 import { showToast } from '@/utility/toast';
 import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
+import Image from "next/image";
+import { updateProductDraftByName } from '@/utility/asset';
+
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
@@ -277,6 +280,62 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
     }
   }
 
+  const handlePDTDraftUpdate = async () => {
+    try {
+      const accessGroupData = await getAccessGroup();
+      if (!accessGroupData?.access_group?.create) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      if (!accessGroupData?.company_ifric_id) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "Company IFRIC ID is missing. Please log in again."
+        });
+        return;
+      }
+      
+      const {type,id,created_at, draft_name,_id, draft_type, company_id,company_ifric_id,__v, ...dataWithoutMeta } = formData;
+      const normalized = normalizeTranslations(dataWithoutMeta, getTranslationValue);
+      const { batches: _dropBatches, ...normalizedNoBatches } = normalized;
+
+      let asset_status = 'incomplete';
+      if(allComponentStatus) {
+        const values = Object.values(allComponentStatus).includes('inComplete');
+        if(!values && formData.product_image && selectedModelObject.properties.asset_status === 'complete') {
+          asset_status = 'complete'
+        }
+      }
+
+      const completeData = {
+        ...normalizedNoBatches,
+        asset_status
+      };
+      
+      const response:any = await updateProductDraftByName(draft_name as string, { company_ifric_id: accessGroupData?.company_ifric_id, properties: completeData });
+
+      if (response.success===true) {
+        toast.current?.show({ severity: "success", summary: "Success", detail: "Draft updated successfully" });
+        dispatch(fetchDrafts({ toast }));
+        return;
+      } else {
+        throw new Error(response.error || "Failed to update asset draft");
+      }
+    } catch(error) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'PDT draft update failed',
+      });
+    }
+  }
+
 
   return (
     <>
@@ -292,16 +351,6 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
             {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
-            className="global-button is-grey mr-2"
-            type="button"
-            onClick={handleSaveAndCloseDraft}
-            disabled={!isDirty}  
-          >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-          </Button>
-
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
@@ -322,6 +371,15 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
                 <div>Next</div>
               </Button>
             ) : (
+              isDraftMode ? 
+              <Button
+                onClick={handlePDTDraftUpdate}
+                className="global-button is-grey"
+              >
+                <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
+                <div>Update Draft</div>
+              </Button>     
+              :
               <Button
                 type="button"
                 className="global-button"
