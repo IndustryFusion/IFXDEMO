@@ -112,12 +112,13 @@ export const getProductName = (productName: any) => {
 
 export const getModelDraftByName = async (draftName: string) => {
   try {
-    return await axios.get(`${BACKEND_API_URL}/model-pdt-draft/get-draft-by-name/${draftName}`, 
-      {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
+    const encodedDraftName = encodeURIComponent(draftName);
+    const response = await axios.get(`${BACKEND_API_URL}/model-pdt-draft/get-draft-by-name/${encodedDraftName}`);
+    
+    return {
+      success: true,
+      data: Array.isArray(response.data) ? response.data[0] : response.data
+    };
   } catch(err) {
     throw err;
   }

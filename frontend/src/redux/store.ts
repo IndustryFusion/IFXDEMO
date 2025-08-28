@@ -27,6 +27,7 @@ import modelObjectsReducer from './model-objects/modelObjectsSlice';
 import productAssetsReducer from "./productAssets/productAssetsSlice";
 import dashboardReducer from "./dashboard/dashboardSlice";
 import { persistStore } from 'redux-persist';
+import treeDataReducer from "./treeData/treeDataSlice";
 
 export const appReducer = combineReducers({
     auth: authReducer,
@@ -40,11 +41,12 @@ export const appReducer = combineReducers({
     modelObjects: modelObjectsReducer,
     dashboardSlice: dashboardReducer,
     productAssets: productAssetsReducer,
+    treeData: treeDataReducer
 });
 
 const rootReducer = (state: any, action: any) => {
     if (action.type === "RESET_STORE") {
-      state = undefined; // Reset all state
+      state = {}; // Reset all state
     }
     return appReducer(state, action);
 };
@@ -57,8 +59,11 @@ export const store = configureStore({
 const persistor = persistStore(store);
 
 export const resetReduxState = async () => {
+    await persistor.pause();   
     await persistor.purge(); // Clears persisted state
     store.dispatch({ type: "RESET_STORE" }); // Resets Redux state
+    await persistor.flush();   
+    await persistor.persist(); 
 };
 
 export type RootState = ReturnType<typeof store.getState>;

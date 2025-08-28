@@ -15,7 +15,7 @@
 //
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { getMongoTemplateByTitle, getMongoTemplates, getModelCreationCustomProperties } from "@/utility/templates";
+import { getMongoTemplateByTitle, getMongoTemplates, getModelCreationCustomProperties, getH1Templates } from "@/utility/templates";
 import { getAccessGroup } from "@/utility/indexed-db";
 interface Template {
   id: any;
@@ -28,14 +28,12 @@ interface Template {
 
 interface TemplatesState {
   templates: Template[];
-  templateDetails: Record<string, Template>;
   status: string;
   error: string | null;
 }
 
 const initialState: TemplatesState = {
   templates: [],
-  templateDetails: {},
   status: "loading",
   error: null,
 };
@@ -60,7 +58,7 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const listResponse = await getMongoTemplates();
+      const listResponse = await getH1Templates();
       const templateList = listResponse?.data;
       const detailedTemplatesById = templateList.reduce((acc, template) => {
         acc[template.id] = {
@@ -81,35 +79,6 @@ export const fetchTemplates = createAsyncThunk(
   }
 );
 
-export const updateTemplateData = createAsyncThunk(
-  "templates/updateTemplateData",
-  async (title: string) => {
-    try {
-      const detailResponse = await getMongoTemplateByTitle(title);
-      const detailedTemplate = Array.isArray(detailResponse?.data) ? detailResponse.data[0] : detailResponse?.data;
-      let parsedData = { ...detailedTemplate };
-      const getAccessData = await getAccessGroup();
-      const customProperties = await getModelCreationCustomProperties(getAccessData?.company_ifric_id, detailedTemplate.$id);
-      
-      if (customProperties?.data.length) {
-        const customPropsObj = JSON.parse(customProperties.data[0].properties);
-        Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {
-          prop.isCustom  = true;                   
-          prop.customId  = customProperties.data[0]._id; 
-        });
-      
-        parsedData = {
-          ...parsedData,
-          properties: { ...detailedTemplate, ...customPropsObj }
-        };
-      }
-      return { title, parsedData };
-    } catch(error) {
-      throw error;
-    }
-  }
-)
-
 const templatesSlice = createSlice({
   name: "templates",
   initialState,
@@ -123,7 +92,6 @@ const templatesSlice = createSlice({
         fetchTemplates.fulfilled,
         (state, action: PayloadAction<Record<string, Template>>) => {
           state.status = "succeeded";
-          state.templateDetails = action.payload;
           state.templates = Object.values(action.payload);
         }
       )
@@ -131,24 +99,6 @@ const templatesSlice = createSlice({
         state.status = "failed";
         state.error = action.error.message || "Something went wrong";
       })
-
-      .addCase(updateTemplateData.fulfilled, (state, action) => {
-        const { title, parsedData } = action.payload;
-
-        // Find the matching template by title in templateDetails
-        const template = Object.values(state.templateDetails).find(
-          (t) => t.title === title
-        );
-
-        if (template) {
-          template.parsedData = parsedData;
-        }
-
-        const index = state.templates.findIndex((t) => t.title === title);
-        if (index !== -1) {
-          state.templates[index].parsedData = parsedData;
-        }
-      });
   },
 });
 

@@ -18,6 +18,7 @@
 
 import api from "./jwt";
 import { updatePopupVisible } from './update-popup';
+import { getAccessGroup } from "@/utility/indexed-db";
 
 const BACKEND_API_URL =process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
@@ -65,13 +66,26 @@ export const getMongoTemplateByTitle = async(title: string) => {
 
 export const getMongoTemplateByType = async(templateId: string) => {
     try {
-        return await api.get(BACKEND_API_URL + `/mongodb-templates/get-template-type/${templateId}`,
+        const response = await api.get(BACKEND_API_URL + `/mongodb-templates/get-template-type/${templateId}`,
             {
               headers: {
                 "Content-Type": "application/json",
               },
             }
         );
+        const getAccessData = await getAccessGroup();
+        const customProperties = await getModelCreationCustomProperties(getAccessData?.company_ifric_id, response.data.$id);
+        console.log("customProperties ",customProperties)
+        if (customProperties?.data.length) {
+            const customPropsObj = JSON.parse(customProperties.data[0].properties);
+            Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {
+                prop.isCustom  = true;                   
+                prop.customId  = customProperties.data[0]._id; 
+            });
+            
+            response.data.properties = { ...response.data.properties, ...customPropsObj };
+        }
+        return response;
     } catch(error: any) {
         console.log('err from fetch user details by id ',error);
         if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
@@ -232,6 +246,81 @@ export const deleteAssetCustomProperties = async(company_ifric_id: string, templ
         );
     } catch(error: any) {
         if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const getAllTemplatesByLeafType = async(types: string[]) => {
+    try {
+        return await api.post(`${BACKEND_API_URL}/mongodb-templates/by-leaf-type`, types,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+
+        if (error?.response && error?.response?.status === 401) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const filterMongoTemplate = async(query: string) => {
+    try {
+        return await api.get(`${BACKEND_API_URL}/mongodb-templates/filter`,
+            {
+              params: { query },
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+
+        if (error?.response && error?.response?.status === 401) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const getH1Templates = async() => {
+    try {
+        return await api.get(`${BACKEND_API_URL}/mongodb-templates/h1`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
+export const getChildrenTemplates = async(h1Value: string) => {
+    try {
+        return await api.get(`${BACKEND_API_URL}/mongodb-templates/hierarchy-level/${h1Value}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401) {
             updatePopupVisible(true);
         } else {
             throw error;

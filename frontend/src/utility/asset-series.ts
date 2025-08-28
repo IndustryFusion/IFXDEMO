@@ -277,3 +277,17 @@ export const fetchModelArchiveData = async() =>{
     }
   }
 }
+
+export async function getModelObjectTypes(company_ifric_id: string) {
+  try {
+    const response = await api.get( `${BACKEND_API_URL}/pdt-model/get-unique-types/${company_ifric_id}` );
+    return response.data; 
+  } catch (error: any) {
+    if (error?.response && error?.response?.status === 401) {
+      updatePopupVisible(true);
+      return null;
+    } else {
+      throw error;
+    }
+  }
+}

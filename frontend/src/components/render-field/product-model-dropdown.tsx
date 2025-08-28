@@ -47,14 +47,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   }, [activeMode]);
 
   useEffect(() => {
-    if(source !== "fromProductModelPage") {
-      const filteredTemplates = templates.filter(template =>
-        modelObjects.some(model => model.type === template.id)
-      );
-      setFilteredTemplates(filteredTemplates);
-    } else {
-      setFilteredTemplates(templates);
-    }
+    setFilteredTemplates(templates);
 }, [templates, modelObjects, source]);
 
   const onTriggerClick = (e: MouseEvent<HTMLDivElement>) => {
@@ -70,12 +63,11 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   };
   const handleNodeSelect = (
     nodeType: 'template' | 'modelObject',
-    data: any,
-    templateData?: any
+    data: any
   ) => {
      const label = data.title || data.product_name || t('common:unnamed');
      setSelectedLabel(label);
-    onNodeSelect(nodeType, data, templateData);  
+    onNodeSelect(nodeType, data);
      overlayPanelRef.current?.hide();
   };
 
@@ -125,7 +117,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
           </div>
 
-          {!disableTemplateSelection && source!="productType" && (
+          {!disableTemplateSelection && (
             <div className="choose-from-drafts">
               <button onClick={() => setActiveMode('draft')} className='global-button is-link mode_selection_link'>{t("asset:chooseFromSavedDraft")}</button>
             </div>
@@ -141,6 +133,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
               setSelectedLabel(draft.draft_name);
             }
           }}
+          templates={filteredTemplates}
           disabled={disableTemplateSelection}
           setActiveMode={setActiveMode}
           source={source}
@@ -156,10 +149,11 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
         {activeMode === 'productType' && (
           <TemplateSidebar
             templates={filteredTemplates}
-            modelObjects={modelObjects}
+            modelObjects={modelObjects ?? []}
             onNodeSelect={handleNodeSelect}
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
+            source={source}
           />
         )}
       

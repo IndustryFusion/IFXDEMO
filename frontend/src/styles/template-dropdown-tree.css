@@ -52,12 +52,12 @@
 
 .match-dropdown-width {
   width: 100% !important;
-  max-width: 900px; 
+  max-width: 900px !important; 
   min-width: 240px;
   padding: 0px !important;
   border-radius: 8px;
   max-height: 400px;       
-  overflow-y: auto;       
+  overflow-y: auto !important;       
   box-sizing: border-box;
   background-color: white;
   top: 32px !important;

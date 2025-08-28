@@ -49,7 +49,8 @@ import { selectAssetSeries, updateAssetSeries } from "@/redux/asset-series/asset
 import Image from "next/image";
 import SectionOverview from "@/components/assetSeries/section-overview";
 import AutoCertifyCard from "@/components/assetSeries/auto-certify-card";
-import TemplateDropdown from "@/components/render-field/product-model-dropdown"
+import TemplateDropdown from "@/components/render-field/product-model-dropdown";
+import { getMongoTemplateByType } from '@/utility/templates';
 interface LanguageValue {
   value: string;
   default: boolean;
@@ -62,9 +63,6 @@ const CreateModelObject = () => {
   const dispatch = useDispatch<AppDispatch>();
   const templates = useSelector(
     (state: RootState) => state.templates.templates
-  );
-  const templateDetails = useSelector(
-    (state: RootState) => state.templates.templateDetails
   );
   const modelObjects:[] = [];
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(
@@ -373,22 +371,24 @@ const handleSectionScroll = (section: string, offset = 16) => {
   const handleDraftSelect = async (draftId: string) => {
     try {
       const draftData = await getModelDraftById(draftId);
-      const matchingTemplateId = Object.keys(templateDetails).find((templateId) => templateDetails[templateId]?.parsedData?.$id === draftData.type);
-      if (!matchingTemplateId) {
+      const response = await getMongoTemplateByType(btoa(draftData.type));
+      if(response && response.data) {
+        const template = response.data;
+        setExpandedTemplateId(template.$id);
+        setTemplateProperties(template.properties || {});
+        setSchema(template || {});
+        setPropertyKeys(Object.keys(template.properties || {}));
+      } else {
         showToast(toast, "error", "Template Mismatch", "The draft's type does not match any available templates.");
         return;
       }
-      const matchedTemplate = templateDetails[matchingTemplateId];
+
       setFormData(draftData.properties);
       setModelObjecType(draftData.type);
       setAssetCategory(draftData.type);
       setIsDraftMode(true);
       setDraftName(draftData.draft_name);
       setSelectedDraft(draftData);
-      setExpandedTemplateId(matchingTemplateId);
-      setTemplateProperties(matchedTemplate.parsedData.properties || {});
-      setSchema(matchedTemplate.parsedData || {});
-      setPropertyKeys(Object.keys(matchedTemplate.parsedData.properties || {}));
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         showToast(toast, "error", "Error", error.response.data.message);
@@ -450,21 +450,6 @@ const handleSectionScroll = (section: string, offset = 16) => {
 
     }
   }, [templates]);
-
-  useEffect(() => {
-    if (expandedTemplateId && templateDetails[expandedTemplateId]) {
-      const template = templateDetails[expandedTemplateId];
-      setModelObjecType(template.parsedData.$id);
-      setTemplateProperties(template.parsedData.properties || {});
-      setSchema(template.parsedData || {});
-      setPropertyKeys(Object.keys(template.parsedData.properties || {}));
-      const assetCategoryType = template.parsedData.title.replace(
-        " template",
-        ""
-      );
-      setAssetCategory(assetCategoryType);
-    }
-  }, [expandedTemplateId, templateDetails]);
 
   const getImageFields = () => {
     const imageFields = Object.keys(templateProperties).filter(key =>
@@ -533,29 +518,29 @@ const handleSectionScroll = (section: string, offset = 16) => {
 
     return '';
   };
-  const handleNodeSelect = (nodeType: "template" | "modelObject", data: any, templateData?: any) => {
+  const handleNodeSelect = async (nodeType: "template" | "modelObject", data: any, templateData?: any) => {
     setIsDraftMode(true)
     if (nodeType === "template") {
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
-      const template = templateDetails[data._id || data.id];
-      if (template && template.parsedData) {
-        setModelObjecType(template.parsedData.$id);
-        setTemplateProperties(template.parsedData.properties || {});
-        console.log("template properties", template.parsedData.properties)
-        setSchema(template.parsedData || {});
-        setPropertyKeys(Object.keys(template.parsedData.properties || {}));
-        const assetCategoryType = template.parsedData.title.replace(
+      const response = await getMongoTemplateByType(btoa(data._id || data.id)); 
+      if(response && response.data) {
+        const template = response.data;
+        setModelObjecType(template.$id);
+        setTemplateProperties(template.properties || {});
+        console.log("template properties", template.properties)
+        setSchema(template || {});
+        setPropertyKeys(Object.keys(template.properties || {}));
+        const assetCategoryType = template.title.replace(
           " template",
           ""
         );
-        setSelectedDraft(null);
-        setSelectedModelObjectId(null);
         setAssetCategory(assetCategoryType);
       }
+      setSelectedDraft(null);
+      setSelectedModelObjectId(null);
       setFormData({});
       setTemplateSelected(true);
-
     } 
     
   };

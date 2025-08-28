@@ -498,7 +498,7 @@ export const deleteModelDraftByName = async (draftName: string) => {
  */
 export const getModelDraftById = async (id: string) => {
   try {
-    const response = await axios.get(`${API_URL}/model-pdt-draft/get-draft-by-id/${id._id}`);
+    const response = await axios.get(`${API_URL}/model-pdt-draft/get-draft-by-id/${id}`);
     return response.data;
   } catch (error) {
     throw error;

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
 import type { AppDispatch, RootState } from '@/redux/store';
-import { fetchTemplates, updateTemplateData } from '@/redux/templates/templatesSlice';
+import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Schema } from '@/interfaces/assetTypes';
 import { getModelDraftById, getTranslationValue, handleDraftSave, normalizeTranslations, updateDraftById } from '@/utility/form-util';
@@ -14,6 +14,8 @@ import DraftDialog from '../draft-dialog';
 import { useRouter } from 'next/router';
 import { store } from '@/redux/store';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
+import { getMongoTemplateByType } from "@/utility/templates";
+
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
 type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export const CreatePDTForm: React.FC = () => {
@@ -22,7 +24,6 @@ export const CreatePDTForm: React.FC = () => {
    const router = useRouter();
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
-  const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
   const {modelObjects,status,error} = useSelector((s: RootState) => s.modelObjects);
   const [selectedModelObject, setSelectedModelObject] = useState<any | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -67,27 +68,21 @@ export const CreatePDTForm: React.FC = () => {
       setTemplateKey(k => k + 1); 
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
-      let template = templateDetails[data._id || data.id];
-      setSelectedTemplateName(template.title);
-      if(template) {
-        if(!template.parsedData) {
-          const resultAction = await dispatch(updateTemplateData(template.title));
-          if (updateTemplateData.fulfilled.match(resultAction)) {
-            templateData = store.getState().templates.templateDetails[templateData.id];
-          }
-        } 
+      console.log("data._id || data.id ",btoa(data._id || data.id))
+      let response = await getMongoTemplateByType(btoa(data._id || data.id));
+      if(response && response.data) {
+        const template = response.data;
+        setSelectedTemplateName(template.title);
         setModelObjecType(template.parsedData.$id);
         setTemplateProperties(template.parsedData.properties || {});
         setSchema(template.parsedData || {});
         const assetCategoryType = template.parsedData.title.replace(' template', '');
         setAssetCategory(assetCategoryType);
-
-        setFormData({});
-        setSelectedDraft(null);
-        setIsDirty(false);
-      }
-    }
-    console.log("templateData",templateData)
+      }  
+      setSelectedDraft(null);
+      setIsDirty(false);
+      setFormData({});
+    } 
     if (nodeType === 'modelObject' && templateData) {
       setTemplateKey(k => k + 1);
       
@@ -100,21 +95,20 @@ export const CreatePDTForm: React.FC = () => {
       setFormData(filteredData);
 
       if(templateData) {
-        if(!templateData.parsedData) {
-          const resultAction = await dispatch(updateTemplateData(templateData.title));
-          if (updateTemplateData.fulfilled.match(resultAction)) {
-            templateData = store.getState().templates.templateDetails[templateData.id];
-          }
-        } 
-        setModelObjecType(templateData.parsedData.$id);
-        setTemplateProperties(templateData.parsedData.properties || {});
-        setSchema(templateData.parsedData || {});
-        const assetCategoryType = templateData.parsedData.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
+        let response = await getMongoTemplateByType(btoa(templateData.id));
+        if(response && response.data) {
+          const template = response.data;
+          setModelObjecType(template.$id);
+          setTemplateProperties(template.properties || {});
+          setSchema(template || {});
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
+          
+          // Useful for headings / breadcrumbs in the UI
+          setSelectedTemplateName(template.title?.replace(' template', '') ?? '');
+          setExpandedTemplateId(template.$id);
+        }
         
-        // Useful for headings / breadcrumbs in the UI
-        setSelectedTemplateName(templateData.parsedData.title?.replace(' template', '') ?? '');
-        setExpandedTemplateId(templateData._id || templateData.id);
       }
   
       // Clear any draft / template selection states
@@ -126,28 +120,20 @@ export const CreatePDTForm: React.FC = () => {
     }
   };
 
-
-  const handleDraftSelect = async (draftId: string) => {
+  const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
-      const draft = await getModelDraftById(draftId);
-
-      let matchedTemplate = templateDetails[draft.type];
-
-      if (!matchedTemplate) {
+      console.log("draft ",draft)
+      const response = await getMongoTemplateByType(btoa(draft.type));
+      if(response && response.data) {
+        let template = response.data;
+        setTemplateProperties(template.properties || {});
+        setSchema(template || {});
+      } else {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
         return;
       }
-      if(!matchedTemplate.parsedData) {
-        const resultAction = await dispatch(updateTemplateData(matchedTemplate.title));
-        if (updateTemplateData.fulfilled.match(resultAction)) {
-          matchedTemplate = store.getState().templates.templateDetails[matchedTemplate.id];
-        }
-      } 
-      setTemplateProperties(matchedTemplate.parsedData.properties || {});
-      setSchema(matchedTemplate.parsedData || {});
   
-
       setFormData(draft.properties);
       setModelObjecType(draft.type);
       setAssetCategory(draft.type);
@@ -164,9 +150,6 @@ export const CreatePDTForm: React.FC = () => {
       }
     }
   };
-
-
-
 
   const resolveDraftMode = useCallback(async () => {
     const name = getDefaultProductName(formData?.product_name ?? '').trim();
@@ -382,7 +365,7 @@ export const CreatePDTForm: React.FC = () => {
           modelObjects={modelObjects}
           selectedModelObject={selectedModelObject}
           onNodeSelect={handleNodeSelect}
-          // onDraftSelect={handleDraftSelect}
+          onDraftSelect={handleDraftSelect}
           source="productType"
           isDraftMode={isDraftMode}
           // selectedDraft={selectedDraft}

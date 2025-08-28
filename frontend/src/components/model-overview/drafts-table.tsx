@@ -192,7 +192,7 @@ useEffect(() => {
       command: () => {
         if (selectedProduct && selectedProduct.draft_name) {
           const encodedDraftName = encodeURIComponent(selectedProduct.draft_name);
-          router.push(`/asset/edit/urn:ifric:ifx?draft_name=${encodedDraftName}&draft=true&model-draft=true`);
+          router.push(`/model-object/edit/${encodedDraftName}?type=draft-edit`);
         } else {
           showToast(toast, "error", "Error", "No draft selected for editing");
         }

@@ -202,6 +202,7 @@ export const deleteSelectedModelDrafts = async (data: Record<string,any>) => {
 
 export const getAssetDraftByName = async (draftName: string) => {
   try {
+    console.log("draftName ",draftName)
     return await axios.get(`${BACKEND_API_URL}/product-pdt-draft/get-draft-by-name/${draftName}`, 
       {
       headers: {
@@ -235,4 +236,29 @@ export const updateBodyProductDraft = (props: Record<string, any> = {}) => {
   return Object.fromEntries(
     Object.entries(props).filter(([k]) => !disallowed.has(k))
   );
+};
+
+export const getModelDraftTypes = async (company_ifric_id: string) => {
+  try {
+    const response = await axios.get(`${BACKEND_API_URL}/model-pdt-draft/get-unique-types/${company_ifric_id}`);
+    return response.data;
+  } catch (err) {
+    throw err;
+  }
+};
+
+export const getAssetDraftTypes = async (company_ifric_id: string) => {
+  try {
+    const response = await axios.get(
+      `${BACKEND_API_URL}/product-pdt-draft/get-unique-types/${company_ifric_id}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (err) {
+    throw err;
+  }
 };

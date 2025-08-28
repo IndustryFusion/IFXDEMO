@@ -742,3 +742,51 @@ export const fetchAssetsByProduct = async (productName: string) => {
     } 
   }
 };
+
+export const updateModelDraftByName = async (draftName:string, updateData:{}) => {
+  try {
+    const encodedDraftName = encodeURIComponent(draftName);
+
+    const response = await axios.patch(
+      `${BACKEND_API_URL}/model-pdt-draft/update-draft-by-name/${encodedDraftName}`,
+      updateData
+    );
+
+    if (response?.status === 200) {
+      return {
+        success: true,
+        status:200
+      };
+    }
+    
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+};
+
+export const updateProductDraftByName = async (draftName:string, updateData:{}) => {
+  try {
+    const encodedDraftName = encodeURIComponent(draftName);
+    const response = await axios.patch(
+      `${BACKEND_API_URL}/product-pdt-draft/update-draft-by-name/${encodedDraftName}`,
+      updateData
+    );
+
+    if (response?.status === 200) {
+      return {
+        success: true,
+      };
+    }
+    
+  } catch (error:any) {
+
+    return {
+      success: false,
+      error: error.response?.data?.message || "Failed to update asset draft"
+    };
+  }
+};

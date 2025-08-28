@@ -114,6 +114,7 @@
     "productModelDraft": "Model Draft",
     "selectProductModel": "Select Product Model",
     "selectDraft": "Select Model Draft",
+    "selectProductDraft": "Select Product Draft",
     "chooseFromSavedDraft": "Choose from saved drafts",
     "chooseFromProductModel": "Choose from Product Model",
     "search_template": "Search templates/product models...",
