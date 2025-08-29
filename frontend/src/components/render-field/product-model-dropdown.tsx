@@ -63,11 +63,12 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   };
   const handleNodeSelect = (
     nodeType: 'template' | 'modelObject',
-    data: any
+    data: any,
+    templateData?: any
   ) => {
      const label = data.title || data.product_name || t('common:unnamed');
      setSelectedLabel(label);
-    onNodeSelect(nodeType, data);
+    onNodeSelect(nodeType, data, templateData);
      overlayPanelRef.current?.hide();
   };
 

@@ -57,8 +57,7 @@ export class ProductPdtDraftService {
         created_at: new Date(),
         properties: data.properties,
         meta_data: {
-          created_at: new Date(),
-          updated_at: new Date(),
+          created_at: new Date()
         }
       })
 

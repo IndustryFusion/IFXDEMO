@@ -55,8 +55,7 @@ export class PdtAssetCacheService {
       }
 
       filteredData.meta_data = {
-        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        created_at: new Date()
       }
       
       const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
@@ -212,7 +211,7 @@ export class PdtAssetCacheService {
 
       // set pdt to true when updated.
       updatedData.isPDT = true;
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} , {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": new Date()} , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
