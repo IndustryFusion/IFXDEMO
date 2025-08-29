@@ -25,7 +25,7 @@ import { updatePopupVisible } from './update-popup';
 import { showToast } from "./toast";
 import { Toast } from "primereact/toast";
 import { RefObject } from "react";
-
+import { EventSourcePolyfill } from 'event-source-polyfill';
 interface ModelObjectData {
   [key: string]: any;
 }
@@ -462,23 +462,40 @@ export const archiveModelObject = async (product_name:string) => {
   }
 }
 
-export const importAssets = async () => {
-  try {
-    const indexedDbData = await getAccessGroup();
-    return await api.post(BACKEND_API_URL + `/pdt-model/import-model/${indexedDbData.company_ifric_id}`,{
+export const importAssets = async (onProgress: (data: any) => void) => {
+  const indexedDbData = await getAccessGroup();
+  return new Promise<void>((resolve, reject) => {
+    const eventSource = new EventSourcePolyfill(`${BACKEND_API_URL}/pdt-model/import-model/${indexedDbData?.company_ifric_id}`, {
       headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
+        Authorization: `Bearer ${indexedDbData?.ifricdi}`,
+        Accept: "text/event-stream"
       },
     });
-  } catch (error: any) {
-    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
-      updatePopupVisible(true);
-    } else {
-      throw error;
-    }
-  }
-}
+
+    eventSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        console.log("Progress event:", data);
+        if (typeof onProgress === "function") {
+          onProgress(data);
+        }
+        if (data.message === 'Import completed') {
+          eventSource.close();
+          resolve();
+        }
+      } catch (err) {
+        console.error("Invalid SSE data:", event.data, err);
+      }
+    };
+
+    eventSource.onerror = (err: any) => {
+      console.error("SSE error:", err);
+      eventSource.close();
+      reject(err);
+    };
+  });
+};
+
 export const createModelObject = async (
   data: ModelObjectData,
 ): Promise<any> => {

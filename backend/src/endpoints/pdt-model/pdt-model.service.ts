@@ -13,6 +13,8 @@ import { AuthService } from '../auth/auth.service';
 import { CreatePdtAssetCacheDto } from '../pdt-asset-cache/dto/pdt-asset-cache.dto';
 import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
 import * as moment from 'moment';
+import { Observable } from 'rxjs';
+import { MessageEvent } from '@nestjs/common';
 
 @Injectable()
 export class PdtModelService {
@@ -32,157 +34,213 @@ export class PdtModelService {
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly ifricPlatformScorpioUrl = process.env.IFRIC_PLATFORM_SCORPIO_URL;
 
-  async importModels(company_ifric_id: string, req: Request) {
-    try {
-      let templateTypes = [], filteredModel = [];
-      const mongoTemplateIds = await this.mongodbTemplatesService.getTemplates();
-     
-      if(mongoTemplateIds.length) {
-        let templateIds = await Promise.all(
-          mongoTemplateIds.map(async (template) => {
-            try {
-              const templateData = JSON.parse(template.template_data);
-              if (templateData.properties?.ifx_ready) {
-                return templateData["$id"]
-              }
-            } catch {
-              return [];
-            }
-            return [];
-          })
-        );
+  importModels(company_ifric_id: string, req: Request): Observable<MessageEvent> {
+    return new Observable<MessageEvent>((subscriber) => {
+      (async () => {
+        try {
+          let filteredModel = [], filteredProducts = [], total = 0, processed = 0, productPassedCount = 0, modelpassedCount = 0,
+          productFailedCount = 0, modelFailedCount = 0, modelPassedLogs = [], productPassedLogs = [], modelFailedLogs = [],
+          productFailedLogs = [];
 
+          // fetch industrial specific templates
+          const mongoTemplateIds = await this.mongodbTemplatesService.getIndustrialTemplates();
+          const templateIds = mongoTemplateIds.map((template) => template.id);
 
-        templateTypes = [...templateIds.flat()];
-        
-        const ifricHeaders = {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': req.headers['authorization']
-        };
+          // fetch pdt industrial specific pdt models
+          const pdtModels = await this.pdtModel.find({company_id: company_ifric_id, type: { $in: templateIds }});
 
-        const headers = {
-          'Content-Type': 'application/ld+json',
-          'Accept': 'application/ld+json'
-        };
-        const ifricModelResponse = await axios.get(`${this.ifricUrl}/model-object/company-model-object/${company_ifric_id}`, {headers: ifricHeaders});
-        if(ifricModelResponse.data) {
-          filteredModel = ifricModelResponse.data.filter((model: CreatePdtModelDto) => templateTypes.includes(model.type));
-          
-          const bulkOps = filteredModel.map((model: CreatePdtModelDto) => ({
-            updateOne: {
-              filter: {
-                product_name: model.product_name,
-                company_id: model.company_id,
-              },
-              update: {
-                $set: {
-                  type: model.type,
-                  properties: model.properties,
-                  asset_count: model.asset_count,
-                  archived: model.archived,
-                  auto_cert: model.auto_cert,
-                  isDPP: true,
-                  meta_data : {
-                    created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-                    updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-                  }
-                },
-              },
-              upsert: true,
-            },
-          }));
-          
-          await this.pdtModel.bulkWrite(bulkOps);
+          // fetch pdt industrial specific ifric models
+          const ifricModel = await this.getIfricIndustrialModels(company_ifric_id, req);
 
-          const companyData = await this.authService.getCompanyDetails(company_ifric_id, req);
+          if(ifricModel.length) {
+            const ifricHeaders = {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Authorization': req.headers['authorization']
+            };
 
-          // add assets in pdt asset cache
-          for(let model of filteredModel) {
-            const modelSpecificAssets = await axios.get(`${this.ifricUrl}/asset-cache/get-unarchived-company-model-assets/${company_ifric_id}/${model.product_name}`, {headers: ifricHeaders});
-            if(modelSpecificAssets.data) {
+            const headers = {
+              'Content-Type': 'application/ld+json',
+              'Accept': 'application/ld+json'
+            };
+
+            // filter non available models for pdt
+            filteredModel = ifricModel.filter((ifricModel: CreatePdtModelDto) => !pdtModels.find((pdtModel: CreatePdtModelDto) => ifricModel.product_name === pdtModel.product_name ));
+
+            // take all model names and count for message
+            const modelNames = filteredModel.map((model) => model.product_name);
+            subscriber.next({ data: { processed, total, modelCount: filteredModel.length, modelNames } });
+
+            const companyData = await this.authService.getCompanyDetails(company_ifric_id, req);
+
+            // fetch model specific unarchived products from ifric platform
+            if(filteredModel.length) {
               const batchSize = 50; 
               const batchPromises = [];
-              if(modelSpecificAssets.data.length) {
-                for (let i = 0; i < modelSpecificAssets.data.length; i += batchSize) {
-                  const batch = modelSpecificAssets.data.slice(i, i + batchSize);
-                  batchPromises.push(
-                    (async () => {
-                      try {
-                        // Fetch asset details using Promise.allSettled
-                        await Promise.allSettled(
-                          batch.map(async (asset) => {
-                            const assetId = asset.id;
-                            try {
-                              const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${assetId}`, { headers });
-                              if(response.data) {
-                                const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
-                                if (reponsePDT.status == 201) {
-                                  await axios.post(`${this.registryUrl}/auth/create-company-twin`,
-                                    {
-                                      owner_company_ifric_id: company_ifric_id,
-                                      manufacturer_ifric_id: company_ifric_id,
-                                      asset_ifric_id: assetId,
-                                    },
-                                    {headers: ifricHeaders}
-                                  );
-                                }
-                              }
-                            } catch (err) {
-                              // console.log("err ",err);
-                              if (err.response?.status === 404) {
-                                return null; 
-                              } else if (err.response) {
-                                throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
-                              } else {
-                                throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+              for(let i = 0; i < filteredModel.length; i += batchSize) {
+                const batch = filteredModel.slice(i, i + batchSize);
+                batchPromises.push(
+                  (async () => {
+                    try {
+                      // Fetch asset details using Promise.allSettled
+                      await Promise.allSettled(
+                        batch.map(async (model) => {
+                          // fetch model specific unarchived products from ifric platform
+                          try {
+                            const modelSpecificAssets = await axios.get(`${this.ifricUrl}/asset-cache/get-unarchived-company-model-assets/${company_ifric_id}/${model.product_name}`, {headers: ifricHeaders});
+                            if(modelSpecificAssets.data) {
+                              filteredProducts.push(...modelSpecificAssets.data);
+                            }
+                          } catch (err) {
+                            if (err.response?.status === 404) {
+                              return null; 
+                            } else if (err.response) {
+                              throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+                            } else {
+                              throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+                            }
+                          } 
+
+                          // create model from filtered models.
+                          try {
+                            await this.pdtModel.create({
+                              ...model,
+                              relationship: model.relationship ?? {},
+                              live_data: model.live_data ?? {},
+                              isDPP: true,
+                              meta_data: { created_at: new Date() },
+                            });
+
+                            modelPassedLogs.push({ [model.product_name]: "Model Imported Successfully" });
+                            modelpassedCount++;
+                          } catch (err) {
+                            modelFailedLogs.push({ [model.product_name]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Model Create Failed" });
+                            modelFailedCount++;
+                          }
+                        })
+                      );
+                    } catch (err) {
+                      // In case of any errors, return an empty array for this batch
+                      return []; 
+                    }
+                  })()
+                );
+              }
+              await Promise.all(batchPromises);
+            }
+            
+            // set total for progress
+            total = filteredProducts.length;
+
+            if(filteredProducts.length) {
+              const batchSize = 50; 
+              const batchPromises = [];
+              
+              for (let i = 0; i < filteredProducts.length; i += batchSize) {
+                const batch = filteredProducts.slice(i, i + batchSize);
+                batchPromises.push(
+                  (async () => {
+                    try {
+                      // Fetch asset details using Promise.allSettled
+                      await Promise.allSettled(
+                        batch.map(async (asset) => {
+                          const assetId = asset.id;
+                          try {
+                            // fetch product data from scorpio
+                            const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${assetId}`, { headers });
+                            if(response.data) {
+                              // create product in pdt scorpio
+                              const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
+                              if (reponsePDT.status == 201) {
+                                // create company twin twin for new product
+                                await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+                                  {
+                                    owner_company_ifric_id: company_ifric_id,
+                                    manufacturer_ifric_id: company_ifric_id,
+                                    asset_ifric_id: assetId,
+                                  },
+                                  {headers: ifricHeaders}
+                                );
+                                productPassedCount++;
+                                productPassedLogs.push({[assetId]: "Product Imported Successfully"})
                               }
                             }
-                          })
-                        );
-                      } catch (err) {
-                        // In case of any errors, return an empty array for this batch
-                        return []; 
-                      }
-                    })()
-                  );
-                }
-
-                const bulkOps = modelSpecificAssets.data.map((asset: CreatePdtAssetCacheDto) => {
-                  delete asset._id;
-                  return {
-                    updateOne: {
-                      filter: {
-                        company_ifric_id: asset.company_ifric_id,
-                        id: asset.id
-                      },
-                      update: {
-                        $set: {
-                          ...asset,
-                          manufacturerCompany: companyData[0],
-                          ownerCompany: "NULL",
-                          isDPP: true,
-                          meta_data : {
-                            created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-                            updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+                          } catch (err) {
+                            productFailedCount++;
+                            productFailedLogs.push({[assetId]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Product Create Failed" })
+                            if (err.response?.status === 404) {
+                              return null; 
+                            } else if (err.response) {
+                              throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+                            } else {
+                              throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+                            }
+                          } finally {
+                            processed++;
+                            const percent = Math.round((processed / total) * 100);
+                            subscriber.next({ data: { processed, total, percent } });
                           }
-                        },
-                      },
-                      upsert: true,
-                    },
-                  };
-                });
-                
-                await this.pdtAssetCache.bulkWrite(bulkOps);
+                        })
+                      );
+                    } catch (err) {
+                      // In case of any errors, return an empty array for this batch
+                      return []; 
+                    }
+                  })()
+                );
               }
+
+              await Promise.all(batchPromises);
+
+              const bulkOps = filteredProducts.map((asset: CreatePdtAssetCacheDto) => {
+                delete asset._id;
+                return {
+                  insertOne: {
+                    document: {
+                      ...asset,
+                      manufacturerCompany: companyData[0],
+                      ownerCompany: "NULL",
+                      isDPP: true,
+                      meta_data : {
+                        created_at: new Date()
+                      }
+                    }
+                  }
+                }
+              });
+              
+              await this.pdtAssetCache.bulkWrite(bulkOps);
             }
           }
+          
+          if(total === processed) {
+            subscriber.next({ data: { message: 'Import completed', total, processed, modelpassedCount, modelFailedCount, 
+              modelPassedLogs, modelFailedLogs, productPassedCount, productFailedCount, productPassedLogs, productFailedLogs } });
+            subscriber.complete();
+          } 
+        } catch(err) {
+          subscriber.error(err);
+          if (err instanceof HttpException) {
+            throw err;
+          } else if(err.response) {
+            throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+          } else {
+            throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+          }
         }
-      }
-      return {
-        status: 201,
-        message: "models imported successfully"
-      }
+      })();
+    });
+  }
+
+  async getIfricIndustrialModels(company_ifric_id: string, req: Request) {
+    try {
+      const ifricHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const response = await axios.get(`${this.ifricUrl}/model-object/get-all-industrial-models/${company_ifric_id}`, {headers: ifricHeaders});
+      return response.data;
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

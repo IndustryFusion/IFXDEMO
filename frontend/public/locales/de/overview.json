@@ -160,6 +160,7 @@
     "company_not_cert": "Unternehmen nicht zertifiziert",
     "component": "Component",
     "realtime": "Komponente",
+    "import_products": "Produkte importieren",
     "ui-guide": {
         "welcome_title": "Willkommen in der Produktübersicht!",
         "welcome_step_1": "Sehen und verwalten Sie alle Ihre Produkte",

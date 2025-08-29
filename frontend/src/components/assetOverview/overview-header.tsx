@@ -12,6 +12,7 @@ import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { customDataTableTemplate } from "@/utility/restriction";
 import { importAssets } from "@/utility/asset";
+import { ProgressBar } from 'primereact/progressbar';
 
 type overviewHeaderProps = {
   assetCount: number;
@@ -31,6 +32,11 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   const dropdownRef = useRef(null);
   const createBtnRef = useRef(null);
   const router = useRouter();
+  const [startProgress, SetStartProgress] = useState<boolean>(false);
+  const [progressPercent, setProgressPercent] = useState<number>(0);
+  const [processedCount, setProcessedCount] = useState<number>(0);
+  const [modelCount, setModelCount] = useState<number>(0);
+  const [productCount, setProductCount] = useState<number>(0);
 
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
@@ -102,18 +108,40 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   };
 
   const handleImportAsset = async () => {
-      try {
-        const response = await importAssets();
-        showToast(toast,'success', 'Success', response?.data.message);
-      } catch(error: any) {
-        console.error("Failed to fetch access group:", error);
-        if (axios.isAxiosError(error)) {
-          showToast(toast,'error', 'Error', error.response?.data.message);
-        } else {
-          showToast(toast,"error", "Error", "Failed to import assets");
+    try {
+      SetStartProgress(true);
+      await importAssets((data) => {
+        if(data.modelCount) {
+          setModelCount(data.modelCount);
         }
+        if(data.total) {
+          setProductCount(data.total);
+        }
+
+        if(data.processed) {
+          setProcessedCount(data.processed); 
+        }
+        setProgressPercent(data.percent); 
+        if(data.message) {
+          showToast(toast, 'success', 'Success', data.message);
+          SetStartProgress(false);
+          setProductCount(0);
+          setProcessedCount(0);
+          setModelCount(0);
+          setProgressPercent(0);
+          return;
+        }
+      });
+    } catch(error: any) {
+      console.error("Failed to fetch access group:", error);
+      if (axios.isAxiosError(error)) {
+        showToast(toast, 'error', 'Error', error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to import assets");
       }
     }
+  }
+
   const tabNames = ["Assets", "Draft", "Archive"]
   const handleTabChange = (e) => {
     const newTab = tabNames[e.index] || "Assets";
@@ -181,16 +209,33 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
             </div>
             {/* <div className="global-button is-grey dropdown"></div> */}
-            <Button
-              className="global-button import_items_button"
-              disabled={accessgroupIndexDb?.create !== true} 
-              tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
-              tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
-              onClick={() => handleImportAsset()}
-            >
-              Import Models
-              <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
-            </Button>
+            <div>
+              <Button
+                style={{ display: startProgress ? "none" : "inline-flex" }}
+                className="global-button import_items_button"
+                disabled={accessgroupIndexDb?.create !== true} 
+                tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
+                tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
+                onClick={handleImportAsset}
+              >
+                {t("overview:import_products")}
+                <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
+              </Button>
+
+              <div
+                className="import-progress-bar"
+                style={{ display: startProgress ? "block" : "none" }}
+              >
+                <ProgressBar
+                  value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
+                  displayValueTemplate={() => (
+                    <>
+                      {processedCount}/<b>{productCount}</b>
+                    </>
+                  )}
+                />
+              </div>
+            </div>
             <div className="global-button is-grey dropdown"></div>
             {/* <div className={` global-button product-create-btn
            ${!accessgroupIndexDb?.create ? "disabled-dropdown" : "" }`}

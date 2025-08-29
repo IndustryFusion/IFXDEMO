@@ -57,6 +57,15 @@ export class MongodbTemplatesController {
     }
   }
 
+  @Get('/industrial')
+  getIndustrialTemplates() {
+    try {
+      return this.mongodbTemplatesService.getIndustrialTemplates();
+    } catch (err) {
+      throw err;
+    }
+  }
+
   @Get('/custom-properties/model-creation/:company_ifric_id/:template_id')
   async getModelCreationCustomProperties(@Param('company_ifric_id') company_ifric_id: string, @Param('template_id') template_id: string) {
     try {
