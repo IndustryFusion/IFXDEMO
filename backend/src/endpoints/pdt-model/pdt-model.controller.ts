@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, Query, Sse } from '@nestjs/common';
 import { PdtModelService } from './pdt-model.service';
 import { CreatePdtModelDto, UpdatePdtModelDto } from './dto/pdt-model.dto';
 import { Request } from 'express';
+import { Observable } from 'rxjs';
+import { MessageEvent } from '@nestjs/common';
 import { 
   ApiTags, 
   ApiOperation, 
@@ -16,8 +18,8 @@ export class PdtModelController {
   constructor(private readonly pdtModelService: PdtModelService) {}
 
   @UseGuards(AuthGuard)
-  @Post('import-model/:company_ifric_id')
-  importModels(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+  @Sse('import-model/:company_ifric_id')
+  importModels(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request): Observable<MessageEvent> {
     return this.pdtModelService.importModels(company_ifric_id, req);
   }
 

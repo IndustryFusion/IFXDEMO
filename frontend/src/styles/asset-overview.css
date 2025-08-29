@@ -1527,3 +1527,9 @@ background-size: 12px 11px;
   height: 34.5px;
 }
 
+.import-progress-bar{
+  width: 200px;
+  height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}

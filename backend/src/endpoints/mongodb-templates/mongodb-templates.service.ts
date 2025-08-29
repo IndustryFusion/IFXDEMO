@@ -93,6 +93,21 @@ export class MongodbTemplatesService {
     }
   }
 
+  async getIndustrialTemplates() {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/industrial`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async getTemplateById(id: string) {
     try {
       const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates/${id}`);
