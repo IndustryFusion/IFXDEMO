@@ -328,8 +328,7 @@ export class PdtModelService {
       data.relationship = relationshipProperties;
       data.isPDT = true;
       data.meta_data = {
-        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        created_at: new Date()
       }
       const createdModelObject = new this.pdtModel(data);
       const response = await createdModelObject.save();
@@ -402,8 +401,7 @@ export class PdtModelService {
           company_id: modelObjectData[0].company_id,
           properties: modelObjectData[0].properties,
           meta_data: {
-            created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-            updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+            created_at: new Date()
           }
         });
         const response = await createdModelObject.save();
@@ -701,7 +699,7 @@ export class PdtModelService {
       updateData.isPDT = true;
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
-        { $set: { ...updateData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} },
+        { $set: { ...updateData, "meta_data.updated_at": new Date()} },
         { new: true },
       );
 
