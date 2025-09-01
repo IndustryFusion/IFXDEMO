@@ -6,7 +6,10 @@
     "dev": "next dev -p 3008",
     "build": "next build",
     "start": "next start -p 3008",
-    "lint": "next lint"
+    "lint": "next lint",
+    "pw:install": "npx playwright install --with-deps",
+    "test:bdd": "cucumber-js -r ts-node/register -r tests/steps/**/*.ts tests/features/**/*.feature",
+    "test:bdd:headed": "HEADLESS=false cucumber-js -r ts-node/register -r tests/steps/**/*.ts tests/features/**/*.feature"
   },
   "dependencies": {
     "@atlaskit/editor-core": "^198.6.5",
