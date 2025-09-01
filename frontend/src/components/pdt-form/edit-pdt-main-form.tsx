@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
@@ -12,31 +12,45 @@ import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
-import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util';
+import { getTranslationValue, handleModelDraftSave, normalizeTranslations, updateModelDraftById } from '@/utility/form-util';
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
-import { updateModelObject } from "@/utility/asset";
+import { updateModelObject, getCompanyIfricId, updateModelDraftByName } from "@/utility/asset";
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 
-export const EditMainForm: React.FC<SectionProps> = ({
-  toast,
-  templates,
-  modelObjects,
-  selectedTemplateName,
-  onNodeSelect,
-  onDraftSelect,
-  source,
-  isDraftMode,
-  selectedDraft,
-  modelObjecType,
-  setDraftCreated,
-  allComponentStatus,
-  ...restProps
-  
-}) => {
+import { showToast } from '@/utility/toast';
+import { getModelDraftByName } from '@/utility/model-drafts';
+import Image from "next/image";
+
+export type EditMainFormHandle = { saveDraft: () => Promise<void> };
+type ExtraProps = {
+  isDirty: boolean;
+  setIsDirty: (v: boolean) => void;
+};
+
+export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
+  const {
+    toast,
+    templates,
+    modelObjects,
+    selectedTemplateName,
+    onNodeSelect,
+    onDraftSelect,
+    source,
+    isDraftMode,
+    selectedDraft,
+    modelObjecType,
+    setDraftCreated,
+    allComponentStatus,
+    isDirty,
+    setIsDirty,
+    ...restProps
+  } = props;
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [steps, setSteps] = useState([
@@ -72,6 +86,7 @@ export const EditMainForm: React.FC<SectionProps> = ({
         return null;
     }
   };
+
 
   const handleStepSelect = (newIndex: number) => {
     setSteps(prevSteps => {
@@ -127,44 +142,68 @@ export const EditMainForm: React.FC<SectionProps> = ({
     setActiveIndex(newIndex);
   };
   
-  const handleSaveAndCloseDraft = async () => {
-    try {
-      if (selectedDraft) {
-        await updateModelDraftById(
-          selectedDraft._id,
-          {
-            ...selectedDraft,
-            properties: restProps.formData,
-            type: modelObjecType,
-            schema: restProps.schema,
-          },
-          toast
-        );
-      } else {
-        await handleModelDraftSave(
-          restProps.API_URL,
-          toast,
-          closeDialog,
-          restProps.formData,
-          setDraftCreated,
-          modelObjecType
-        );
+  const extractFirstDraft = (res: any) =>
+      Array.isArray(res?.data) ? res.data[0] ?? null
+      : (res?.data && typeof res.data === 'object') ? res.data
+      : (res && typeof res === 'object') ? res
+      : null;
+
+    const sanitizeProperties = (props: Record<string, any> = {}) => {
+      const ban = new Set(['metaData', 'meta_data', 'type', '_id', '__v']);
+      return Object.fromEntries(Object.entries(props).filter(([k]) => !ban.has(k)));
+    };
+
+
+
+    const handleSaveAndCloseDraft = async () => {
+      try {
+        const name = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
+        const resp = await getModelDraftByName(name).catch(() => null);
+        const existing = extractFirstDraft(resp);
+        const existingId = existing?._id || existing?.id || null;
+
+        const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
+        const normalizedProps = normalizeTranslations(propsWithoutMeta, getTranslationValue);
+
+        if (existingId) {
+          await updateModelDraftById(
+            existingId,
+            { properties: normalizedProps },
+            toast
+          );
+          showToast(toast, "success", "Success", "Draft updated successfully");
+        } else {
+          await handleModelDraftSave(
+            (restProps as any).API_URL,
+            toast,
+            () => {},
+            (restProps as any).formData,
+            setDraftCreated,
+            modelObjecType
+          );
+        }
+
+        dispatch(fetchModelDrafts({ toast }));
+        setIsDirty(false); // important for route guard + button state
+      } catch (err: any) {
+        console.error(err);
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.response?.data?.message ?? 'Draft save failed',
+        });
       }
+    };
 
-      dispatch(fetchModelDrafts({ toast }));
+    useImperativeHandle(ref, () => ({
+      saveDraft: async () => {
+        await handleSaveAndCloseDraft();
+      }
+    }));
+ 
 
-      // router.push('/model-drafts-overview');
-    } catch (err: any) {
-      console.error(err);
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: err?.response?.data?.message ?? 'Draft save failed',
-      });
-    }
-  };
 
-  const getDefaultProductName = (productName: Record<string, any> | string): string => {
+   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
 
     if (productName && typeof productName === 'object') {
@@ -254,6 +293,8 @@ export const EditMainForm: React.FC<SectionProps> = ({
             summary: 'Success',
             detail: 'PDT Model updated successfully'
           });
+          await dispatch(fetchAssetSeriesAsync());
+          await dispatch(fetchModelObjects());
           setTimeout(() =>{
             router.push("/asset-series");
           },2000)
@@ -269,6 +310,82 @@ export const EditMainForm: React.FC<SectionProps> = ({
         },2000)
       }
     }
+
+  const updateModelDraft = async (draftName: string, formData: Record<string, any>) => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      if (!companyIfricId) {
+        showToast(toast, "error", "Error", "Company Industry Fusion ID is missing.");
+        return;
+      }
+
+      const { _id, draft_type, company_id, type, draft_name,company_ifric_id,created_at,__v,id,...cleanData} = formData
+      const completeData = normalizeTranslations(cleanData, getTranslationValue);
+      
+      const response:any = await updateModelDraftByName(draftName as string, { company_ifric_id: companyIfricId, properties: completeData });
+      if (response.success === true) {
+        showToast(toast, "success", "Success", "Model Draft Updated Successfully")
+        return {
+          success:true
+        }
+      } else {
+        throw new Error(response.error || "Failed to update model draft");
+      }
+    } catch (error: any) {
+      showToast(toast, "error", "Error", error.message || "An unexpected error occurred");
+      return false;
+    } finally {
+      // update draft redux 
+      dispatch(fetchModelDrafts({ toast }));
+      // setTimeout(() => {
+      //   goToPreviousRoute(router)
+      // }, 1000);
+    }
+  };
+
+  const handleUpdateDraft = async () => {
+    try {
+      const accessGroup = await getAccessGroup();
+      if (!accessGroup?.access_group?.update) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      // Flatten formData and remove unnecessary keys
+      const submissionData = Object.entries(formData).reduce(
+        (acc, [key, value]) => {
+          if (value !== "" && value !== null && value !== undefined) {
+            // Exclude nested properties
+            if (key === "properties" && typeof value === "object") {
+              Object.assign(acc, value); // Flatten the nested `properties`
+            } else if (key !== "templateData") {
+              acc[key] = value; // Add non-templateData fields
+            }
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+      let { productName } = router.query as {
+        productName: string,
+        type: string
+      };
+      updateModelDraft(productName, { ...submissionData })
+    } catch(error: any) {
+      toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.response?.data?.message ?? 'Model Draft Update failed',
+        });
+        setTimeout(() =>{
+          router.push("/asset-series");
+        },2000)
+    }
+  }
 
 
   return (
@@ -296,16 +413,6 @@ export const EditMainForm: React.FC<SectionProps> = ({
             {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
-            className="global-button is-grey mr-2"
-            type="button"
-            onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || Object.keys(restProps.formData).length === 0}
-          >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-          </Button>
-
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
@@ -325,6 +432,15 @@ export const EditMainForm: React.FC<SectionProps> = ({
                 <div>Next</div>
               </Button>
             ) : (
+              isDraftMode ? 
+              <Button
+                onClick={handleUpdateDraft}
+                className="global-button is-grey"
+              >
+                <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
+                <div>Update Draft</div>
+              </Button>         
+              :                      
               <Button
                 type="button"
                 className="global-button"
@@ -338,4 +454,6 @@ export const EditMainForm: React.FC<SectionProps> = ({
         </div>
     </>
   );
-};
+})
+
+EditMainForm.displayName = 'EditMainForm';

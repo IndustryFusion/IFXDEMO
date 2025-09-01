@@ -272,7 +272,7 @@ margin: 0;
   background-color: #f9fafb;
 }
 .custom-field-input .p-inputtext:is(:focus, :focus-visible, :active){
-  border-color: var(--common-text-grey-600) !important;
+  border-color: var(--fusion-blue) !important;
 }
 .custom-field-input:has(.translation_wrapper) .p-inputtext{
   padding-right: 35px;

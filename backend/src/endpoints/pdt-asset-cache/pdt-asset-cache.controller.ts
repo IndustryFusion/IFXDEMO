@@ -14,6 +14,11 @@ export class PdtAssetCacheController {
     return this.pdtAssetCacheService.create(createAssetCacheDto, req);
   }
 
+  @Get('get-unique-type-products/:count')
+  getUniqueTypeProducts(@Param('count') count: string) {
+    return this.pdtAssetCacheService.getUniqueTypeProducts(+count);
+  }
+
   @Get('get-archived-company-assets/:company_ifric_id')
   archivedCompanyAssets(@Param('company_ifric_id') company_ifric_id: string) {
     return this.pdtAssetCacheService.archivedCompanyAssets(company_ifric_id);
@@ -34,9 +39,10 @@ export class PdtAssetCacheController {
     return this.pdtAssetCacheService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.pdtAssetCacheService.findOne(+id);
+  @UseGuards(AuthGuard)
+  @Get(':asset_ifric_id')
+  findOne(@Param('asset_ifric_id') asset_ifric_id: string, @Req() req: Request) {
+    return this.pdtAssetCacheService.findOne(asset_ifric_id, req);
   }
 
   @Patch('archive/:company_ifric_id/:asset_ifric_id')

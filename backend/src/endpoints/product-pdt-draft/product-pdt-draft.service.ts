@@ -31,16 +31,19 @@ export class ProductPdtDraftService {
       }
       
       // 2. If productName exists
+      let alreadyExists = false;
       if(productName) {
         const existing = await this.productPdtModel.findOne({
           draft_name: productName,
           company_ifric_id: data.company_ifric_id,
         });
         if (existing) {
-          return {
+        /* return {
             alreadyExists: true,
             draft: existing,
-          };
+          }; */
+          alreadyExists = true;
+          productName = `${productName}_${Math.floor(Math.random() * 9000)}_ad`;
         }
       } else {
         productName = `draft_${Math.random() * 9000}_ad`;
@@ -51,14 +54,18 @@ export class ProductPdtDraftService {
         type: data.type,
         draft_name: productName,
         company_ifric_id: data.company_ifric_id,
-        created_at: moment().format("DD.MM.YYYY HH:mm:ss"),
+        created_at: new Date(),
         properties: data.properties,
         meta_data: {
-          created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-          updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+          created_at: new Date()
         }
       })
-      return await modelDraftData.save();
+
+      const response = await modelDraftData.save();
+      return {
+        alreadyExists,
+        draft: response
+      }
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -70,7 +77,38 @@ export class ProductPdtDraftService {
 
   async findAllByCompanyIfricId(company_ifric_id: string) {
     try {
-      return await this.productPdtModel.find({company_ifric_id});
+      return await this.productPdtModel.aggregate([
+        { 
+          $match: { 
+            company_ifric_id, 
+          }
+        },
+        { 
+          $sort: { "meta_data.created_at": -1 } 
+        },
+        {
+          $addFields: {
+            "meta_data.created_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" }
+            },
+            "meta_data.updated_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" }
+            }
+          }
+        }
+      ]);
+    } catch(err) {
+      if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async findUniqueTypes(company_ifric_id: string) {
+    try {
+      return await this.productPdtModel.distinct('type', { company_ifric_id });
     } catch(err) {
       if(err.response) {
         throw new HttpException(err.response.data.message, err.response.status);
@@ -110,7 +148,7 @@ export class ProductPdtDraftService {
       if(checkNameResponse.length) {
         return await this.productPdtModel.findOneAndUpdate(
           { draft_name, company_ifric_id: data.company_ifric_id },
-          { $set: { properties:data.properties, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]") } },
+          { $set: { properties:data.properties, "meta_data.updated_at": new Date() } },
           { new : true }
         );
       } else {
@@ -133,7 +171,7 @@ export class ProductPdtDraftService {
           id,
           { properties: data.properties,
             draft_name: data.draft_name, // added to update draft name from frontend
-            created_at: moment().format("DD.MM.YYYY HH:mm:ss"),    // added to update created_at...  it will help user to see in frontend when last time he edited that draft
+            'meta_data.updated_at': new Date(),
            },
           { new : true }
         );
@@ -149,9 +187,9 @@ export class ProductPdtDraftService {
     }
   }
 
-  async archive(company_ifric_id: string, draft_name: string) {
+  async deleteById(_id: string) {
     try {
-      return await this.productPdtModel.updateOne({company_ifric_id, draft_name}, {archived: true}, {new: true, upsert: true})
+      return await this.productPdtModel.deleteOne({_id});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -163,9 +201,9 @@ export class ProductPdtDraftService {
     }
   }
 
-  async unArchive(company_ifric_id: string, draft_name: string) {
+  async deleteByName(company_ifric_id: string, draft_name: string) {
     try {
-      return await this.productPdtModel.updateOne({company_ifric_id, draft_name}, {archived: false}, {new: true, upsert: true})
+      return await this.productPdtModel.deleteOne({company_ifric_id, draft_name});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -173,6 +211,21 @@ export class ProductPdtDraftService {
         throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async deleteProductDrafts(data: Record<string, any>[]) {
+    try {
+      const productDraftIds = data.map((value) => value._id);
+      return await this.productPdtModel.deleteMany({_id: {$in: productDraftIds}});
+    } catch(error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
       }
     }
   }

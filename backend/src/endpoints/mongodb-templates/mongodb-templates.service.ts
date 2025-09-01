@@ -33,29 +33,74 @@ export class MongodbTemplatesService {
   //only get ifx_reday :{deafult :true} tenplates
   async getTemplates() {
     try {
-      const { data: list } = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
-      const nested = await Promise.all(list.map(t => this.getTemplateById(this.encode(t.title))),);
-      const detailed = nested.flat();
-  
-      const filtered = detailed.filter(tpl => {
-        try {
-          const schema =
-            typeof tpl.template_data === 'string'
-              ? JSON.parse(tpl.template_data)
-              : tpl.template_data;
-  
-          const defVal = schema?.properties?.ifx_ready?.default;
-          return defVal === 'true' || defVal === true;
-        } catch {
-          return false; 
-        }
-      });
-  
-      return filtered;        
+      const response = await axios.get(`${templateSandboxUrl}/templates/mongo-templates`);
+      return response.data;      
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async searchTemplateByLevel(query: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/filter`, {
+        params: {query}
+      });
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getH1Templates() {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/h1`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getChildrenTemplates(h1Value: string) {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/hierarchy-level/${h1Value}`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getIndustrialTemplates() {
+    try {
+      const response = await axios.get(`${templateSandboxUrl}/templates/industrial`);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
         throw new HttpException(error.response.data.message, error.response.status);
       } else {
         throw new HttpException(error.message, HttpStatus.NOT_FOUND);
@@ -71,6 +116,21 @@ export class MongodbTemplatesService {
       if (error instanceof HttpException) {
         throw error;
       } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getAllTemplatesByLeafType(types: string[]) {
+    try {
+      const response = await axios.post(`${templateSandboxUrl}/templates/by-leaf-type`,types);
+      return response.data;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if (error.response) {
         throw new HttpException(error.response.data.message, error.response.status);
       } else {
         throw new HttpException(error.message, HttpStatus.NOT_FOUND);

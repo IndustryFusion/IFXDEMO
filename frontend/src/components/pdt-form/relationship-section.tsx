@@ -13,6 +13,8 @@ import '@/styles/pdt-form/relationships-section.css';
 import { createModelCustomProperties } from '@/utility/templates';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { useRouter } from 'next/router';
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/redux/store";
 
 export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   schema,
@@ -127,7 +129,6 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
 
       const companyData = await getAccessGroup();
       const selectedTemplate = templates.find((data) => data.title === schema.title);
-      const selectedProductTypeTemplate = templates.find((data) => data.title === productType);
       const key = `has${componentName.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}`;
       const createData = {
         company_ifric_id: companyData.company_ifric_id,
@@ -136,7 +137,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         apply_to_template: true,
         properties: JSON.stringify({
           [key]: {
-          relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.parsedData["$id"] : componentName,
+          relationship: productType,
           class: classType,
           relationship_type: relationshipType,
           title: componentName,
@@ -167,7 +168,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
         ...prev,
         properties: { ...prev.properties, 
             [key]: {
-            relationship: selectedProductTypeTemplate ? selectedProductTypeTemplate.parsedData["$id"] : componentName,
+            relationship: productType,
             class: classType,
             relationship_type: relationshipType,
             title: componentName,

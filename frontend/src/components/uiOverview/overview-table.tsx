@@ -197,6 +197,7 @@ const OverviewTable:React.FC<any> = ({
                 <ContextMenu
                   model={menuModel}
                   ref={cm}
+                  className='global_context_menu'
                   //onHide={() => setSelectedProduct(null)}
                 />
         )}

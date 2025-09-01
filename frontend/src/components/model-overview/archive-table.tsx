@@ -11,7 +11,10 @@ import { productNameHeader, productTypeHeader, brandHeader,
   certificateHeader, createdHeader,
    ProductsHeader,  skuHeader,
    PdtHeader,
-   pdtFlagBodyTemplate, 
+   draftProductNameHeader,
+   createdAtBodyTemplateModelArchive,
+   flagBodyTemplate,
+   createdAtBodyTemplate
    } from '@/utility/model-table';
 
 import { Column } from 'primereact/column';
@@ -141,10 +144,10 @@ const archiveColumnConfig = [
   {
     columnKey: "productName",
     field: "product_name",
-    header: productNameHeader(t, toggleColor, isBlue),
+    header: draftProductNameHeader(t, toggleColor, isBlue),
     body: productNameBodyTemplate, // Ensure this is correctly set
     sortable: true,
-    headerStyle: { width: "25rem" },
+    // headerStyle: { width: "25rem" },
   },
   {
     columnKey: "type",
@@ -152,7 +155,14 @@ const archiveColumnConfig = [
     header: productTypeHeader(t),
     body: assetTypeBodyTemplate,
     sortable: true,
-    headerStyle: { width: "23rem" },
+    // headerStyle: { width: "23rem" },
+  },
+  {
+    columnKey: "pdtFlag",
+    field: "isPDT",
+    header: PdtHeader(t),
+    body: flagBodyTemplate,
+    // sortable: true
   },
   {
     columnKey: "brand",
@@ -191,12 +201,20 @@ const archiveColumnConfig = [
       return sortedData;
     }
   },
+  // {
+  //   columnKey: "pdtFlag",
+  //   field: "isPDT",
+  //   header: PdtHeader(t),
+  //   body: pdtFlagBodyTemplate,
+  //   sortable: true
+  // },
   {
-    columnKey: "pdtFlag",
-    field: "isPDT",
-    header: PdtHeader(t),
-    body: pdtFlagBodyTemplate,
-    sortable: true
+    columnKey: "created",
+    field: "created_date",
+    // header: PdtHeader(t),
+    header: "Created Date",
+    body: createdAtBodyTemplateModelArchive,
+    // sortable: true
   },
   {
     columnKey: "Products",
@@ -228,6 +246,7 @@ useEffect(() => {
   const endRow =  selectedRowsPerPage *(currentPage + 1 );
   setRangeDisplay(`${startRow}-${endRow}`);
 }, [currentPage, selectedRowsPerPage, archiveData]);
+
 
   const menuModel = [
     {
@@ -359,6 +378,7 @@ useEffect(() => {
                 <ContextMenu
                   model={menuModel}
                   ref={cm}
+                  className='global_context_menu'
                   //onHide={() => setSelectedProduct(null)}
                 />
         )}

@@ -11,6 +11,8 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { Toast } from "primereact/toast";
 import { useTranslation } from "next-i18next";
 import { customDataTableTemplate } from "@/utility/restriction";
+import { importAssets } from "@/utility/asset";
+import { ProgressBar } from 'primereact/progressbar';
 
 const SeriesHeader: React.FC<any> = (
   { assetSeriesCount, 
@@ -25,7 +27,11 @@ const SeriesHeader: React.FC<any> = (
   const { t } = useTranslation(["overview", "placeholder", "series"]);
   const dropdownRef = useRef(null);
   const createBtnRef = useRef(null);
-
+  const [startProgress, SetStartProgress] = useState<boolean>(false);
+  const [progressPercent, setProgressPercent] = useState<number>(0);
+  const [processedCount, setProcessedCount] = useState<number>(0);
+  const [modelCount, setModelCount] = useState<number>(0);
+  const [productCount, setProductCount] = useState<number>(0);
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
     { label: t("overview:create_item_3"), value: "model", image: "/menu-model/product-model.svg", hasPermission: accessgroupIndexDb?.create }
@@ -99,6 +105,42 @@ const SeriesHeader: React.FC<any> = (
     Draft: "overview:drafts",
     Archive: "overview:archives", 
     };
+  
+  const handleImportAsset = async () => {
+    try {
+      SetStartProgress(true);
+      const response = await importAssets((data) => {
+        if(data.modelCount) {
+          setModelCount(data.modelCount);
+        }
+        if(data.total) {
+          setProductCount(data.total);
+        }
+
+        if(data.processed) {
+          setProcessedCount(data.processed); 
+        }
+        setProgressPercent(data.percent);  
+        if(data.message === 'Import completed') {
+          showToast(toast, 'success', 'Success', data.message);
+          SetStartProgress(false);
+          SetStartProgress(false);
+          setProductCount(0);
+          setProcessedCount(0);
+          setModelCount(0);
+          setProgressPercent(0);
+          return;
+        }
+      });
+    } catch(error: any) {
+      console.error("Failed to fetch access group:", error);
+      if (axios.isAxiosError(error)) {
+        showToast(toast, 'error', 'Error', error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to import assets");
+      }
+    }
+  }
 
   return (
     <>
@@ -206,6 +248,33 @@ const SeriesHeader: React.FC<any> = (
                 style={{ backgroundColor: "transparent"}}
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
+            </div>
+            <div>
+              <Button
+                style={{ display: startProgress ? "none" : "inline-flex" }}
+                className="global-button import_items_button"
+                disabled={accessgroupIndexDb?.create !== true} 
+                tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
+                tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
+                onClick={handleImportAsset}
+              >
+                {t("overview:import_products")}
+                <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
+              </Button>
+
+              <div
+                className="import-progress-bar"
+                style={{ display: startProgress ? "block" : "none" }}
+              >
+                <ProgressBar
+                  value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
+                  displayValueTemplate={() => (
+                    <>
+                      {processedCount}/<b>{productCount}</b>
+                    </>
+                  )}
+                />
+              </div>
             </div>
           </div>
         </div>

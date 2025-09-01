@@ -86,7 +86,6 @@ export class CertificateController {
     }
   }
 
-  @UseGuards(AuthGuard)
   @Get('get-asset-certificate') 
   async getAssetCertificate(@Query('asset_ifric_id') asset_ifric_id: string, @Query('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {
@@ -105,7 +104,6 @@ export class CertificateController {
     }
   }
 
-  @UseGuards(AuthGuard)
   @Get('get-company-certificate/:company_ifric_id')
   async getCompanyCertificate(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     try {

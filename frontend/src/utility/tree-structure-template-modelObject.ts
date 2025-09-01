@@ -57,15 +57,39 @@ export const createTreeData = (templates: Template[], modelObjects: ModelObject[
   templates.map((template) => {
     const parsedData = template.parsedData || template;
 
-    const children = transformModelObjects(parsedData.$id, modelObjects, parsedData);
+    const children = transformModelObjects(template.id, modelObjects, parsedData);
 
     return {
       key: template.id,
-      label: (parsedData.title || template.title || "Unnamed Template").replace("template", "").trim(),
+      label: (template.title || "Unnamed Template").replace("template", "").trim(),
       data: { ...template, type: "template", parsedData },
       children,
     };
   });
+
+function filterNode(node: TreeNodeWithHighlight, term: string, expandedKeys: Record<string, boolean>): TreeNodeWithHighlight | null {
+  const label = node.label ? String(node.label).toLowerCase() : "";
+  const nodeMatches = label.includes(term);
+
+  let matchingChildren: TreeNodeWithHighlight[] = [];
+
+  if (Array.isArray(node.children)) {
+    matchingChildren = node.children
+      .map((child) => filterNode(child, term, expandedKeys))
+      .filter((child) => child !== null) as TreeNodeWithHighlight[];
+  }
+
+  if (nodeMatches || matchingChildren.length > 0) {
+    expandedKeys[node.key as string] = true;
+    return {
+      ...node,
+      className: nodeMatches ? "highlighted-node" : undefined,
+      children: matchingChildren.length > 0 ? matchingChildren : undefined,
+    };
+  }
+
+  return null;
+}
 
 export const filterAndHighlightTreeData :any= (
   searchTerm: string,
@@ -79,37 +103,7 @@ export const filterAndHighlightTreeData :any= (
     const lowercasedSearchTerm = searchTerm.toLowerCase();
 
     const filteredTreeData = treeData
-      .map((templateNode) => {
-        const templateLabel = typeof templateNode.data.title === 'string'  ? templateNode.data.title  : String(templateNode.label || '');
-        const templateMatches = templateLabel.toLowerCase().includes(lowercasedSearchTerm);
-
-        const matchingChildren = templateNode.children?.filter((child) => {
-          const childLabel = typeof child.label === 'string' ? child.label : String(child.label || '');
-          return childLabel.toLowerCase().includes(lowercasedSearchTerm);
-        });
-
-        if (templateMatches) {
-          newExpandedKeys[templateNode.key as string] = true;
-          return {
-            ...templateNode,
-            className: "highlighted-node",
-            children: templateNode.children,
-          };
-        }
-
-        if (matchingChildren && matchingChildren.length > 0) {
-          newExpandedKeys[templateNode.key as string] = true;
-          return {
-            ...templateNode,
-            children: matchingChildren.map((child) => ({
-              ...child,
-              className: "highlighted-node",
-            })),
-          };
-        }
-
-        return null;
-      })
+      .map((node) => filterNode(node, lowercasedSearchTerm, newExpandedKeys))
       .filter((node) => node !== null) as TreeNodeWithHighlight[];
 
     setTreeData(filteredTreeData);
@@ -133,37 +127,7 @@ export const filterAndHighlightTreeDataDraft :any= (
     const lowercasedSearchTerm = searchTerm.toLowerCase();
 
     const filteredTreeData = treeData
-      .map((templateNode) => {
-        const templateLabel = typeof templateNode.label === 'string'  ? templateNode.label  : String(templateNode.label || '');
-        const templateMatches = templateLabel.toLowerCase().includes(lowercasedSearchTerm);
-
-        const matchingChildren = templateNode.children?.filter((child) => {
-          const childLabel = typeof child.label === 'string' ? child.label : String(child.label || '');
-          return childLabel.toLowerCase().includes(lowercasedSearchTerm);
-        });
-
-        if (templateMatches) {
-          newExpandedKeys[templateNode.key as string] = true;
-          return {
-            ...templateNode,
-            className: "highlighted-node",
-            children: templateNode.children,
-          };
-        }
-
-        if (matchingChildren && matchingChildren.length > 0) {
-          newExpandedKeys[templateNode.key as string] = true;
-          return {
-            ...templateNode,
-            children: matchingChildren.map((child) => ({
-              ...child,
-              className: "highlighted-node",
-            })),
-          };
-        }
-
-        return null;
-      })
+      .map((node) => filterNode(node, lowercasedSearchTerm, newExpandedKeys))
       .filter((node) => node !== null) as TreeNodeWithHighlight[];
 
     setTreeData(filteredTreeData);

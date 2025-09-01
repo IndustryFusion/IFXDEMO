@@ -63,8 +63,8 @@ const AddRelationshipDialog: React.FC<Props> = ({
 }) => {
 
   const productOptions: DropdownOption[] = templates.map(t => ({
-    label: t.parsedData?.title ?? t.title,
-    value: t.parsedData?.title ?? t.title
+    label: t.title,
+    value: t.title
   }));
 
 

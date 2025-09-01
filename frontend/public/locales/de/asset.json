@@ -111,14 +111,21 @@
         "change_model": "Produktmodell ändern"
     },
     "productModel": "Produktmodell",
-    "productModelDraft": "Produktmodell-Entwurf",
+    "productModelDraft": "Modellentwurf",
     "selectProductModel": "Produktmodell auswählen",
-    "selectDraft": "Entwurf auswählen",
+    "selectDraft": "Wählen Sie Modellentwurf",
+    "selectProductDraft": "Produktentwurf wählen",
     "chooseFromSavedDraft": "Aus gespeichertem Entwurf wählen",
     "chooseFromProductModel": "Aus Produktmodell wählen",
     "search_template": "Vorlagen/Produktmodelle durchsuchen...",
     "batchSettings": "Batch-Einstellungen",
     "batchType": "Chargentyp auswählen",
     "productType": "Produkttyp",
-    "selectProductType": "Produkttyp auswählen"
+    "selectProductType": "Produkttyp auswählen",
+    "checkingExisting": "Überprüfe vorhandene Entwürfe…",
+    "existingDraft": "Vorhandener Entwurf für {{name}} gefunden. Dieser wird aktualisiert.",
+    "noExistingDraft": "Kein Entwurf für {{name}} gefunden. Es wird ein neuer Entwurf erstellt.",
+    "saveDraft":        "Entwurf speichern",
+    "saveAsDraft":      "Als Entwurf speichern"
+
 }

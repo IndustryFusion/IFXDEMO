@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toast } from 'primereact/toast';
@@ -7,27 +7,29 @@ import type { AppDispatch, RootState } from '@/redux/store';
 import { fetchTemplates } from '@/redux/templates/templatesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import type { Asset, Schema } from '@/interfaces/assetTypes';
-import { getModelDraftById } from '@/utility/form-util';
+import { getModelDraftById, getTranslationValue, handleDraftSave, normalizeTranslations, updateDraftById } from '@/utility/form-util';
 import { showToast } from '@/utility/toast';
 import EditPDTMainForm from './pdt-edit-form';
 import { useRouter } from 'next/router';
 import { useToast } from '@/hooks/useToast';
 import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
-import { getAssetById } from '@/utility/asset';
+import { getAssetById, getCompanyIfricId } from '@/utility/asset';
 import { getAccessGroup } from "@/utility/indexed-db";
-
+import { store } from '@/redux/store';
+import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
+import DraftDialog from '../draft-dialog';
+type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export const EditPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
   const router = useRouter();
-  const { assetId } = router.query;
+  const { assetId, draft_name, draft } = router.query;
   const toast = useToast()
   const [asset, setAsset] = useState<Record<string, any>>({});
   const [assetType, setAssetType] = useState<string>();
 
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
-  const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
   const {modelObjects,status,error} = useSelector((s: RootState) => s.modelObjects);
   const [selectedModelObject, setSelectedModelObject] = useState<any | null>(null);
 
@@ -49,14 +51,21 @@ export const EditPDTForm: React.FC = () => {
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
+  const [isDirty, setIsDirty]                 = useState(false);
+  const [draftDialog, setDraftDialog]         = useState(false);
+  const [pendingUrl, setPendingUrl]           = useState<string | null>(null);
+  const [pendingIsPop, setPendingIsPop]       = useState(false);
+  const [isResolvingMode, setIsResolvingMode] = useState(false);
+  const [isUpdateMode, setIsUpdateMode]       = useState(false);
+  const [resolvedDraftId, setResolvedDraftId] = useState<string | null>(null);
+  const continueNavRef = useRef(false);
 
   /* ───────── handleNodeSelect ───────── */
-  const handleNodeSelect = (
+  const handleNodeSelect = async (
     nodeType: 'template' | 'modelObject',
     data: any,
     templateData?: any,
   ) => {
-    setIsDraftMode(true);
     if (nodeType === 'template') {
       setTemplateKey(k => k + 1); 
       setSelectedTemplateName(
@@ -65,11 +74,12 @@ export const EditPDTForm: React.FC = () => {
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
 
-      const template = templateDetails[data._id || data.id];
-      if (template?.parsedData) {
+      let response = await getMongoTemplateByType(btoa(data._id || data.id));
+      if(response && response.data) {
+        const template = response.data;
         setModelObjecType(template.parsedData.$id);
         setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData as Schema);
+        setSchema(template.parsedData || {});
 
         const assetCategoryType = template.parsedData.title.replace(' template', '');
         setAssetCategory(assetCategoryType);
@@ -81,22 +91,23 @@ export const EditPDTForm: React.FC = () => {
     console.log("templateData",templateData)
     if (nodeType === 'modelObject' && templateData) {
       setTemplateKey(k => k + 1);
-  
-      // `templateData` may be either the whole template or just `parsedData`.
-      const parsed = templateData.parsedData ?? templateData;
-  
-      // Fill the form with the object’s actual data
-      setFormData(data.properties || {});
-      setModelObjecType(parsed.$id);
-      setAssetCategory(parsed.title?.replace(' template', '') ?? '');
-  
-      // Update form-rendering helpers
-      setTemplateProperties(parsed.properties || {});
-      setSchema(parsed as Schema);
-  
-      // Useful for headings / breadcrumbs in the UI
-      setSelectedTemplateName(parsed.title?.replace(' template', '') ?? '');
-      setExpandedTemplateId(templateData._id || templateData.id);
+      const response = await getMongoTemplateByType(btoa(templateData.id));
+      if(response && response.data) {
+        const template = response.data;
+        // Fill the form with the object’s actual data
+        setFormData(data.properties || {});
+        setModelObjecType(template.$id);
+        const assetCategoryType = template.title.replace(' template', '');
+        setAssetCategory(assetCategoryType);
+
+        // Update form-rendering helpers
+        setTemplateProperties(template.properties || {});
+        setSchema(template || {});
+    
+        // Useful for headings / breadcrumbs in the UI
+        setSelectedTemplateName(template.title?.replace(' template', '') ?? '');
+        setExpandedTemplateId(template.$id);
+      }
   
       // Clear any draft / template selection states
       setSelectedTemplate(null);
@@ -106,10 +117,63 @@ export const EditPDTForm: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (assetId) {
-      fetchData(assetId);
+  const fetchAssetDraftData = async (draftName: string) => {
+    try {
+      const companyIfricId = await getCompanyIfricId();
+      if (!companyIfricId) {
+        showToast(toastRef, "error", "Error", "Company Industry Fusion ID is missing.");
+        return;
+      }
+
+      const response: any = await getAssetDraftByName(draftName);
+      if (response.data.length) {
+        const draftData = response.data[0];
+        const transformedData = {
+          ...(draftData.properties || {}),
+          type: draftData.type || "",
+          id: draftData._id || "",
+          draft_name: draftData.draft_name || "",
+          product_name: draftData.properties.product_name || ""
+        };
+
+        const formattedData = transformFormDataKeys(transformedData);
+        setFormData(formattedData);
+        setAsset(transformedData);
+        if (draftData.type) {
+          const templateId = btoa(draftData.type);
+          setModelObjecType(templateId);
+          const templateName = draftData.type.split("/").pop()?.toLowerCase() || "";
+          setAssetType(templateName);
+          setAssetCategory(draftData.properties?.asset_category || "");
+          try {
+            const templateResponse = await getMongoTemplateByType(templateId);
+            if (templateResponse && templateResponse.data) {
+              setSchema(templateResponse.data);
+              setSelectedTemplateName(templateResponse.data.title?.replace(' template', '') ?? '');
+            } else {
+              showToast(toastRef, "error", "Error", "Failed to retrieve template format");
+            }
+          } catch (templateError) {
+            showToast(toastRef, "error", "Error", "Draft is missing type information");
+          }
+        } else {
+          showToast(toastRef, "error", "Error", t("asset:draftMissingType"));
+        }
+      } else {
+        showToast(toastRef, "error", "Error", response.error || "No draft found with this name");
+      }
+    } catch (error) {
+      showToast(toastRef, "error", "Error", "Failed to retrieve template format");
     }
+  };
+
+  useEffect(() => {
+    if(draft && draft_name) {
+      setIsDraftMode(true);
+      fetchAssetDraftData(draft_name);
+    } else if (assetId) {
+      fetchData(assetId);
+    } 
   }, [assetId, templates]);
 
   const fetchData = async (assetId: any) => {
@@ -122,10 +186,10 @@ export const EditPDTForm: React.FC = () => {
           const templateName = asset.type.split("/").pop().toLowerCase();
           setAssetType(templateName);
           setAssetCategory(asset.asset_category || "");
-          let matchingTemplate: Record<string,any> | undefined = { ...templates.find((t) => t.parsedData.$id === asset.type) };
-          if (matchingTemplate) {
-            // readyOnly : product_name 
-            let modifiedSchema = structuredClone(matchingTemplate.parsedData);
+          const response = await getMongoTemplateByType(btoa(asset.type));
+          if(response && response.data) {
+            const template = response.data;
+            let modifiedSchema = structuredClone(template);
             if (modifiedSchema.properties) {
               // product_name read-only
               modifiedSchema.properties.product_name = {
@@ -135,7 +199,7 @@ export const EditPDTForm: React.FC = () => {
             }
             
             const getAccessData = await getAccessGroup();
-            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, matchingTemplate.id, asset.product_name);
+            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.id, asset.product_name);
             if(customProperties?.data.length) {
               const customPropsObj = JSON.parse(customProperties.data[0].properties);
               modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};
@@ -243,28 +307,24 @@ export const EditPDTForm: React.FC = () => {
     try {
       const draft = await getModelDraftById(draftId);
 
-      const matchId = Object.keys(templateDetails).find(
-        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
-      );
+      const response = await getMongoTemplateByType(btoa(draft.type));
 
-      if (!matchId) {
+      if(response && response.data) {
+        const template = response.data;
+        setFormData(draft.properties);
+        setModelObjecType(draft.type);
+        setAssetCategory(draft.type);
+        setIsDraftMode(true);
+
+        setSelectedDraft(draft);
+        setExpandedTemplateId(draft.type);
+
+        setTemplateProperties(template.properties || {});
+        setSchema(template || {});
+      } else {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
-        return;
       }
-
-      const matched = templateDetails[matchId];
-
-      setFormData(draft.properties);
-      setModelObjecType(draft.type);
-      setAssetCategory(draft.type);
-      setIsDraftMode(true);
-
-      setSelectedDraft(draft);
-      setExpandedTemplateId(matchId);
-
-      setTemplateProperties(matched.parsedData.properties || {});
-      setSchema(matched.parsedData as Schema);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);
@@ -280,14 +340,168 @@ export const EditPDTForm: React.FC = () => {
     dispatch(fetchModelObjects());
   }, [dispatch]);
 
+   const handleFormDataChange = useCallback((updater: any) => {
+    setFormData(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (JSON.stringify(prev) !== JSON.stringify(next)) setIsDirty(true);
+      return next;
+    });
+  }, []);
 
+  // ⬇️ resolve whether we are updating an existing product draft
+  const getDefaultProductName = (productName: Record<string, any> | string): string => {
+    if (typeof productName === 'string') return productName;
+    if (productName && typeof productName === 'object') {
+      for (const lang in productName) {
+        if ((productName as any)[lang]?.default === true) return (productName as any)[lang].value || '';
+      }
+    }
+    return '';
+  };
+
+  const resolveDraftMode = useCallback(async () => {
+    const name = getDefaultProductName(formData?.product_name ?? '').trim();
+    if (!name) { setResolvedDraftId(null); setIsUpdateMode(false); return; }
+    try {
+      setIsResolvingMode(true);
+      const resp = await getAssetDraftByName(name);
+      const draftObj = extractFirstDraft(resp);
+      const id = draftObj?._id || draftObj?.id || null;
+      setResolvedDraftId(id);
+      setIsUpdateMode(Boolean(id));
+    } catch {
+      setResolvedDraftId(null);
+      setIsUpdateMode(false);
+    } finally {
+      setIsResolvingMode(false);
+    }
+  }, [formData?.product_name]);
+
+  useEffect(() => {
+    if (!draftDialog) return;
+    const t = setTimeout(() => resolveDraftMode(), 250);
+    return () => clearTimeout(t);
+  }, [draftDialog, formData?.product_name, resolveDraftMode]);
+
+
+  useEffect(() => {
+    const handleRouteChangeStart = (url: string) => {
+      if (continueNavRef.current) { continueNavRef.current = false; return; }
+      if (!isDirty) return;
+      if (url === router.asPath) return;
+
+      setPendingUrl(url);
+      setPendingIsPop(false);
+      setIsResolvingMode(true);
+      Promise.resolve()
+        .then(() => resolveDraftMode())
+        .finally(() => {
+          setIsResolvingMode(false);
+          setDraftDialog(true);
+        });
+
+      router.events.emit('routeChangeError');
+      throw 'Route change aborted by unsaved changes';
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isDirty || continueNavRef.current) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    const popStateGuard = ({ as, url }: PopStateInput) => {
+      const nextAs = as || url;   // fallback for some browsers
+      if (continueNavRef.current) { continueNavRef.current = false; return true; }
+      if (nextAs === router.asPath) return true;
+
+      if (isDirty) {
+        setPendingUrl(nextAs);
+        setPendingIsPop(true);
+        setIsResolvingMode(true);
+        Promise.resolve()
+          .then(() => resolveDraftMode())
+          .finally(() => {
+            setIsResolvingMode(false);
+            setDraftDialog(true);
+          });
+        return false;
+      }
+      return true;
+    };
+
+    router.events.on('routeChangeStart', handleRouteChangeStart);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    router.beforePopState(popStateGuard as any);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChangeStart);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      router.beforePopState(() => true);
+    };
+  }, [isDirty, router, resolveDraftMode]);
+
+  const goToPending = (as?: string | null) => {
+    if (!as) return;
+    continueNavRef.current = true;
+    Promise.resolve().then(() => router.push(as));
+  };
+
+  const handleDialogSave = useCallback(async () => {
+    const name = getDefaultProductName(formData?.product_name ?? '').trim();
+    if (!name) {
+      showToast(toastRef, 'warn', 'Missing Product Name', 'Please enter a Product Name to save a draft.');
+      return;
+    }
+    try {
+      const resp = await getAssetDraftByName(name).catch(() => null);
+      const existing = extractFirstDraft(resp);
+      const existingId = existing?._id || existing?.id || null;
+
+      if (existingId) {
+        const rawProps = updateBodyProductDraft(formData);
+        const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
+        const updateBody = { properties: finalPropsData };
+        await updateDraftById(existingId, updateBody, toastRef);
+        showToast(toastRef, 'success', 'Draft Updated', 'Your draft was updated successfully.');
+      } else {
+        await handleDraftSave(
+          process.env.NEXT_PUBLIC_IFX_BACKEND_URL!,
+          toastRef,
+          formData,
+          setDraftCreated,
+          modelObjecType
+        );
+        showToast(toastRef, 'success', 'Draft Created', 'Your draft was saved successfully.');
+      }
+
+      setIsDirty(false);
+      setDraftDialog(false);
+      const target = pendingUrl;
+      setPendingIsPop(false);
+      setPendingUrl(null);
+      if (target) goToPending(target);
+    } catch (err: any) {
+      const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Unable to save draft.';
+      showToast(toastRef, 'error', 'Save failed', msg);
+    }
+  }, [formData, modelObjecType, pendingUrl]);
+
+  const handleDialogCancel = useCallback(() => {
+    setDraftDialog(false);
+    setIsDirty(false);
+    const target = pendingUrl;
+    setPendingIsPop(false);
+    setPendingUrl(null);
+    if (target) goToPending(target);
+  }, [pendingUrl]);
   return (
     <div className="main_content_wrapper-pdt-form-model">
         <EditPDTMainForm
           schema={schema}
           setSchema={setSchema}
           formData={formData}
-          setFormData={setFormData}
+          setFormData={handleFormDataChange}   
           selectedTemplateName={selectedTemplateName}
           focusedFields={focusedFields}
           setFocusedFields={setFocusedFields}
@@ -310,6 +524,21 @@ export const EditPDTForm: React.FC = () => {
           modelObjecType={modelObjecType}
           setDraftCreated={setDraftCreated}
           asset={asset}
+          isDirty={isDirty}
+          setIsDirty={setIsDirty}
+        />
+         <DraftDialog
+          draftDialog={draftDialog}
+          setDraftDialog={setDraftDialog}
+          formValues={formData}
+          setDraftCreated={setDraftCreated}
+          currentTemplateType={modelObjecType}
+          onSave={handleDialogSave}
+          onCancel={handleDialogCancel}
+          isUpdate={isUpdateMode}
+          selectedDraftId={resolvedDraftId ?? undefined}
+          isResolving={isResolvingMode}
+          productName={getDefaultProductName(formData?.product_name ?? '')}
         />
     </div>
   );

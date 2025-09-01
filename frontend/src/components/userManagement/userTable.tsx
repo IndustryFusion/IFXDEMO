@@ -302,6 +302,7 @@ const UserTable:React.FC<UserTableProps> = ({filters, accessgroupIndexDb,setUser
     <ContextMenu
     model={menuModel}
     ref={cm}
+    className='global_context_menu'
     />
     } 
       <DataTable

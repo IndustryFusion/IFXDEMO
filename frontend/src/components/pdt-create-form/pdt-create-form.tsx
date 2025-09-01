@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
@@ -9,7 +9,7 @@ import LiveDataSection from './live-data-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
-import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util';
+import { getTranslationValue, handleDraftSave, handleModelDraftSave, normalizeTranslations, updateDraftById, updateModelDraftById } from '@/utility/form-util';
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
@@ -18,8 +18,16 @@ import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
 import moment from "moment";
+import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
+import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
+type ExtraProps = {
+  isDirty: boolean;
+  setIsDirty: (v: boolean) => void;
+ };
 
-const CreatePDTMainForm: React.FC<SectionProps> = ({
+export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
+
+const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & ExtraProps>(({
   toast,
   templates,
   modelObjects,
@@ -35,7 +43,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
   allComponentStatus,
   ...restProps
   
-}) => {
+}, ref) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [steps, setSteps] = useState ([
@@ -129,33 +137,56 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         return null;
     }
   };
+  
   const handleSaveAndCloseDraft = async () => {
     try {
-      if (selectedDraft) {
-        await updateModelDraftById(
-          selectedDraft._id,
-          {
-            ...selectedDraft,
-            properties: restProps.formData,
-            type: modelObjecType,
-            schema: restProps.schema,
+      const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
+      if (!productName) {
+        toast.current?.show({
+          severity: 'warn',
+          summary: 'Missing Product Name',
+          detail: 'Please enter a Product Name to save a draft.'
+        });
+        return;
+      }
+
+      const resp = await getAssetDraftByName(productName).catch(() => null);
+      const existing = extractFirstDraft(resp);
+      const existingId = existing?._id || existing?.id || null;
+
+      if (existingId) {
+        const rawProps = updateBodyProductDraft(formData);
+
+        const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
+        await updateDraftById(
+          existingId,
+          {              
+            properties: finalPropsData,
           },
           toast
         );
+        toast.current?.show({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Draft updated successfully'
+        });
       } else {
-        await handleModelDraftSave(
-          restProps.API_URL,
+        await handleDraftSave(
+          (restProps as any).API_URL,
           toast,
-          closeDialog,
-          restProps.formData,
+          (restProps as any).formData,
           setDraftCreated,
           modelObjecType
         );
+        toast.current?.show({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Draft created successfully'
+        });
       }
 
-      dispatch(fetchModelDrafts({ toast }));
-
-      // router.push('/model-drafts-overview');
+      dispatch(fetchDrafts({ toast }));
+      (restProps as any).setIsDirty?.(false);
     } catch (err: any) {
       console.error(err);
       toast.current?.show({
@@ -165,6 +196,13 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
       });
     }
   };
+
+
+  useImperativeHandle(ref, () => ({
+    saveDraft: async () => {
+      await handleSaveAndCloseDraft();
+    }
+  }));
 
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -295,7 +333,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
                   templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
                   onDraftSelect={onDraftSelect}
-                  source={source}
+                  source="fromCreateProductPage"
                 />
               </div>
             )}
@@ -306,7 +344,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || Object.keys(restProps.formData).length === 0}
+            disabled={!modelObjecType || !(restProps as any).isDirty}
           >
             <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
             <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
@@ -345,6 +383,7 @@ const CreatePDTMainForm: React.FC<SectionProps> = ({
         </div>
     </>
   );
-};
+}
+)
 
 export default CreatePDTMainForm;

@@ -123,7 +123,7 @@ const AssetSeries = () => {
   const isAssetSeriesPresent = useSelector((state: RootState) => state.assetSeries.isDataPresent);
   const [archiveData, setArchiveData] = useState([]);
 
-  console.log("seriesData her eis", seriesData);
+
   
 
   const fetchDraftModels = async () => {

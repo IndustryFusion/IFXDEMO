@@ -12,7 +12,8 @@ import { showToast } from '@/utility/toast';
 import '@/styles/pdt-form/index.css'
 import { ViewMainForm } from './view-pdt-main-form';
 import { useRouter } from 'next/router';
-
+import { store } from '@/redux/store';
+import { getMongoTemplateByType } from '@/utility/templates';
 
 const ViewModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -20,7 +21,6 @@ const ViewModelPDT: React.FC = () => {
 
 
   const templates       = useSelector((s: RootState) => s.templates.templates);
-  const templateDetails = useSelector((s: RootState) => s.templates.templateDetails);
   const modelObjects    = useSelector((s: RootState) => s.modelObjects.modelObjects);
 
   const [schema,             setSchema]             = useState<Schema>({ properties: {} } as any);
@@ -65,26 +65,12 @@ const ViewModelPDT: React.FC = () => {
           );
           
           if (modelObject) {
-            const template = templates.find(
-              (t) => t.parsedData.$id === modelObject.type
-            );
-        
-            if (template) {
-              const encodedTemplateId = btoa(template.id);
-              setExpandedTemplateId(encodedTemplateId);
-              handleNodeSelect("modelObject", modelObject);
-            } else {
-              showToast(
-                toastRef,
-                "error",
-                "Error",
-                "Template not found for this model object"
-              );
-              router.push("/asset-overview");
-            }
+            const encodedTemplateId = btoa(modelObject.type);
+            setExpandedTemplateId(encodedTemplateId);
+            handleNodeSelect("modelObject", modelObject);
           } else {
             showToast(toastRef, "error", "Error", "Model object not found");
-            router.push("/asset-overview");
+            router.push("/asset-series");
           }
         }
       }
@@ -117,7 +103,7 @@ const ViewModelPDT: React.FC = () => {
 
 
   /* ───────── handleNodeSelect ───────── */
-  const handleNodeSelect = (
+  const handleNodeSelect = async(
     nodeType: 'template' | 'modelObject',
     data: any,
   ) => {
@@ -127,18 +113,18 @@ const ViewModelPDT: React.FC = () => {
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
 
-      const template = templateDetails[data._id || data.id];
-      if (template?.parsedData) {
-        setModelObjecType(template.parsedData.$id);
-        setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData as Schema);
+      const response = await getMongoTemplateByType(data._id || data.id); 
+      if(response && response.data) {
+        const template = response.data;
+        setModelObjecType(template.$id);
+        setTemplateProperties(template.properties || {});
+        setSchema(template as Schema);
 
-        const assetCategoryType = template.parsedData.title.replace(' template', '');
+        const assetCategoryType = template.title.replace(' template', '');
         setAssetCategory(assetCategoryType);
-
-        setFormData({});
-        setSelectedDraft(null);
       }
+      setFormData({});
+      setSelectedDraft(null);
     }
 
     if (nodeType === 'modelObject') {
@@ -147,17 +133,17 @@ const ViewModelPDT: React.FC = () => {
       setSelectedProductName(data.product_name || "");
 
       // Configure template-related details
-      const matchingTemplate = templates.find((t) => t.parsedData.$id === data.type);
-      if (matchingTemplate) {
-        const encodedTemplateId = btoa(matchingTemplate.id);
+      const response = await getMongoTemplateByType(btoa(data.type)); 
+      if(response && response.data) {
+        const template = response.data;
+        const encodedTemplateId = btoa(template.$id);
         setExpandedTemplateId(encodedTemplateId);
-        setTemplateProperties(matchingTemplate.parsedData.properties || {});
-        setPropertyKeys(Object.keys(matchingTemplate.parsedData.properties || {}));
-        setAssetCategory(matchingTemplate.parsedData.title.replace(" template", ""));
-
-        setModelObjecType(matchingTemplate.parsedData.$id);
-        setTemplateProperties(matchingTemplate.parsedData.properties || {});
-        setSchema(matchingTemplate.parsedData as Schema);
+        setTemplateProperties(template.properties || {});
+        setPropertyKeys(Object.keys(template.properties || {}))
+        const assetCategoryType = template.title.replace(' template', '');
+        setAssetCategory(assetCategoryType);
+        setModelObjecType(template.$id);
+        setSchema(template as Schema);
       }
     }
   };
@@ -167,17 +153,15 @@ const ViewModelPDT: React.FC = () => {
     try {
       const draft = await getModelDraftById(draftId);
 
-      const matchId = Object.keys(templateDetails).find(
-        tid => templateDetails[tid]?.parsedData?.$id === draft.type,
-      );
-
-      if (!matchId) {
+      const response = await getMongoTemplateByType(btoa(draft.type));
+      if(response && response.data) {
+        const template = response.data;
+        setTemplateProperties(template.properties || {});
+        setSchema(template || {});
+      } else {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
-        return;
       }
-
-      const matched = templateDetails[matchId];
 
       setFormData(draft.properties);
       setModelObjecType(draft.type);
@@ -185,10 +169,7 @@ const ViewModelPDT: React.FC = () => {
       setIsDraftMode(true);
 
       setSelectedDraft(draft);
-      setExpandedTemplateId(matchId);
-
-      setTemplateProperties(matched.parsedData.properties || {});
-      setSchema(matched.parsedData as Schema);
+      setExpandedTemplateId(draft.type);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
         showToast(toastRef, 'error', 'Error', err.response.data.message);

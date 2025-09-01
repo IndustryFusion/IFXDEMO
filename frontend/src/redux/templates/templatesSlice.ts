@@ -15,30 +15,26 @@
 //
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { getMongoTemplateByTtile, getMongoTemplates, getModelCreationCustomProperties } from "@/utility/templates";
+import { getMongoTemplateByTitle, getMongoTemplates, getModelCreationCustomProperties, getH1Templates } from "@/utility/templates";
 import { getAccessGroup } from "@/utility/indexed-db";
 interface Template {
-  title: any;
-  type(type: any): unknown;
-  properties: {};
   id: any;
+  title: any;
+  description: string;
+  templateId: string;
   parsedData: any;
-  _id: string;
-  template_title: string;
-  template_data: string;
+  fullPath: string;
 }
 
 interface TemplatesState {
   templates: Template[];
-  templateDetails: Record<string, Template>;
   status: string;
   error: string | null;
 }
 
 const initialState: TemplatesState = {
   templates: [],
-  templateDetails: {},
-  status: "idle",
+  status: "loading",
   error: null,
 };
 
@@ -62,68 +58,27 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const response = await getMongoTemplates();
-      const templateList = response?.data ?? [];
-
-      // Fetch detailed data for each template
-        const detailedTemplates = await Promise.all(
-        templateList.map(async (template: any) => {
-          try {
-            const detailedTemplate = template;
-            if (!detailedTemplate || typeof detailedTemplate.template_data !== 'string') {
-              console.warn(`Invalid detailed template data for ${template.title}`);
-              throw new Error("Invalid detailed template data");
-            }
-            let parsedData: ParsedTemplateData = JSON.parse(detailedTemplate.template_data);
-            const getAccessData = await getAccessGroup();
-            const customProperties = await getModelCreationCustomProperties(getAccessData.company_ifric_id, detailedTemplate._id);
-            if (customProperties?.data.length) {
-          
-              const customPropsObj = JSON.parse(customProperties.data[0].properties);
-            
-              Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {
-                prop.isCustom  = true;                   
-                prop.customId  = customProperties.data[0]._id; 
-              });
-            
-              parsedData = {
-                ...parsedData,
-                properties: { ...parsedData.properties, ...customPropsObj }
-              };
-            }
-            return {
-              id: detailedTemplate._id,
-              title: parsedData.title,
-              description: parsedData.description,
-              templateId: template.templateId,
-              parsedData: customProperties?.data.length ? { ...parsedData, properties: { ...parsedData.properties, ...JSON.parse(customProperties?.data[0].properties)} } : parsedData,
-            };
-          } catch (error) {
-            console.error(`Error fetching or parsing template data for ${template.title}:`, error);
-            // Return a partial object with the data we have from the list
-            return {
-              id: template.id,
-              title: template.title,
-              description: template.description,
-              templateId: template.templateId,
-              parsedData: null,
-            };
-          }
-        })
-      );
-
-      const detailedTemplatesById = detailedTemplates.reduce((acc, template) => {
-        acc[template.id] = template;
+      const listResponse = await getH1Templates();
+      const templateList = listResponse?.data;
+      const detailedTemplatesById = templateList.reduce((acc, template) => {
+        acc[template.id] = {
+          id: template.id,
+          title: template.title,
+          description: template.description,
+          templateId: template.templateId,
+          parsedData: null,
+          fullPath: template.fullPath
+        };
         return acc;
       }, {} as Record<string, TemplateWithParsedData>);
 
       return detailedTemplatesById;
     } catch (error) {
-      console.error("Error in fetchTemplates:", error);
       throw error;
     }
   }
 );
+
 const templatesSlice = createSlice({
   name: "templates",
   initialState,
@@ -137,14 +92,13 @@ const templatesSlice = createSlice({
         fetchTemplates.fulfilled,
         (state, action: PayloadAction<Record<string, Template>>) => {
           state.status = "succeeded";
-          state.templateDetails = action.payload;
           state.templates = Object.values(action.payload);
         }
       )
       .addCase(fetchTemplates.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message || "Something went wrong";
-      });
+      })
   },
 });
 

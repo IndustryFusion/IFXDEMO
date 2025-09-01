@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
@@ -9,7 +9,7 @@ import LiveDataSection from './live-data-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
-import { handleModelDraftSave, updateModelDraftById } from '@/utility/form-util';
+import { getTranslationValue, handleDraftSave, handleModelDraftSave, normalizeTranslations, updateDraftById, updateModelDraftById } from '@/utility/form-util';
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
@@ -18,25 +18,39 @@ import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
 import { useRouter } from 'next/router';
+import axios from 'axios';
+import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
+import { showToast } from '@/utility/toast';
+import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
+import Image from "next/image";
+import { updateProductDraftByName } from '@/utility/asset';
 
-const EditPDTMainForm: React.FC<SectionProps> = ({
-  toast,
-  templates,
-  modelObjects,
-  selectedTemplateName,
-  onNodeSelect,
-  onDraftSelect,
-  source,
-  isDraftMode,
-  selectedDraft,
-  modelObjecType,
-  setDraftCreated,
-  selectedModelObject,
-  asset,
-  allComponentStatus,
-  ...restProps
-  
-}) => {
+type ExtraProps = {
+  isDirty: boolean;
+  setIsDirty: (v: boolean) => void;
+};
+
+export type EditPDTMainFormHandle = { saveDraft: () => Promise<void> };
+const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
+  const {
+    toast,
+    templates,
+    modelObjects,
+    selectedTemplateName,
+    onNodeSelect,
+    onDraftSelect,
+    source,
+    isDraftMode,
+    selectedDraft,
+    modelObjecType,
+    setDraftCreated,
+    selectedModelObject,
+    asset,
+    allComponentStatus,
+    isDirty,
+    setIsDirty,
+    ...restProps
+  } = props;
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
   const { assetId } = router.query;
@@ -134,40 +148,41 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
 
   const handleSaveAndCloseDraft = async () => {
     try {
-      if (selectedDraft) {
-        await updateModelDraftById(
-          selectedDraft._id,
-          {
-            ...selectedDraft,
-            properties: restProps.formData,
-            type: modelObjecType,
-            schema: restProps.schema,
-          },
-          toast
-        );
+      const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
+      if (!productName) {
+        toast.current?.show({ severity: 'warn', summary: 'Missing Product Name', detail: 'Please enter a Product Name to save a draft.' });
+        return;
+      }
+
+      const resp = await getAssetDraftByName(productName).catch(() => null);
+      const existing = extractFirstDraft(resp);
+      const existingId = existing?._id || existing?.id || null;
+
+      if (existingId) {
+        const rawProps = updateBodyProductDraft(formData);
+        const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
+        await updateDraftById(existingId, { properties: finalPropsData }, toast);
+        showToast(toast, 'success', 'Draft Updated', 'Your draft was updated successfully.');
       } else {
-        await handleModelDraftSave(
-          restProps.API_URL,
+        await handleDraftSave(
+          (restProps as any).API_URL,
           toast,
-          closeDialog,
-          restProps.formData,
+          (restProps as any).formData,
           setDraftCreated,
           modelObjecType
         );
+        showToast(toast, 'success', 'Draft Created', 'Your draft was saved successfully.');
       }
 
-      dispatch(fetchModelDrafts({ toast }));
-
-      // router.push('/model-drafts-overview');
+      dispatch(fetchDrafts({ toast }));
+      setIsDirty(false); 
     } catch (err: any) {
-      console.error(err);
-      toast.current?.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: err?.response?.data?.message ?? 'Draft save failed',
-      });
+      const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Draft save failed';
+      toast.current?.show({ severity: 'error', summary: 'Error', detail: msg });
     }
   };
+
+  useImperativeHandle(ref, () => ({ saveDraft: handleSaveAndCloseDraft }));
 
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -265,6 +280,62 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
     }
   }
 
+  const handlePDTDraftUpdate = async () => {
+    try {
+      const accessGroupData = await getAccessGroup();
+      if (!accessGroupData?.access_group?.create) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      if (!accessGroupData?.company_ifric_id) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "Company IFRIC ID is missing. Please log in again."
+        });
+        return;
+      }
+      
+      const {type,id,created_at, draft_name,_id, draft_type, company_id,company_ifric_id,__v, ...dataWithoutMeta } = formData;
+      const normalized = normalizeTranslations(dataWithoutMeta, getTranslationValue);
+      const { batches: _dropBatches, ...normalizedNoBatches } = normalized;
+
+      let asset_status = 'incomplete';
+      if(allComponentStatus) {
+        const values = Object.values(allComponentStatus).includes('inComplete');
+        if(!values && formData.product_image && selectedModelObject.properties.asset_status === 'complete') {
+          asset_status = 'complete'
+        }
+      }
+
+      const completeData = {
+        ...normalizedNoBatches,
+        asset_status
+      };
+      
+      const response:any = await updateProductDraftByName(draft_name as string, { company_ifric_id: accessGroupData?.company_ifric_id, properties: completeData });
+
+      if (response.success===true) {
+        toast.current?.show({ severity: "success", summary: "Success", detail: "Draft updated successfully" });
+        dispatch(fetchDrafts({ toast }));
+        return;
+      } else {
+        throw new Error(response.error || "Failed to update asset draft");
+      }
+    } catch(error) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'PDT draft update failed',
+      });
+    }
+  }
+
 
   return (
     <>
@@ -280,16 +351,6 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
             {renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
-            className="global-button is-grey mr-2"
-            type="button"
-            onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || Object.keys(restProps.formData).length === 0}
-          >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-          </Button>
-
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
@@ -310,6 +371,15 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
                 <div>Next</div>
               </Button>
             ) : (
+              isDraftMode ? 
+              <Button
+                onClick={handlePDTDraftUpdate}
+                className="global-button is-grey"
+              >
+                <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
+                <div>Update Draft</div>
+              </Button>     
+              :
               <Button
                 type="button"
                 className="global-button"
@@ -323,6 +393,6 @@ const EditPDTMainForm: React.FC<SectionProps> = ({
         </div>
     </>
   );
-};
+});
 
 export default EditPDTMainForm;

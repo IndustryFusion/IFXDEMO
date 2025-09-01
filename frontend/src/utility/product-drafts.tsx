@@ -2,6 +2,7 @@ import moment from "moment";
 import { formatString } from "./products-table";
 import { Asset } from "@/interfaces/assetTypes";
 import axios from "axios";
+import TruncatedCell from "@/components/model-objects/truncated-cell";
 
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
 
@@ -58,10 +59,34 @@ export const draftProductNameTemplate = (rowData: Asset): React.ReactNode => {
       ) : (
         <div className="no-product-img">{productName?.charAt(0)?.toUpperCase()}</div>
       )}
-      <p className="overview-black-text">{productName}</p>
+      {/* <p className="overview-black-text">{productName}</p> */}
+      <TruncatedCell text={productName} className="overview-black-text" maxWidth="13vw" width="13vw" />
     </div>
   );
   };
+  export const typeBodyTemplatePdtDraft = (rowData: any):React.ReactNode =>{
+    const isPDT   = rowData.isPDT ?? false;
+    const isDPP = rowData.isDPP ?? false;
+    const badges: React.ReactNode[] = [];
+  
+    if (isPDT) {
+      badges.push(
+        <span key="pdt" className="ifx-pdt-flag">
+          <span className="flag-text">PDT</span>
+        </span>
+      );
+    }
+  
+    if (isDPP) {
+      badges.push(
+        <span key="dpp" className="ifx-dpp-flag">
+          <span className="flag-text">DPP</span>
+        </span>
+      );
+    }
+  
+    return <div style={{ display: "flex", gap: 4 }}>{badges}</div>;
+  }
   export const serialNumberBodyTemplate = (rowData: Asset): React.ReactNode => {
     const {asset_serial_number} = rowData?.properties;
     const serialNumber =  asset_serial_number === "NULL" || asset_serial_number === undefined ?"--" : asset_serial_number;
@@ -82,7 +107,8 @@ export const draftProductNameTemplate = (rowData: Asset): React.ReactNode => {
 export const draftAssetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
     const assetType = rowData?.type?.split("/").pop();
     const formattedType= formatString(assetType)
-    return <p className="tr-text">{formattedType}</p>;
+    // return <p className="tr-text">{formattedType}</p>;
+    return <TruncatedCell text={formattedType}className="tr-text" maxWidth="10vw" />
   };
   
 export const draftBrandBodyTemplate = (rowData: Asset): React.ReactNode => {
@@ -99,7 +125,8 @@ export const draftBrandBodyTemplate = (rowData: Asset): React.ReactNode => {
         ) : (
           brand && <div className="no-product-img">{brand[0].toUpperCase()} </div> 
         )}
-        <p className="tr-text">{brand ==="NULL" || brand === undefined ? "--" : brand}</p>
+        {/* <p className="tr-text">{brand ==="NULL" || brand === undefined ? "--" : brand}</p> */}
+        <TruncatedCell text={brand ==="NULL" || brand === undefined ? "--" : brand} maxWidth="11vw" className="overview-black-text" width="11vw"/>
       </div>
     );
   };
@@ -113,7 +140,7 @@ export const draftBatchNumberBodyTemplate = (rowData: Asset): React.ReactNode =>
     const formattedDate = rowData?.created_at? moment(rowData.created_at).format("DD.MM.YYYY"): "";
     const formattedTime = rowData?.created_at ? moment(rowData.created_at).format("HH:mm") : "";
     return(
-      <p className="">
+      <p className="tr-text-date-format">
       <span className="tr-text-grey">{formattedDate} </span>
        <span className="tr-created-text">{formattedTime}</span>
     </p>
@@ -175,7 +202,8 @@ export const deleteSelectedModelDrafts = async (data: Record<string,any>) => {
 
 export const getAssetDraftByName = async (draftName: string) => {
   try {
-    return await axios.get(`${BACKEND_API_URL}/asset-draft/get-draft-by-name/${draftName}`, 
+    console.log("draftName ",draftName)
+    return await axios.get(`${BACKEND_API_URL}/product-pdt-draft/get-draft-by-name/${draftName}`, 
       {
       headers: {
         "Content-Type": "application/json",
@@ -186,3 +214,51 @@ export const getAssetDraftByName = async (draftName: string) => {
   }
 }
 
+export const extractFirstDraft = (res: any) => {
+  if (!res) return null;
+
+
+  if (Array.isArray(res?.data)) return res.data[0] ?? null;
+
+  if (res?.data && typeof res.data === 'object' && !Array.isArray(res.data)) return res.data;
+
+  if (typeof res === 'object' && !Array.isArray(res) && res?._id) return res;
+
+  if (Array.isArray(res)) return res[0] ?? null;
+
+  return null;
+};
+
+
+
+export const updateBodyProductDraft = (props: Record<string, any> = {}) => {
+  const disallowed = new Set(['metaData', 'meta_data', 'type', '_id', '__v','company_id']);
+  return Object.fromEntries(
+    Object.entries(props).filter(([k]) => !disallowed.has(k))
+  );
+};
+
+export const getModelDraftTypes = async (company_ifric_id: string) => {
+  try {
+    const response = await axios.get(`${BACKEND_API_URL}/model-pdt-draft/get-unique-types/${company_ifric_id}`);
+    return response.data;
+  } catch (err) {
+    throw err;
+  }
+};
+
+export const getAssetDraftTypes = async (company_ifric_id: string) => {
+  try {
+    const response = await axios.get(
+      `${BACKEND_API_URL}/product-pdt-draft/get-unique-types/${company_ifric_id}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (err) {
+    throw err;
+  }
+};

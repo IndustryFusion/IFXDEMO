@@ -55,8 +55,7 @@ export class PdtAssetCacheService {
       }
 
       filteredData.meta_data = {
-        created_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
-        updated_at: moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]"),
+        created_at: new Date()
       }
       
       const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
@@ -90,6 +89,40 @@ export class PdtAssetCacheService {
   async archivedCompanyAssets(company_ifric_id: string) {
     try {
       return await this.pdtAssetCacheModel.find({company_ifric_id, archived: true});
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async getUniqueTypeProducts(count: number) {
+    try {
+      return await this.pdtAssetCacheModel.aggregate([
+        {
+          $group: {
+            _id: "$type",
+            doc: { $first: "$$ROOT" } 
+          }
+        },
+        {
+          $replaceRoot: { newRoot: "$doc" } 
+        },
+        {
+          $project: {
+            _id: 0, 
+            template_type: "$type",
+            template_name: "$product_name"
+          }
+        },
+        {
+          $sort: { template_type: 1 } 
+        }
+      ]).skip(count - 20).limit(20);
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -157,8 +190,32 @@ export class PdtAssetCacheService {
     return `This action returns all assetCache`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} assetCache`;
+  async findOne(asset_ifric_id: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/ld+json',
+        'Accept': 'application/ld+json',
+        'Authorization': req.headers['authorization']
+      };
+      const response = await this.pdtAssetCacheModel.find({id: asset_ifric_id, archived: false});
+      if(response.length) {
+        const companyData = await axios.get(`${this.registryUrl}/auth/get-company-details/${response[0].company_ifric_id}`,{headers: registryHeaders});
+        if(!(companyData.data.length)) {
+          throw new HttpException("No company found with the provided ID", HttpStatus.NOT_FOUND);
+        }
+      
+        return { ...response[0].toObject(), company_name: companyData.data[0].company_name}
+      }
+      return response;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
   }
 
   async update(id: string, data: UpdatePdtAssetCacheDto) {
@@ -178,7 +235,7 @@ export class PdtAssetCacheService {
 
       // set pdt to true when updated.
       updatedData.isPDT = true;
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": moment().utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]")} , {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": new Date()} , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

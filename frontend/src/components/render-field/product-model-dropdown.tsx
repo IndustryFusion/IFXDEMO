@@ -38,28 +38,23 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const [activeMode, setActiveMode] = useState<'productType' | 'draft'>('productType');
   const [selectedLabel, setSelectedLabel] = useState<string>("");
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
+  const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>(templates);
   const dispatch = useDispatch<AppDispatch>();
-  useEffect(() => {
-    if (templateName) setSelectedLabel(templateName);
-  }, [templateName]);
   useEffect(() => {
     if (typeSwitchContainerRef.current) {
       setAppendTarget(typeSwitchContainerRef.current);
     }
   }, [activeMode]);
 
+  useEffect(() => {
+    setFilteredTemplates(templates);
+}, [templates, modelObjects, source]);
+
   const onTriggerClick = (e: MouseEvent<HTMLDivElement>) => {
     if (activeMode === 'productType' && !disableTemplateSelection && overlayPanelRef.current) {
       overlayPanelRef.current.toggle(e);
     }
   };
-  const visibleTemplates = React.useMemo(() => {
-    if (source!="productType") return templates;
-     return templates.filter(tpl => {
-         const id = tpl?.parsedData?.$id ?? tpl.$id ?? tpl._id;
-         return modelObjects.some(obj => obj.type === id);
-        });
-  }, [templates, modelObjects, source]);
   const getLabelText = () => {
     if (activeMode === 'productType' && source === 'fromProductModelPage') {
       return t("asset:productType");
@@ -73,7 +68,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   ) => {
      const label = data.title || data.product_name || t('common:unnamed');
      setSelectedLabel(label);
-    onNodeSelect(nodeType, data, templateData);  
+    onNodeSelect(nodeType, data, templateData);
      overlayPanelRef.current?.hide();
   };
 
@@ -123,7 +118,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
           </div>
 
-          {!disableTemplateSelection && source!="productType" && (
+          {!disableTemplateSelection && (
             <div className="choose-from-drafts">
               <button onClick={() => setActiveMode('draft')} className='global-button is-link mode_selection_link'>{t("asset:chooseFromSavedDraft")}</button>
             </div>
@@ -139,6 +134,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
               setSelectedLabel(draft.draft_name);
             }
           }}
+          templates={filteredTemplates}
           disabled={disableTemplateSelection}
           setActiveMode={setActiveMode}
           source={source}
@@ -153,12 +149,12 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
        
         {activeMode === 'productType' && (
           <TemplateSidebar
-            templates={visibleTemplates}
-            modelObjects={modelObjects}
+            templates={filteredTemplates}
+            modelObjects={modelObjects ?? []}
             onNodeSelect={handleNodeSelect}
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
-            autoExpand={true}      
+            source={source}
           />
         )}
       
