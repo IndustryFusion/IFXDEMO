@@ -604,6 +604,7 @@ export class AssetService {
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                relationship: {type: 'Property', value: templateProperties[key].relationship},
                 relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
               result[key] = obj;
@@ -679,6 +680,7 @@ export class AssetService {
                 model: { type: 'Property', value: templateProperties[key].model },
                 class: { type: 'Property', value: templateProperties[key].class },
                 owner_ref: { type: 'Property', value: templateProperties[key].owner_ref },
+                relationship: {type: 'Property', value: templateProperties[key].relationship},
                 relationship_type: { type: 'Property', value: templateProperties[key].relationship_type }
               }
               result[key] = obj; 
