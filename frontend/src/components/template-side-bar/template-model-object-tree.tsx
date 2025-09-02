@@ -228,7 +228,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
 
       let node = currentLevel.find((n) => n.label === label);
 
-      if (!node) {
+      if (label === "Industrial") {
         node = {
           key: label + "-" + Math.random(),
           label,

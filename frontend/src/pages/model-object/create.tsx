@@ -94,7 +94,7 @@ const CreateModelObject = () => {
   const [draftCreated, setDraftCreated] = useState(false);
   const [submitFlag, setSubmitFlag] = useState(false);
   const [templateSelected, setTemplateSelected] = useState(false);
-  const [isDraftMode, setIsDraftMode] = useState(true);
+  const [isDraftMode, setIsDraftMode] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');

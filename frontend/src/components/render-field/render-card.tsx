@@ -204,10 +204,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
 
   const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string) => {
     try {
-      console.log("title ",title)
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
-
       type TranslationType = { default: boolean; value: string };
       const productName = typeof formData.product_name === "object"
       ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
@@ -216,7 +213,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
       const customPropertyData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
-        template_id: selectedTemplate.id,
+        template_id: schema["$id"],
         apply_to_template: true,
         model_name: (router.pathname.includes("create-pdt") || router.pathname.includes("asset")) ? productName : "NULL",
         properties: ""
@@ -320,15 +317,14 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const handleDeleteCustom = async (fieldKey: string) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       if(router.pathname.includes("create-pdt") || router.pathname.includes("asset")) {
         type TranslationType = { default: boolean; value: string };
         const productName = typeof formData.product_name === "object"
         ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
         : formData.product_name;
-        await deleteAssetCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, productName);
+        await deleteAssetCustomProperties(companyData.company_ifric_id, schema["$id"], fieldKey, productName);
       } else {
-        await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey);
+        await deleteCustomProperties(companyData.company_ifric_id, schema["$id"], fieldKey);
       }
       
       setLocalSchema(prev => {
@@ -371,15 +367,14 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const handleUpdateCustom = async (fieldKey: string, updatedData: Record<string,any>) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       if(router.pathname.includes("create-pdt") || router.pathname.includes("asset")) {
         type TranslationType = { default: boolean; value: string };
         const productName = typeof formData.product_name === "object"
         ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
         : formData.product_name;
-        await updateAssetCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData, productName);
+        await updateAssetCustomProperties(companyData.company_ifric_id, schema["$id"], fieldKey, updatedData, productName);
       } else {
-        await updateCustomProperties(companyData.company_ifric_id, selectedTemplate.id, fieldKey, updatedData);
+        await updateCustomProperties(companyData.company_ifric_id, schema["$id"], fieldKey, updatedData);
       }
       
       setLocalSchema(prev => {

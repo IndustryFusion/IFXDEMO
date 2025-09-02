@@ -43,7 +43,7 @@ const CreateModelPDT: React.FC = () => {
   const [selectedTemplate,   setSelectedTemplate]   = useState<any>(null);
   const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
-  const [isDraftMode,        setIsDraftMode]        = useState(true);
+  const [isDraftMode,        setIsDraftMode]        = useState(false);
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
@@ -164,6 +164,9 @@ const CreateModelPDT: React.FC = () => {
         const template = response.data;
         setTemplateProperties(template.properties || {});
         setSchema(template || {});
+        setSelectedTemplateName(
+          template.title ?? template?.title?.replace(' template', '') ?? ''
+        );
       } else {
         showToast(toastRef, 'error', 'Template Mismatch',
           "The draft's type doesn’t match any available template.");
