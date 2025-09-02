@@ -699,7 +699,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string, customProperties: Record<string,any>) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       
       type TranslationType = { default: boolean; value: string };
       const productName = typeof formData.product_name === "object"
@@ -709,7 +708,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       const customPropertyData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
-        template_id: selectedTemplate?.id,
+        template_id: schema["$id"],
         apply_to_template: true,
         model_name: productName,
         properties: ""
@@ -745,14 +744,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleUpdate = async (key: string, updatedData: Record<string,any>) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       
       type TranslationType = { default: boolean; value: string };
       const productName = typeof formData.product_name === "object"
       ? (Object.values(formData.product_name) as TranslationType[]).find(t => t.default)?.value
       : formData.product_name;
 
-      await updateAssetCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData, productName);
+      await updateAssetCustomProperties(companyData.company_ifric_id, schema["$id"], key, updatedData, productName);
       setSchema((prev: any) => {
         const propertiesCopy = { ...(prev.properties || {}) };
         if(propertiesCopy[key]) {
@@ -778,7 +776,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleDelete = async (topic: string, key: string) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       setFormData(prev => {
         const updated = { ...prev };
         delete updated?.[key];
@@ -796,7 +793,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       : formData.product_name;
 
       // delete in template if saved custom property gets deleted
-      await deleteAssetCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, productName);
+      await deleteAssetCustomProperties(companyData.company_ifric_id, schema["$id"], key, productName);
 
       setSchema((prev:any) => {
         const propertiesCopy = { ...(prev.properties || {}) };

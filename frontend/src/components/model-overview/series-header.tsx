@@ -139,6 +139,12 @@ const SeriesHeader: React.FC<any> = (
       } else {
         showToast(toast, "error", "Error", "Failed to import assets");
       }
+      SetStartProgress(false);
+      SetStartProgress(false);
+      setProductCount(0);
+      setProcessedCount(0);
+      setModelCount(0);
+      setProgressPercent(0);
     }
   }
 

@@ -64,16 +64,11 @@ export const ViewPDTForm: React.FC = () => {
       );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
-
-      const response = await getMongoTemplateByType(btoa(data._id || data.id));
-      if(response && response.data) {
-        const template = response.data;
-        setModelObjecType(template.$id);
-        setTemplateProperties(template.properties || {});
-        setSchema(template || {});
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
-      }
+      setModelObjecType(templateData.$id);
+      setTemplateProperties(templateData.properties || {});
+      setSchema(templateData || {});
+      const assetCategoryType = templateData.title.replace(' template', '');
+      setAssetCategory(assetCategoryType);
       setFormData({});
       setSelectedDraft(null);
     }
