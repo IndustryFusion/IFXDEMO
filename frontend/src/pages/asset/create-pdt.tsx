@@ -101,7 +101,7 @@ const CreateAssetForm: React.FC = () => {
     type: "template" | "modelObject";
     data: any;
   } | null>(null);
-  const [isDraftMode, setIsDraftMode] = useState(true);
+  const [isDraftMode, setIsDraftMode] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const [draftDialog, setDraftDialog] = useState(false);

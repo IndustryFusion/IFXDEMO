@@ -266,7 +266,7 @@ export class PdtModelService {
         throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
       }
 
-      const customModelProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(data.company_id, btoa(templateData.id));
+      const customModelProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(data.company_id, btoa(templateData.$id));
       if (customModelProperties.length) {
         const customPropsObj = JSON.parse(customModelProperties[0].properties);
         templateData.properties = {
@@ -628,7 +628,7 @@ export class PdtModelService {
         throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
       }
       
-      const customProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(updateData.company_id, btoa(templateData.id));
+      const customProperties = await this.mongodbTemplatesService.getModelCreationCustomProperties(updateData.company_id, btoa(templateData.$id));
       if (customProperties.length) {
         const customPropsObj = JSON.parse(customProperties[0].properties);
         console.log("customPropsObj ",customPropsObj)

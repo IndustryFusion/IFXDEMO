@@ -36,7 +36,7 @@ const ViewModelPDT: React.FC = () => {
   const [selectedTemplate,   setSelectedTemplate]   = useState<any>(null);
   const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
-  const [isDraftMode,        setIsDraftMode]        = useState(true);
+  const [isDraftMode,        setIsDraftMode]        = useState(false);
   const [draftCreated, setDraftCreated] = useState(false)
   
   const router = useRouter(); 

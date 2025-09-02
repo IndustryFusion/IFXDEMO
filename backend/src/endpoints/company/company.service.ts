@@ -86,4 +86,24 @@ export class CompanyService {
       }
     }
   }
+
+  async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number) {
+    try {
+      if(option === "type") {
+        return this.pdtAssetCacheModel.find({company_ifric_id, type: value}).skip(count - 20).limit(20);
+      } else if(option === "name") {
+        return this.pdtAssetCacheModel.find({company_ifric_id, product_name: value}).skip(count - 20).limit(20);
+      } else {
+        return this.pdtAssetCacheModel.find({company_ifric_id}).skip(count - 20).limit(20);
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
 }

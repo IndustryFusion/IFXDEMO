@@ -47,7 +47,7 @@ export const EditPDTForm: React.FC = () => {
   const [selectedTemplate,   setSelectedTemplate]   = useState<any>(null);
   const [selectedDraft,      setSelectedDraft]      = useState<any>(null);
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
-  const [isDraftMode,        setIsDraftMode]        = useState(true);
+  const [isDraftMode,        setIsDraftMode]        = useState(false);
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
@@ -73,20 +73,15 @@ export const EditPDTForm: React.FC = () => {
       );
       setSelectedTemplate(data);
       setExpandedTemplateId(data._id || data.id);
+      setModelObjecType(templateData.$id);
+      setTemplateProperties(templateData.properties || {});
+      setSchema(templateData || {});
 
-      let response = await getMongoTemplateByType(btoa(data._id || data.id));
-      if(response && response.data) {
-        const template = response.data;
-        setModelObjecType(template.parsedData.$id);
-        setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData || {});
+      const assetCategoryType = templateData.title.replace(' template', '');
+      setAssetCategory(assetCategoryType);
 
-        const assetCategoryType = template.parsedData.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
-
-        setFormData({});
-        setSelectedDraft(null);
-      }
+      setFormData({});
+      setSelectedDraft(null);
     }
     console.log("templateData",templateData)
     if (nodeType === 'modelObject' && templateData) {

@@ -576,8 +576,8 @@ export class AssetService {
         ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
         : productNameData;
 
-        const customAssetProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.id), productName);
-        const customModelProperties = await this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.id));
+        const customAssetProperties = await this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName);
+        const customModelProperties = await this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id));
         if (customAssetProperties.length) {
           const customPropsObj = JSON.parse(customAssetProperties[0].properties);
           templateData.properties = {
@@ -1294,8 +1294,8 @@ export class AssetService {
         : productNameData;
 
         const [ customAssetProperties, customModelProperties ] = await Promise.all([
-          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.id), productName),
-          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.id))
+          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
+          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
         ])
 
         if (customAssetProperties.length) {

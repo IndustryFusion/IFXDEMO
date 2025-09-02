@@ -128,12 +128,11 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
       return;
 
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       const key = `has${componentName.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}`;
       const createData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
-        template_id: selectedTemplate.id,
+        template_id: schema["$id"],
         apply_to_template: true,
         properties: JSON.stringify({
           [key]: {

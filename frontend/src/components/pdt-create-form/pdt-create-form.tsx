@@ -300,14 +300,14 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
           toast.current?.show({
           severity: 'success',
           summary: 'Success',
-          detail: 'PDT Model created successfully'
+          detail: 'PDT Product created successfully'
         });
       }
     } catch(error: any) {
       toast.current?.show({
         severity: 'error',
         summary: 'Error',
-        detail: error?.response?.data?.message ?? 'PDT Model save failed',
+        detail: error?.response?.data?.message ?? 'PDT Product save failed',
       });
     }
   }

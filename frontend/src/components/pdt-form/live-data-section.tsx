@@ -665,11 +665,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleCustomPropertySave = async (payload: Record<string, any>, newKey: string, customProperties: Record<string,any>) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       const customPropertyData = {
         company_ifric_id: companyData.company_ifric_id,
         product_type: schema["$id"],
-        template_id: selectedTemplate?.id,
+        template_id: schema["$id"],
         apply_to_template: true,
         properties: ""
       }
@@ -705,9 +704,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleUpdate = async (key: string, updatedData: Record<string,any>) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       
-      await updateCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key, updatedData);
+      await updateCustomProperties(companyData.company_ifric_id, schema["$id"], key, updatedData);
       setSchema((prev: any) => {
         const propertiesCopy = { ...(prev.properties || {}) };
         if(propertiesCopy[key]) {
@@ -733,7 +731,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const handleDelete = async (topic: string, key: string) => {
     try {
       const companyData = await getAccessGroup();
-      const selectedTemplate = templates.find((data) => data.title === schema.title);
       setFormData(prev => {
         const updated = { ...prev };
         delete updated?.[key];
@@ -745,7 +742,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         return updated;
       });
       // delete in template if saved custom property gets deleted
-      await deleteCustomProperties(companyData.company_ifric_id, selectedTemplate?.id, key);
+      await deleteCustomProperties(companyData.company_ifric_id, schema["$id"], key);
 
       setSchema((prev:any) => {
         const propertiesCopy = { ...(prev.properties || {}) };
