@@ -81,7 +81,6 @@ bottom: 16px;
 background-color: #e6e6e6;
 }
 .templates-tree-container.p-tree .p-treenode-children .p-tree-toggler{
-  width: 0px !important;
   padding-inline: 4px !important;
 }
 .edit-model-object {
