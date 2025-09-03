@@ -83,16 +83,11 @@ export function buildCustomProperty(payload:any) {
           {
             title,
             type: 'array',
-            items: {
-              type:
-                payload.enumeration.dataType === 'numeric'
-                  ? 'number'
-                  : 'string',
-              enum: options
-            },
+            enum: options,
             uniqueItems: true,
             maxItems: options.length,
-            description: payload.labelDescription
+            description: payload.labelDescription,
+            enumeration: payload.enumeration
           },
           [] 
         ];
@@ -106,7 +101,8 @@ export function buildCustomProperty(payload:any) {
                 : 'string',
             enum: options,
             maxItems: 1,
-            description: payload.description
+            description: payload.description,
+            enumeration: payload.enumeration
           },
           '' 
         ];
