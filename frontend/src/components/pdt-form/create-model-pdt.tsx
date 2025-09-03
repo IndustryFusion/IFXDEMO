@@ -165,7 +165,7 @@ const CreateModelPDT: React.FC = () => {
         setTemplateProperties(template.properties || {});
         setSchema(template || {});
         setSelectedTemplateName(
-          template.title ?? template?.title?.replace(' template', '') ?? ''
+          draft.draft_name ?? ""
         );
       } else {
         showToast(toastRef, 'error', 'Template Mismatch',

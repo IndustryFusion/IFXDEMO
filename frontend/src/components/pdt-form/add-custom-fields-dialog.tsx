@@ -184,7 +184,9 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave ,initialDa
     if (!visible) return;               
 
     if (!initialData) {
-
+      setEnumDataType('string')
+      setEnumSelectMode('multi')
+      setEnumOptions([]);
       setSelectedType('');
       setLabel('');
       setLabelDescription('');
@@ -199,49 +201,62 @@ const CustomFieldDialog: React.FC<Props> = ({ visible, onHide, onSave ,initialDa
     setLabelDescription(prop.description ?? '');
 
 
-    setSelectedType(prop.type);         
-
-    switch (prop.type) {
-      case 'number': {                 
-        setSelectedType('numeric');
-        if (prop?.unit) { setUnit(prop.unit); setUseUnit(true); }
-        break;
-      }
-      case 'string': {
-
-        if (prop.format === 'textarea') {
-          setSelectedType('text');
-          setTextMode(prop.maxLength === 5000 ? 'rich' : 'simple');
-        } else {
-          setSelectedType('string');
+    setSelectedType(prop.type);     
+    
+    if (prop.enum) {
+      setSelectedType('enum');
+      setEnumDataType(
+        prop?.enumeration?.dataType === 'numeric' ? 'numeric' : 'string'
+      );
+      setEnumOptions(prop.enum);
+      setEnumSelectMode(
+        prop?.enumeration?.mode === 'single' ? 'single' : 'multi'
+      );
+    } else {
+      switch (prop.type) {
+        case 'number': {                 
+          setSelectedType('numeric');
+          if (prop?.unit) { setUnit(prop.unit); setUseUnit(true); }
+          break;
         }
-        break;
-      }
-      case 'date':
-        setSelectedType('datetime');
-        setDtFormat(prop.format === 'datetime' ? 'datetime' : 'date');
-        break;
-      case 'boolean':
-        setSelectedType('boolean');
-        break;
-      case 'object':                    
-        setSelectedType('attachments');
-        setAttachFormat(
-          prop.contentMediaType === 'application/pdf' ? 'pdf' : 'image'
-        );
-        break;
-      default:
-        if (prop.enum) {
-          setSelectedType('enum');
-          setEnumDataType(
-            prop.type === 'number' ? 'numeric' : 'string'
-          );
-          setEnumOptions(prop.enum);
-          setEnumSelectMode(
-            prop?.mode === 'single' ? 'single' : 'multi'
-          );
+        case 'string': {
+
+          if (prop.format === 'textarea') {
+            setSelectedType('text');
+            setTextMode(prop.maxLength === 5000 ? 'rich' : 'simple');
+          } else {
+            setSelectedType('string');
+          }
+          break;
         }
+        case 'date':
+          setSelectedType('datetime');
+          setDtFormat(prop.format === 'datetime' ? 'datetime' : 'date');
+          break;
+        case 'boolean':
+          setSelectedType('boolean');
+          break;
+        case 'object':                    
+          setSelectedType('attachments');
+          setAttachFormat(
+            prop.contentMediaType === 'application/pdf' ? 'pdf' : 'image'
+          );
+          break;
+        default:
+          if (prop.enum) {
+            setSelectedType('enum');
+            setEnumDataType(
+              prop?.enumeration?.dataType === 'numeric' ? 'numeric' : 'string'
+            );
+            setEnumOptions(prop.enum);
+            setEnumSelectMode(
+              prop?.enumeration?.mode === 'single' ? 'single' : 'multi'
+            );
+          }
+      }
     }
+
+    
   }, [visible, initialData]);
 
   const handleSave = () => {

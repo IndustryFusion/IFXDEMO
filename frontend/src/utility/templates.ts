@@ -310,6 +310,24 @@ export const getH1Templates = async() => {
     }
 }
 
+export const getIndustrialTemplates = async() => {
+    try {
+        return await api.get(`${BACKEND_API_URL}/mongodb-templates/industrial`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+        );
+    } catch(error: any) {
+        if (error?.response && error?.response?.status === 401) {
+            updatePopupVisible(true);
+        } else {
+            throw error;
+        }
+    }
+}
+
 export const getChildrenTemplates = async(h1Value: string) => {
     try {
         return await api.get(`${BACKEND_API_URL}/mongodb-templates/hierarchy-level/${h1Value}`,

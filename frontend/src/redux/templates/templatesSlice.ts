@@ -15,14 +15,13 @@
 //
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { getMongoTemplateByTitle, getMongoTemplates, getModelCreationCustomProperties, getH1Templates } from "@/utility/templates";
+import { getMongoTemplateByTitle, getMongoTemplates, getModelCreationCustomProperties, getIndustrialTemplates } from "@/utility/templates";
 import { getAccessGroup } from "@/utility/indexed-db";
 interface Template {
   id: any;
   title: any;
   description: string;
   templateId: string;
-  parsedData: any;
   fullPath: string;
 }
 
@@ -58,21 +57,9 @@ export const fetchTemplates = createAsyncThunk(
   async () => {
     try {
       // Fetch the list of templates
-      const listResponse = await getH1Templates();
+      const listResponse = await getIndustrialTemplates();
       const templateList = listResponse?.data;
-      const detailedTemplatesById = templateList.reduce((acc, template) => {
-        acc[template.id] = {
-          id: template.id,
-          title: template.title,
-          description: template.description,
-          templateId: template.templateId,
-          parsedData: null,
-          fullPath: template.fullPath
-        };
-        return acc;
-      }, {} as Record<string, TemplateWithParsedData>);
-
-      return detailedTemplatesById;
+      return templateList;
     } catch (error) {
       throw error;
     }
@@ -90,9 +77,9 @@ const templatesSlice = createSlice({
       })
       .addCase(
         fetchTemplates.fulfilled,
-        (state, action: PayloadAction<Record<string, Template>>) => {
+        (state, action) => {
           state.status = "succeeded";
-          state.templates = Object.values(action.payload);
+          state.templates = action.payload;
         }
       )
       .addCase(fetchTemplates.rejected, (state, action) => {

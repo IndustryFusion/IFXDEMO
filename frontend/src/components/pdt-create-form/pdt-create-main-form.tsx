@@ -105,7 +105,7 @@ export const CreatePDTForm: React.FC = () => {
           setAssetCategory(assetCategoryType);
           
           // Useful for headings / breadcrumbs in the UI
-          setSelectedTemplateName(template.title?.replace(' template', '') ?? '');
+          setSelectedTemplateName(data.product_name ?? "");
           setExpandedTemplateId(template.$id);
         }
         
@@ -127,7 +127,7 @@ export const CreatePDTForm: React.FC = () => {
       if(response && response.data) {
         let template = response.data;
         setTemplateProperties(template.properties || {});
-        setSelectedTemplateName(template.title?.replace(' template', '') ?? '');
+        setSelectedTemplateName(draft.draft_name ?? '');
         setSchema(template || {});
       } else {
         showToast(toastRef, 'error', 'Template Mismatch',

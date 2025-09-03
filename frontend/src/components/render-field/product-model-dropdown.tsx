@@ -36,7 +36,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const overlayPanelRef = useRef<OverlayPanel>(null);
   const typeSwitchContainerRef = useRef<HTMLDivElement>(null);
   const [activeMode, setActiveMode] = useState<'productType' | 'draft'>('productType');
-  const [selectedLabel, setSelectedLabel] = useState<string>("");
+  const [selectedLabel, setSelectedLabel] = useState<string>(templateName);
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
   const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>(templates);
   const dispatch = useDispatch<AppDispatch>();
@@ -82,40 +82,44 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   return (
     <>
       {activeMode === 'productType' && (
-        <div className="dropdown-like-container">
+        <div className="dropdown-like-container" style={{padding: `${source === 'fromRelationship' ? "0px" : "14px 1.5rem"}`}}>
           <div className="label-and-input-wrapper flex align-items-center gap-2">
-            <label className="dropdown-label1">
-              {getLabelText()}
-              <span className="global-required-asterisk">*</span>
-              <img
-                src="/render-form/info_icon.svg"
-                width="16"
-                height="16"
-                alt={t("common:info")}
-                className="mandatory-icon"
-                data-pr-tooltip={t("common:mandatoryField")}
-                data-pr-position="right"
-                style={{ marginLeft: '4px', verticalAlign: 'middle' }}
-              />
-            </label>
+            {(source === 'fromProductModelPage' || source === 'fromCreateProductPage') &&
+              <label className="dropdown-label1">
+                {getLabelText()}
+                <span className="global-required-asterisk">*</span>
+                <img
+                  src="/render-form/info_icon.svg"
+                  width="16"
+                  height="16"
+                  alt={t("common:info")}
+                  className="mandatory-icon"
+                  data-pr-tooltip={t("common:mandatoryField")}
+                  data-pr-position="right"
+                  style={{ marginLeft: '4px', verticalAlign: 'middle' }}
+                />
+              </label>
+            }
         
             <div
             ref={typeSwitchContainerRef}
               className="dropdown-input"
               onClick={onTriggerClick}
             >
-              <span>{selectedLabel || (source === 'fromProductModelPage' ? t("asset:selectProductType") : t("asset:selectProductModel"))}</span>
+              <span>{selectedLabel || (source === 'fromProductModelPage' ? t("asset:selectProductType") : source === 'fromCreateProductPage' ? t("asset:selectProductModel") : "Select Product Type")}</span>
               <i className="pi pi-chevron-down dropdown-caret" />
             </div>
-            <Button
-              type="button"
-              className="refresh-asset-btn"
-              tooltip="Refresh templates"
-              tooltipOptions={{ position: 'top' }}
-              onMouseDown={(e: { stopPropagation: () => any; }) => e.stopPropagation()}   /* extra safety */
-              onClick={handleRefresh}
-              aria-label="Refresh templates"
-            >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
+            {(source === 'fromProductModelPage' || source === 'fromCreateProductPage') &&
+              <Button
+                type="button"
+                className="refresh-asset-btn"
+                tooltip="Refresh templates"
+                tooltipOptions={{ position: 'top' }}
+                onMouseDown={(e: { stopPropagation: () => any; }) => e.stopPropagation()}   /* extra safety */
+                onClick={handleRefresh}
+                aria-label="Refresh templates"
+              >   <i className="pi pi-refresh refresh-asset-icon"></i></Button>
+            }
           </div>
 
           {!disableTemplateSelection && (

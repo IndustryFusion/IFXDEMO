@@ -239,26 +239,6 @@ const AssetSeries = () => {
     loadQRCodeStyling();
   }
   },[])
-  useEffect(() => {
-    if (!productName || !accessgroupIndexDb){
-      return
-    }
-      fetchBatchData();
-  }, [currentSeries, accessgroupIndexDb])
-
-  const fetchBatchData = async () => {
-    const company_ifric_id = accessgroupIndexDb.company_ifric_id
-    const product_model = productName;
-    try {
-      const response = await fetchCompanyBatchesByModel(company_ifric_id, product_model);
-      if (response) {
-        setBatchData(response);
-      }
-    } catch (error: any) {
-      showToast(toast, "error", "Error", error.response?.data.message);
-    }
-  }
-
 
   const handleFocusChange = async (e:{value:boolean}) => { 
     setIsFocused(e.value);
