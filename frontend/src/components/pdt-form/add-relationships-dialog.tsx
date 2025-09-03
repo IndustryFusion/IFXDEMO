@@ -4,7 +4,7 @@ import { Dialog }    from "primereact/dialog";
 import { Dropdown }  from "primereact/dropdown";
 import { InputText } from "primereact/inputtext";
 import { Button }    from "primereact/button";
-
+import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import classOptions        from "@/data/class-options.json";
 import relationshipOptions from "@/data/relationship-options.json";
 
@@ -73,6 +73,15 @@ const AddRelationshipDialog: React.FC<Props> = ({
     setComponentName(val);          
   };
 
+  const handleNodeSelect = async (
+    nodeType: 'template' | 'modelObject',
+    data: any,
+    templateData?: any,
+  ) => {
+    setProductType(data.title);
+    setComponentName(data.title);     
+  }
+
   const footer = (
     <div className="sub-schema-all-footer">
       <Button className="global-button is-grey" onClick={onHide}>
@@ -112,7 +121,17 @@ const AddRelationshipDialog: React.FC<Props> = ({
         <label>Product Type</label>
         <div className="product-type-row">
           <div className="dropdown-with-icon">
-            <Dropdown
+            <TemplateDropdown
+              templates={templates}
+              modelObjects={[]}
+              onNodeSelect={handleNodeSelect}
+              templateName={componentName}  
+              disableTemplateSelection={false}
+              onDraftSelect={() => {}}
+              source="fromRelationship"
+            />
+
+            {/* <Dropdown
               value={productType}
               options={productOptions}
               onChange={e => handleProductChange(e.value)}
@@ -121,8 +140,7 @@ const AddRelationshipDialog: React.FC<Props> = ({
               filter
               editable
               className="ifx-dropdown-with-icon w-full"
-            />
-  
+            /> */}
           </div>
         </div>
       </div>

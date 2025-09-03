@@ -302,7 +302,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   };
   
   const createTreeData = useCallback((): TreeNode[] => {
-    if(source !== "fromProductModelPage") {
+    if(source === "fromCreateProductPage") {
       if(productCreateTreeData.length) {
         setLoading(false);
         return productCreateTreeData;
