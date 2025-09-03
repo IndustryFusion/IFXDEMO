@@ -213,36 +213,17 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   // }, [templates, modelObjects, currentPath]);
 
   const buildTreeFromPaths = (templates: any[]): TreeNode[] => {
-    const root: TreeNode[] = [];
-
-    for (const template of templates) {
-      const path = template.fullPath?.split(" > ");
-
-      if (!path?.length) continue;
-
-      let currentLevel = root;
-      let fullPathSoFar = "";
-
-      const label = path[0];
-      fullPathSoFar = fullPathSoFar ? `${fullPathSoFar} > ${label}` : label;
-
-      let node = currentLevel.find((n) => n.label === label);
-
-      if (label === "Industrial") {
-        node = {
-          key: label + "-" + Math.random(),
-          label,
-          data: { type: "folder", path: fullPathSoFar },
-          type: "folder",
-          selectable: false,
-          children: null,
-          leaf: false,
-        };
-        currentLevel.push(node);
-      }
-    }
-
-    return root;
+    let node = {
+      key: "Industrial" + "-" + Math.random(),
+      label: "Industrial",
+      data: { type: "folder", path: "Industrial" },
+      type: "folder",
+      selectable: false,
+      children: null,
+      leaf: false,
+    };
+    node.children = buildFullSubtree(node, templates).children;
+    return [node];
   };
 
   const buildFullSubtree = (node: TreeNode, templates: Record<string,any>[]): TreeNode => {
@@ -319,69 +300,8 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
 
     return node;
   };
-
-  const handleExpand = async (event: any) => {
-    let node = event.node;
-
-    // Already expanded
-    if (node.children && node.children.length > 0) {
-      handleExpandKeys(node);
-      return;
-    };
-
-    setExpandLoading(true);
-
-    const response = await getChildrenTemplates(node.label);
-    if(response?.data) {
-      templates = [...templates, ...response.data]
-    }
-    const updateTreeWithExpandedNode = (nodes: TreeNode[]): TreeNode[] => {
-      return nodes.map((n) => {
-        if (n.key === node.key) {
-          node = buildFullSubtree(n, templates);
-          return node;
-        }
-        if (n.children) {
-          return { ...n, children: updateTreeWithExpandedNode(n.children) };
-        }
-        return n;
-      });
-    };
-    
-    const data = updateTreeWithExpandedNode([...treeData]);
-    setTreeData(data);
-    handleExpandKeys(node)
-    setExpandLoading(false);
-  };
-
-  const handleSearchExpand = async (node: TreeNode, searchedTreeData: TreeNode[], templates: Record<string,any>[]) => {
-    // Already expanded
-    if (node.children && node.children.length > 0) return;
-
-    setLoading(true);
-
-    const updateTreeWithExpandedNode = (nodes: TreeNode[]): TreeNode[] => {
-      return nodes.map((n) => {
-        if (n.key === node.key) {
-          node = buildFullSubtree(n, templates);
-          return node;
-        }
-        if (n.children) {
-          return { ...n, children: updateTreeWithExpandedNode(n.children) };
-        }
-        return n;
-      });
-    };
-    
-    const data = updateTreeWithExpandedNode([...searchedTreeData]);
-    setTreeData(data);
-    setLoading(false);
-    return node;
-  };
   
   const createTreeData = useCallback((): TreeNode[] => {
-    console.log("source ",source)
-    console.log("filteredTemplates ",filteredTemplates)
     if(source !== "fromProductModelPage") {
       if(productCreateTreeData.length) {
         setLoading(false);
@@ -429,7 +349,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   }, [modelObjects]);
 
   useEffect(() => {
-    if (!treeData?.length || source === "fromProductModelPage") return;
+    if (!treeData?.length) return;
     const expandKeys: Record<string, boolean> = {};
     const queue = [...treeData]; 
     while (queue.length) {
@@ -450,45 +370,12 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
     setExpandedKeys(expandKeys);
   }, [treeData])
 
-  const handleExpandKeys = (selectedNode: Record<string, any>) => {
-    const expandKeys: Record<string, boolean> = {};
-    let queue = [selectedNode]; 
-    while (queue.length) {
-      const node: any = queue.shift();
-      if (!node || !node.key) continue;
-
-      expandKeys[node.key] = true;
-      if (Array.isArray(node.children)) {
-        for (const child of node.children) {
-          if (typeof child === "object" && child !== null) {
-            queue.push(child);
-          }
-        }
-      } else if (typeof node.children === "object" && node.children !== null) {
-        queue.push(node.children);
-      }
-    }
-    setExpandedKeys(expandKeys);
-  }
-
-  const debouncedSearch = useCallback(
-    debounce(async (query) => {
-      const response = await filterMongoTemplate(encodeURIComponent(query));
-      let res = buildTreeFromPaths(response?.data);
-      setTreeData(res); 
-      for (let i = 0; i < res.length; i++) {
-        res[i] = await handleSearchExpand(res[i], res, [...templates, ...response?.data]);
-      }
-      
-      await filterAndHighlightTreeData(query, res, createTreeData, setTreeData, setExpandedKeys);
-  }, 500), []);
-
   useEffect(() => {
     if(searchTerm.length) {
       if(source !== "fromProductModelPage") {
         filterAndHighlightTreeData(searchTerm, treeData, createTreeData, setTreeData, setExpandedKeys);
       } else {
-        debouncedSearch(searchTerm);
+        filterAndHighlightTreeData(searchTerm, treeData, createTreeData, setTreeData, setExpandedKeys);
       }
     } else if(dupTreeData && dupTreeData.length){
       setTreeData(dupTreeData);
@@ -498,8 +385,6 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
 
   const handleSelect: TreeProps["onSelect"] = (event: any) => {
     const node = event.node;
-    console.log("node ",node)
-    console.log("disableTemplateSelection ",disableTemplateSelection)
     if (node) {
       if (disableTemplateSelection) {
         return;
@@ -535,7 +420,6 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
           onSelect={handleSelect}
           expandedKeys={expandedKeys}
           onToggle={(e) => setExpandedKeys(e.value)}
-          onExpand={handleExpand}
           className="templates-tree-container overflow-auto"
           loading={expandLoading}
           nodeTemplate={(node, options) => (

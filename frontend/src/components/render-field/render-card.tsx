@@ -288,7 +288,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
           properties[newKey].enum = [];
           break;
         case 'enum':
-          properties[newKey].type = payload.enumeration.dataType === 'numeric' ? 'number' : 'string';
+          properties[newKey].type = "enum";
           properties[newKey].enum = payload.enumeration.options;
           break;
       }
