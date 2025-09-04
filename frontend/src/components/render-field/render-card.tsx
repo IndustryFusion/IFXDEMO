@@ -291,6 +291,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
         case 'enum':
           properties[newKey].type = payload.enumeration.mode === "multi" ? "array" : payload.enumeration.dataType === 'numeric' ? 'number' : 'string';
           properties[newKey].enum = payload.enumeration.options;
+          properties[newKey].enumeration = payload.enumeration;
           break;
       }
       
@@ -299,9 +300,6 @@ const RenderCard: React.FC<RenderCardProps> = ({
         await createAssetCustomProperties(customPropertyData, productName);
       } else {
         await createModelCustomProperties(customPropertyData);
-      }
-      if(properties[newKey].enum) {
-        properties[newKey].enumeration = payload.enumeration;
       }
       return properties;
     } catch(error: any) {

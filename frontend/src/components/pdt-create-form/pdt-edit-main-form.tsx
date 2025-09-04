@@ -194,7 +194,7 @@ export const EditPDTForm: React.FC = () => {
             }
             
             const getAccessData = await getAccessGroup();
-            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.id, asset.product_name);
+            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.$id, asset.product_name);
             if(customProperties?.data.length) {
               const customPropsObj = JSON.parse(customProperties.data[0].properties);
               modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};

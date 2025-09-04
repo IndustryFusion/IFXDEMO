@@ -14,7 +14,8 @@ import DraftDialog from '../draft-dialog';
 import { useRouter } from 'next/router';
 import { store } from '@/redux/store';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
-import { getMongoTemplateByType } from "@/utility/templates";
+import { getMongoTemplateByType, getAssetCreationCustomProperties } from "@/utility/templates";
+import { getAccessGroup } from "@/utility/indexed-db";
 
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
 type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
@@ -97,7 +98,13 @@ export const CreatePDTForm: React.FC = () => {
       if(templateData) {
         let response = await getMongoTemplateByType(btoa(templateData.id));
         if(response && response.data) {
-          const template = response.data;
+          let template = response.data;
+          const getAccessData = await getAccessGroup();
+          const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.$id, data.product_name);
+          if(customProperties?.data.length) {
+            const customPropsObj = JSON.parse(customProperties.data[0].properties);
+            template = { ...template, properties: { ...template.properties, ...customPropsObj}};
+          }
           setModelObjecType(template.$id);
           setTemplateProperties(template.properties || {});
           setSchema(template || {});
