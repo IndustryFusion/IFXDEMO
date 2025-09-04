@@ -492,7 +492,7 @@ export class PdtModelService {
 
   async findByCompanyIfricId(companyIfricId: string) {
     try {
-      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId }).exec();
+      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: false }).exec();
       return modelObjects;
     } catch (error) {
       if (error instanceof HttpException) {
