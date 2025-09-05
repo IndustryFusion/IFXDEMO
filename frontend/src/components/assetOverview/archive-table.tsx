@@ -145,7 +145,7 @@ const menuModel = [
     <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
     accessgroupIndexDb?.access_group?.delete
     ),
-    disabled: !accessgroupIndexDb?.access_group?.delete
+    disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.isDPP
   },
   {
     label: t("overview:menu_item_5"),

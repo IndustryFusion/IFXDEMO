@@ -203,7 +203,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
                 className="add-asset-icon"
               />
             </div>
-            <div className="global-button is-grey dropdown">
+            {/* <div className="global-button is-grey dropdown">
               <Dropdown
                 optionLabel="label"
                 placeholder={t("overview:action")}
@@ -213,12 +213,12 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
                 style={{ backgroundColor: "transparent"}}
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
-            </div>
+            </div> */}
             {/* <div className="global-button is-grey dropdown"></div> */}
             <div>
               <Button
                 style={{ display: startProgress ? "none" : "inline-flex" }}
-                className="global-button import_items_button"
+                className="global-button is-grey import_items_button"
                 disabled={accessgroupIndexDb?.create !== true} 
                 tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
                 tooltipOptions={{ position: 'bottom', showOnDisabled: true }}

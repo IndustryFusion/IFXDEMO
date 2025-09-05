@@ -575,10 +575,10 @@ body {
 }
 /** checkbox-container:end**/
 /** tab styling:start**/
-.asset-tabs .p-tabview-nav-container {
-  /* padding-left: 26px;
-  padding-top: 22px; */
-}
+/* .asset-tabs .p-tabview-nav-container {
+  padding-left: 26px;
+  padding-top: 22px;
+} */
 div:has(> .asset-tabs){
   align-self: center;
   padding-left: 24px;
@@ -603,11 +603,11 @@ div:has(> .asset-tabs){
   flex-wrap: nowrap
 }
 
-.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  /* border-color: var(--blue-new);
-  color: var(--black-primary); */
-  /* border-width: 0 0 4px 0; */
-}
+/* .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-color: var(--blue-new);
+  color: var(--black-primary);
+  border-width: 0 0 4px 0;
+} */
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link .p-tabview-title {
   font-weight: 600 !important;
@@ -616,7 +616,7 @@ div:has(> .asset-tabs){
 .p-tabview-ink-bar{
   background-color: var(--ifx-shades-900);
   display: block;
-  height: 4px;
+  height: 3px;
   position: absolute;
   top: auto;
   bottom: 4px;

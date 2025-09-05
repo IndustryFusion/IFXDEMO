@@ -240,7 +240,7 @@ const SeriesHeader: React.FC<any> = (
                 className="add-asset-icon"
               />
             </div>
-            <div   
+            {/* <div   
              className="global-button dropdown is-grey"
              >
               <Dropdown
@@ -254,11 +254,11 @@ const SeriesHeader: React.FC<any> = (
                 style={{ backgroundColor: "transparent"}}
               />
               <img src="/actions-icon.svg" alt="Copy" width={14} height={14} />
-            </div>
+            </div> */}
             <div>
               <Button
                 style={{ display: startProgress ? "none" : "inline-flex" }}
-                className="global-button import_items_button"
+                className="global-button is-grey import_items_button"
                 disabled={accessgroupIndexDb?.create !== true} 
                 tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
                 tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
