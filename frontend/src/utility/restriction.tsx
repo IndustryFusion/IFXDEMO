@@ -9,6 +9,7 @@ export const customAccessTemplate = (label: string | JSX.Element, icon: JSX.Elem
             <a href="#"  
             onClick={options.onClick}
             aria-hidden="true"
+            style={{opacity: `${item.disabled ? '0.5' : '1'}`, cursor: `${item.disabled ? 'not-allowed' : 'pointer'}`}}
             className="p-menuitem-link" 
             data-pc-section="action">
             {icon}

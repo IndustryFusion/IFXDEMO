@@ -134,12 +134,32 @@ const AssetSeriesTable: React.FC<any> = ({
       columnKey: "ifricId",
       sortable: true
     },
+    // {
+    //   columnKey: "batchNumber",
+    //   field: `batch_number`,
+    //   header: batchNumberHeader(t),
+    //   body: batchNumberBodyTemplate,
+    //   sortable: true
+    // },
     {
-      columnKey: "batchNumber",
-      field: `batch_number`,
-      header: batchNumberHeader(t),
-      body: batchNumberBodyTemplate,
-      sortable: true
+      columnKey: "serialNumber",
+      field: "asset_serial_number",
+      header: serialNumberHeader(t),
+      body: serialNumberBodyTemplate,
+      sortable: true,
+      sortFunction: (e) => {
+        e.data.sort((a, b) => {
+          const aData = a.asset_serial_number;
+          const bData = b.asset_serial_number;
+    
+          if (e.order === 1) {
+            return aData.localeCompare(bData);
+          } else {
+            return bData.localeCompare(aData);
+          }
+        });
+        return e.data;
+      }
     },
     ...(filterBatches === "Batch with Serial Number" ?
      [ {

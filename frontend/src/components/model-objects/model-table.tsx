@@ -203,7 +203,7 @@ const ModelTable:React.FC<any> = ({
       <img src="/menu-model/product-icon.svg" alt="Edit"  />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.modelObject?.isDPP,
     },
     ...(!selectedProduct?.modelObject?.isPDT
     ? [{ 
@@ -241,7 +241,7 @@ const ModelTable:React.FC<any> = ({
       <img src="/menu-model/edit-icon.svg" alt="Edit"  />,
       accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update || selectedProduct?.modelObject?.isDPP,
     },
     {
       label: t("overview:menu_item_4"),
@@ -258,7 +258,7 @@ const ModelTable:React.FC<any> = ({
       <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.modelObject?.isDPP,
     },
     {
       label: t("overview:menu_item_6"),
@@ -276,7 +276,7 @@ const ModelTable:React.FC<any> = ({
       <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.modelObject?.isDPP,
     },
     {
       label: t("overview:menu_item_5"),
