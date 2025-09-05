@@ -1609,7 +1609,7 @@ export class AssetService {
             } else if (templateProperties[key].segment==="component") {
               updatedData[`${contextUrl}${key}`] = {
                 [`${contextUrl}type`]: "Relationship",
-                [`${contextUrl}object`]: "NULL",
+                object: "NULL",
                 [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
                 [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
                 [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
@@ -1620,7 +1620,7 @@ export class AssetService {
             } else if (templateProperties[key].segment === "realtime") {
               updatedData[`${contextUrl}${key}`] = {
                 [`${contextUrl}type`]: "Property",
-                [`${contextUrl}value`]: "NULL",
+                value: "NULL",
                 [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
                 [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
                 [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
@@ -1634,9 +1634,7 @@ export class AssetService {
             }
           }
         }
-        Object.keys(data.updatedData).forEach(key => {
-          
-        });
+        console.log("updatedData ",updatedData)
         updatedData['@context'] = this.context;
         const url = this.scorpioUrl + '/' + id + '/attrs';
         const response = await axios.post(url, updatedData, { headers });
