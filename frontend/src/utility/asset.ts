@@ -417,6 +417,29 @@ export const updateAssetById = async (assetId: string, submissionData: {updatedD
   }
 }
 
+export const generatePdt = async (assetId: string, submissionData: {updatedData: Record<string, any>, company_ifric_id: string}) => {
+  try {
+    return await api.patch(
+      BACKEND_API_URL + `/asset/generate-pdt/${assetId}`,
+      submissionData,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        withCredentials: true,
+      }
+    )
+  } catch (error: any) {
+    console.log('err from update asset bt id ',error);
+    if (error?.response && error?.response?.status === 401 || error?.response?.status === 403) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
 export const deleteModelObject = async (product_name: string) => {
   try {
     const indexedDbData = await getAccessGroup();
