@@ -13,7 +13,7 @@ import { getTranslationValue, handleDraftSave, handleModelDraftSave, normalizeTr
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import { updateAssetById } from "@/utility/asset";
+import { updateAssetById, generatePdt } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
@@ -262,14 +262,25 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
           asset_status
         },
       };
-
-      const updateResponse = await updateAssetById(typeof assetId  === "string"? assetId : "", dataToSubmit);
-      if (updateResponse) {
-          toast.current?.show({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Product Updated Successfully'
-        });
+      
+      if(router.asPath.includes("generate-pdt")) {
+        const generatePdtResponse = await generatePdt(typeof assetId  === "string"? assetId : "", dataToSubmit);
+        if (generatePdtResponse) {
+            toast.current?.show({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'PDT Generated Successfully'
+          });
+        }
+      } else {
+        const updateResponse = await updateAssetById(typeof assetId  === "string"? assetId : "", dataToSubmit);
+        if (updateResponse) {
+            toast.current?.show({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Product Updated Successfully'
+          });
+        }
       }
     } catch(error: any) {
       toast.current?.show({

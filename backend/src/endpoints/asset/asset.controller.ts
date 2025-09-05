@@ -222,6 +222,42 @@ export class AssetController {
   }
 
 
+  @Patch('generate-pdt/:id')
+  @ApiBody({
+    description: 'Data to update the template',
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'TypeA' },
+        title: { type: 'string', example: 'Template A' },
+        description: { type: 'string', example: 'This is a template for product A' },
+        company_ifric_id: { type: 'string', example: '12345' },
+        assetId: { type: 'string', example: 'asset123' },
+        templateId: { type: 'string', example: 'template123' },
+        properties: {
+          type: 'object',
+          additionalProperties: true, // Allows flexibility if `IcsField` has a complex structure
+        },
+      },
+    },
+  })  
+  async generatePdt(@Param('id') id: string, @Body() data, @Req() req: Request) {
+    try {
+      const response = await this.assetService.generatePdt(id, data, req);
+      if(response['status'] == 200 || response['status'] == 204) {
+        return {
+          success: true,
+          status: response['status'],
+          message: 'PDT Generated Successfully',
+        }
+      } else {
+        return response;
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
   @Patch(':id')
   @ApiBody({
     description: 'Data to update the template',
