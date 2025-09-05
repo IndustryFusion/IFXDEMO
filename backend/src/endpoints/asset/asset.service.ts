@@ -30,6 +30,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
 import { CertificateService } from '../certificate/certificate.service';
+import { Log } from '../schemas/log.schema';
 
 @Injectable()
 export class AssetService {
@@ -43,7 +44,9 @@ export class AssetService {
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
     @InjectModel(PdtAssetCache.name)
-    private pdtAssetCacheModel: Model<PdtAssetCache>
+    private pdtAssetCacheModel: Model<PdtAssetCache>,
+    @InjectModel(Log.name)
+    private readonly logModel: Model<Log>
   ) { }
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
@@ -1410,20 +1413,22 @@ export class AssetService {
         // update asset cache data after asset update
         await this.pdtAssetCacheService.update(id, updatedData);
 
-        const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
-        unique_identifier = assetData[serialNumberKey].value
-        await this.logService.create({
-          company_ifric_id: data.company_ifric_id,
-          user_email: data.user_email,
-          import_mode: data.import_mode,
-          crud_mode: data.crud_mode,
-          started_at: startTime,
-          ended_at: new Date(),
-          total_assets_passed: 1,
-          total_assets_failed: 0,
-          unique_identifier,
-          log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
-        });
+        if(!data.isModelUpdate) {
+          const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
+          unique_identifier = assetData[serialNumberKey].value
+          await this.logService.create({
+            company_ifric_id: data.company_ifric_id,
+            user_email: data.user_email,
+            import_mode: data.import_mode,
+            crud_mode: data.crud_mode,
+            started_at: startTime,
+            ended_at: new Date(),
+            total_assets_passed: 1,
+            total_assets_failed: 0,
+            unique_identifier,
+            log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
+          });
+        }
         
         return {
           status: response.status,
@@ -1435,7 +1440,7 @@ export class AssetService {
     } catch (err) {
       console.log("err ",err.response.data)
       const errorString = `Error for Update Product ${unique_identifier}`;
-      if(data.import_mode !== 'Batch') {
+      if(data.import_mode !== 'Batch' || !data.isModelUpdate) {
         await this.logService.create({
           company_ifric_id: data.company_ifric_id,
           user_email: data.user_email,
@@ -1448,6 +1453,97 @@ export class AssetService {
           log_details: err instanceof HttpException ? [`${errorString} - ${err.getResponse()}`] : [`${errorString} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
         });
       }
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateProductByModel(data, req: Request) {
+    const startTime = new Date();
+    try {
+      const assetData = await this.pdtAssetCacheModel.find({ company_ifric_id: data.company_ifric_id, product_name: data.product_name, archived: false });
+      const logDetails = [];
+      let successCount = 0, failureCount = 0;
+      if (assetData) {
+        const batchSize = 50;
+        const batchPromises = [];
+        for (let i = 0; i < assetData.length; i += batchSize) {
+          const batch = assetData.slice(i, i + batchSize);
+
+          batchPromises.push(
+            (async () => {
+              try {
+                // Fetch asset details using Promise.allSettled
+                const assetResponses = await Promise.allSettled(
+                  batch.map(async (asset) => {
+                    try {
+                      await this.updateAssetById(asset.id, { ...data, isModelUpdate: true }, req);
+                    } catch (err) {
+                      if (err instanceof HttpException) {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.getResponse()}` };
+                      } else if (err.response) {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.response.data.title || err.response.data.message}` };
+                      } else {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.message || err.response?.data?.message}` };
+                      }
+                    }
+                  })
+                );
+
+                assetResponses.forEach(result => {
+                  if (result.status === "fulfilled") {
+                    if (result.value.status === "success") {
+                      successCount++;
+                    } else {
+                      failureCount++;
+                      logDetails.push(result.value?.message);
+                    }
+                  } else {
+                    logDetails.push("Unknown error occurred");
+                  }
+                });
+              } catch (err) {
+                // In case of any errors, return an empty array for this batch
+                return [];
+              }
+            })()
+          );
+        }
+
+        // Wait for all batch operations to complete
+        await Promise.allSettled(batchPromises);
+      }
+
+      await this.logModel.findOneAndUpdate(
+        { import_mode: "MO", crud_mode: "update", unique_identifier: data.product_name },
+        {
+          $set: {
+            company_ifric_id: data.company_ifric_id,
+            user_email: data.user_email,
+            import_mode: data.import_mode,
+            crud_mode: data.crud_mode,
+            started_at: startTime,
+            ended_at: new Date(),
+            total_assets_passed: successCount,
+            total_assets_failed: failureCount,
+            unique_identifier: "bulk product update",
+            log_details: failureCount > 0
+              ? [`${data.product_name} Model Updated Successfully`, `${successCount} Products Updated Successfully. ${failureCount} Products Updation Failed`, ...logDetails]
+              : [`${data.product_name} Batch Updated Successfully`, `${successCount} Products Updated Successfully.`]
+          }
+        },
+        { new: true }
+      );
+      return {
+        status: 204,
+        data: "products updated successfully"
+      }
+    } catch(err) {
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
