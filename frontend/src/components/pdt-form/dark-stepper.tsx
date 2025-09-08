@@ -25,9 +25,8 @@ const DarkStepper: React.FC<Props> = ({
       const isDone   = it.status === "complete";
 
       return (
-        <>
+        <React.Fragment key={`${it.label}-${idx}`}>
         <button
-          key={it.label+idx}
           type="button"
           className={`if-step${isActive ? ' is-active' : ''} ${it.status?.toLowerCase().replace(/\s+/g, "_")} ${isDone  ? 'is-done' : ''}`}
           onClick={() => onSelect(idx)}
@@ -46,7 +45,7 @@ const DarkStepper: React.FC<Props> = ({
           </div>
         </button>
         <div className="stepper_line"></div>
-        </>
+        </React.Fragment>
       );
     })}
   </nav>
