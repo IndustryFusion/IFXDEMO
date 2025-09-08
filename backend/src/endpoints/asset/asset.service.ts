@@ -1103,7 +1103,7 @@ export class AssetService {
           );
 
           // add cloned asset in asset cache
-          await this.pdtAssetCacheService.create({ ...assetData.data, company_ifric_id: data.company_ifric_id }, req);
+          await this.pdtAssetCacheService.create({ ...assetData.data, company_ifric_id: data.company_ifric_id, isPDT: true }, req);
 
           await this.logService.create({
             company_ifric_id: data.company_ifric_id,

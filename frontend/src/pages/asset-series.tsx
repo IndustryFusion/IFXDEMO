@@ -529,12 +529,6 @@ const AssetSeries = () => {
     }
     }
   };
-
-  const sortedDraftModelsData = [...modelDraftsData].sort((a: Model, b: Model) => {
-    const dateA = new Date(a?.created_at ?? 0).getTime();
-    const dateB = new Date(b?.created_at ?? 0).getTime();
-    return dateB - dateA;
-  });
  
   const filterModelAssets = filterProductModels(
     sortedData,
@@ -543,7 +537,7 @@ const AssetSeries = () => {
   );
 
   const filterDraftModels = filterDraftProducts(
-    sortedDraftModelsData,
+    modelDraftsData,
     draftSelectedFilters,
     activeTab
   );
@@ -665,7 +659,7 @@ const AssetSeries = () => {
                 selectedFilters={draftSelectedFilters}
                 setSelectedFilters={setDraftSelectedFilters}
                 activeTab={activeTab}
-                assetData={ sortedDraftModelsData}
+                assetData={modelDraftsData}
                 selectedGroupOption={selectedDraftGroupOption}
                 setSelectedGroupOption={setSelectedDraftGroupOption}
                 groupOptions={groupOptions}
@@ -770,6 +764,7 @@ const AssetSeries = () => {
              handleDeleteModelObject={handleDeleteModelObjectByProductName}
              toast={toast}
              archiveDataLength = {ModelsCount.get(activeTab) ?? 0}
+             fetchArchiveData={fetchArchiveData}
               />
              } 
             </>
