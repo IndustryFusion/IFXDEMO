@@ -37,7 +37,7 @@ import Image from 'next/image';
 import { customAccessTemplate } from "@/utility/restriction";
 
 const ArchiveTable:React.FC<any> = ({activeTab,archiveData, 
-  paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength
+  paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength, fetchArchiveData
 }) => {
   // const [archiveData, setArchiveData] = useState([]);
   const [enableReordering, setEnableReordering] = useState(false);
@@ -84,15 +84,8 @@ const ArchiveTable:React.FC<any> = ({activeTab,archiveData,
     }
   }, []);
 
-  const sortedArchiveModelsData = [...archiveData].sort((a: any, b: any) => {
-    if (a?.type < b.type) return -1;
-    if (a.type > b.type) return 1;
-    return 0;
-  });
-
-
   const filterArchiveModels = filterArchiveProducts(
-    sortedArchiveModelsData,
+    archiveData,
     selectedFilters,
     activeTab
   );
@@ -336,6 +329,8 @@ useEffect(() => {
       } else {
         showToast(toast, "error", "Error", "Failed to unArchive product");
       }
+    } finally {
+      await fetchArchiveData();
     }
   };
 
@@ -385,7 +380,7 @@ useEffect(() => {
       <DataTable
       emptyMessage={emptyMessage}
        selectionMode="checkbox" 
-      value={[...filterArchiveModels ].reverse()} 
+      value={filterArchiveModels} 
       first={currentPage * Number(selectedRowsPerPage)}
       paginator
       paginatorClassName='product_table_pagination'

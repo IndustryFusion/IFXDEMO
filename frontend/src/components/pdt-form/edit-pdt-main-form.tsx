@@ -19,7 +19,7 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
-import { updateModelObject, getCompanyIfricId, updateModelDraftByName } from "@/utility/asset";
+import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel } from "@/utility/asset";
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 
@@ -270,7 +270,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
           company_id: accessGroupData?.company_ifric_id,
           user_email: accessGroupData?.user_email,
           import_mode: "MO",
-          crud_mode: "CREATE",
+          crud_mode: "update",
           product_name: product_name.trim(),
           created_at: new Date(),
           properties: {
@@ -288,11 +288,29 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
         const modelObjectResponse = await updateModelObject(productName, dataToSubmit);
         console.log("modelObjectResponse ",modelObjectResponse);
         if (modelObjectResponse) {
+          const updateProductData = {
+            type: modelObjecType,
+            templateId: modelObjecType,
+            company_ifric_id: accessGroupData?.company_ifric_id,
+            import_mode: "MO",
+            crud_mode: "update",
+            user_email: accessGroupData?.user_email,
+            product_name: product_name.trim(),
+            updatedData: {
+              ...processedFormData,
+              asset_category: assetCategoryType,
+              asset_status
+            },
+          };
+          const productsUpdateResponse = await updateProductByModel(updateProductData)
+          if(productsUpdateResponse) {
             toast.current?.show({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'PDT Model updated successfully'
-          });
+              severity: 'success',
+              summary: 'Success',
+              detail: 'PDT Model updated successfully'
+            });
+          }
+            
           await dispatch(fetchAssetSeriesAsync());
           await dispatch(fetchModelObjects());
           setTimeout(() =>{

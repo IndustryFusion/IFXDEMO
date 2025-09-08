@@ -24,7 +24,7 @@ export class PdtModelService {
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
     @InjectModel(PdtAssetCache.name)
-    private pdtAssetCache: Model<PdtAssetCache>,
+    private pdtAssetCacheModel: Model<PdtAssetCache>,
     private readonly logService: LogService,
     private readonly fileService: FileService,
     private readonly authService: AuthService
@@ -209,7 +209,7 @@ export class PdtModelService {
                 }
               });
               
-              await this.pdtAssetCache.bulkWrite(bulkOps);
+              await this.pdtAssetCacheModel.bulkWrite(bulkOps);
             }
           }
           
@@ -400,6 +400,9 @@ export class PdtModelService {
           product_name: new_product_name,
           company_id: modelObjectData[0].company_id,
           properties: modelObjectData[0].properties,
+          live_data: modelObjectData[0].live_data ?? {},
+          relationship: modelObjectData[0].relationship ?? {},
+          isPDT: true,
           meta_data: {
             created_at: new Date()
           }
@@ -492,7 +495,27 @@ export class PdtModelService {
 
   async findByCompanyIfricId(companyIfricId: string) {
     try {
-      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId }).exec();
+      const modelObjects = await this.pdtModel.aggregate([
+        { 
+          $match: { 
+            company_id: companyIfricId,
+            archived: false
+          }
+        },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
+        {
+          $addFields: {
+            "meta_data.created_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" }
+            },
+            "meta_data.updated_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" }
+            }
+          }
+        }
+      ]);
       return modelObjects;
     } catch (error) {
       if (error instanceof HttpException) {
@@ -564,8 +587,27 @@ export class PdtModelService {
 
   async findAllAssetSeriesByCompanyIfricId(companyIfricId: string, req: Request) {
     try {
-      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: false });
-
+      const modelObjects = await this.pdtModel.aggregate([
+        { 
+          $match: { 
+            company_id: companyIfricId,
+            archived: false
+          }
+        },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
+        {
+          $addFields: {
+            "meta_data.created_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" }
+            },
+            "meta_data.updated_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" }
+            }
+          }
+        }
+      ]);
       if (modelObjects.length === 0) {
         throw new HttpException(`No ModelObjects found for company IFRIC ID ${companyIfricId}`, HttpStatus.NOT_FOUND);
       }
@@ -606,7 +648,24 @@ export class PdtModelService {
 
   async archivedCompanyModels(companyIfricId: string) {
     try {
-      const modelObjects = await this.pdtModel.find({ company_id: companyIfricId, archived: true }).exec();
+      const modelObjects = await this.pdtModel.aggregate([
+        { 
+          $match: { 
+            company_id: companyIfricId,
+            archived: true
+          }
+        },
+        { 
+          $sort: { "meta_data.archived_at": -1 } 
+        },
+        {
+          $addFields: {
+            "meta_data.archived_at": { 
+              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.archived_at" }
+            }
+          }
+        }
+      ]);
       return modelObjects;
     } catch (error) {
       if (error instanceof HttpException) {
@@ -761,7 +820,9 @@ export class PdtModelService {
       if(modelObjectData.length) {
         await this.pdtModel.findOneAndUpdate(
           { product_name },
-          { $inc: { pdt_count: count * (type === 'add' ? 1 : -1) } }, // Atomic increment
+          { $inc: { pdt_count: count * (type === 'add' ? 1 : -1) },
+            $set: { "meta_data.updated_at": new Date() } 
+          }, 
           { new: true },
         );
       }
@@ -785,9 +846,11 @@ export class PdtModelService {
     try {
       await this.pdtModel.updateOne(
         { product_name, company_id: company_ifric_id },
-        { archived: true },
+        { archived: true, "meta_data.archived_at": new Date() },
         { new: true } 
       );
+
+      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date() }, {new: true});
 
       await this.logService.create({
         company_ifric_id,
@@ -831,6 +894,7 @@ export class PdtModelService {
 
   async unArchive(product_name: string, company_ifric_id: string) {
     try {
+      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date()}, {new: true});
       return await this.pdtModel.updateOne(
         { product_name, company_id: company_ifric_id },
         { archived: false },
@@ -847,10 +911,12 @@ export class PdtModelService {
     }
   }
   
-  async archiveSelectedModels(modelObjectIds: string[], company_ifric_id: string, user_email: string) {
+  async archiveSelectedModels(modelNames: string[], company_ifric_id: string, user_email: string) {
     try {
       const startTime = new Date();
-      await this.pdtModel.updateMany({ _id: { $in: modelObjectIds }, company_id: company_ifric_id }, {archived: true}, {new: true});
+      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: true, "meta_data.archived_at": new Date()}, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date()}, {new: true});
+
       await this.logService.create({
         company_ifric_id: company_ifric_id,
         user_email: user_email,
@@ -858,10 +924,10 @@ export class PdtModelService {
         crud_mode: "delete",
         started_at: startTime,
         ended_at: new Date(),
-        total_assets_passed: modelObjectIds.length,
+        total_assets_passed: modelNames.length,
         total_assets_failed: 0,
         unique_identifier: "bulk models",
-        log_details: [`${modelObjectIds.length} Models Deleted Successfully.`]
+        log_details: [`${modelNames.length} Models Deleted Successfully.`]
       });
       return { status: 204, message: "Selected Models deleted successfully"};
     } catch(err) {
@@ -875,9 +941,25 @@ export class PdtModelService {
     }
   }
 
+  async unarchiveSelectedModels(modelNames: string[], company_ifric_id: string, user_email: string) {
+    try {
+      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: false, "meta_data.updated_at": new Date()}, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date()}, {new: true});
+      return { status: 204, message: "Selected Models unarchived successfully"};
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async setAutoCertModel(company_ifric_id: string, product_name: string) {
     try {
-      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: true}, {new: true});
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: true, "meta_data.updated_at": new Date()}, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -891,7 +973,7 @@ export class PdtModelService {
 
   async unSetAutoCertModel(company_ifric_id: string, product_name: string) {
     try {
-      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: false}, {new: true});
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: false, "meta_data.updated_at": new Date()}, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

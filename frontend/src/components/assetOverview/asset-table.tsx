@@ -129,22 +129,22 @@ const AssetTable: React.FC<any> = ({
   };
 
   const menuModel = [
-    {
-      label: t("overview:menu_item_1"),
-      icon: <img src="/menu-model/certificate-icon.svg" alt="Certificate" width={16} height={16} />,
-      command: () => {
-        if (selectedProduct?.id) {
-          router.push({pathname: "/certificates",query: { asset_ifric_id: selectedProduct.id } });
-        } else {
-          showToast(
-            toast,
-            "error",
-            "No Asset Selected",
-            "Please select an asset first"
-          );
-        }
-      },
-    },
+    // {
+    //   label: t("overview:menu_item_1"),
+    //   icon: <img src="/menu-model/certificate-icon.svg" alt="Certificate" width={16} height={16} />,
+    //   command: () => {
+    //     if (selectedProduct?.id) {
+    //       router.push({pathname: "/certificates",query: { asset_ifric_id: selectedProduct.id } });
+    //     } else {
+    //       showToast(
+    //         toast,
+    //         "error",
+    //         "No Asset Selected",
+    //         "Please select an asset first"
+    //       );
+    //     }
+    //   },
+    // },
     ...(!selectedProduct?.isPDT
     ? [{ 
         label: t("overview:menu_item_11"),
@@ -158,14 +158,14 @@ const AssetTable: React.FC<any> = ({
         },
       }]
     : []),
-    {
-      label: t("overview:menu_item_2"),
-      icon: <img src="/menu-model/print-icon.svg" alt="Print" width={16} height={16} />,
-      command: () => { },
-      disabled:true,
-      template: customTemplate(t("overview:menu_item_2"),
-      <img src="/menu-model/print-icon.svg" alt="Print" width={16} height={16} />),
-    },
+    // {
+    //   label: t("overview:menu_item_2"),
+    //   icon: <img src="/menu-model/print-icon.svg" alt="Print" width={16} height={16} />,
+    //   command: () => { },
+    //   disabled:true,
+    //   template: customTemplate(t("overview:menu_item_2"),
+    //   <img src="/menu-model/print-icon.svg" alt="Print" width={16} height={16} />),
+    // },
     {
       label: t("overview:menu_item_3"),
       icon: <img src="/menu-model/edit-icon.svg" alt="Edit" />,
@@ -189,7 +189,7 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/edit-icon.svg" alt="Edit" />,
       accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update || selectedProduct?.isDPP,
     },
     {
       label: t("overview:menu_item_4"),
@@ -212,14 +212,14 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.isDPP,
     },
     {
       label: t("overview:menu_item_5"),
       icon: <i className="pi pi-eye" />,
       command: () => {
         const assetId = selectedProduct?.id;
-        router.push({ pathname: `/asset/view/${assetId}`})
+        router.push({ pathname: `/asset/view/${assetId}`, query: { type: "product" } })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <i className="pi pi-eye" />,
@@ -257,7 +257,7 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.isDPP,
     },
   ];
 
@@ -310,12 +310,12 @@ const AssetTable: React.FC<any> = ({
         return e.data;
       }
     },
-      {
-          columnKey: "sku",
-          field: "sku",
-          header: skuHeader(),
-          body: skuBodyTemplate1,
-          headerStyle: { width: "8rem" }, 
+      // {
+      //     columnKey: "sku",
+      //     field: "sku",
+      //     header: skuHeader(),
+      //     body: skuBodyTemplate1,
+      //     headerStyle: { width: "8rem" }, 
           // sortable: true,
           // sortFunction: (e) => {
           //   const sortedData = [...e.data]; 
@@ -326,7 +326,34 @@ const AssetTable: React.FC<any> = ({
           //   });
           //   return sortedData;
           // }
-        },
+        // },
+    {
+      field: "id",
+      header: ifricIdHeader(t),
+      body: assetIdBodyTemplate,
+      columnKey: "ifricId",
+      sortable: true
+    },
+    {
+      columnKey: "serialNumber",
+      field: "asset_serial_number",
+      header: serialNumberHeader(t),
+      body: serialNumberBodyTemplate,
+      sortable: true,
+      sortFunction: (e) => {
+        e.data.sort((a, b) => {
+          const aData = a.asset_serial_number;
+          const bData = b.asset_serial_number;
+
+          if (e.order === 1) {
+            return aData.localeCompare(bData);
+          } else {
+            return bData.localeCompare(aData);
+          }
+        });
+        return e.data;
+      }
+    },
         {
           columnKey: "created",
           field: "created",
@@ -334,6 +361,26 @@ const AssetTable: React.FC<any> = ({
           body: created1,
           // sortable: true,
         },
+    {
+      columnKey: "Certificate",
+      field: `certificate`,
+      header: certificateHeader(t),
+      body: certificateBodyTemplate,
+      sortable: true,
+      sortFunction: (e) => {
+        e.data.sort((a, b) => {
+          const aValid = a.asset_cert_valid;
+          const bValid = b.asset_cert_valid;
+
+          if (e.order === 1) {
+            return aValid === bValid ? 0 : aValid ? 1 : -1;
+          } else {
+            return aValid === bValid ? 0 : aValid ? -1 : 1;
+          }
+        });
+        return e.data;
+      }
+    },
           //  {
           //     columnKey: "Products",
           //     field: "products",
@@ -538,7 +585,7 @@ const AssetTable: React.FC<any> = ({
       )}
       <DataTable
         emptyMessage={emptyMessage}
-        value={[...assetsData].reverse()} // Use the fetched assets as the data source
+        value={assetsData} // Use the fetched assets as the data source
         first={currentPage * Number(selectedRowsPerPage)}
         paginator
         paginatorClassName="product_table_pagination"

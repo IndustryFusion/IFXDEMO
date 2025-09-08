@@ -245,7 +245,7 @@ useEffect(() => {
       icon: <IoEyeOutline />,
       command: () => {
         const encodedProductName = selectedProduct ? encodeURIComponent(selectedProduct?.draft_name) : "";
-        router.push({ pathname: "/asset-series/model-view", query: { value: encodedProductName, type: "draft"} })
+        router.push({ pathname: "/model-object/product-model-view", query: { value: encodedProductName, type: "draft"} })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <IoEyeOutline />,

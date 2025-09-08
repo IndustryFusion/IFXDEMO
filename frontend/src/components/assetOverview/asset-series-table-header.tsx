@@ -44,7 +44,7 @@ const AssetSeriesTableHeader: React.FC<any> = ({
             placeholder={t("placeholder:search")}
           />
         </div> 
-        <div className="flex justify-content-between align-items-center filter-dropdown m-0">
+        {/* <div className="flex justify-content-between align-items-center filter-dropdown m-0">
             <Dropdown
             optionLabel="label"
             optionValue="value"
@@ -54,7 +54,7 @@ const AssetSeriesTableHeader: React.FC<any> = ({
             panelClassName="global_dropdown_panel"
             itemTemplate={(option) => CustomFilterOptions(option)}
             />
-          </div>
+          </div> */}
       </div>
     </>
   );

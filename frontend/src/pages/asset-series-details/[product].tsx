@@ -133,6 +133,8 @@ const AssetSeries = () => {
   const [qrDialogVisible, setQrDialogVisible] = useState(false);
   const [selectedModel, setSelectedModel] = useState("");
   const qrCodeStylingLibRef = useRef<any>(null);
+  const [updatedDate, setUpdatedDate] = useState<string>('');
+  const [isDpp, setIsDpp] = useState<boolean>(false)
   const dropdownOptions =[
     {label: "All Products", value: "All Products"},
     {label: "Unique Serial Number Products", value: "Batch with Serial Number"},
@@ -153,23 +155,23 @@ const AssetSeries = () => {
       <Image src="/menu-model/product-icon.svg" width={18} height={18} alt="Create Product" />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create || isDpp,
     },
-    {
-      label: t("overview:menu_item_10"),
-      icon: <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
-      command: () => { handleCreateModelClick() },
-      template: customAccessTemplate(t("overview:menu_item_10"),
-      <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
-      accessgroupIndexDb?.access_group?.create
-      ),
-      disabled: !accessgroupIndexDb?.access_group?.create,
-    },
-    {
-      label: t("overview:action_item_4"),
-      icon: <img src="/menu-model/print-qr-icon.svg" alt="bulk-qr-image"/> ,
-      command :() => setQrDialogVisible(true)
-    },
+    // {
+    //   label: t("overview:menu_item_10"),
+    //   icon: <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
+    //   command: () => { handleCreateModelClick() },
+    //   template: customAccessTemplate(t("overview:menu_item_10"),
+    //   <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
+    //   accessgroupIndexDb?.access_group?.create
+    //   ),
+    //   disabled: !accessgroupIndexDb?.access_group?.create,
+    // },
+    // {
+    //   label: t("overview:action_item_4"),
+    //   icon: <img src="/menu-model/print-qr-icon.svg" alt="bulk-qr-image"/> ,
+    //   command :() => setQrDialogVisible(true)
+    // },
     { 
       label: t("overview:menu_item_5"),
       icon: <IoEyeOutline />,
@@ -190,7 +192,7 @@ const AssetSeries = () => {
       <FiEdit3 />,
       accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update || isDpp,
     }
     ];
     const [currentTab, setCurrentTab] = useState("products");
@@ -239,26 +241,6 @@ const AssetSeries = () => {
     loadQRCodeStyling();
   }
   },[])
-  useEffect(() => {
-    if (!productName || !accessgroupIndexDb){
-      return
-    }
-      fetchBatchData();
-  }, [currentSeries, accessgroupIndexDb])
-
-  const fetchBatchData = async () => {
-    const company_ifric_id = accessgroupIndexDb.company_ifric_id
-    const product_model = productName;
-    try {
-      const response = await fetchCompanyBatchesByModel(company_ifric_id, product_model);
-      if (response) {
-        setBatchData(response);
-      }
-    } catch (error: any) {
-      showToast(toast, "error", "Error", error.response?.data.message);
-    }
-  }
-
 
   const handleFocusChange = async (e:{value:boolean}) => { 
     setIsFocused(e.value);
@@ -309,6 +291,8 @@ const AssetSeries = () => {
       const response = await fetchModelByProductName(productName);
       if(response){
         setIsFocused(response.auto_cert);
+        setUpdatedDate(response.meta_data?.updated_at);
+        setIsDpp(response.isDPP);
         setCurrentSeries(response.properties);
           setCompanyTwinCount(response.total_digital_twin ?? 0);
           setProductType(response.properties?.asset_category || '');
@@ -789,7 +773,7 @@ const AssetSeries = () => {
             );
           }
       },
-      disabled: !accessgroupIndexDb?.access_group?.update,
+      disabled: !accessgroupIndexDb?.access_group?.update || selectedProduct?.isDPP,
     },
     {
       label: "Clone",
@@ -807,7 +791,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group?.create,
+      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.isDPP,
     },
     {
       label: "View",
@@ -856,7 +840,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group?.delete,
+      disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.isDPP,
     },
   ];
 
@@ -977,7 +961,12 @@ const handleTabChange = (tab: string)=>{
                     <Image src="/model-details/model_details_calendar.svg" width={16} height={16} alt="calendar icon" />
                     <div>
                       <div className="model_update_label">Last updated</div>
-                      <div className="model_update_date"><span>22.12.2023</span>{" "}(11:28:02)</div>
+                      {updatedDate ? (
+                        <div className="model_update_date"><span>{new Date(updatedDate).toLocaleDateString()}</span>{" "}( {new Date(updatedDate).toLocaleTimeString()})</div>
+                      ) : (
+                        <div className="model_update_date"><span>{"--"}</span>{" "}({"--"})</div>
+                      ) }
+                      
                     </div>
                   </div>
                   <div className="active_status">
@@ -1003,13 +992,13 @@ const handleTabChange = (tab: string)=>{
                     <div className="model_details_analytics_card_label">Products</div>
                   </div>
                 </div>
-                <div className="model_details_analytics_card">
+                {/* <div className="model_details_analytics_card">
                   <Image src="/model-details/batches_icon.svg" width={24} height={24} alt="calendar icon" />
                   <div>
                     <div className="model_details_analytics_card_value">{batchData ? batchData?.length : 0}</div>
                     <div className="model_details_analytics_card_label">Batches</div>
                   </div>
-                </div>
+                </div> */}
                 <div className="model_details_analytics_card">
                   <Image src="/model-details/certificates_icon.svg" width={24} height={24} alt="calendar icon" />
                   <div>

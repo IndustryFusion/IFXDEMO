@@ -16,12 +16,13 @@ import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/util
 import { getAssetById } from '@/utility/asset';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { store } from '@/redux/store';
+import { getAssetDraftByName } from '@/utility/product-drafts';
 
 export const ViewPDTForm: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const toastRef = useRef<Toast>(null);
   const router = useRouter();
-    const { assetId } = router.query;
+    const { assetId, type } = router.query;
     const toast = useToast()
     const [asset, setAsset] = useState<Record<string, any>>({});
     const [assetType, setAssetType] = useState<string>();
@@ -102,6 +103,37 @@ export const ViewPDTForm: React.FC = () => {
     }
   };
 
+  const fetchDraftData = async (draftName: string) => {
+    try {
+      if (draftName) {
+        const draftResponse = await getAssetDraftByName(draftName);
+        if (draftResponse.data.length) {
+          const draftData = draftResponse.data[0];
+          setFormData(draftData.properties);
+          setAsset(draftData.properties);
+          const templateId = btoa(draftData.type);
+          const templateName = draftData.type.split("/").pop().toLowerCase();
+          setAssetType(templateName);
+          setAssetCategory(draftData.properties.asset_category)
+          const response = await getMongoTemplateByType(templateId);
+          if (response && response.data) {
+            setSchema(response.data);
+          } else {
+            showToast(toast, "error", "Error", "Fetched data is not in the expected format");
+          }
+        }
+      } else {
+        showToast(toast, "error", "Error", "Unable to get draft name");
+      }
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toast, "error", "Error", error.response.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Error fetching draft data");
+      }
+    }
+  };
+
   useEffect(() => {
       if (assetId) {
         fetchData(assetId);
@@ -110,7 +142,7 @@ export const ViewPDTForm: React.FC = () => {
 
   const fetchData = async (assetId: any) => {
       try {
-        if (assetId && templates.length) {
+        if (assetId && templates.length && type === "product") {
           const asset: Asset | any = await getAssetById(assetId);
           // setCurrentTemplateType(asset.type);
           setAsset(asset)
@@ -143,6 +175,9 @@ export const ViewPDTForm: React.FC = () => {
               setAsset(asset);
             }
           }
+        } else if(type === "draft") {
+          const decodedProductName = decodeURIComponent(assetId);
+          fetchDraftData(decodedProductName);
         }
       } catch (error: any) {
         if (axios.isAxiosError(error) && error.response) {

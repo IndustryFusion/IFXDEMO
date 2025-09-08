@@ -30,6 +30,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
 import { CertificateService } from '../certificate/certificate.service';
+import { Log } from '../schemas/log.schema';
 
 @Injectable()
 export class AssetService {
@@ -43,7 +44,9 @@ export class AssetService {
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
     @InjectModel(PdtAssetCache.name)
-    private pdtAssetCacheModel: Model<PdtAssetCache>
+    private pdtAssetCacheModel: Model<PdtAssetCache>,
+    @InjectModel(Log.name)
+    private readonly logModel: Model<Log>
   ) { }
   private readonly scorpioUrl = process.env.SCORPIO_URL;
   private readonly icidUrl = process.env.ICID_SERVICE_BACKEND_URL;
@@ -1100,7 +1103,7 @@ export class AssetService {
           );
 
           // add cloned asset in asset cache
-          await this.pdtAssetCacheService.create({ ...assetData.data, company_ifric_id: data.company_ifric_id }, req);
+          await this.pdtAssetCacheService.create({ ...assetData.data, company_ifric_id: data.company_ifric_id, isPDT: true }, req);
 
           await this.logService.create({
             company_ifric_id: data.company_ifric_id,
@@ -1354,7 +1357,7 @@ export class AssetService {
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                 updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
               } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
               }
             }
           } else {
@@ -1393,11 +1396,23 @@ export class AssetService {
                       value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
                     };
                   })
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, ...newObj };
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    ...newObj,
+                    [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                    [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
+                   };
                 } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, type: "Relationship", object: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    object: data.updatedData[key],
+                    [`${contextUrl}type`]: "Relationship", 
+                    [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                    [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                    [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
+                  };
                 } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
                 }
               }
             }
@@ -1408,6 +1423,345 @@ export class AssetService {
         const response = await axios.post(url, updatedData, { headers });
 
         // update asset cache data after asset update
+        await this.pdtAssetCacheService.update(id, updatedData);
+
+        if(!data.isModelUpdate) {
+          const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
+          unique_identifier = assetData[serialNumberKey].value
+          await this.logService.create({
+            company_ifric_id: data.company_ifric_id,
+            user_email: data.user_email,
+            import_mode: data.import_mode,
+            crud_mode: data.crud_mode,
+            started_at: startTime,
+            ended_at: new Date(),
+            total_assets_passed: 1,
+            total_assets_failed: 0,
+            unique_identifier,
+            log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
+          });
+        }
+        
+        return {
+          status: response.status,
+          data: response.data
+        }
+      } else {
+        throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
+      }
+    } catch (err) {
+      console.log("err ",err.response.data)
+      const errorString = `Error for Update Product ${unique_identifier}`;
+      if(data.import_mode !== 'Batch' || !data.isModelUpdate) {
+        await this.logService.create({
+          company_ifric_id: data.company_ifric_id,
+          user_email: data.user_email,
+          import_mode: data.import_mode,
+          crud_mode: data.crud_mode,
+          started_at: startTime,
+          ended_at: new Date(),
+          total_assets_passed: 0,
+          total_assets_failed: 1,
+          log_details: err instanceof HttpException ? [`${errorString} - ${err.getResponse()}`] : [`${errorString} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
+        });
+      }
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async updateProductByModel(data, req: Request) {
+    const startTime = new Date();
+    try {
+      const assetData = await this.pdtAssetCacheModel.find({ company_ifric_id: data.company_ifric_id, product_name: data.product_name, archived: false });
+      const logDetails = [];
+      let successCount = 0, failureCount = 0;
+      if (assetData) {
+        const batchSize = 50;
+        const batchPromises = [];
+        for (let i = 0; i < assetData.length; i += batchSize) {
+          const batch = assetData.slice(i, i + batchSize);
+
+          batchPromises.push(
+            (async () => {
+              try {
+                // Fetch asset details using Promise.allSettled
+                const assetResponses = await Promise.allSettled(
+                  batch.map(async (asset) => {
+                    try {
+                      await this.updateAssetById(asset.id, { ...data, isModelUpdate: true }, req);
+                    } catch (err) {
+                      if (err instanceof HttpException) {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.getResponse()}` };
+                      } else if (err.response) {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.response.data.title || err.response.data.message}` };
+                      } else {
+                        return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.message || err.response?.data?.message}` };
+                      }
+                    }
+                  })
+                );
+
+                assetResponses.forEach(result => {
+                  if (result.status === "fulfilled") {
+                    if (result.value.status === "success") {
+                      successCount++;
+                    } else {
+                      failureCount++;
+                      logDetails.push(result.value?.message);
+                    }
+                  } else {
+                    logDetails.push("Unknown error occurred");
+                  }
+                });
+              } catch (err) {
+                // In case of any errors, return an empty array for this batch
+                return [];
+              }
+            })()
+          );
+        }
+
+        // Wait for all batch operations to complete
+        await Promise.allSettled(batchPromises);
+      }
+
+      await this.logModel.findOneAndUpdate(
+        { import_mode: "MO", crud_mode: "update", unique_identifier: data.product_name },
+        {
+          $set: {
+            company_ifric_id: data.company_ifric_id,
+            user_email: data.user_email,
+            import_mode: data.import_mode,
+            crud_mode: data.crud_mode,
+            started_at: startTime,
+            ended_at: new Date(),
+            total_assets_passed: successCount,
+            total_assets_failed: failureCount,
+            unique_identifier: "bulk product update",
+            log_details: failureCount > 0
+              ? [`${data.product_name} Model Updated Successfully`, `${successCount} Products Updated Successfully. ${failureCount} Products Updation Failed`, ...logDetails]
+              : [`${data.product_name} Batch Updated Successfully`, `${successCount} Products Updated Successfully.`]
+          }
+        },
+        { new: true }
+      );
+      return {
+        status: 204,
+        data: "products updated successfully"
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async generatePdt(id: string, data, req: Request) {
+    const startTime = new Date();
+    let unique_identifier = "";
+    try {
+      const headers = {
+        'Content-Type': 'application/ld+json',
+        Accept: 'application/ld+json',
+      };
+      let flag = true;
+      const productKey = Object.keys(data.updatedData).find(key => key.includes("product_name"));
+      if (productKey) {
+        let productName = data.updatedData[productKey];
+        let checkUrl = `${this.scorpioUrl}?type=${data.updatedData.type}&q=${productKey}==%22${productName}%22`;
+        let assetData = await axios.get(checkUrl, { headers });
+
+        if (assetData.data.length) {
+          flag = false;
+        }
+      }
+      if (flag) {
+        // get the url for translation
+        const urlResponse = await axios.get(this.context, {
+          headers: {
+            'Accept': 'application/json',
+          },
+        });
+
+        // fetch template data 
+        const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
+
+        if (!templateData || templateData.length === 0) {
+          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+        }
+
+        type TranslationType = { default: boolean; value: string };
+        const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
+        const productName = typeof productNameData === "object"
+        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
+        : productNameData;
+
+        const [ customAssetProperties, customModelProperties ] = await Promise.all([
+          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
+          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
+        ])
+
+        if (customAssetProperties.length) {
+          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
+
+        if (customModelProperties.length) {
+          const customPropsObj = JSON.parse(customModelProperties[0].properties);
+          templateData.properties = {
+            ...templateData.properties,
+            ...customPropsObj
+          };
+        }
+
+        const templateProperties = templateData.properties;
+        
+        const contextUrl = urlResponse.data['@context'][1]['@vocab'];
+        let updatedData: Record<string,any> = {};
+        
+        let assetData = await this.getAssetDataById(id, req);
+      
+        for(let key in templateProperties) {
+          if(key === 'asset_count') {
+            return;
+          }
+          const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
+          if(actualKey && assetData[actualKey]) {
+            // check whether the value has translations. If yes change the required format.
+            if(templateProperties[key] && templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
+              let translationData = [], value = "";
+              Object.keys(data.updatedData[key]).forEach(translationKey => {
+                const translationValue = data.updatedData[key][translationKey];
+                // set the default value
+                if(translationValue.default) {
+                  value = translationValue.value
+                }
+                const obj = {
+                  [`${contextUrl}default`]: translationValue.default,
+                  [`${contextUrl}language`]: translationKey,
+                  "value": translationValue.value
+                }
+                translationData.push(obj);
+              })
+              updatedData[actualKey] = { ...assetData[actualKey], [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
+            } else {
+              if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+                const newObj = {};
+                Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                  newObj[`${contextUrl}${realtimeKey}`] = (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey];
+                })
+                updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
+              } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+                updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
+              } else {
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
+              }
+            }
+          } else {
+            // if any new data added
+            if(templateProperties[key] && data.updatedData[key]) {
+              const defaultValues = {
+                type: "Property",
+                [`${contextUrl}model`]: templateProperties[key].model,
+                [`${contextUrl}segment`]: templateProperties[key].segment,
+                [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
+                value: "NULL"
+              }
+              
+              if(templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
+                let translationData = [], value = "";
+                Object.keys(data.updatedData[key]).forEach(translationKey => {
+                  const translationValue = data.updatedData[key][translationKey];
+                  // set the default value
+                  if(translationValue.default) {
+                    value = translationValue.value
+                  }
+                  const obj = {
+                    [`${contextUrl}default`]: translationValue.default,
+                    [`${contextUrl}language`]: translationKey,
+                    "value": translationValue.value
+                  }
+                  translationData.push(obj);
+                })
+                updatedData[`${contextUrl}${key}`] = { ...defaultValues, [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
+              } else {
+                // if newly added custom field data
+                if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+                  const newObj = {};
+                  Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                    newObj[`${contextUrl}${realtimeKey}`] = {
+                      type: "Property",
+                      value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
+                    };
+                  })
+                  updatedData[`${contextUrl}${key}`] = {
+                    ...defaultValues, 
+                    ...newObj,
+                    [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                    [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
+                   };
+                } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    object: data.updatedData[key],
+                    [`${contextUrl}type`]: "Relationship",
+                    [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                    [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                    [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
+                  };
+                } else {
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
+                }
+              }
+            } else if (templateProperties[key].segment==="component") {
+              updatedData[`${contextUrl}${key}`] = {
+                [`${contextUrl}type`]: "Relationship",
+                object: "NULL",
+                [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
+                [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
+                [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
+                [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type }
+              }
+            } else if (templateProperties[key].segment === "realtime") {
+              updatedData[`${contextUrl}${key}`] = {
+                [`${contextUrl}type`]: "Property",
+                value: "NULL",
+                [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
+                [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
+                [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
+                [`${contextUrl}bindingPoint`]: { type: 'Property', value: ""},
+                [`${contextUrl}dataType`]: { type: 'Property', value: "" },
+                [`${contextUrl}accuracy`]: { type: 'Property', value: templateProperties[key].accuracy },
+                [`${contextUrl}unit`]: { type: 'Property', value: templateProperties[key].unit ?? ""},
+                [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic },
+                [`${contextUrl}customConfig`]: { type: 'Property', value: (templateProperties[key].customConfig === undefined || templateProperties[key].customConfig === "null" || templateProperties.customConfig === null) ? "" : templateProperties[key].customConfig},
+              };
+            }
+          }
+        }
+        console.log("updatedData ",updatedData)
+        updatedData['@context'] = this.context;
+        const url = this.scorpioUrl + '/' + id + '/attrs';
+        const response = await axios.post(url, updatedData, { headers });
+
+        // update asset cache data after asset update
+        // set pdt to true when updated.
+        updatedData.isPDT = true;
         await this.pdtAssetCacheService.update(id, updatedData);
 
         const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
@@ -1422,7 +1776,7 @@ export class AssetService {
           total_assets_passed: 1,
           total_assets_failed: 0,
           unique_identifier,
-          log_details: [`${assetData[serialNumberKey].value} Product Updated Successfully`]
+          log_details: [`${assetData[serialNumberKey].value} Product Converted to PDT Successfully`]
         });
         
         return {
@@ -1432,22 +1786,7 @@ export class AssetService {
       } else {
         throw new HttpException("Product Name Already Exists", HttpStatus.CONFLICT);
       }
-    } catch (err) {
-      console.log("err ",err.response.data)
-      const errorString = `Error for Update Product ${unique_identifier}`;
-      if(data.import_mode !== 'Batch') {
-        await this.logService.create({
-          company_ifric_id: data.company_ifric_id,
-          user_email: data.user_email,
-          import_mode: data.import_mode,
-          crud_mode: data.crud_mode,
-          started_at: startTime,
-          ended_at: new Date(),
-          total_assets_passed: 0,
-          total_assets_failed: 1,
-          log_details: err instanceof HttpException ? [`${errorString} - ${err.getResponse()}`] : [`${errorString} - ${err.response?.data?.title || err.response?.data?.message || err.message}`]
-        });
-      }
+    } catch(err) {
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {

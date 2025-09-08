@@ -14,6 +14,7 @@ import { ViewMainForm } from './view-pdt-main-form';
 import { useRouter } from 'next/router';
 import { store } from '@/redux/store';
 import { getMongoTemplateByType } from '@/utility/templates';
+import { getModelDraftByName } from '@/utility/model-drafts';
 
 const ViewModelPDT: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -48,6 +49,38 @@ const ViewModelPDT: React.FC = () => {
   const [selectedProductName, setSelectedProductName] = useState(encodedProductName);
   const [propertyKeys, setPropertyKeys] = useState<string[]>([]);
 
+  const fetchDraftData = async (draftName: string) => {
+    try {
+      if (draftName) {
+        const draftData = await getModelDraftByName(draftName);
+        if (draftData.data) {
+          setFormData(draftData.data.properties);
+          setSelectedProductName(draftData.data.draft_name || "");
+
+          // Configure template-related details
+          const response = await getMongoTemplateByType(btoa(draftData.data.type));
+          if(response && response.data) {
+            const template = response.data;
+            setSchema(template as Schema);
+            setTemplateProperties(template.properties || {});
+            setPropertyKeys(Object.keys(template.properties || {}));
+            setAssetCategory(template.title.replace(" template", ""));
+            const encodedTemplateId = btoa(template.$id);
+            setExpandedTemplateId(encodedTemplateId);
+          }
+        }
+      } else {
+        showToast(toastRef, "error", "Error", "Cannot able to get asset Id");
+      }
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response) {
+        showToast(toastRef, "error", "Error", error.response.data.message);
+      } else {
+        showToast(toastRef, "error", "Error", "Error fetching template");
+      }
+    }
+  };
+
   useEffect(() => {
     if(encodedProductName === 'undefined'){
       return
@@ -75,7 +108,7 @@ const ViewModelPDT: React.FC = () => {
         }
       }
     } else if(type === "draft") {
-      // fetchDraftData(encodedProductName);
+      fetchDraftData(encodedProductName);
     }else if(type === "modelArchive"){
       
     }

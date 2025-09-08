@@ -52,7 +52,8 @@ export default function NavigationBar() {
         "/model-object/edit/generatePdt": "Generate Model PDT",
         "/model-object/product-model-view": "Product Model View",
         "/model-object/pdt-model": "Create Digital Twin",
-        "/help-center": t("sidebar.helpCenter")
+        "/help-center": t("sidebar.helpCenter"),
+        "/issue-tickets": "Issue Tickets",
     };
 
 

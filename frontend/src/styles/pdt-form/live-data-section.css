@@ -165,6 +165,11 @@
   line-height: normal;
 }
 
+.topic-name.no_function{
+  color: #2b2b2b;
+  background-color: var(--grey-box)
+}
+
 .topic-icon {
   width: 16px;
   height: 16px;
@@ -212,5 +217,18 @@
   font-size:.8rem;
   color:#4a4d55;
   line-height:1.2;
+}
+
+.global-button.is-link.accordion_open_button{
+  padding-block: 8.5px;
+}
+.global-button.is-link.accordion_open_button:hover{
+  text-decoration: none;
+}
+
+.live_data_panel_section.p-panel .p-panel-content{
+  border-radius: 12px;
+  border: 1px solid var(--common-text-grey-100);
+  padding: 16px;
 }
 

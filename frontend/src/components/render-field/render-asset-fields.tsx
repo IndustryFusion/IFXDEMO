@@ -109,8 +109,7 @@ const RenderField: React.FC<RenderFieldProps> = ({
   router.asPath.includes('/asset/edit/') ||
   router.asPath.includes('/asset/create/create-batch-assets');
 
-  const readOnly = router.asPath.includes('/model-object/product-model-view') || router.asPath.includes('/create=batch-assets') || router.asPath.includes('/create-asset') || router.asPath.includes('/asset/edit') || isReadOnly;
-
+  const readOnly = router.asPath.includes('/model-object/product-model-view') || router.asPath.includes('/asset/view') || isReadOnly;
  useEffect(() => {
     calculateUnitPosition();
     if (property?.contentMediaType === "application/pdf" && value && typeof value === 'string' && value !== 'NULL') {
@@ -457,7 +456,8 @@ const RenderField: React.FC<RenderFieldProps> = ({
             ((formData.batch_type === "Batch without Serial Number" && currentPath.includes("asset/edit")) && 
                 fieldKey === "batch_number") ||
         
-            ((fieldKey === 'product_name' || property.model) && readOnly)
+            ((fieldKey === 'product_name' || property.model) && currentPath.includes("asset/edit")) ||
+            readOnly
         )}
           // tooltip={property.description}
           placeholder={currentPath.includes("view") || 
