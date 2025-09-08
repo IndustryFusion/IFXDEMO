@@ -290,7 +290,7 @@ const DraftsTable: React.FC<any> = (
         icon: <i className="pi pi-eye" />,
         command: () => {
           const encodedProductName = selectedProduct ? encodeURIComponent(selectedProduct?.draft_name) : "";
-          router.push({ pathname: "/asset-view", query: { value: encodedProductName, type: "draft" } })
+          router.push({ pathname: `/asset/view/${encodedProductName}`, query: { type: "draft" } })
         },
         template: customAccessTemplate(t("overview:menu_item_5"),
         <i className="pi pi-eye" />,

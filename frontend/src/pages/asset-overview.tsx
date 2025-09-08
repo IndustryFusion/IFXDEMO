@@ -199,7 +199,7 @@ const AssetOverView: React.FC = () => {
     if(activeTab === "Archive") {
       setIsLoading(true);
       const response = await fetchArchiveData();
-      setArchiveData(response.reverse())  
+      setArchiveData(response)  
       setArchivesCount(response && response?.length)
       setIsLoading(false);
     }
@@ -631,13 +631,6 @@ const handleRefresh = ()=>{
     });
   };
 
-
-  const sortedDraftAssetsData = [...assetDraftsData].sort((a: Model, b: Model) => {
-  const dateA = new Date(a?.created_at ?? 0).getTime();
-  const dateB = new Date(b?.created_at ?? 0).getTime();
-  return dateB - dateA;
-  });
-
   const filterAssetsData: Asset[] = filterAssets(assets, selectedFilters, activeTab);
   const certifiedAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => asset?.asset_cert_valid) : [];
   const uncertifiedAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => !asset?.asset_cert_valid) : [];
@@ -655,7 +648,7 @@ const handleRefresh = ()=>{
       : uncertifiedAssets;
 
   const filterDraftAssets = filterAssets(
-    sortedDraftAssetsData,
+    assetDraftsData,
     draftSelectedFilters,
     activeTab
   );
@@ -774,7 +767,7 @@ const handleRefresh = ()=>{
                 setSelectedFilters={setSelectedFilters}
                 groupOptions={groupOptions}
                 tableData={
-                  activeTab === "Assets" ? assets : sortedDraftAssetsData
+                  activeTab === "Assets" ? assets : assetDraftsData
                 }
                 activeTab={activeTab}
                 handleRefresh={handleRefresh}
@@ -794,7 +787,7 @@ const handleRefresh = ()=>{
                 selectedFilters={draftSelectedFilters}
                 setSelectedFilters={setDraftselectedFilters}
                 groupOptions={groupOptions}
-                tableData={sortedDraftAssetsData}
+                tableData={assetDraftsData}
                 activeTab={activeTab}
                 enableDraftReordering={enableDraftReordering}
                 setEnableDraftReordering={setEnableDraftReordering}

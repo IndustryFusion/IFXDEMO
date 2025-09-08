@@ -158,6 +158,12 @@ export class PdtModelController {
   }
 
   @UseGuards(AuthGuard)
+  @Patch('unarchive-selected-models/:company_ifric_id')
+  unarchiveSelectedModels(@Param('company_ifric_id') company_ifric_id: string, @Body() data: string[], @Query('user_email') user_email: string) {
+    return this.pdtModelService.unarchiveSelectedModels(data, company_ifric_id, user_email);
+  }
+
+  @UseGuards(AuthGuard)
   @Patch('set-auto-cert-model')
   @ApiOperation({ summary: 'Set Auto Cert to true for model' })
   @ApiBody({ 

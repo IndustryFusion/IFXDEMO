@@ -219,7 +219,7 @@ const AssetTable: React.FC<any> = ({
       icon: <i className="pi pi-eye" />,
       command: () => {
         const assetId = selectedProduct?.id;
-        router.push({ pathname: `/asset/view/${assetId}`})
+        router.push({ pathname: `/asset/view/${assetId}`, query: { type: "product" } })
       },
       template: customAccessTemplate(t("overview:menu_item_5"),
       <i className="pi pi-eye" />,
@@ -585,7 +585,7 @@ const AssetTable: React.FC<any> = ({
       )}
       <DataTable
         emptyMessage={emptyMessage}
-        value={[...assetsData].reverse()} // Use the fetched assets as the data source
+        value={assetsData} // Use the fetched assets as the data source
         first={currentPage * Number(selectedRowsPerPage)}
         paginator
         paginatorClassName="product_table_pagination"

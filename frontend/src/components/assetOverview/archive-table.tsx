@@ -175,7 +175,7 @@ const menuModel = [
         setAssetSerialNumber(selectedProduct.asset_serial_number);
       }
     },
-    template: customAccessTemplate(t("overview:menu_item_5"),
+    template: customAccessTemplate(t("overview:menu_item_8"),
     <img src="/menu-model/unarchive-icon.svg" alt="unarchive" width={16} height={16} />,
     accessgroupIndexDb?.access_group?.delete
     ),
@@ -308,13 +308,7 @@ const archiveColumnConfig = [
   },
 ];
 
-const sortedArchiveData = [...archiveData].sort((a, b) => {
-  const dateA = new Date(a?.created_at ?? 0).getTime();
-  const dateB = new Date(b?.created_at ?? 0).getTime();
-  return dateB - dateA;
-});
-
-  const filterArchiveData: Asset[] = filterAssets(sortedArchiveData, selectedFilters, activeTab);
+  const filterArchiveData: Asset[] = filterAssets(archiveData, selectedFilters, activeTab);
 
   const handleUnArchiveAsset = async (assetId: string) => {
     try {
@@ -528,7 +522,7 @@ const emptyMessage = () => {
         selectedFilters={selectedFilters}
         setSelectedFilters={setSelectedFilters}
         groupOptions={groupOptions}
-        tableData={sortedArchiveData}
+        tableData={archiveData}
         activeTab={activeTab}
       />
       {

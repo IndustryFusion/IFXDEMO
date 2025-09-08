@@ -88,7 +88,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
             selectedProduct.asset_cert_valid = false;
             selectedProduct.id = response.data.id;
             selectedProduct.creation_date = moment().format("DD.MM.YYYY HH:mm:ss");
-            const updatedData = [...assetData, selectedProduct];
+            const updatedData = [selectedProduct, ...assetData];
             dispatch(updateAssetData(updatedData));
 
             // update asset series product count on successfull asset creation
@@ -132,7 +132,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           if (newDraftData.properties.draft_name) {
             delete newDraftData.properties.draft_name;
           }
-            const response = await axios.post(`${BACKEND_API_URL}/asset-draft`, newDraftData);
+            const response = await axios.post(`${BACKEND_API_URL}/product-pdt-draft`, newDraftData);
             if (response.data) {
               showToast(toast, "success", "Success", "Draft cloned successfully");
               dispatch(fetchDrafts({ toast }));
@@ -171,7 +171,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
             if (newDraftData.properties.draft_name) {
               delete newDraftData.properties.draft_name;
             }
-            const response = await axios.post(`${BACKEND_API_URL}/model-draft`, newDraftData);
+            const response = await axios.post(`${BACKEND_API_URL}/model-pdt-draft`, newDraftData);
             if (response.data) {
               showToast(toast, "success", "Success", "Model draft cloned successfully");
               dispatch(fetchModelDrafts({ toast }));
@@ -208,11 +208,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           const updatedData = [
             {
               "modelObject": {
-                "_id": response.modelObject._id,
-                "type": response.modelObject.type,
-                "product_name": response.modelObject.product_name,
-                "company_id": response.modelObject.company_id,
-                "properties": response.modelObject.properties
+                ...response.modelObject
               },
               "product_name": response.modelObject.product_name,
               "asset_manufacturer_name": response.modelObject.properties.asset_manufacturer_name ? response.modelObject.properties.asset_manufacturer_name : '',
