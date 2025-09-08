@@ -1357,7 +1357,7 @@ export class AssetService {
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                 updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
               } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
               }
             }
           } else {
@@ -1396,11 +1396,23 @@ export class AssetService {
                       value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
                     };
                   })
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, ...newObj };
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    ...newObj,
+                    [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                    [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
+                   };
                 } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, type: "Relationship", object: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    object: data.updatedData[key],
+                    [`${contextUrl}type`]: "Relationship", 
+                    [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                    [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                    [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
+                  };
                 } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
                 }
               }
             }
@@ -1655,7 +1667,7 @@ export class AssetService {
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                 updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
               } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] };
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
               }
             }
           } else {
@@ -1695,11 +1707,23 @@ export class AssetService {
                       value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
                     };
                   })
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, ...newObj };
+                  updatedData[`${contextUrl}${key}`] = {
+                    ...defaultValues, 
+                    ...newObj,
+                    [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                    [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
+                   };
                 } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, type: "Relationship", object: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { 
+                    ...defaultValues, 
+                    object: data.updatedData[key],
+                    [`${contextUrl}type`]: "Relationship",
+                    [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                    [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                    [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
+                  };
                 } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
                 }
               }
             } else if (templateProperties[key].segment==="component") {
