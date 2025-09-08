@@ -17,6 +17,8 @@ import { createAssetCustomProperties, updateAssetCustomProperties, deleteAssetCu
 import { PropertiesType } from '../render-field/render-card';
 import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "next/router";
 import { flushSync } from 'react-dom';
+import { Panel } from 'primereact/panel';
+import Image from 'next/image';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -108,6 +110,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const prevFormRef = useRef<Record<string, any>>({});
 
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
+  const [accordionStates, setAccordionStates] = useState<{ [key: string]: boolean }>({});
   
   const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
     if(Array.isArray(bindingPoint)) {
@@ -373,6 +376,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     
   const dynamicTopics = useMemo(() => {
     const topics = new Set<string>();
+    topics.add("No Functional Topic");
     Object.keys(props).forEach(k => {
       const ft = props[k]?.functionTopic;
       if (Array.isArray(ft)) ft.forEach(t => topics.add(t));
@@ -818,7 +822,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
-    dynamicTopics.forEach(t => (map[t] = []));
+    map["No Functional Topic"] = [];
+    dynamicTopics.forEach(t => { if (t !== "No Functional Topic") { map[t] = []; }});
     Object.keys(props).forEach(k => {
       const seg = props[k]?.segment;
       if (seg !== 'realtime') return;
@@ -827,6 +832,9 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         : typeof props[k].functionTopic === 'string'
           ? [props[k].functionTopic]
           : [];
+      if (fts.length === 0 || fts.every(t => !t.trim())) {
+        map["No Functional Topic"].push(k);
+      }
       fts.forEach(tp => {
         if (map[tp]) map[tp].push(k);
       });
@@ -834,11 +842,18 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     return map;
   }, [props, dynamicTopics]);
 
+  const toggleAccordion = (rowKey: string) => {
+    setAccordionStates(prev => ({
+      ...prev,
+      [rowKey]: !prev[rowKey],
+    }));
+  };
+
 
   const renderTable = (topic: string) => {
     const rows = topicsMap[topic];
     if (rows.length === 0) return null;
-
+    const isFunctionalTopic = topic !== "No Functional Topic"
     const valueList = rows
       .filter(k => formData?.[k])
       .map(k => ({
@@ -847,16 +862,30 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       }));
 
     return (
-      <div className="live-data-table" key={topic}>
-        <h3 className="funtion-topic" id={`${topic}-binding`}>
-          Function Topic:
-          <div className="topic-name">{topic}</div>
-          <img
-            src="/button_icons/information-circle-grey.svg"
-            alt="info"
-            className="topic-outside-icon"
-          />
-        </h3>
+      <Panel
+        toggleable
+        collapsed={true}
+        key={topic}
+        className='live_data_panel_section'
+        headerTemplate={(options) => {
+          const isPanelOpen = !options.collapsed
+          return (
+            <div className='flex justify-content-between align-items-center cursor-pointer' tabIndex={0} onClick={options.onTogglerClick} >
+              <h3 className="funtion-topic" id={`${topic.replaceAll(" ", "-").toLowerCase()}-binding`}>
+                {isFunctionalTopic && "Function Topic:"}
+                <div className={`topic-name ${isFunctionalTopic ? "" : "no_function"}`}>{topic}</div>
+                <img
+                  src="/button_icons/information-circle-grey.svg"
+                  alt="info"
+                  className="topic-outside-icon"
+                />
+              </h3>
+              <Image src="/button_icons/arrow-down-01.svg" className={isPanelOpen ? 'rotate-180' : ''} style={{ padding: '3px', backgroundColor: '#f3f3f5', borderRadius: '4px' }} width={24} height={24} alt="accordion state icon" />
+            </div>
+          )
+        }}
+      >
+      <div className="live-data-table">
   
         <DataTable value={valueList} className="p-datatable-sm">
           <Column
@@ -870,7 +899,8 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                 : '/button_icons/Group-blue.svg';
             return (
               <div className="data-name-cell">
-                <img src={iconSrc} alt="group-icon" className="cell-icon" />
+                <Tooltip target=".cell-icon" className='sidebar_tooltip' style={{ marginTop: "-5px" }} />
+                <img src={iconSrc} alt="group-icon" className="cell-icon" data-pr-tooltip={isCustom ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top" />
                 <InputText
                   value={title}
                   readOnly
@@ -895,9 +925,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
               
               // ── multi‐path 
               if (Array.isArray(bpTemplate) && bpTemplate.length) {
+                const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
                 return (
                   <div className="binding-list">
-                    {bpTemplate.map((pt, idx) => {
+                    {isAccordionOpen && bpTemplate.map((pt, idx) => {
                       // ── read initial values ─────────────────────────────
                       const savedPath = pt.path === 'null' ? '' : pt.path;
                       const savedMap  = pt.map  === 'null' ? '' : pt.map;
@@ -978,6 +1009,10 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                         </div>
                       );
                     })}
+                    <button className='global-button is-link accordion_open_button' onClick={() => toggleAccordion(`${topic}-binding`)}>
+                      <div>{isAccordionOpen ? "Hide" : `Show ${bpTemplate?.length}`} Data Points</div>
+                      <Image src="/dropdown-icon-blue.svg" className={isAccordionOpen ? "rotate-180" : ""} width={18} height={18} alt='dropdown icon' />
+                    </button>
                   </div>
                 );
               } else if(typeof bpTemplate === "object") {
@@ -1139,6 +1174,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           </div>
         }
       </div>
+      </Panel>
     );
   };
   const footer = (
@@ -1224,7 +1260,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         )}
       
         {dynamicTopics.map((topic) => renderTable(topic))}
-        <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key}-binding`).join(', #')}`} content={bindingTip} />
+        <Tooltip target={`#${FUNCTION_TOPICS.map(t => `${t.key.replaceAll(" ", "-").toLowerCase()}-binding`).join(', #')}`} content={bindingTip} />
       </section>
       <Dialog
         header={dpcHeader}      

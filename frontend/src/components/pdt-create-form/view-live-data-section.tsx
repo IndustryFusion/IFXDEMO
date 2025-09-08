@@ -10,6 +10,7 @@ import "@/styles/pdt-form/live-data-section.css";
 import { useRouter } from "next/router";
 import { Panel } from 'primereact/panel';
 import InfoElement from '../form-fields/info';
+import Image from 'next/image';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow = { label: string; value: string };
@@ -95,6 +96,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
     const readOnly = true;
     const [openPanels, setOpenPanels] = useState<Record<string, boolean>>({});
     const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
+    const [accordionStates, setAccordionStates] = useState<{ [key: string]: boolean }>({});
 
     const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
         if(Array.isArray(bindingPoint)) {
@@ -204,6 +206,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
 
     const dynamicTopics = useMemo(() => {
         const topics = new Set<string>();
+        topics.add("No Functional Topic");
         Object.keys(props).forEach(k => {
             const ft = props[k]?.functionTopic;
             if (Array.isArray(ft)) ft.forEach(t => topics.add(t));
@@ -214,7 +217,8 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
 
     const topicsMap = useMemo(() => {
         const map: Record<string, string[]> = {};
-        dynamicTopics.forEach(t => (map[t] = []));
+        map["No Functional Topic"] = [];
+        dynamicTopics.forEach(t => { if (t !== "No Functional Topic") { map[t] = []; }});
         Object.keys(props).forEach(k => {
             const seg = props[k]?.segment;
             if (seg !== 'realtime') return;
@@ -223,6 +227,9 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                 : typeof props[k].functionTopic === 'string'
                     ? [props[k].functionTopic]
                     : [];
+            if (fts.length === 0 || fts.every(t => !t.trim())) {
+                map["No Functional Topic"].push(k);
+            }
             fts.forEach(tp => {
                 if (map[tp]) map[tp].push(k);
             });
@@ -286,10 +293,18 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
         }));
     };
 
+    const toggleAccordion = (rowKey: string) => {
+      setAccordionStates(prev => ({
+        ...prev,
+        [rowKey]: !prev[rowKey],
+      }));
+    };
+
     const renderCards = (topic: string) => {
         const isOpen = openPanels[topic] || false;
         const rows = topicsMap[topic];
         if (rows.length === 0) return null;
+        const isFunctionalTopic = topic !== "No Functional Topic"
 
         const valueList = rows.map(k => ({
             key: k,
@@ -297,12 +312,12 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
         }));
 
         const headerTemplate = () => (
-            <div className="flex align-items-center justify-content-between" onClick={() => handleToggle(topic)}>
+            <div className="flex align-items-center justify-content-between my-3 cursor-pointer" onClick={() => handleToggle(topic)}>
                 <div className='flex align-items-center gap-2'>
-                    <h3 className="funtion-topic">
+                    {isFunctionalTopic && <h3 className="funtion-topic m-0">
                         Function Topic:
-                    </h3>
-                    <div className="topic-name">{topic}</div>
+                    </h3>}
+                    <div className={`topic-name ${isFunctionalTopic ? "" : "no_function"}`}>{topic}</div>
                     <InfoElement position='top' content={bindingTip} />
                 </div>
                 <button
@@ -335,7 +350,16 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
             };
 
             if (Array.isArray(value)) {
-                return value.map((v, idx) => renderItem(v, idx));
+                const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
+                return (
+                    <div className='live_data_value_array'>
+                        {isAccordionOpen && value.map((v, idx) => renderItem(v, idx))}
+                        <button className='global-button is-link accordion_open_button' style={{ paddingBlock: "1.5px" }} onClick={() => toggleAccordion(`${topic}-binding`)}>
+                            <div>{isAccordionOpen ? "Hide" : `Show ${value?.length}`} Data Points</div>
+                            <Image src="/dropdown-icon-blue.svg" className={isAccordionOpen ? "rotate-180" : ""} width={18} height={18} alt='dropdown icon' />
+                        </button>
+                    </div>
+                );
             } else if (typeof value === 'object' && value !== null) {
                 return renderItem(value, 0);
             } else if (typeof value === 'string' && value !== 'null') {
@@ -379,7 +403,8 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                         return (
                             <div className="view_livedata_panel_card" key={title}>
                                 <div className="view_livedata_panel_card_header">
-                                    <div className={`live_status_dot ${isCustom ? 'is_grey' : ''}`}></div>
+                                    <Tooltip target=".live_status_dot" className='sidebar_tooltip' style={{ marginTop: "-5px" }} />
+                                    <div className={`live_status_dot ${isCustom ? 'is_grey' : ''}`} data-pr-tooltip={isCustom ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top"></div>
                                     <div>{title}</div>
                                 </div>
                                 <div className="view_livedata_panel_value_grid">
