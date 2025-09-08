@@ -7,6 +7,9 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 export class PdtAssetCache extends Document {
 
   @Prop({ required: true })
+  id: string;
+
+  @Prop({ required: true })
   company_ifric_id: string;
 
   @Prop({ required: true })
@@ -25,13 +28,7 @@ export class PdtAssetCache extends Document {
   brand_image: string;
 
   @Prop({ type: String, default: 'NULL' })
-  'eclass:brand': string;
-
-  @Prop({ required: true })
-  id: string;
-
-  @Prop({ required: true })
-  batch_number: string;
+  'brand': string;
 
   @Prop({ required: true })
   creation_date: string;
@@ -47,18 +44,6 @@ export class PdtAssetCache extends Document {
 
   @Prop({ type: Boolean, default: false })
   archived: boolean;
-
-  @Prop({
-    type: String, default: 'NULL',
-    enum: ["Batch with Serial Number",
-      "Batch without Serial Number",
-      "Batch with Group",
-      'NULL']
-  })
-  batch_type: string;
-
-  @Prop({ type: String, default: 'NULL' })
-  batch_group_id: string;
 
   @Prop({ type: String, default: 'NULL' })
   production_date: string;
@@ -77,12 +62,6 @@ export class PdtAssetCache extends Document {
 
   @Prop({ type: Boolean, default: false })
   isServer: boolean;
-
-  @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-  ownerCompany: Record<string,any> | string;
-
-  @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-  manufacturerCompany: Record<string,any> | string;
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
   meta_data: Record<string,any>;
