@@ -198,8 +198,6 @@ export class PdtModelService {
                   insertOne: {
                     document: {
                       ...asset,
-                      manufacturerCompany: companyData[0],
-                      ownerCompany: "NULL",
                       isDPP: true,
                       meta_data : {
                         created_at: new Date()
@@ -548,7 +546,7 @@ export class PdtModelService {
         },
         {
           $project: {
-            _id: 0, 
+            _id: 1, 
             model_name: "$product_name",
             product_type: "$type",
             product_category: "$properties.asset_category",

@@ -7,7 +7,6 @@ export class CreatePdtAssetCacheDto {
     brand_image: string;
     brand: string;
     id: string;
-    batch_number: string;
     creation_date: string;
     asset_cert_valid: boolean;
     printed: boolean;
@@ -15,8 +14,6 @@ export class CreatePdtAssetCacheDto {
     isPDT?: boolean;
     isGateway?: boolean;
     isServer?: boolean;
-    ownerCompany?: Record<string,any> | string;
-    manufacturerCompany?: Record<string,any> | string;
     meta_data?: Record<string,any>;
     _id?: string; 
 }
@@ -27,14 +24,11 @@ export class UpdatePdtAssetCacheDto {
     asset_status?:  string;
     brand_image?: string;
     brand?: string;
-    batch_number?: string;
     asset_cert_valid?: boolean;
     printed?: boolean;
     isRetroFit?: boolean;
     isPDT?: boolean;
     isGateway?: boolean;
     isServer?: boolean;
-    ownerCompany?: Record<string,any>;
-    manufacturerCompany?: Record<string,any>;
     meta_data?: Record<string,any>;
 }

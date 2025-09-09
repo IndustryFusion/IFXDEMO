@@ -14,8 +14,8 @@ export class CompanyController {
   }
 
   @Get(':company_ifric_id/products/:option/:value/:count')
-  companyFilteredProducts(@Param('company_ifric_id') company_ifric_id: string, @Param('option') option: string, @Param('value') value: string, @Param('count') count: string) {
-    return this.companyService.companyFilteredProducts(company_ifric_id, option, value, +count);
+  companyFilteredProducts(@Param('company_ifric_id') company_ifric_id: string, @Param('option') option: string, @Param('value') value: string, @Param('count') count: string, @Req() req: Request) {
+    return this.companyService.companyFilteredProducts(company_ifric_id, option, value, +count, req);
   }
 
 }

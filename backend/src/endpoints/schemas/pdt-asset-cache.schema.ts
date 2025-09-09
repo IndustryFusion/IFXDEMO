@@ -24,6 +24,9 @@ export class PdtAssetCache extends Document {
   @Prop({ required: true })
   asset_status: string;
 
+  @Prop({ required: true })
+  asset_category: string;
+
   @Prop({ type: String, default: 'NULL' })
   brand_image: string;
 
