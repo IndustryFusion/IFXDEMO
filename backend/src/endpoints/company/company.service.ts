@@ -92,22 +92,20 @@ export class CompanyService {
     }
   }
 
-  async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number, req: Request) {
+  async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number) {
     try {
-      let result = [];
-
       if(option === "type") {
-        result = await this.pdtAssetCacheModel.find(
+        return await this.pdtAssetCacheModel.find(
           {company_ifric_id, type: atob(value)},
           { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
         ).skip(count - 20).limit(20);
       } else if(option === "name") {
-        result = await this.pdtAssetCacheModel.find(
+        return await this.pdtAssetCacheModel.find(
           {company_ifric_id, product_name: value},
           { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
         ).skip(count - 20).limit(20);
       } else {
-        result = await this.pdtAssetCacheModel.find(
+        return await this.pdtAssetCacheModel.find(
           {company_ifric_id},
           { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
         ).skip(count - 20).limit(20);
