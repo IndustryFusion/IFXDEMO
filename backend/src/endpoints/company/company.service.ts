@@ -104,10 +104,8 @@ export class CompanyService {
         { headers: registryHeaders }
       );
 
-      let result = [];
-
       if(option === "type") {
-        result = await this.pdtAssetCacheModel.aggregate([
+        return await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, type: atob(value) } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -124,7 +122,7 @@ export class CompanyService {
           }
         ]);
       } else if(option === "name") {
-        result = await this.pdtAssetCacheModel.aggregate([
+        return await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, product_name: value } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -141,7 +139,7 @@ export class CompanyService {
           }
         ]);
       } else {
-        result = await this.pdtAssetCacheModel.aggregate([
+        return await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -158,7 +156,6 @@ export class CompanyService {
           }
         ]);
       }
-      return result;
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
