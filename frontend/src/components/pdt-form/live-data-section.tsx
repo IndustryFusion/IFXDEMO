@@ -382,7 +382,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         description: payload.dataDescription,
         type: "",
         isCustom: true,
-        functionTopic: dlgTopic!,
+        functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
         dataType:       payload.dataType  ?? 'literal',
         accuracy:      payload.accuracy ?? 0,
         unit:          payload.unit ?? '',
@@ -526,7 +526,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         [key]: {
           title:         payload.dataName,
           segment:       'realtime',
-          functionTopic: dlgTopic!,
+          functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
           bindingPoint:  payload.defaultModelValue,
@@ -546,7 +546,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         bindingPoint:   payload.defaultModelValue,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
+        functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
       });
     }
 
@@ -560,7 +560,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         [key]: {
           title:         payload.dataName,
           segment:       'realtime',
-          functionTopic: dlgTopic!,
+          functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
           bindingPoint:  bpArray,
@@ -580,7 +580,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         bindingPoint:   bpArray,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
+        functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
       });
     }
 
@@ -593,7 +593,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         [key]: {
           title:         payload.dataName,
           segment:       'realtime',
-          functionTopic: dlgTopic!,
+          functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
           bindingPoint:   {
@@ -625,7 +625,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                         },
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
+        functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
       });
     }
       // multi-path creation
@@ -639,7 +639,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         [key]: {
           title:         payload.dataName,
           segment:       'realtime',
-          functionTopic: dlgTopic!,
+          functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit  ?? '',
           isCustom:      true,
           bindingPoint:  bpArray,
@@ -658,7 +658,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         bindingPoint:   bpArray,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
-        functionTopic: dlgTopic!
+        functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
       });
     }
   
@@ -801,7 +801,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const renderTable = (topic: string) => {
     const rows = topicsMap[topic];
     const isFunctionalTopic = topic !== "No Functional Topic"
-    if (rows.length === 0) return null;
+    if (topic !== "No Functional Topic" && rows.length === 0) return null;
 
     const valueList = rows.map(k => ({
       key: k,
