@@ -92,23 +92,69 @@ export class CompanyService {
     }
   }
 
-  async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number) {
+  async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number, req: Request) {
     try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const companyResponse = await axios.get(
+        `${this.registryUrl}/auth/get-company-details/${company_ifric_id}`,
+        { headers: registryHeaders }
+      );
+
       if(option === "type") {
-        return await this.pdtAssetCacheModel.find(
-          {company_ifric_id, type: atob(value)},
-          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
-        ).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.aggregate([
+          { $match: { company_ifric_id, type: atob(value) } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
       } else if(option === "name") {
-        return await this.pdtAssetCacheModel.find(
-          {company_ifric_id, product_name: value},
-          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
-        ).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.aggregate([
+          { $match: { company_ifric_id, product_name: value } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
       } else {
-        return await this.pdtAssetCacheModel.find(
-          {company_ifric_id},
-          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
-        ).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.aggregate([
+          { $match: { company_ifric_id } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
       }
     } catch(err) {
       if (err instanceof HttpException) {
