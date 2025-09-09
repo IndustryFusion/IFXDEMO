@@ -60,13 +60,6 @@ export class PdtAssetCacheService {
       
       const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
       const companyData = await this.authService.getCompanyDetails(data.company_ifric_id, req);
-      if(companyCategoryResponse.data === "factory_owner") {
-        filteredData.manufacturerCompany = "NULL";
-        filteredData.ownerCompany = companyData[0];
-      } else {
-        filteredData.ownerCompany = "NULL";
-        filteredData.manufacturerCompany = companyData[0];
-      }
 
       if(companyCategoryResponse.data !== "manufacturer") {
         filteredData.isRetroFit = true;
@@ -131,9 +124,14 @@ export class PdtAssetCacheService {
         },
         {
           $project: {
-            _id: 0, 
+            _id: 1, 
             template_type: "$type",
-            template_name: "$product_name"
+            template_name: {
+              $ifNull: [
+                "$asset_category",
+                { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }
+              ]
+            },
           }
         },
         {

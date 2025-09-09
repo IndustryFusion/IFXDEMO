@@ -41,9 +41,14 @@ export class CompanyService {
           },
           {
             $project: {
-              _id: 0, 
+              _id: 1, 
               template_type: "$type",
-              template_name: "$product_name",
+              template_name: {
+                $ifNull: [
+                  "$asset_category",
+                  { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }
+                ]
+              },
               company_name: { $literal: companyResponse.data[0].company_name }
             }
           }
@@ -62,7 +67,7 @@ export class CompanyService {
           },
           {
             $project: {
-              _id: 0, 
+              _id: 1, 
               model_name: "$product_name",
               product_type: "$type",
               product_category: "$properties.asset_category",
@@ -90,11 +95,20 @@ export class CompanyService {
   async companyFilteredProducts (company_ifric_id: string, option: string, value: string, count: number) {
     try {
       if(option === "type") {
-        return this.pdtAssetCacheModel.find({company_ifric_id, type: value}).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.find(
+          {company_ifric_id, type: atob(value)},
+          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
+        ).skip(count - 20).limit(20);
       } else if(option === "name") {
-        return this.pdtAssetCacheModel.find({company_ifric_id, product_name: value}).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.find(
+          {company_ifric_id, product_name: value},
+          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
+        ).skip(count - 20).limit(20);
       } else {
-        return this.pdtAssetCacheModel.find({company_ifric_id}).skip(count - 20).limit(20);
+        return await this.pdtAssetCacheModel.find(
+          {company_ifric_id},
+          { company_ifric_id: 1, asset_serial_number: 1, product_name: 1, id: 1 }
+        ).skip(count - 20).limit(20);
       }
     } catch(err) {
       if (err instanceof HttpException) {
