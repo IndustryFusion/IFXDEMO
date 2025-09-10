@@ -280,7 +280,7 @@ useEffect(() => {
 
   const  handleRowClick =(rowData: { data?: { draft_name?: string } })=>{
     const encodedDraftName = rowData ? encodeURIComponent(rowData?.data?.draft_name ?? "") : "";
-    router.push(`/model-object/product-model-view?value=${encodedDraftName}&type=draft`);
+    router.push(`/model-object/edit/${encodedDraftName}?type=draft-edit`);
   }
 
   return (

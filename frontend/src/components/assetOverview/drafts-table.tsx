@@ -385,7 +385,7 @@ const DraftsTable: React.FC<any> = (
 
    const  handleRowClick =(rowData: { data?: { draft_name?: string } })=>{
     const encodedDraftName = rowData ? encodeURIComponent(rowData?.data?.draft_name ?? "") : "";
-    router.push(`/asset/view/${encodedDraftName}?type=draft`);
+    router.push(`/asset/edit/urn:ifric:ifx?draft_name=${encodedDraftName}&draft=true`);
   }
 
     return (
