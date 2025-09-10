@@ -568,7 +568,6 @@ export class PdtModelService {
         } else {
           p.company_name = companyNames[p.company_ifric_id];
         }
-        delete p.company_ifric_id;
       }
 
       return models;
