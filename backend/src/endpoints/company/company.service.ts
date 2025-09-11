@@ -116,6 +116,7 @@ export class CompanyService {
               product_name: 1,
               id: 1,
               product_image: 1,
+              product_type: "$type",
               asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
               company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
             }
@@ -133,6 +134,7 @@ export class CompanyService {
               product_name: 1,
               id: 1,
               product_image: 1,
+              product_type: "$type",
               asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
               company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
             }
@@ -150,6 +152,7 @@ export class CompanyService {
               product_name: 1,
               id: 1,
               product_image: 1,
+              product_type: "$type",
               asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
               company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
             }
