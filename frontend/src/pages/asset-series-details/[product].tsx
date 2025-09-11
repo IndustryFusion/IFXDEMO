@@ -975,7 +975,7 @@ const handleTabChange = (tab: string)=>{
                     {/* <p>{modelAssets.length} {t("overview:second_header_text")}</p> */}
                   </div>
                   <div>
-                  <ContextMenu model={items} ref={headerMenu}/>
+                  <ContextMenu model={items} ref={headerMenu} className="global_context_menu"/>
                   <img src="/menu.svg" alt="menu-icon" 
                   style={{ cursor: 'pointer' }}
                    onClick={(e) => headerMenu.current.show(e)} 
