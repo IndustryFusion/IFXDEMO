@@ -505,11 +505,19 @@ export class PdtModelService {
         },
         {
           $addFields: {
-            "meta_data.created_at": { 
-              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" }
+            "meta_data.created_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.created_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" } },
+                { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.created_at" }} }
+              ]
             },
-            "meta_data.updated_at": { 
-              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" }
+            "meta_data.updated_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.updated_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" } },
+                 { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
+              ]
             }
           }
         }
@@ -596,11 +604,19 @@ export class PdtModelService {
         },
         {
           $addFields: {
-            "meta_data.created_at": { 
-              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" }
+            "meta_data.created_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.created_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" } },
+                { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.created_at" }} }
+              ]
             },
-            "meta_data.updated_at": { 
-              $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" }
+            "meta_data.updated_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.updated_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" } },
+                { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
+              ]
             }
           }
         }
