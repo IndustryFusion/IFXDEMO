@@ -5,7 +5,7 @@ import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
 import type { SectionProps } from '../pdt-form/types';
 import { ConnectivitySection } from './connectivity-section';
-import LiveDataSection from './live-data-section';
+import LiveDataSection from './view-live-data-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
