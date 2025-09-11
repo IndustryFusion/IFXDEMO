@@ -558,7 +558,7 @@ export class PdtModelService {
             model_name: "$product_name",
             product_type: "$type",
             product_category: "$properties.asset_category",
-            product_image: "$properties.product_image",
+            product_image: { $ifNull: [ "$properties.product_image", null ] },
             company_ifric_id: "$company_id"
           }
         }
