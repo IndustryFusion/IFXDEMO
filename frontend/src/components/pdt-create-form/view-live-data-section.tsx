@@ -323,12 +323,12 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                 <button
                     className="custom-expand-button"
                     type="button"
-                    aria-expanded={isOpen}
+                    aria-expanded={!isOpen}
                 >
                     <img
                         src="/render-form/form_panel_icon.svg"
-                        alt={isOpen ? "Collapse" : "Expand"}
-                        className={`custom-expand-icon ${isOpen ? 'rotate-180' : ''}`}
+                        alt={!isOpen ? "Collapse" : "Expand"}
+                        className={`custom-expand-icon ${!isOpen ? 'rotate-180' : ''}`}
                     />
                 </button>
             </div>
@@ -383,7 +383,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                 key={topic}
                 headerTemplate={headerTemplate}
                 toggleable
-                collapsed={!isOpen}
+                collapsed={isOpen}
                 onToggle={(e) => handleToggle(topic)}
                 className="view_livedata_panel"
             >
