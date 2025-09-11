@@ -71,6 +71,7 @@ export class CompanyService {
               model_name: "$product_name",
               product_type: "$type",
               product_category: "$properties.asset_category",
+              product_image: { $ifNull: [ "$properties.product_image", null ] },
               company_name: { $literal: companyResponse.data[0].company_name }
             }
           }
