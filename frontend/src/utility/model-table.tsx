@@ -23,6 +23,19 @@ export const productNameHeader = (
       </div>
     );
   };
+
+
+export const productModelNameHeader = (
+    t: (key: string) => string,
+    toggleColor: () => void,
+    isBlue: boolean
+  ) => {
+    return (
+      <div className="flex gap-1 align-items-center" >
+        <p className="m-0">{t("asset:modelObjectName")} </p>
+      </div>
+    );
+  };
   export const draftProductNameHeader = (
     t: (key: string) => string,
     toggleColor: () => void,
@@ -308,6 +321,11 @@ export const productNameHeader = (
   
   export const createdAtBodyTemplate = (rowData: Asset): React.ReactNode => {
     return <p className="tr-text">{rowData?.modelObject?.properties?.creation_date}</p>;
+  };
+
+  export const createdAtBodyMetaDataTemplate = (rowData: Asset): React.ReactNode => {
+    console.log("rowData",rowData)
+    return <p className="tr-text">{rowData?.modelObject?.meta_data?.created_at}</p>;
   };
   export const createdAtBodyTemplateModelArchive = (rowData: any): React.ReactNode => {
     const iso = rowData?.meta_data?.created_at as string | undefined;

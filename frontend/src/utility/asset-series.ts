@@ -27,7 +27,7 @@ const BACKEND_API_URL = process.env.NEXT_PUBLIC_IFX_BACKEND_URL;
         }
       );
       if (response.data) {
-        console.log("all models data response here",response.data );
+       
         
         const assetSeriesData = response.data;
         return assetSeriesData;

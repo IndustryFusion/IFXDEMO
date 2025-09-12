@@ -1,150 +1,257 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Menu } from "primereact/menu";
+import { ContextMenu } from "primereact/contextmenu";
+import { Toast } from "primereact/toast";
+import { useRouter } from "next/router";
+import "@/styles/asset-overview.css";
+import "@/styles/asset-overview/model-table.css";
 import moment from "moment";
 
 import {
-  productNameHeader,
   productTypeHeader,
   brandHeader,
-  createdHeader,
   brandBodyTemplate,
   assetTypeBodyTemplate,
-  createdAtBodyTemplate,
+  productNameBodyTemplate,
+  ProductsHeader,
+  productsBodyTemplate,
+  skuHeader,
+  skuBodyTemplate,
+  pdtFlagBodyTemplate,
+  created,
 } from "@/utility/model-table";
 
 import "@/styles/dashboardpage.css";
 import { fetchAllAssetSeries } from "@/utility/asset-series";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
+import { IoEyeOutline } from "react-icons/io5";
+import { customAccessTemplate } from "@/utility/restriction";
+import { getAccessGroup } from "@/utility/indexed-db";
+import { showToast } from "@/utility/toast";
 
-interface DatatableProps {
-  toggleColor: () => void;
-  isBlue: boolean;
-}
+import CloneDialog from "@/components/assetOverview/clone-dialog";
+import DeleteDialog from "@/components/assetOverview/delete-dialog";
+import { archiveModelObject } from "@/utility/asset";
 
-const Datatable: React.FC<DatatableProps> = ({ toggleColor, isBlue }) => {
-  const { t } = useTranslation();
+const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
+  toggleColor,
+  isBlue,
+}) => {
+  const { t } = useTranslation("asset");
+  const router = useRouter();
+
+  const toast = useRef<Toast>(null);
+  const cm = useRef<ContextMenu | null>(null);
+
+  const [accessgroup, setAccessgroup] = useState<any>(null);
+
   const [productData, setProductData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
 
-  const menuRefs = useRef<{ [key: string]: React.RefObject<Menu> }>({});
+  const [selectedRows, setSelectedRows] = useState<any[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+
+  const [cloneDialog, setCloneDialog] = useState(false);
+  const [selectedClone, setSelectedClone] = useState<any | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await fetchAllAssetSeries();
+      const cutoffMs = moment().subtract(7, "days").startOf("day").valueOf();
+
+      const lastWeekOnly = (data || []).filter((item: any) => {
+        const createdRaw = item?.modelObject?.meta_data?.created_at ?? null;
+        if (!createdRaw) return false;
+        const m = moment(createdRaw, ["YYYY-MM-DD", moment.ISO_8601], true);
+        return m.isValid() && m.valueOf() >= cutoffMs;
+      });
+
+      const withRowKey = lastWeekOnly.map((it: any, idx: number) => ({
+        ...it,
+        _rowKey:
+          it?._id ||
+          it?.modelObject?._id ||
+          `${it?.modelObject?.product_name || it?.product_name || "row"}-${idx}`,
+      }));
+      setProductData(withRowKey);
+      setSelectedRows([]);
+      setSelectedProduct(null);
+    } catch (err) {
+      console.error("Error fetching data", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const data = await fetchAllAssetSeries();
-        setProductData(data || []);
-      } catch (err) {
-        console.error("Error fetching data", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, []);
+    (async () => {
+      const ag = await getAccessGroup();
+      setAccessgroup(ag as any);
+      await loadData();
+    })();
+  }, [loadData]);
 
   const onPageChange = (e: any) => {
     setFirst(e.first);
     setRows(e.rows);
   };
 
-  const getMenuItems = (rowData: any) => [
-    {
-      label: "View",
-      icon: "pi pi-eye",
-      command: () => console.log("View", rowData),
-    },
-    {
-      label: "Edit",
-      icon: "pi pi-pencil",
-      command: () => console.log("Edit", rowData),
-    },
-    {
-      label: "Delete",
-      icon: "pi pi-trash",
-      command: () => console.log("Delete", rowData),
-    },
-  ];
+  const actionsBody = (rowData: any) => (
+    <button
+      type="button"
+      className="table-action-menu"
+      onClick={(e) => {
+        setSelectedProduct(rowData);
+        cm.current?.show(e.nativeEvent as any);
+      }}
+      style={{ background: "transparent", border: 0, cursor: "pointer" }}
+      aria-label="Actions"
+    >
+      <img src="/context-menu.svg" alt="Actions" />
+    </button>
+  );
 
-  const columnConfig = [
-    {
-      columnKey: "productName",
-      field: "product_name",
-      header: productNameHeader(t, toggleColor, isBlue),
-      body: (rowData: any) => (
-        <div className="flex align-items-center gap-2">
-          <img src="/product-img.svg" alt="Product" className="product-thumbnail" />
-          <span style={{ fontWeight: 700 }}>{rowData?.product_name || "-"}</span>
-        </div>
-      ),
-      sortable: true,
-      headerStyle: { width: "22rem" },
-    },
-    {
-      columnKey: "type",
-      field: "type",
-      header: productTypeHeader(t),
-      body: assetTypeBodyTemplate,
-      sortable: true,
-      headerStyle: { width: "16rem" },
-    },
-    {
-      columnKey: "brand",
-      field: "brand",
-      header: brandHeader(t, toggleColor, isBlue),
-      body: brandBodyTemplate,
-      sortable: true,
-      headerStyle: { width: "14rem" },
-    },
-    {
-      columnKey: "created",
-      field: "created",
-      header: createdHeader(t),
-      body: createdAtBodyTemplate,
-      sortable: true,
-      sortFunction: (e: any) => {
-        const sortedData = [...e.data].sort((a, b) => {
-          const aDate = moment(a.creation_date, "DD.MM.YYYY HH:mm:ss");
-          const bDate = moment(b.creation_date, "DD.MM.YYYY HH:mm:ss");
+  const encodedName =
+    selectedProduct?.product_name
+      ? encodeURIComponent(selectedProduct.product_name)
+      : selectedProduct?.modelObject?.product_name
+      ? encodeURIComponent(selectedProduct.modelObject.product_name)
+      : "";
 
-          if (!aDate.isValid() || !bDate.isValid()) return 0;
+  const onClone = () => {
+    if (!selectedProduct) return;
+    if (!accessgroup?.access_group?.create) {
+      showToast(toast, "error", "Access Denied", "You don't have permission to clone");
+      return;
+    }
+   
+    setSelectedClone(selectedProduct);
+    setCloneDialog(true);
+  };
 
-          return e.order === 1
-            ? aDate.valueOf() - bDate.valueOf()
-            : bDate.valueOf() - aDate.valueOf();
+  const onAskDelete = () => {
+    if (!selectedProduct) return;
+    if (!accessgroup?.access_group?.delete) {
+      showToast(toast, "error", "Access Denied", "You don't have permission to delete");
+      return;
+    }
+    setDeleteDialog(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      const product_name =
+        selectedProduct?.product_name ?? selectedProduct?.modelObject?.product_name;
+
+      if (!product_name) {
+        showToast(toast, "error", "Error", "Missing product name");
+        return;
+      }
+
+      const response = await archiveModelObject(product_name);
+      if (!response?.data) {
+        showToast(toast, "error", "Error", "Failed to delete model object");
+        return;
+      }
+
+
+      setProductData((prev) =>
+        prev.filter(
+          (item) =>
+            (item?.product_name ?? item?.modelObject?.product_name) !== product_name
+        )
+      );
+
+      setSelectedRows([]);
+      setSelectedProduct(null);
+
+      showToast(toast, "success", "Deleted", "Model Object deleted successfully");
+    } catch (e) {
+      showToast(toast, "error", "Error", "Failed to delete model object");
+    } finally {
+      setDeleteDialog(false);
+    }
+  };
+
+  const menuModel = [
+    {
+      label: t("overview:menu_item_9"),
+      icon: <img src="/menu-model/product-icon.svg" alt="Create PDT" />,
+      command: () => {
+        if (!selectedProduct) return;
+        router.push({
+          pathname: "/asset/create/create-pdt",
+          query: {
+            type: selectedProduct?.modelObject?.type,
+            product_name:
+              selectedProduct?.product_name ?? selectedProduct?.modelObject?.product_name,
+          },
         });
-        return sortedData;
       },
-      headerStyle: { width: "14rem" },
+      template: customAccessTemplate(
+        t("overview:menu_item_9"),
+        <img src="/menu-model/product-icon.svg" alt="Create PDT" />,
+        accessgroup?.access_group?.create
+      ),
+      disabled: !accessgroup?.access_group?.create || selectedProduct?.modelObject?.isDPP,
     },
     {
-      columnKey: "actions",
-      field: "",
-      header: "",
-      body: (rowData: any) => {
-        const key = rowData?.id || rowData?.product_name || Math.random().toString();
-        if (!menuRefs.current[key]) {
-          menuRefs.current[key] = React.createRef();
-        }
-
-        return (
-          <div className="table-action-menu">
-            <img
-              src="/context-menu.svg"
-              alt="Actions"
-              style={{ cursor: "pointer" }}
-              onClick={(e) => menuRefs.current[key].current?.toggle(e)}
-            />
-            <Menu model={getMenuItems(rowData)} popup ref={menuRefs.current[key]} />
-          </div>
-        );
+      label: t("overview:menu_item_3"),
+      icon: <img src="/menu-model/edit-icon.svg" alt="Edit" />,
+      command: () => {
+        if (!selectedProduct) return;
+        router.push(`/model-object/edit/${encodedName}?type=model-edit`);
       },
-      headerStyle: { width: "6rem", textAlign: "center" as const },
-      bodyStyle: { textAlign: "center" as const },
+      template: customAccessTemplate(
+        t("overview:menu_item_3"),
+        <img src="/menu-model/edit-icon.svg" alt="Edit" />,
+        accessgroup?.access_group?.update
+      ),
+      disabled: !accessgroup?.access_group?.update || selectedProduct?.modelObject?.isDPP,
+    },
+    {
+      label: t("overview:menu_item_4"),
+      icon: <img src="/menu-model/copy-icon.svg" alt="Clone" width={16} height={16} />,
+      command: onClone,
+      template: customAccessTemplate(
+        t("overview:menu_item_4"),
+        <img src="/menu-model/copy-icon.svg" alt="Clone" width={16} height={16} />,
+        accessgroup?.access_group?.create
+      ),
+      disabled: !accessgroup?.access_group?.create || selectedProduct?.modelObject?.isDPP,
+    },
+    {
+      label: t("overview:menu_item_6"),
+      icon: <img src="/menu-model/delete-icon.svg" alt="Delete" width={16} height={16} />,
+      command: onAskDelete,
+      template: customAccessTemplate(
+        t("overview:menu_item_6"),
+        <img src="/menu-model/delete-icon.svg" alt="Delete" width={16} height={16} />,
+        accessgroup?.access_group?.delete
+      ),
+      disabled: !accessgroup?.access_group?.delete || selectedProduct?.modelObject?.isDPP,
+    },
+    {
+      label: t("overview:menu_item_5"),
+      icon: <IoEyeOutline />,
+      command: () => {
+        if (!selectedProduct) return;
+        router.push({
+          pathname: "/model-object/product-model-view",
+          query: { value: encodedName, type: "model" },
+        });
+      },
+      template: customAccessTemplate(
+        t("overview:menu_item_5"),
+        <IoEyeOutline />,
+        accessgroup?.access_group?.read
+      ),
+      disabled: !accessgroup?.access_group?.read,
     },
   ];
 
@@ -152,15 +259,25 @@ const Datatable: React.FC<DatatableProps> = ({ toggleColor, isBlue }) => {
 
   return (
     <div className="dashboard-recent-products mt-5">
+      <Toast ref={toast} />
+
       <div className="flex justify-content-between align-items-center mb-3">
         <h3 className="dashboard-section-title">Recently added Product Models</h3>
         <a href="#" className="dashboard-link">
           View all Process Data Twin <span><img src="/arrow-left-01.svg" /></span>
         </a>
       </div>
+      <ContextMenu model={menuModel} ref={cm} className="global_context_menu" />
 
       <DataTable
         value={productData}
+        dataKey="_rowKey"
+        selection={selectedRows}
+        onSelectionChange={(e) => setSelectedRows(e.value)}
+        contextMenuSelection={selectedProduct}
+        onContextMenuSelectionChange={(e) => setSelectedProduct(e.value)}
+        onContextMenu={(e) => cm.current?.show(e.originalEvent)}
+        paginatorClassName="product_table_pagination"
         paginator
         first={first}
         rows={rows}
@@ -169,7 +286,7 @@ const Datatable: React.FC<DatatableProps> = ({ toggleColor, isBlue }) => {
         scrollable
         scrollHeight="400px"
         responsiveLayout="scroll"
-        className="p-datatable-sm dashboard-product-table"
+        className="custom-row-padding asset-dynamic-table model-data-table"
         paginatorTemplate={{
           layout:
             "CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown",
@@ -192,10 +309,95 @@ const Datatable: React.FC<DatatableProps> = ({ toggleColor, isBlue }) => {
           ),
         }}
       >
-        {columnConfig.map((col) => (
-          <Column key={col.columnKey} {...col} />
-        ))}
+
+        <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
+        <Column
+          columnKey="productName"
+          field="product_name"
+          header="Product Model Name"
+          body={productNameBodyTemplate}
+        />
+        <Column
+          columnKey="type"
+          field="type"
+          header={productTypeHeader(t)}
+          body={assetTypeBodyTemplate}
+        />
+        <Column
+          columnKey="pdtFlag"
+          field="isPDT"
+          header="Label Name"
+          body={pdtFlagBodyTemplate}
+        />
+        <Column
+          columnKey="brand"
+          field="brand"
+          header={brandHeader(t, toggleColor, isBlue)}
+          body={brandBodyTemplate}
+          sortFunction={(e: any) => {
+            const sorted = [...e.data].sort((a, b) => {
+              const aData = a.modelObject?.properties["eclass:brand"] || null;
+              const bData = b.modelObject?.properties["eclass:brand"] || null;
+              if (aData === null && bData === null) return 0;
+              if (aData === null) return e.order === 1 ? 1 : -1;
+              if (bData === null) return e.order === 1 ? -1 : 1;
+              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+            });
+            return sorted;
+          }}
+        />
+        <Column
+          columnKey="sku"
+          field="sku"
+          header={skuHeader()}
+          body={skuBodyTemplate}
+          sortFunction={(e: any) => {
+            const sorted = [...e.data].sort((a, b) => {
+              const aData = a.modelObject?.properties?.stock_keeping_unit || "";
+              const bData = b.modelObject?.properties?.stock_keeping_unit || "";
+              return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
+            });
+            return sorted;
+          }}
+        />
+        <Column columnKey="created" field="created_date" header="Created Date" body={created} />
+        <Column
+          columnKey="Products"
+          field="products"
+          header={ProductsHeader(t)}
+          body={productsBodyTemplate}
+          sortFunction={(e: any) => {
+            const sorted = [...e.data].sort((a, b) => {
+              const aData = a.total_assets ?? 0;
+              const bData = b.total_assets ?? 0;
+              return e.order === 1 ? aData - bData : bData - aData;
+            });
+            return sorted;
+          }}
+        />
+        <Column columnKey="actions" body={actionsBody} />
       </DataTable>
+      <span className="model-pagination-range-display">{} </span>
+      {cloneDialog && selectedClone && (
+        <CloneDialog
+          cloneDialog={cloneDialog}
+          setCloneDialog={setCloneDialog}
+          selectedProduct={{ ...selectedClone }}
+          modelClone={true}
+        />
+      )}
+
+      <DeleteDialog
+        deleteDialog={deleteDialog}
+        setDeleteDialog={setDeleteDialog}
+        selectedValue={
+          selectedProduct?.product_name ?? selectedProduct?.modelObject?.product_name
+        }
+        handleDelete={handleConfirmDelete}
+        deleteItemName={
+          selectedProduct?.product_name ?? selectedProduct?.modelObject?.product_name
+        }
+      />
     </div>
   );
 };
