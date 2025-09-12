@@ -1574,6 +1574,13 @@ export class AssetService {
         'Content-Type': 'application/ld+json',
         Accept: 'application/ld+json',
       };
+
+      const ifricHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
       let flag = true;
       const productKey = Object.keys(data.updatedData).find(key => key.includes("product_name"));
       if (productKey) {
@@ -1763,6 +1770,16 @@ export class AssetService {
         // set pdt to true when updated.
         updatedData.isPDT = true;
         await this.pdtAssetCacheService.update(id, updatedData);
+
+        // create company twin twin for dpp product
+        await axios.post(`${this.registryUrl}/auth/create-company-twin`,
+          {
+            owner_company_ifric_id: data.company_ifric_id,
+            manufacturer_ifric_id: data.company_ifric_id,
+            asset_ifric_id: id,
+          },
+          {headers: ifricHeaders}
+        );
 
         const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
         unique_identifier = assetData[serialNumberKey].value
