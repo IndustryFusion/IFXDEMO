@@ -10,6 +10,7 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { showToast } from "@/utility/toast";
 import axios from "axios";
 import { Toast } from "primereact/toast";
+import {  useRouter } from "next/router";
 
 type QuickActionCardProps = {
     title: string;
@@ -46,7 +47,7 @@ const QuickActionCard = ({
                     <Image src={buttonIcon} alt="" width={16} height={16} />
                     <div>{primaryAction}</div>
                 </button>
-                <button className="global-button is-white" onClick={onSecondaryClick}>
+                <button className="global-button is-white" onClick={onSecondaryClick} disabled>
                     <Image src={buttonIconSec} alt="" width={16} height={16} />
                     <div>{secondaryAction}</div>
                 </button>
@@ -67,7 +68,7 @@ const FeatureBanner = () => (
                 </p>
             </div>
         </div>
-        <button className="global-button is-blue">Buy PDT Gateway</button>
+        <button className="global-button is-blue" disabled>Buy PDT Gateway</button>
     </div>
 );
 
@@ -82,7 +83,7 @@ const DashboardPage = () => {
     const [userName, setUserName] = useState("User");
     const [mounted, setMounted] = useState(false);
     const toast = useRef<Toast>(null);
-
+    const router = useRouter()
     useEffect(() => {
         const fetchUserData = async () => {
             try {
@@ -138,7 +139,7 @@ const DashboardPage = () => {
                             buttonIconSec="/mentoring (2).svg"
                             secondaryAction="Take a Tour Guide"
                             backgroundColor="#E9F6FE"
-                            onPrimaryClick={() => alert("Create PDT")}
+                            onPrimaryClick={() => router.push("/model-object/pdt-model")}
                             onSecondaryClick={() => alert("Tour Guide for PDT")}
                         />
 
@@ -150,7 +151,14 @@ const DashboardPage = () => {
                             buttonIcon="/link-square.svg"
                             secondaryAction="Take a Tour Guide"
                             buttonIconSec="/mentoring (2).svg"
-                            onPrimaryClick={() => alert("Go to FusionPass")}
+                            onPrimaryClick={() =>
+                                router.push(
+                                    process.env.NEXT_PUBLIC_ENVIRONMENT === 'dev'
+                                    ? 'https://dev-platform.industry-fusion.com/dashboard'
+                                    : 'https://platform.industry-fusion.com/dashboard'
+                                )
+                            }
+
                             onSecondaryClick={() => alert("Tour Guide for DPP")}
                         />
                     </div>
