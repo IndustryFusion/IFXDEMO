@@ -26,6 +26,7 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { showToast } from '@/utility/toast';
 import { getModelDraftByName } from '@/utility/model-drafts';
 import Image from "next/image";
+import LoadingScreen from "@/components/loader/block-ui-loader";
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
@@ -49,6 +50,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
     allComponentStatus,
     isDirty,
     setIsDirty,
+    loading,
     ...restProps
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -428,7 +430,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 />
               </div>
             )} */}
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">

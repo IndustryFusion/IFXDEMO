@@ -409,9 +409,7 @@ const AssetTable: React.FC<any> = ({
 
   const handleRowClick = (rowData: any) => {
     const id = rowData?.data?.id ?? ""; 
-    router.push({
-      pathname: `/asset/view/${id}`
-    } as any); 
+    router.push({ pathname: `/asset/view/${id}`, query: { type: "product" } })
   };
 
   const handleDeleteAsset = async (assetId: string) => {

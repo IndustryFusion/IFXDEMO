@@ -55,6 +55,7 @@ const CreateModelPDT: React.FC = () => {
   const [pendingUrl, setPendingUrl]           = useState<string | null>(null);
   const mainFormRef = useRef<MainFormHandle>(null);
   const [pendingIsPop, setPendingIsPop]       = useState(false);
+  const [loading, setLoading] = useState(false);
   
   const continueNavRef = useRef(false); 
 
@@ -113,34 +114,45 @@ const CreateModelPDT: React.FC = () => {
     data: any,
     templateData?: any,
   ) => {
-    setIsDraftMode(true);
-    if (nodeType === 'template') {
-      setTemplateKey(k => k + 1); 
-      setSelectedTemplateName(
-        data.title ?? data?.title?.replace(' template', '') ?? ''
-      );
-      setSelectedTemplate(data);
-      setExpandedTemplateId(data._id || data.id);
+    try {
+      setLoading(true);
+      setIsDraftMode(true);
+      if (nodeType === 'template') {
+        setTemplateKey(k => k + 1); 
+        setSelectedTemplateName(
+          data.title ?? data?.title?.replace(' template', '') ?? ''
+        );
+        setSelectedTemplate(data);
+        setExpandedTemplateId(data._id || data.id);
 
-      const response = await getMongoTemplateByType(btoa(data._id || data.id));
-      if(response && response.data) {
-        const template =response.data;
-        console.log("template ",template)
-        setModelObjecType(template.$id);
-        setTemplateProperties(template.properties || {});
-        setSchema(template as Schema);
+        const response = await getMongoTemplateByType(btoa(data._id || data.id));
+        if(response && response.data) {
+          const template =response.data;
+          console.log("template ",template)
+          setModelObjecType(template.$id);
+          setTemplateProperties(template.properties || {});
+          setSchema(template as Schema);
 
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
 
-        setFormData({});
-        setSelectedDraft(null);
-        setIsDirty(false);
+          setFormData({});
+          setSelectedDraft(null);
+          setIsDirty(false);
+        }
       }
-    }
 
-    if (nodeType === 'modelObject' && templateData) {
-   
+      if (nodeType === 'modelObject' && templateData) {
+    
+      }
+    } catch(err) {
+      if (axios.isAxiosError(err) && err.response) {
+        showToast(toastRef, 'error', 'Error', err.response.data.message);
+      } else {
+        showToast(toastRef, 'error', 'Error', 'Failed to fetch model draft');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -159,6 +171,7 @@ const CreateModelPDT: React.FC = () => {
   );
   const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
+      setLoading(true);
       const response = await getMongoTemplateByType(btoa(draft.type)); 
       if(response && response.data) {
         const template = response.data;
@@ -187,6 +200,8 @@ const CreateModelPDT: React.FC = () => {
       } else {
         showToast(toastRef, 'error', 'Error', 'Failed to fetch model draft');
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -332,6 +347,7 @@ const CreateModelPDT: React.FC = () => {
           setDraftCreated={setDraftCreated}
           isDirty={isDirty}
           setIsDirty={setIsDirty}
+          loading={loading}
         />
       <ModelDraftDialog
         draftDialog={draftDialog}

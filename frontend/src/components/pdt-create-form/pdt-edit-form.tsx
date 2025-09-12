@@ -24,6 +24,7 @@ import { showToast } from '@/utility/toast';
 import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
 import Image from "next/image";
 import { updateProductDraftByName } from '@/utility/asset';
+import LoadingScreen from "@/components/loader/block-ui-loader";
 
 type ExtraProps = {
   isDirty: boolean;
@@ -49,6 +50,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
     allComponentStatus,
     isDirty,
     setIsDirty,
+    loading,
     ...restProps
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -359,7 +361,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
               onSelect={(idx) => handleStepSelect(idx)}
             />
             </div>
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">

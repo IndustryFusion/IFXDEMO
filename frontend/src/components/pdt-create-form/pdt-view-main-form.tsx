@@ -50,6 +50,7 @@ export const ViewPDTForm: React.FC = () => {
   const [draftCreated, setDraftCreated] = useState(false); 
   const [templateKey, setTemplateKey] = useState(0);
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -142,6 +143,7 @@ export const ViewPDTForm: React.FC = () => {
 
   const fetchData = async (assetId: any) => {
       try {
+        setLoading(true);
         if (assetId && templates.length && type === "product") {
           const asset: Asset | any = await getAssetById(assetId);
           // setCurrentTemplateType(asset.type);
@@ -169,7 +171,7 @@ export const ViewPDTForm: React.FC = () => {
                 modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};
               }
               setSchema(modifiedSchema);
-              handleNodeSelect('template', asset, modifiedSchema)
+              await handleNodeSelect('template', asset, modifiedSchema)
               const transformedData = transformFormDataKeys(asset, modifiedSchema);
               setFormData(transformedData);
               setAsset(asset);
@@ -177,7 +179,7 @@ export const ViewPDTForm: React.FC = () => {
           }
         } else if(type === "draft") {
           const decodedProductName = decodeURIComponent(assetId);
-          fetchDraftData(decodedProductName);
+          await fetchDraftData(decodedProductName);
         }
       } catch (error: any) {
         if (axios.isAxiosError(error) && error.response) {
@@ -193,6 +195,8 @@ export const ViewPDTForm: React.FC = () => {
               detail: "Unable to fetch template",
           });
         }
+      } finally {
+        setLoading(false);
       }
     };
   
@@ -337,6 +341,7 @@ export const ViewPDTForm: React.FC = () => {
           modelObjecType={modelObjecType}
           setDraftCreated={setDraftCreated}
           asset={asset}
+          loading={loading}
         />
     </div>
   );

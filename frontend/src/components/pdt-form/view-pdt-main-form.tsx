@@ -19,6 +19,7 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { Schema } from '@/interfaces/assetTypes';
 import ViewLiveDataSection from './view-live-data-section';
+import LoadingScreen from "@/components/loader/block-ui-loader";
 interface ViewMainFormProps{
     source: string;
     templates: any[];
@@ -39,6 +40,7 @@ interface ViewMainFormProps{
     isDraftMode: boolean;
     selectedDraft: any | null;
     modelObjecType: string;
+    loading: boolean;
 }
 export const ViewMainForm: React.FC<ViewMainFormProps> = ({
   toast,
@@ -48,6 +50,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
   isDraftMode,
   selectedDraft,
   modelObjecType,
+  loading,
   ...restProps
   
 }) => {
@@ -144,7 +147,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
                 />
               </div>
             )} */}
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           {/* <Button

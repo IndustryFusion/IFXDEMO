@@ -59,6 +59,7 @@ export const EditPDTForm: React.FC = () => {
   const [isUpdateMode, setIsUpdateMode]       = useState(false);
   const [resolvedDraftId, setResolvedDraftId] = useState<string | null>(null);
   const continueNavRef = useRef(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -114,6 +115,7 @@ export const EditPDTForm: React.FC = () => {
 
   const fetchAssetDraftData = async (draftName: string) => {
     try {
+      setLoading(true);
       const companyIfricId = await getCompanyIfricId();
       if (!companyIfricId) {
         showToast(toastRef, "error", "Error", "Company Industry Fusion ID is missing.");
@@ -159,6 +161,8 @@ export const EditPDTForm: React.FC = () => {
       }
     } catch (error) {
       showToast(toastRef, "error", "Error", "Failed to retrieve template format");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -173,6 +177,7 @@ export const EditPDTForm: React.FC = () => {
 
   const fetchData = async (assetId: any) => {
     try {
+      setLoading(true);
       if (assetId && templates.length) {
         const asset: Asset | any = await getAssetById(assetId);
         // setCurrentTemplateType(asset.type);
@@ -200,7 +205,7 @@ export const EditPDTForm: React.FC = () => {
               modifiedSchema = { ...modifiedSchema, properties: { ...modifiedSchema.properties, ...customPropsObj}};
             }
             setSchema(modifiedSchema);
-            handleNodeSelect('template', asset, modifiedSchema)
+            await handleNodeSelect('template', asset, modifiedSchema)
             const transformedData = transformFormDataKeys(asset, modifiedSchema);
             setFormData(transformedData);
             setAsset(asset);
@@ -221,6 +226,8 @@ export const EditPDTForm: React.FC = () => {
             detail: "Unable to fetch template",
         });
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -521,6 +528,7 @@ export const EditPDTForm: React.FC = () => {
           asset={asset}
           isDirty={isDirty}
           setIsDirty={setIsDirty}
+          loading={loading}
         />
          <DraftDialog
           draftDialog={draftDialog}

@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
@@ -18,6 +18,8 @@ import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
 import ProductViewLiveDataSection from './view-live-data-section';
+import LoadingScreen from "@/components/loader/block-ui-loader";
+
 const ViewPDTMainForm: React.FC<SectionProps> = ({
   toast,
   templates,
@@ -32,6 +34,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
   setDraftCreated,
   selectedModelObject,
   asset,
+  loading,
   ...restProps
   
 }) => {
@@ -138,7 +141,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
               activeIndex={activeIndex}
               onSelect={setActiveIndex}
             />
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button

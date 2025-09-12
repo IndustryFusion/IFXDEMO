@@ -798,7 +798,7 @@ const AssetSeries = () => {
       icon: <i className="pi pi-eye" />,
       command: () => {
         const assetId = selectedProduct?.id;
-        router.push({ pathname: `/asset/view/${assetId}`})
+        router.push({ pathname: `/asset/view/${assetId}`, query: { type: "product" } })
       },
     },
     {

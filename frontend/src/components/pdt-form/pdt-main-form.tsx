@@ -27,6 +27,8 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { showToast } from '@/utility/toast';
 import type { MainFormHandle } from './create-model-pdt'; 
 import { getModelDraftByName } from '@/utility/model-drafts';
+import LoadingScreen from "@/components/loader/block-ui-loader";
+
 type ExtraProps = {
   isDirty: boolean;              
   setIsDirty: (v: boolean) => void; 
@@ -38,7 +40,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
     {
       toast, templates, modelObjects, selectedTemplateName, onNodeSelect, onDraftSelect,
       source, isDraftMode, selectedDraft, modelObjecType, setDraftCreated,
-      allComponentStatus, isDirty, setIsDirty, ...restProps
+      allComponentStatus, isDirty, setIsDirty, loading, ...restProps
     },
     ref
   ) => {
@@ -343,7 +345,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                 />
               </div>
             )}
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button

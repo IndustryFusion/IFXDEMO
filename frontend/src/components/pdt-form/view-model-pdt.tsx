@@ -39,6 +39,7 @@ const ViewModelPDT: React.FC = () => {
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null);
   const [isDraftMode,        setIsDraftMode]        = useState(false);
   const [draftCreated, setDraftCreated] = useState(false)
+  const [loading, setLoading] = useState<boolean>(false);
   
   const router = useRouter(); 
   let { value, type } = router.query as {
@@ -51,6 +52,7 @@ const ViewModelPDT: React.FC = () => {
 
   const fetchDraftData = async (draftName: string) => {
     try {
+      setLoading(true);
       if (draftName) {
         const draftData = await getModelDraftByName(draftName);
         if (draftData.data) {
@@ -78,6 +80,8 @@ const ViewModelPDT: React.FC = () => {
       } else {
         showToast(toastRef, "error", "Error", "Error fetching template");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -141,43 +145,53 @@ const ViewModelPDT: React.FC = () => {
     data: any,
   ) => {
     setIsDraftMode(true);
+    try {
+      setLoading(true);
+      if (nodeType === 'template') {
+        setSelectedTemplate(data);
+        setExpandedTemplateId(data._id || data.id);
 
-    if (nodeType === 'template') {
-      setSelectedTemplate(data);
-      setExpandedTemplateId(data._id || data.id);
+        const response = await getMongoTemplateByType(data._id || data.id); 
+        if(response && response.data) {
+          const template = response.data;
+          setModelObjecType(template.$id);
+          setTemplateProperties(template.properties || {});
+          setSchema(template as Schema);
 
-      const response = await getMongoTemplateByType(data._id || data.id); 
-      if(response && response.data) {
-        const template = response.data;
-        setModelObjecType(template.$id);
-        setTemplateProperties(template.properties || {});
-        setSchema(template as Schema);
-
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
+        }
+        setFormData({});
+        setSelectedDraft(null);
       }
-      setFormData({});
-      setSelectedDraft(null);
-    }
 
-    if (nodeType === 'modelObject') {
-      const processedData = preprocessModelObjectData(data);
-      setFormData(processedData);
-      setSelectedProductName(data.product_name || "");
+      if (nodeType === 'modelObject') {
+        const processedData = preprocessModelObjectData(data);
+        setFormData(processedData);
+        setSelectedProductName(data.product_name || "");
 
-      // Configure template-related details
-      const response = await getMongoTemplateByType(btoa(data.type)); 
-      if(response && response.data) {
-        const template = response.data;
-        const encodedTemplateId = btoa(template.$id);
-        setExpandedTemplateId(encodedTemplateId);
-        setTemplateProperties(template.properties || {});
-        setPropertyKeys(Object.keys(template.properties || {}))
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
-        setModelObjecType(template.$id);
-        setSchema(template as Schema);
+        // Configure template-related details
+        const response = await getMongoTemplateByType(btoa(data.type)); 
+        if(response && response.data) {
+          const template = response.data;
+          const encodedTemplateId = btoa(template.$id);
+          setExpandedTemplateId(encodedTemplateId);
+          setTemplateProperties(template.properties || {});
+          setPropertyKeys(Object.keys(template.properties || {}))
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
+          setModelObjecType(template.$id);
+          setSchema(template as Schema);
+        }
       }
+    } catch(err) {
+      if (axios.isAxiosError(err) && err.response) {
+        showToast(toastRef, 'error', 'Error', err.response.data.message);
+      } else {
+        showToast(toastRef, 'error', 'Error', 'Failed to fetch model');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -263,6 +277,7 @@ const ViewModelPDT: React.FC = () => {
           isDraftMode={isDraftMode}
           selectedDraft={selectedDraft}
           modelObjecType={modelObjecType}
+          loading={loading}
         />
     </div>
   );
