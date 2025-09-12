@@ -400,7 +400,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
                   handlePDTProductUpdate()
                 }}
               >
-                <div>Update Product</div>
+                <div>{router.asPath.includes("generate-pdt") ? "Generate PDT" : "Update Product"}</div>
               </Button>
             )}
         </div>
