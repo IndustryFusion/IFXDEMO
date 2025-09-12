@@ -534,6 +534,7 @@ export class PdtModelService {
       };
 
       const models = await this.pdtModel.aggregate([
+        { $match: { isPDT: true } },
         {
           $group: {
             _id: "$product_name",

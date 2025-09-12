@@ -113,6 +113,7 @@ export class PdtAssetCacheService {
   async getUniqueTypeProducts(count: number) {
     try {
       return await this.pdtAssetCacheModel.aggregate([
+        { $match: { isPDT: true } },
         {
           $group: {
             _id: "$type",
