@@ -20,6 +20,7 @@ import "@/styles/render-field/render-field.css";
 import moment from "moment";
 import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
+import LoadingScreen from "@/components/loader/block-ui-loader";
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
@@ -41,6 +42,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   setDraftCreated,
   selectedModelObject,
   allComponentStatus,
+  loading,
   ...restProps
   
 }, ref) => {
@@ -337,7 +339,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                 />
               </div>
             )}
-            {renderSection()}
+            {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
           <Button

@@ -246,7 +246,7 @@ const AssetSeriesTable: React.FC<any> = ({
 
   const handleRowClick = (rowData: any) => {
       const assetId = rowData?.data?.id ?? ""; 
-      router.push({ pathname: `/asset/view/${assetId}`})
+      router.push({ pathname: `/asset/view/${assetId}`, query: { type: "product" } })
   };
 
   return (

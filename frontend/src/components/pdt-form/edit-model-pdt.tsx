@@ -53,6 +53,7 @@ const EditModelPDT: React.FC = () => {
   const [pendingIsPop, setPendingIsPop]       = useState(false);
   const [isResolvingMode, setIsResolvingMode] = useState(false);
   const [isUpdateMode, setIsUpdateMode]       = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const continueNavRef = useRef(false);
   const mainFormRef = useRef<MainFormHandle>(null);
   const router = useRouter(); 
@@ -109,6 +110,7 @@ const EditModelPDT: React.FC = () => {
 
   const fetchModelDraftData = async (draftName: string) => {
     try {
+      setLoading(true);
       const response:any = await getModelDraftByName(draftName);
       if (response.success === true) {
         if(draftName) {
@@ -116,11 +118,13 @@ const EditModelPDT: React.FC = () => {
           const template = response.data;
           const encodedTemplateId = btoa(draftData.type);
           setExpandedTemplateId(encodedTemplateId);
-          handleNodeSelect("modelObject", draftData);
+          await handleNodeSelect("modelObject", draftData);
         }
       }
     } catch (error) {
       showToast(toastRef, "error", "Error", "Failed to fetch draft");
+    } finally {
+      setLoading(false);
     }
   };
   
@@ -267,48 +271,59 @@ const EditModelPDT: React.FC = () => {
     nodeType: 'template' | 'modelObject',
     data: any,
   ) => {
-    if (nodeType === 'template') {
-      setTemplateKey(k => k + 1); 
-      setSelectedTemplateName(
-        data.title ?? data.title?.replace(' template', '') ?? ''
-      );
-      setSelectedTemplate(data);
-      setExpandedTemplateId(data._id || data.id);
+    try {
+      setLoading(true);
+      if (nodeType === 'template') {
+        setTemplateKey(k => k + 1); 
+        setSelectedTemplateName(
+          data.title ?? data.title?.replace(' template', '') ?? ''
+        );
+        setSelectedTemplate(data);
+        setExpandedTemplateId(data._id || data.id);
 
-      const response = await getMongoTemplateByType(btoa(data._id || data.id));
-      if(response && response.data) {
-        const template = response.data;
-        setModelObjecType(template.$id);
-        setTemplateProperties(template.properties || {});
-        setSchema(template || {});
+        const response = await getMongoTemplateByType(btoa(data._id || data.id));
+        if(response && response.data) {
+          const template = response.data;
+          setModelObjecType(template.$id);
+          setTemplateProperties(template.properties || {});
+          setSchema(template || {});
 
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
+        }
+        setFormData({});
+        setSelectedDraft(null);
       }
-      setFormData({});
-      setSelectedDraft(null);
-    }
 
-    if (nodeType === 'modelObject') {
-      const processedData = preprocessModelObjectData(data);
-      setFormData(processedData);
-      setSelectedProductName(data.product_name || "");
+      if (nodeType === 'modelObject') {
+        const processedData = preprocessModelObjectData(data);
+        setFormData(processedData);
+        setSelectedProductName(data.product_name || "");
 
-      // Configure template-related details
-      const response = await getMongoTemplateByType(btoa(data.type));
-      if(response && response.data) {
-        const template = response.data;
-        const encodedTemplateId = btoa(template.$id);
-        setExpandedTemplateId(encodedTemplateId);
-        setTemplateProperties(template.properties || {});
-        setPropertyKeys(Object.keys(template.properties || {}))
-        
-        const assetCategoryType = template.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
+        // Configure template-related details
+        const response = await getMongoTemplateByType(btoa(data.type));
+        if(response && response.data) {
+          const template = response.data;
+          const encodedTemplateId = btoa(template.$id);
+          setExpandedTemplateId(encodedTemplateId);
+          setTemplateProperties(template.properties || {});
+          setPropertyKeys(Object.keys(template.properties || {}))
+          
+          const assetCategoryType = template.title.replace(' template', '');
+          setAssetCategory(assetCategoryType);
 
-        setModelObjecType(template.$id);
-        setSchema(template || {});
+          setModelObjecType(template.$id);
+          setSchema(template || {});
+        }
       }
+    } catch(err) {
+      if (axios.isAxiosError(err) && err.response) {
+        showToast(toastRef, 'error', 'Error', err.response.data.message);
+      } else {
+        showToast(toastRef, 'error', 'Error', 'Failed to fetch model');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -383,6 +398,7 @@ const EditModelPDT: React.FC = () => {
           setDraftCreated={setDraftCreated}
           isDirty={isDirty}
           setIsDirty={setIsDirty}
+          loading={loading}
         />
 
 

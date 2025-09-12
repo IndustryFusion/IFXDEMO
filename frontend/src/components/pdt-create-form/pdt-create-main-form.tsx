@@ -55,6 +55,7 @@ export const CreatePDTForm: React.FC = () => {
   const [resolvedDraftId, setResolvedDraftId] = useState<string | null>(null);
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   const [isResolvingMode, setIsResolvingMode] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -62,74 +63,84 @@ export const CreatePDTForm: React.FC = () => {
     data: any,
     templateData?: any,
   ) => {
-    console.log("nodeType ",nodeType)
-    setIsDraftMode(true);
+    try {
+      setIsDraftMode(true);
+      setLoading(true);
 
-    if (nodeType === 'template') {
-      setTemplateKey(k => k + 1); 
-      setSelectedTemplate(data);
-      setExpandedTemplateId(data._id || data.id);
-      console.log("data._id || data.id ",btoa(data._id || data.id))
-      let response = await getMongoTemplateByType(btoa(data._id || data.id));
-      if(response && response.data) {
-        const template = response.data;
-        setSelectedTemplateName(template.title);
-        setModelObjecType(template.parsedData.$id);
-        setTemplateProperties(template.parsedData.properties || {});
-        setSchema(template.parsedData || {});
-        const assetCategoryType = template.parsedData.title.replace(' template', '');
-        setAssetCategory(assetCategoryType);
-      }  
-      setSelectedDraft(null);
-      setIsDirty(false);
-      setFormData({});
-    } 
-    if (nodeType === 'modelObject' && templateData) {
-      setTemplateKey(k => k + 1);
-      
-      // Fill the form with the object’s actual data
-      let filteredData = { ...data, ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
-      delete filteredData.properties;
-      delete filteredData.live_data;
-      delete filteredData.relationship;
-      delete filteredData.templateData;
-      setFormData(filteredData);
-
-      if(templateData) {
-        let response = await getMongoTemplateByType(btoa(templateData.id));
+      if (nodeType === 'template') {
+        setTemplateKey(k => k + 1); 
+        setSelectedTemplate(data);
+        setExpandedTemplateId(data._id || data.id);
+        console.log("data._id || data.id ",btoa(data._id || data.id))
+        let response = await getMongoTemplateByType(btoa(data._id || data.id));
         if(response && response.data) {
-          let template = response.data;
-          const getAccessData = await getAccessGroup();
-          const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.$id, data.product_name);
-          if(customProperties?.data.length) {
-            const customPropsObj = JSON.parse(customProperties.data[0].properties);
-            template = { ...template, properties: { ...template.properties, ...customPropsObj}};
-          }
-          setModelObjecType(template.$id);
-          setTemplateProperties(template.properties || {});
-          setSchema(template || {});
-          const assetCategoryType = template.title.replace(' template', '');
+          const template = response.data;
+          setSelectedTemplateName(template.title);
+          setModelObjecType(template.parsedData.$id);
+          setTemplateProperties(template.parsedData.properties || {});
+          setSchema(template.parsedData || {});
+          const assetCategoryType = template.parsedData.title.replace(' template', '');
           setAssetCategory(assetCategoryType);
-          
-          // Useful for headings / breadcrumbs in the UI
-          setSelectedTemplateName(data.product_name ?? "");
-          setExpandedTemplateId(template.$id);
-        }
+        }  
+        setSelectedDraft(null);
+        setIsDirty(false);
+        setFormData({});
+      } 
+      if (nodeType === 'modelObject' && templateData) {
+        setTemplateKey(k => k + 1);
         
+        // Fill the form with the object’s actual data
+        let filteredData = { ...data, ...(data.properties || {}), ...(data.live_data || {}), ...(data.relationship || {}) };
+        delete filteredData.properties;
+        delete filteredData.live_data;
+        delete filteredData.relationship;
+        delete filteredData.templateData;
+        setFormData(filteredData);
+
+        if(templateData) {
+          let response = await getMongoTemplateByType(btoa(templateData.id));
+          if(response && response.data) {
+            let template = response.data;
+            const getAccessData = await getAccessGroup();
+            const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.$id, data.product_name);
+            if(customProperties?.data.length) {
+              const customPropsObj = JSON.parse(customProperties.data[0].properties);
+              template = { ...template, properties: { ...template.properties, ...customPropsObj}};
+            }
+            setModelObjecType(template.$id);
+            setTemplateProperties(template.properties || {});
+            setSchema(template || {});
+            const assetCategoryType = template.title.replace(' template', '');
+            setAssetCategory(assetCategoryType);
+            
+            // Useful for headings / breadcrumbs in the UI
+            setSelectedTemplateName(data.product_name ?? "");
+            setExpandedTemplateId(template.$id);
+          }
+          
+        }
+    
+        // Clear any draft / template selection states
+        setSelectedTemplate(null);
+        setSelectedDraft(null);
+        setSelectedModelObject(data);
+        setIsDirty(false); 
+        return;
       }
-  
-      // Clear any draft / template selection states
-      setSelectedTemplate(null);
-      setSelectedDraft(null);
-      setSelectedModelObject(data);
-      setIsDirty(false); 
-      return;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response) {
+        showToast(toastRef, 'error', 'Error', err.response.data.message);
+      } else {
+        showToast(toastRef, 'error', 'Error', 'Failed to fetch template');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
-      console.log("draft ",draft)
+     setLoading(true);
       const response = await getMongoTemplateByType(btoa(draft.type));
       if(response && response.data) {
         let template = response.data;
@@ -156,6 +167,8 @@ export const CreatePDTForm: React.FC = () => {
       } else {
         showToast(toastRef, 'error', 'Error', 'Failed to fetch model draft');
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -381,6 +394,7 @@ export const CreatePDTForm: React.FC = () => {
           setDraftCreated={setDraftCreated}
           isDirty={isDirty}
           setIsDirty={setIsDirty}
+          loading={loading}
         />
 
         <DraftDialog

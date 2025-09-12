@@ -37,6 +37,7 @@ export interface SectionProps {
   jumpToTemplateDropdown?: () => void;
   selectedModelObject?:any
   asset?: Record<string, any>;
+  loading?: boolean;
 }
 
 
