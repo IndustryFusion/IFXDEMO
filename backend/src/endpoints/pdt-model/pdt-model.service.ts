@@ -152,15 +152,6 @@ export class PdtModelService {
                               // create product in pdt scorpio
                               const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
                               if (reponsePDT.status == 201) {
-                                // create company twin twin for new product
-                                await axios.post(`${this.registryUrl}/auth/create-company-twin`,
-                                  {
-                                    owner_company_ifric_id: company_ifric_id,
-                                    manufacturer_ifric_id: company_ifric_id,
-                                    asset_ifric_id: assetId,
-                                  },
-                                  {headers: ifricHeaders}
-                                );
                                 productPassedCount++;
                                 productPassedLogs.push({[assetId]: "Product Imported Successfully"})
                               }
