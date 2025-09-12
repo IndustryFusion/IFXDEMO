@@ -222,6 +222,7 @@ export class AssetController {
   }
 
 
+  @UseGuards(AuthGuard)
   @Patch('generate-pdt/:id')
   @ApiBody({
     description: 'Data to update the template',
