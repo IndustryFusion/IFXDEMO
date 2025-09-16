@@ -190,6 +190,7 @@ export class PdtModelService {
                     document: {
                       ...asset,
                       isDPP: true,
+                      asset_category: asset.asset_category ?? asset.type.split("/").pop(),
                       meta_data : {
                         created_at: new Date()
                       }
@@ -219,6 +220,46 @@ export class PdtModelService {
         }
       })();
     });
+  }
+
+  async importModelCount(company_ifric_id: string, req: Request) {
+    try {
+      let filteredModel = [];
+      // fetch industrial specific templates
+      const mongoTemplateIds = await this.mongodbTemplatesService.getIndustrialTemplates();
+      const templateIds = mongoTemplateIds.map((template) => template.id);
+
+      // fetch pdt industrial specific pdt models
+      const pdtModels = await this.pdtModel.find({company_id: company_ifric_id, type: { $in: templateIds }});
+
+      // fetch pdt industrial specific ifric models
+      const ifricModel = await this.getIfricIndustrialModels(company_ifric_id, req);
+
+      if(ifricModel.length) {
+        const ifricHeaders = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': req.headers['authorization']
+        };
+
+        const headers = {
+          'Content-Type': 'application/ld+json',
+          'Accept': 'application/ld+json'
+        };
+
+        // filter non available models for pdt
+        filteredModel = ifricModel.filter((ifricModel: CreatePdtModelDto) => !pdtModels.find((pdtModel: CreatePdtModelDto) => ifricModel.product_name === pdtModel.product_name ));
+        return filteredModel;
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
   }
 
   async getIfricIndustrialModels(company_ifric_id: string, req: Request) {

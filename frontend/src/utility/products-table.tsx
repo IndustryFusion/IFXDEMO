@@ -257,10 +257,10 @@ export const brandBodyTemplate = (rowData: Asset): React.ReactNode => {
           className="profile-picture"
         />
       ) : (
-        rowData["eclass:brand"] && <div className="no-product-img">{rowData["eclass:brand"][0].toUpperCase()} </div> 
+        rowData["brand"] && <div className="no-product-img">{rowData["brand"][0].toUpperCase()} </div> 
       )}
       {/* <p className="tr-text-black">{getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")}</p> */}
-      <TruncatedCell text={getTranslationValue(rowData["eclass:brand"] ? rowData["eclass:brand"] : "--")} maxWidth="11vw" width="11vw" className="tr-text-black" />
+      <TruncatedCell text={getTranslationValue(rowData["brand"] ? rowData["brand"] : "--")} maxWidth="11vw" width="11vw" className="tr-text-black" />
     </div>
   );
 };

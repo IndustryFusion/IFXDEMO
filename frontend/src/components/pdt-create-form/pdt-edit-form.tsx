@@ -25,6 +25,7 @@ import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
 import Image from "next/image";
 import { updateProductDraftByName } from '@/utility/asset';
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import LoadingCircle from "@/components/loader/dialog-loader";
 
 type ExtraProps = {
   isDirty: boolean;
@@ -68,7 +69,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
-
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const jumpToTemplateDropdown = React.useCallback(() => {
     setActiveIndex(0);
@@ -202,6 +203,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
 
   const handlePDTProductUpdate = async () => {
     try {
+      setIsSubmitting(true);
       console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
@@ -290,6 +292,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
         summary: 'Error',
         detail: error?.response?.data?.message ?? 'PDT product update failed',
       });
+    } finally {
+      setIsSubmitting(false);
+      setTimeout(() => {
+        router.push("/asset-overview");
+      }, 2000)
     }
   }
 
@@ -393,15 +400,20 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
                 <div>Update Draft</div>
               </Button>     
               :
-              <Button
-                type="button"
-                className="global-button"
-                onClick={() => {
-                  handlePDTProductUpdate()
-                }}
-              >
-                <div>{router.asPath.includes("generate-pdt") ? "Generate PDT" : "Update Product"}</div>
-              </Button>
+              (
+                isSubmitting ? 
+                  <LoadingCircle />
+                :
+                <Button
+                  type="button"
+                  className="global-button"
+                  onClick={() => {
+                    handlePDTProductUpdate()
+                  }}
+                >
+                  <div>{router.asPath.includes("generate-pdt") ? "Generate PDT" : "Update Product"}</div>
+                </Button>
+              )
             )}
         </div>
     </>

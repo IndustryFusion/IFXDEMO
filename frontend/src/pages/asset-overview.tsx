@@ -113,7 +113,9 @@ const AssetOverView: React.FC = () => {
   const [originalQRCode, setOriginalQRCode] = useState<string | null>(null);
   const [groupOptions, setGroupOptions] = useState([
     { label: "Product Type", value: "type" },
-    { label: "Brand", value: "eclass:brand" },
+    { label: "Brand", value: "brand" },
+    { label: "Creation Date", value: "meta_data.created_at" },
+    { label: "Updation Date", value: "meta_data.updated_at" }
   ]);
   const [isFileImportDialogVisible, setIsFileImportDialogVisible] =
     useState(false);
@@ -300,8 +302,8 @@ const handleRefresh = ()=>{
             draft?.properties?.asset_manufacturer_name
               .toLowerCase()
               .includes(value.toLowerCase())) ||
-          (typeof draft?.properties["eclass:brand"] === "string" &&
-            draft?.properties["eclass:brand"]
+          (typeof draft?.properties["brand"] === "string" &&
+            draft?.properties["brand"]
               .toLowerCase()
               .includes(value.toLowerCase())) ||
           (typeof draft?.created_at === "string" &&

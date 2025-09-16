@@ -122,8 +122,8 @@ const ModelTable:React.FC<any> = ({
       sortFunction: (e) => {
         const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
         sortedData.sort((a, b) => {
-          const aData = a.modelObject?.properties["eclass:brand"] || null;
-          const bData = b.modelObject?.properties["eclass:brand"] || null;
+          const aData = a.modelObject?.properties["brand"] || null;
+          const bData = b.modelObject?.properties["brand"] || null;
           
           if (aData === null && bData === null) return 0; 
           if (aData === null) return e.order === 1 ? 1 : -1; 
@@ -374,13 +374,23 @@ const ModelTable:React.FC<any> = ({
           if (selectedGroupOption === "type") {
             rowHeader = data?.modelObject[selectedGroupOption]?.split("/").pop();
           } else if (
-            selectedGroupOption === "eclass:brand"
+            selectedGroupOption === "properties.brand"
           ) {
-            rowHeader = data?.modelObject?.properties?.[selectedGroupOption];
+            rowHeader = data?.modelObject?.properties["brand"] || null;
+          } else if(selectedGroupOption === "meta_data.created_at") {
+            rowHeader = data?.modelObject?.meta_data?.created_at ?? null;
+          } else if(selectedGroupOption === "meta_data.updated_at") {
+            rowHeader = data?.modelObject?.meta_data?.updated_at ?? null;
           }
           return <>{selectedGroupOption !== null && rowHeader}</>;
         }}
-        groupRowsBy={selectedGroupOption || undefined}
+        groupRowsBy={
+          selectedGroupOption 
+            ? selectedGroupOption.startsWith("meta_data.") || selectedGroupOption === "type"
+              ? `modelObject.${selectedGroupOption}` 
+              : "modelObject.properties.brand"
+            : undefined
+        }
       >
         { columnConfig.map((col) => (
               <Column key={col.columnKey} {...col} />

@@ -22,11 +22,12 @@ import { useRouter } from 'next/router';
 import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel } from "@/utility/asset";
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
-
 import { showToast } from '@/utility/toast';
 import { getModelDraftByName } from '@/utility/model-drafts';
 import Image from "next/image";
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import { updateAssetData } from "@/redux/asset/assetsSlice";
+import LoadingCircle from "@/components/loader/dialog-loader";
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
@@ -69,6 +70,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -221,6 +223,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
 
   const handlePDTModelUpdate = async () => {
       try {
+        setIsSubmitting(true);
         const accessGroupData = await getAccessGroup();
         if (!accessGroupData?.access_group?.create) {
           toast.current?.show({
@@ -315,6 +318,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
             
           await dispatch(fetchAssetSeriesAsync());
           await dispatch(fetchModelObjects());
+          await dispatch(updateAssetData([]));
           setTimeout(() =>{
             router.push("/asset-series");
           },2000)
@@ -328,6 +332,8 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
         setTimeout(() =>{
           router.push("/asset-series");
         },2000)
+      } finally {
+        setIsSubmitting(false);
       }
     }
 
@@ -357,9 +363,6 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
     } finally {
       // update draft redux 
       dispatch(fetchModelDrafts({ toast }));
-      // setTimeout(() => {
-      //   goToPreviousRoute(router)
-      // }, 1000);
     }
   };
 
@@ -401,9 +404,10 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
           summary: 'Error',
           detail: error?.response?.data?.message ?? 'Model Draft Update failed',
         });
-        setTimeout(() =>{
-          router.push("/asset-series");
-        },2000)
+    } finally {
+      setTimeout(() =>{
+        router.push("/asset-series");
+      },2000)
     }
   }
 
@@ -460,16 +464,21 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
                 <div>Update Draft</div>
               </Button>         
-              :                      
-              <Button
-                type="button"
-                className="global-button"
-                onClick={() => {
-                  handlePDTModelUpdate()
-                }}
-              >
-                <div>Update Process Data Twin</div>
-              </Button>
+              : 
+              (
+                isSubmitting ? 
+                  <LoadingCircle />
+                :
+                  <Button
+                    type="button"
+                    className="global-button"
+                    onClick={() => {
+                      handlePDTModelUpdate()
+                    }}
+                  >
+                    <div>Update Process Data Twin</div>
+                  </Button>
+              )                     
             )}
         </div>
     </>
