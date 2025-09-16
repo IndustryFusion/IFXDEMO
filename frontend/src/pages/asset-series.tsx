@@ -98,7 +98,9 @@ const AssetSeries = () => {
   const activeTabIndex = tabNames.indexOf(activeTab);
   const [groupOptions, setGroupOptions] = useState([
     { label: "Product Type", value: "type" },
-    { label: "Brand", value: "eclass:brand" },
+    { label: "Brand", value: "properties.brand" },
+    { label: "Creation Date", value: "meta_data.created_at" },
+    { label: "Updation Date", value: "meta_data.updated_at" }
   ]);
   const [activeOverviewCard, setActiveOverviewCard] = useState({
     "allAssets":true,

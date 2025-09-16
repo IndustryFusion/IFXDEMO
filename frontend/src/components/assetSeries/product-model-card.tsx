@@ -55,7 +55,7 @@ export default function ProductModelCard({ API_URL, toast, format, modelData, co
                     <div className="product_model_logo_null_image"><BiImage /></div>
                 )}
             </div>
-            <div className="product_model_data_brand">{modelData["eclass:brand"] ?? ""}</div>
+            <div className="product_model_data_brand">{modelData["brand"] ?? ""}</div>
             <div className="product_model_data_brand_address">{modelData.brand_address ?? ""}</div>
             <Link className="product_model_card_link" href={`/model-object/edit/${modelName}`} >{t("product_model_card.change_model")}</Link>
         </div>

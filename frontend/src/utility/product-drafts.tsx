@@ -113,7 +113,7 @@ export const draftAssetTypeBodyTemplate = (rowData: Asset): React.ReactNode => {
   
 export const draftBrandBodyTemplate = (rowData: Asset): React.ReactNode => {
     const brand_image = rowData?.properties?.brand_image;
-    const brand = rowData?.properties?.["eclass:brand"];  
+    const brand = rowData?.properties?.["brand"];  
     return (
       <div className="flex align-items-center gap-2">
         {(brand_image && brand_image !== "NULL") ? (

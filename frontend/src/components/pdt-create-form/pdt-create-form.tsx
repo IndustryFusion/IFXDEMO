@@ -21,6 +21,11 @@ import moment from "moment";
 import { fetchDrafts } from '@/redux/draft/assetDraftByCompanyIfricId';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import { updateAssetData } from '@/redux/asset/assetsSlice';
+import { updateAssetSeries } from "@/redux/asset-series/assetSeriesSlice";
+import { useRouter } from 'next/navigation';
+import LoadingCircle from "@/components/loader/dialog-loader";
+
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
@@ -60,7 +65,8 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
-
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const jumpToTemplateDropdown = React.useCallback(() => {
     setActiveIndex(0);
@@ -222,6 +228,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
 
   const handlePDTProductSave = async () => {
     try {
+      setIsSubmitting(true);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -304,6 +311,11 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
           summary: 'Success',
           detail: 'PDT Product created successfully'
         });
+        dispatch(updateAssetData([]));
+        dispatch(updateAssetSeries([]));
+        setTimeout(()=>{
+          router.push("/asset-overview");
+        },1000)
       }
     } catch(error: any) {
       toast.current?.show({
@@ -311,6 +323,8 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
         summary: 'Error',
         detail: error?.response?.data?.message ?? 'PDT Product save failed',
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -372,15 +386,18 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                 <div>Next</div>
               </Button>
             ) : (
-              <Button
-                type="button"
-                className="global-button"
-                onClick={() => {
-                  handlePDTProductSave()
-                }}
-              >
-                <div>Create Process Data Twin</div>
-              </Button>
+              isSubmitting ? 
+                <LoadingCircle />
+              :
+                <Button
+                  type="button"
+                  className="global-button"
+                  onClick={() => {
+                    handlePDTProductSave()
+                  }}
+                >
+                  <div>Create Process Data Twin</div>
+                </Button>
             )}
         </div>
     </>

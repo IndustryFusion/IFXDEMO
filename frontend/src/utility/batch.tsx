@@ -445,7 +445,7 @@ export  const fetchBatches = async () => {
     }
   
     const filterFieldMapping: Record<string, string> = {
-      brand: "eclass:brand",
+      brand: "brand",
     };
   
     const finalFilter = Object.fromEntries(

@@ -310,10 +310,10 @@ export const productModelNameHeader = (
             className="profile-picture"
           />
         ) : (
-          rowData?.modelObject?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.modelObject?.properties["eclass:brand"][0].toUpperCase()} </div> 
+          rowData?.modelObject?.properties["brand"] && <div className="no-product-img">{rowData?.modelObject?.properties["brand"][0].toUpperCase()} </div> 
         )}
         {/* <p className="overview-black-text">{getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")}</p> */}
-        <TruncatedCell text={getTranslationValue(rowData?.modelObject?.properties["eclass:brand"] ? rowData?.modelObject?.properties["eclass:brand"] : "--")} maxWidth="11vw" className="overview-black-text" />
+        <TruncatedCell text={getTranslationValue(rowData?.modelObject?.properties["brand"] ? rowData?.modelObject?.properties["brand"] : "--")} maxWidth="11vw" className="overview-black-text" />
       </div>
     );
   };

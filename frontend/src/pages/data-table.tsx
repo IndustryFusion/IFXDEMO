@@ -398,8 +398,8 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
           body={brandBodyTemplate}
           sortFunction={(e: any) => {
             const sorted = [...e.data].sort((a, b) => {
-              const aData = a.modelObject?.properties["eclass:brand"] || null;
-              const bData = b.modelObject?.properties["eclass:brand"] || null;
+              const aData = a.modelObject?.properties["brand"] || null;
+              const bData = b.modelObject?.properties["brand"] || null;
               if (aData === null && bData === null) return 0;
               if (aData === null) return e.order === 1 ? 1 : -1;
               if (bData === null) return e.order === 1 ? -1 : 1;

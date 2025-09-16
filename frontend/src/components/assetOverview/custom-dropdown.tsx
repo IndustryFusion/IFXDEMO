@@ -34,7 +34,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
   let assetTypes:String[] =[];
   let brandOwner: string[] = [];
   let brandData: Record<string, string[]> = {
-    "eclass:brand": []
+    "brand": []
   };
   const tabNames = ["Active", "Draft", "Archive"];
   const activeTabIndex = tabNames.indexOf(activeTab);
@@ -52,7 +52,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     brandName = Array.from(
       new Set<string>(
         tableData
-          .map((model ) => model?.modelObject?.properties['eclass:brand'] ?? "")
+          .map((model ) => model?.modelObject?.properties['brand'] ?? "")
           .filter((owner) => owner) // Remove empty values
       )
     );
@@ -68,7 +68,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     brandName = Array.from(
       new Set<string>(
         tableData
-          .map((model ) => model?.properties['eclass:brand']?? "")
+          .map((model ) => model?.properties['brand']?? "")
           .filter((owner) => owner) // Remove empty values
       )
     );    
@@ -82,11 +82,11 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     },
     {
       category: t("overview:brand"),
-      key: "eclass:brand",
+      key: "brand",
       options: brandName.map((brand) => ({
         label: brand,
         type: brand,
-        key: "eclass:brand"
+        key: "brand"
       })),
     }
   ];
@@ -99,11 +99,11 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     },
     {
       category: t("overview:brand"),
-      key: "eclass:brand",
+      key: "brand",
       options: brandName.map((brand) => ({
         label: brand,
         type: brand,
-        key: "eclass:brand"
+        key: "brand"
       })),
     }
   ];
@@ -116,11 +116,11 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
     },
     {
       category: t("overview:brand"),
-      key: "eclass:brand",
-      options: brandData["eclass:brand"].map((brand) => ({
+      key: "brand",
+      options: brandData["brand"].map((brand) => ({
         label: brand,
         type: brand,
-        key: "eclass:brand"
+        key: "brand"
       })),
     }]
 

@@ -16,6 +16,7 @@ export class CreatePdtAssetCacheDto {
     isServer?: boolean;
     meta_data?: Record<string,any>;
     _id?: string; 
+    asset_category: string;
 }
 
 export class UpdatePdtAssetCacheDto {   

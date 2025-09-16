@@ -160,8 +160,8 @@ const DraftsTable: React.FC<any> = (
           sortable: true,
           sortFunction: (e) => {
             e.data.sort((a, b) => {
-              const aData = a.properties["eclass:brand"] || null;
-              const bData = b.properties["eclass:brand"] || null;
+              const aData = a.properties["brand"] || null;
+              const bData = b.properties["brand"] || null;
               
               if (aData === null && bData === null) return 0; 
               if (aData === null) return e.order === 1 ? 1 : -1; 
@@ -448,13 +448,17 @@ const DraftsTable: React.FC<any> = (
               let rowHeader;
               if (selectedGroupOption === "type") {
                 rowHeader = data[selectedGroupOption]?.split("/").pop();
-              } else if ( selectedGroupOption === "eclass:brand") {
+              } else if ( selectedGroupOption === "brand") {
                 const groupData = data?.properties?.[selectedGroupOption];
                 if (typeof groupData === "object" && groupData !== null) {
                   rowHeader = Object.values(groupData).find(entry => entry.default)?.value || "";
                 } else {
                   rowHeader = groupData;
                 }
+              } else if(selectedGroupOption === "meta_data.created_at") {
+                rowHeader = data?.meta_data?.created_at ?? null
+              } else if(selectedGroupOption === "meta_data.updated_at") {
+                rowHeader = data?.meta_data?.updated_at ?? null
               } else {
                 rowHeader = data?.properties?.[selectedGroupOption];
               }

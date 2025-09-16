@@ -115,8 +115,8 @@ const AssetSeriesTable: React.FC<any> = ({
       sortable: true,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
-          const aData = a["eclass:brand"] || null;
-          const bData = b["eclass:brand"] || null;
+          const aData = a["brand"] || null;
+          const bData = b["brand"] || null;
          
           if (aData === null && bData === null) return 0; 
           if (aData === null) return e.order === 1 ? 1 : -1; 

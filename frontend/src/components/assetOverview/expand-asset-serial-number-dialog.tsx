@@ -34,6 +34,9 @@ const ExpandableSerialNumbers: React.FC<ExpandableSerialNumbersProps> = ({
         (activeTab === "Draft") ?
         <div className="serial-numbers-title">{t("overview:productNames")}:</div>
         :
+        (activeTab === "Active" ) ?
+        <div className="serial-numbers-title">{t("overview:productNames")}:</div>
+        :
         <div className="serial-numbers-title">{t("overview:batch_numbers")}:</div>
       }
       
@@ -49,7 +52,17 @@ const ExpandableSerialNumbers: React.FC<ExpandableSerialNumbersProps> = ({
               </span>
             </div>
           )))
-          :
+          : activeTab === "Active" ? (
+            displayedProducts.map((product, index) => (
+              <div key={index} className="serial-number-item">
+                <span>
+                  {product.product_name ||
+                    product.modelObject?.product_name ||
+                    `${t("overview:product")} ${index + 1}`}
+                </span>
+              </div>
+            ))
+          ) : 
           (displayedProducts.map((product, index) => (
             <div key={index} className="serial-number-item">
               <span>

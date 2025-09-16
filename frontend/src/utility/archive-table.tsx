@@ -45,10 +45,10 @@ export const productNameBodyTemplate = (rowData: any): React.ReactNode => {
             className="profile-picture"
           />
         ) : (
-          rowData?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.properties["eclass:brand"][0].toUpperCase()} </div> 
+          rowData?.properties["brand"] && <div className="no-product-img">{rowData?.properties["brand"][0].toUpperCase()} </div> 
         )}
         {/* <p className="overview-black-text">{getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")}</p> */}
-        <TruncatedCell text={getTranslationValue(rowData?.properties["eclass:brand"] ? rowData?.properties["eclass:brand"] : "--")} maxWidth="11vw" className="overview-black-text" width="11vw"/>
+        <TruncatedCell text={getTranslationValue(rowData?.properties["brand"] ? rowData?.properties["brand"] : "--")} maxWidth="11vw" className="overview-black-text" width="11vw"/>
       </div>
     );
   };

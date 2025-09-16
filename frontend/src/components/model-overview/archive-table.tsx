@@ -54,7 +54,8 @@ const ArchiveTable:React.FC<any> = ({activeTab,archiveData,
   });
   const groupOptions =[
     { label: "Product Type", value: "type" },
-    { label: "Brand", value: "eclass:brand" },
+    { label: "Brand", value: "properties.brand" },
+    { label: "Archived Date", value: "meta_data.archived_at" }
   ];
   const [isBlue, setIsBlue] = useState(false);
   const cm = useRef<any>(null);
@@ -166,8 +167,8 @@ const archiveColumnConfig = [
     sortFunction: (e) => {
       const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
       sortedData.sort((a, b) => {
-        const aData = a.properties["eclass:brand"] || null;
-        const bData = b.properties["eclass:brand"] || null;
+        const aData = a.properties["brand"] || null;
+        const bData = b.properties["brand"] || null;
         
         if (aData === null && bData === null) return 0; 
         if (aData === null) return e.order === 1 ? 1 : -1; 
@@ -402,8 +403,12 @@ useEffect(() => {
           let rowHeader;
           if (selectedGroupOption === "type") {
             rowHeader = data?.[selectedGroupOption]?.split("/").pop();
-          } else if ( selectedGroupOption === "eclass:brand") {
-            rowHeader = data?.properties?.[selectedGroupOption];
+          } else if (selectedGroupOption === "properties.brand") {
+            rowHeader = data?.properties?.["brand"] || null;
+          } else if (selectedGroupOption === "properties.brand") {
+            rowHeader = data?.properties?.["brand"] || data?.properties?.["eclass:brand"] || null;
+          } else if(selectedGroupOption === "meta_data.archived_at") {
+            rowHeader = data?.meta_data?.archived_at;
           }
           return <>{selectedGroupOption !== null && rowHeader}</>;
         }}
