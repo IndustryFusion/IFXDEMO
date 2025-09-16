@@ -65,7 +65,8 @@ const ArchiveTable:React.FC<any> = ({archiveData,activeTab, assetIdBodyTemplate,
   });
   const groupOptions =[
     { label: "Product Type", value: "type" },
-    { label: "Brand", value: "eclass:brand" },
+    { label: "Brand", value: "brand" },
+    { label: "Archived Date", value: "meta_data.archived_at" }
   ];
   const [isBlue, setIsBlue] = useState(false);
   const cm = useRef<any>(null);
@@ -218,8 +219,8 @@ const archiveColumnConfig = [
     sortable: true,
     sortFunction: (e) => {
       e.data.sort((a, b) => {
-        const aData = a["eclass:brand"] || null;
-        const bData = b["eclass:brand"] || null;
+        const aData = a["brand"] || null;
+        const bData = b["brand"] || null;
        
         if (aData === null && bData === null) return 0; 
         if (aData === null) return e.order === 1 ? 1 : -1; 
@@ -595,7 +596,7 @@ const emptyMessage = () => {
           if (selectedGroupOption === "type") {
             rowHeader = data[selectedGroupOption]?.split("/").pop();
           } else if (
-            selectedGroupOption === "eclass:brand"
+            selectedGroupOption === "brand"
           ) {
             rowHeader = data[selectedGroupOption];
           } else {

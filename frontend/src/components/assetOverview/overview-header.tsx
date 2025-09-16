@@ -11,8 +11,15 @@ import axios from "axios";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import { customDataTableTemplate } from "@/utility/restriction";
-import { importAssets } from "@/utility/asset";
+import { importAssets, importModelCount } from "@/utility/asset";
 import { ProgressBar } from 'primereact/progressbar';
+import ImportDialog from "@/components/assetOverview/import-dialog";
+import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
+import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
+import { updateAssetData } from "@/redux/asset/assetsSlice";
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '@/redux/store';
+import LoadingCircle from "@/components/loader/dialog-loader";
 
 type overviewHeaderProps = {
   assetCount: number;
@@ -35,8 +42,11 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
   const [startProgress, SetStartProgress] = useState<boolean>(false);
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [processedCount, setProcessedCount] = useState<number>(0);
-  const [modelCount, setModelCount] = useState<number>(0);
   const [productCount, setProductCount] = useState<number>(0);
+  const [importModel, setImportModel] = useState<Record<string,any>[]>([]);
+  const [importDialog, setImportDialog] = useState<boolean>(false);
+  const [isImportClicked, setIsImportClicked] = useState<boolean>(false);
+  const dispatch = useDispatch<AppDispatch>();
 
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
@@ -111,9 +121,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
     try {
       SetStartProgress(true);
       await importAssets((data) => {
-        if(data.modelCount) {
-          setModelCount(data.modelCount);
-        }
         if(data.total) {
           setProductCount(data.total);
         }
@@ -123,12 +130,19 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
         }
         setProgressPercent(data.percent); 
         if(data.message) {
-          showToast(toast, 'success', 'Success', data.message);
-          SetStartProgress(false);
-          setProductCount(0);
-          setProcessedCount(0);
-          setModelCount(0);
-          setProgressPercent(0);
+          // fetch model and product data to update redux
+          dispatch(fetchAssetSeriesAsync());
+          dispatch(fetchModelObjects());
+          dispatch(updateAssetData([]));
+          setTimeout(() => {
+            setImportDialog(false);
+            showToast(toast, 'success', 'Success', data.message);
+            SetStartProgress(false);
+            setProductCount(0);
+            setProcessedCount(0);
+            setProgressPercent(0);
+            setImportModel([]);
+          }, 1000);
           return;
         }
       });
@@ -139,12 +153,31 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
       } else {
         showToast(toast, "error", "Error", "Failed to import assets");
       }
-      SetStartProgress(false);
+      setImportDialog(false);
       SetStartProgress(false);
       setProductCount(0);
       setProcessedCount(0);
-      setModelCount(0);
       setProgressPercent(0);
+      setImportModel([]);
+    }
+  }
+
+  const handleImportDialog = async () => {
+    try {
+      setIsImportClicked(true);
+      const response = await importModelCount();
+      if(response.length) {
+        setImportModel(response);
+      }
+      setImportDialog(true);
+    } catch(error: any) {
+      if (axios.isAxiosError(error)) {
+        showToast(toast, 'error', 'Error', error.response?.data.message);
+      } else {
+        showToast(toast, "error", "Error", "Failed to import assets");
+      }
+    } finally {
+      setIsImportClicked(false);
     }
   }
 
@@ -217,29 +250,20 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
             {/* <div className="global-button is-grey dropdown"></div> */}
             <div>
               <Button
-                style={{ display: startProgress ? "none" : "inline-flex" }}
+                style={{ display: isImportClicked ? "none" : "inline-flex" }}
                 className="global-button is-grey import_items_button"
                 disabled={accessgroupIndexDb?.create !== true} 
                 tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
                 tooltipOptions={{ position: 'bottom', showOnDisabled: true }}
-                onClick={handleImportAsset}
+                onClick={handleImportDialog}
               >
                 {t("overview:import_products")}
                 <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
               </Button>
-
               <div
-                className="import-progress-bar"
-                style={{ display: startProgress ? "block" : "none" }}
+                style={{ display: isImportClicked ? "block" : "none" }}
               >
-                <ProgressBar
-                  value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
-                  displayValueTemplate={() => (
-                    <>
-                      {processedCount}/<b>{productCount}</b>
-                    </>
-                  )}
-                />
+                <LoadingCircle />
               </div>
             </div>
             <div className="global-button is-grey dropdown"></div>
@@ -292,6 +316,15 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
           </div>
         </div>
       </div>
+    <ImportDialog
+      importDialog={importDialog}
+      setImportDialog={setImportDialog}
+      handleImportAsset={handleImportAsset}
+      selectedModels={importModel}
+      startProgress={startProgress}
+      productCount={productCount}
+      processedCount={processedCount}
+    />
     </>
   );
 };

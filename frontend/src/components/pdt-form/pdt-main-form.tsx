@@ -28,6 +28,7 @@ import { showToast } from '@/utility/toast';
 import type { MainFormHandle } from './create-model-pdt'; 
 import { getModelDraftByName } from '@/utility/model-drafts';
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import LoadingCircle from "@/components/loader/dialog-loader";
 
 type ExtraProps = {
   isDirty: boolean;              
@@ -60,6 +61,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -226,6 +228,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
   const handlePDTModelSave = async () => {
     try {
+      setIsSubmitting(true);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -317,6 +320,8 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
         detail: error?.response?.data?.message ?? 'PDT Model save failed',
       });
       router.push("/asset-series");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -378,15 +383,18 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                 <div>Next</div>
               </Button>
             ) : (
-              <Button
-                type="button"
-                className="global-button"
-                onClick={() => {
-                  handlePDTModelSave()
-                }}
-              >
-                <div>Create Process Data Twin</div>
-              </Button>
+              isSubmitting ? 
+                <LoadingCircle />
+                :
+                <Button
+                  type="button"
+                  className="global-button"
+                  onClick={() => {
+                    handlePDTModelSave()
+                  }}
+                >
+                  <div>Create Process Data Twin</div>
+                </Button>
             )}
         </div>
     </>

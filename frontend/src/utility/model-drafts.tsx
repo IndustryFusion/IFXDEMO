@@ -75,10 +75,10 @@ export const getProductName = (productName: any) => {
             className="profile-picture"
           />
         ) : (
-          rowData?.properties["eclass:brand"] && <div className="no-product-img">{rowData?.properties["eclass:brand"][0].toUpperCase()} </div> 
+          rowData?.properties["brand"] && <div className="no-product-img">{rowData?.properties["brand"][0].toUpperCase()} </div> 
         )}
         {/* <p className="overview-black-text">{rowData?.properties["eclass:brand"] === "NULL" || rowData?.properties["eclass:brand"] === undefined ? "--" : rowData?.properties["eclass:brand"] }</p> */}
-        <TruncatedCell text={rowData?.properties["eclass:brand"] === "NULL" || rowData?.properties["eclass:brand"] === undefined ? "--" : rowData?.properties["eclass:brand"] } maxWidth="11vw" className="overview-black-text" />
+        <TruncatedCell text={rowData?.properties["brand"] === "NULL" || rowData?.properties["brand"] === undefined ? "--" : rowData?.properties["brand"] } maxWidth="11vw" className="overview-black-text" />
       </div>
     );
   };

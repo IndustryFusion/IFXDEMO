@@ -519,6 +519,13 @@ export const importAssets = async (onProgress: (data: any) => void) => {
   });
 };
 
+export const importModelCount = async () => {
+  const indexedDbData = await getAccessGroup();
+  const response = await api.get(`${BACKEND_API_URL}/pdt-model/import-model-count/${indexedDbData?.company_ifric_id}`);
+  return response.data;
+};
+
+
 export const createModelObject = async (
   data: ModelObjectData,
 ): Promise<any> => {

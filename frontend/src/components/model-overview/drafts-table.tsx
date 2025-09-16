@@ -127,8 +127,8 @@ useEffect(() => {
       sortable: true,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
-          const aData = a.properties["eclass:brand"];
-          const bData = b.properties["eclass:brand"];
+          const aData = a.properties["brand"];
+          const bData = b.properties["brand"];
     
           if (e.order === 1) {
             return aData?.localeCompare(bData);
@@ -333,12 +333,16 @@ useEffect(() => {
           if (selectedGroupOption === "type") {
             rowHeader = data?.[selectedGroupOption]?.split("/").pop();
             //console.log("when its type here", rowHeader);
-          } else if ( selectedGroupOption === "eclass:brand") {
-            const groupData = data?.properties?.[selectedGroupOption];
+          } else if (selectedGroupOption === "properties.brand") {
+            const groupData = data?.properties?.["brand"] || null;
             if (typeof groupData === "object" && groupData !== null) {
               rowHeader = Object.values(groupData).find(entry => entry.default)?.value || "";
             }else if(typeof groupData === "string"){
               rowHeader = groupData;
+            } else if(selectedGroupOption === "meta_data.created_at") {
+              rowHeader = data?.meta_data?.created_at ?? null
+            } else if(selectedGroupOption === "meta_data.updated_at") {
+              rowHeader = data?.meta_data?.updated_at ?? null
             } else {
               rowHeader = "";
             }

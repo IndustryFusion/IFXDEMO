@@ -298,8 +298,8 @@ const AssetTable: React.FC<any> = ({
       sortable: false,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
-          const aData = a["eclass:brand"] || null;
-          const bData = b["eclass:brand"] || null;
+          const aData = a["brand"] || null;
+          const bData = b["brand"] || null;
          
           if (aData === null && bData === null) return 0; 
           if (aData === null) return e.order === 1 ? 1 : -1; 
@@ -622,8 +622,12 @@ const AssetTable: React.FC<any> = ({
           let rowHeader;
           if (selectedGroupOption === "type") {
             rowHeader = data[selectedGroupOption]?.split("/").pop();
-          } else if (selectedGroupOption === "eclass:brand") {
+          } else if (selectedGroupOption === "brand") {
             rowHeader = data[selectedGroupOption];
+          } else if(selectedGroupOption === "meta_data.created_at") {
+            rowHeader = data?.meta_data?.created_at ?? null
+          } else if(selectedGroupOption === "meta_data.updated_at") {
+            rowHeader = data?.meta_data?.updated_at ?? null
           } else {
             rowHeader = data?.[selectedGroupOption];
           }

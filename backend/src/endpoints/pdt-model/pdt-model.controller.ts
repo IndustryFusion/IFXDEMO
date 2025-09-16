@@ -24,6 +24,12 @@ export class PdtModelController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('import-model-count/:company_ifric_id')
+  importModelCount(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
+    return this.pdtModelService.importModelCount(company_ifric_id, req);
+  }
+
+  @UseGuards(AuthGuard)
   @Post('/clone-model-object')
   @ApiOperation({ summary: 'Update model object by product name' })
   @ApiParam({ name: 'product_name', description: 'Product name to update' })

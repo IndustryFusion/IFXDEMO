@@ -20,7 +20,7 @@ const FilterDropdown: React.FC<any> = ({
     assetCert: Record<string, any>[] = [
       { label: t("overview:certified"), type: "true" }, { label: t("overview:uncertified"), type: "false" }];
   let brandData: Record<string, string[]> = {
-        "eclass:brand": []
+        "brand": []
       };
    
 
@@ -28,7 +28,7 @@ const FilterDropdown: React.FC<any> = ({
     brandName = Array.from(
       new Set<string>(
         tableData.map(
-          (asset) => asset['eclass:brand'] ?? ""
+          (asset) => asset['brand'] ?? ""
         ).filter((brand) => brand && brand !== "NULL")
       )
     );
@@ -36,15 +36,15 @@ const FilterDropdown: React.FC<any> = ({
     brandName  = Array.from(
       new Set<string>(
         tableData.map(
-          (asset) => asset?.properties?.['eclass:brand'] ?? ""
+          (asset) => asset?.properties?.['brand'] ?? ""
         ).filter((brand) => brand && brand !== "NULL")
       )
     );
   }else if(activeTab === "Archive"){
-    brandData["eclass:brand"] = Array.from(
+    brandData["brand"] = Array.from(
       new Set<string>(
         tableData.map(
-          (asset) => asset["eclass:brand"] ?? ""
+          (asset) => asset["brand"] ?? ""
         ).filter((brand) => brand && brand !== "NULL")
       )
     );
@@ -59,11 +59,11 @@ const FilterDropdown: React.FC<any> = ({
     },
     {
       category: t("overview:brand"),
-      key: "eclass:brand",
+      key: "brand",
       options: brandName.map((brand) => ({
         label: brand,
         type: brand,
-        key: "eclass:brand"
+        key: "brand"
       })),
     },
     {
@@ -85,11 +85,11 @@ const FilterDropdown: React.FC<any> = ({
     },
     {
       category: t("overview:brand"),
-      key: "eclass:brand",
+      key: "brand",
       options: brandName.map((brand) => ({
         label: brand,
         type: brand,
-        key: "eclass:brand"
+        key: "brand"
       })),
     }]
 
@@ -101,11 +101,11 @@ const FilterDropdown: React.FC<any> = ({
       },
       {
         category: t("overview:brand"),
-        key: "eclass:brand",
-        options: brandData["eclass:brand"].map((brand) => ({
+        key: "brand",
+        options: brandData["brand"].map((brand) => ({
           label: brand,
           type: brand,
-          key: "eclass:brand"
+          key: "brand"
         })),
       }]
 
