@@ -5,7 +5,6 @@ import { Column } from "primereact/column";
 import { ContextMenu } from "primereact/contextmenu";
 import { Toast } from "primereact/toast";
 import { useRouter } from "next/router";
-import "@/styles/asset-overview.css";
 import "@/styles/asset-overview/model-table.css";
 import moment from "moment";
 
@@ -34,6 +33,10 @@ import { showToast } from "@/utility/toast";
 import CloneDialog from "@/components/assetOverview/clone-dialog";
 import DeleteDialog from "@/components/assetOverview/delete-dialog";
 import { archiveModelObject } from "@/utility/asset";
+import { fetchAssetSeriesAsync, selectAssetSeries } from "@/redux/asset-series/assetSeriesSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/redux/store";
+import axios from "axios";
 
 const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   toggleColor,
@@ -46,25 +49,51 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   const cm = useRef<ContextMenu | null>(null);
 
   const [accessgroup, setAccessgroup] = useState<any>(null);
-
+  const [rangeDisplay, setRangeDisplay] = useState("");
   const [productData, setProductData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [first, setFirst] = useState(0);
-  const [rows, setRows] = useState(10);
-
+  const ROW_OPTS = [10, 20, 40] as const;
+  const [rows, setRows] = useState<number>(() => {
+    const saved = Number(localStorage.getItem("modelPaginationValue"));
+    return ROW_OPTS.includes(saved as any) ? saved : 10;  
+  })
+  const seriesData = useSelector(selectAssetSeries);
+  const isAssetSeriesPresent = useSelector((state: RootState) => state.assetSeries.isDataPresent);
+  const dispatch = useDispatch<AppDispatch>();
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+    const [modelPagination, setModelPagination] = useState({
+    currentPage: 0,
+    selectedRowsPerPage: "10",
+  });  
+
+
+
 
   const [cloneDialog, setCloneDialog] = useState(false);
   const [selectedClone, setSelectedClone] = useState<any | null>(null);
   const [deleteDialog, setDeleteDialog] = useState(false);
+    useEffect(() => {
+      try {
+        if (accessgroup?.company_ifric_id && seriesData.length === 0 && isAssetSeriesPresent) {
+          dispatch(fetchAssetSeriesAsync());
+        }
+      } catch(error: any) {
+        if (axios.isAxiosError(error) && error.response) {
+          showToast("error", "Error", error.response.data.message,1000 );
+        } else {
+          showToast("error", "Error", error.message || "Failed to fetch templates",1000 );
+        }
+      }
+    }, [accessgroup, dispatch, seriesData]);
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchAllAssetSeries();
+   
       const cutoffMs = moment().subtract(7, "days").startOf("day").valueOf();
 
-      const lastWeekOnly = (data || []).filter((item: any) => {
+      const lastWeekOnly = (seriesData || []).filter((item: any) => {
         const createdRaw = item?.modelObject?.meta_data?.created_at ?? null;
         if (!createdRaw) return false;
         const m = moment(createdRaw, ["YYYY-MM-DD", moment.ISO_8601], true);
@@ -86,8 +115,26 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [seriesData]);
 
+  useEffect(() => {
+    const storedModelPaginatorValue = localStorage.getItem("modelPaginationValue");
+    if (storedModelPaginatorValue) {
+      setModelPagination((prev) => ({
+        ...prev,
+        selectedRowsPerPage: storedModelPaginatorValue
+      }));
+    }
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape" ) {
+        setSelectedRows([]);
+        } 
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
   useEffect(() => {
     (async () => {
       const ag = await getAccessGroup();
@@ -96,8 +143,19 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
     })();
   }, [loadData]);
 
+  useEffect(() => {
+    if (!productData.length) {
+      setRangeDisplay("0-0");
+      return;
+    }
+    const start = first + 1;
+    const end = Math.min(first + rows, productData.length);
+    setRangeDisplay(`${start}-${end}`);
+  }, [first, rows, productData.length]);
+
   const onPageChange = (e: any) => {
-    setFirst(e.first);
+    if (e.rows !== rows) setFirst(0);
+    else setFirst(e.first);
     setRows(e.rows);
   };
 
@@ -258,7 +316,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   if (loading || productData.length === 0) return null;
 
   return (
-    <div className="dashboard-recent-products mt-5">
+    <div className="dashboard-recent-products">
       <Toast ref={toast} />
 
       <div className="flex justify-content-between align-items-center mb-3">
@@ -277,7 +335,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         contextMenuSelection={selectedProduct}
         onContextMenuSelectionChange={(e) => setSelectedProduct(e.value)}
         onContextMenu={(e) => cm.current?.show(e.originalEvent)}
-        paginatorClassName="product_table_pagination"
+        paginatorClassName="product_table_pagination1"
         paginator
         first={first}
         rows={rows}
@@ -286,25 +344,29 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         scrollable
         scrollHeight="400px"
         responsiveLayout="scroll"
-        className="custom-row-padding asset-dynamic-table model-data-table"
+        className="custom-row-padding model-data-table"
         paginatorTemplate={{
           layout:
             "CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown",
           CurrentPageReport: (options) => (
             <span className="custom-page-report">
-              {`${options.first + 1} - ${Math.min(
-                options.first + options.rows,
-                productData.length
-              )} Product Models`}
-            </span>
-          ),
+                {`${productData.length === 0 ? 0 : options.first }
+               - ${Math.min(options.first + options.rows, productData.length)}
+                 of ${productData.length} Product Models`}
+                </span>
+              ),
           RowsPerPageDropdown: (options) => (
-            <div className="flex align-items-center gap-2 custom-paginator-dropdown-ts">
-              <span className="paginator-right-title">Display</span>
-              <PaginatorDropdown
-                selectedRowsPerPage={options.value}
-                onRowsPerPageChange={options.onChange}
-              />
+            <div className="flex align-items-center gap-2 custom-paginator-dropdown">
+             <PaginatorDropdown
+              selectedRowsPerPage={String(rows)}
+              onRowsPerPageChange={(value) => {
+                const n = Number(value);
+                setRows(n);          
+                setFirst(0);         
+                localStorage.setItem("modelPaginationValue", String(n));
+                setModelPagination((prev) => ({ ...prev, selectedRowsPerPage: String(n) }));
+              }}
+            />
             </div>
           ),
         }}
@@ -377,7 +439,6 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         />
         <Column columnKey="actions" body={actionsBody} />
       </DataTable>
-      <span className="model-pagination-range-display">{} </span>
       {cloneDialog && selectedClone && (
         <CloneDialog
           cloneDialog={cloneDialog}

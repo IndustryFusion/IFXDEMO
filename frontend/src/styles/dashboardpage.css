@@ -148,7 +148,6 @@
 
 .dashboard-recent-products {
   margin-top: 32px;
-  padding-bottom: 60px;
 }
 
 .dashboard-link {
@@ -362,7 +361,7 @@
   font-style: normal;
   font-weight: 600;
   line-height: normal;
-  height: 32px;
+  height: 34px;
 }
 
 .p-paginator .p-paginator-pages .p-paginator-page {

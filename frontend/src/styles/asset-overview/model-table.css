@@ -76,3 +76,34 @@
     color: var(--common-text-grey-400);
     /* padding-left: 32px; */
 	}
+
+
+
+.product_table_pagination1.p-paginator {
+  display: flex;         
+  width: 100%;
+  justify-content: center; 
+  align-items: center;
+  gap: 12px;
+}
+
+
+.product_table_pagination1 .custom-page-report {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+
+.product_table_pagination1 .p-paginator-pages { gap: 6px; }
+.product_table_pagination1 .p-paginator-first,
+.product_table_pagination1 .p-paginator-prev,
+.product_table_pagination1 .p-paginator-next,
+.product_table_pagination1 .p-paginator-last {
+  margin: 0 !important;
+}
+
+
+
+.product_table_pagination1.p-paginator { position: relative; justify-content: center; }
+.product_table_pagination1 .custom-page-report { position: absolute; left: 0; }
+
