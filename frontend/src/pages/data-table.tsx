@@ -55,7 +55,8 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   const [first, setFirst] = useState(0);
   const ROW_OPTS = [10, 20, 40] as const;
   const [rows, setRows] = useState<number>(() => {
-    const saved = Number(localStorage.getItem("modelPaginationValue"));
+    if (typeof window === "undefined") return 10;
+    const saved = Number(window.localStorage.getItem("modelPaginationValue"));
     return ROW_OPTS.includes(saved as any) ? saved : 10;  
   })
   const seriesData = useSelector(selectAssetSeries);
@@ -118,7 +119,8 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   }, [seriesData]);
 
   useEffect(() => {
-    const storedModelPaginatorValue = localStorage.getItem("modelPaginationValue");
+    if (typeof window === "undefined") return;
+    const storedModelPaginatorValue = window.localStorage.getItem("modelPaginationValue");
     if (storedModelPaginatorValue) {
       setModelPagination((prev) => ({
         ...prev,
