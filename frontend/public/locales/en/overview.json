@@ -137,6 +137,7 @@
     "product": "Product",
     "more": "more",
     "confirm_delete": "Confirm Delete",
+    "confirm_import": "Confirm Import",
     "confirm_unarchive": "Confirm Unarchive",
     "multiple_products": "Products",
     "multiple_batches": "Batches",

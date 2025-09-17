@@ -19,7 +19,6 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { updateAssetData } from "@/redux/asset/assetsSlice";
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import LoadingCircle from "@/components/loader/dialog-loader";
 
 const SeriesHeader: React.FC<any> = (
   { assetSeriesCount, 
@@ -163,12 +162,12 @@ const SeriesHeader: React.FC<any> = (
 
   const handleImportDialog = async () => {
     try {
+      setImportDialog(true);
       setIsImportClicked(true);
       const response = await importModelCount();
       if(response.length) {
         setImportModel(response);
       }
-      setImportDialog(true);
     } catch(error: any) {
       if (axios.isAxiosError(error)) {
         showToast(toast, 'error', 'Error', error.response?.data.message);
@@ -289,7 +288,6 @@ const SeriesHeader: React.FC<any> = (
             </div> */}
             <div>
               <Button
-                style={{ display: isImportClicked ? "none" : "inline-flex" }}
                 className="global-button is-grey import_items_button"
                 disabled={accessgroupIndexDb?.create !== true} 
                 tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
@@ -299,11 +297,6 @@ const SeriesHeader: React.FC<any> = (
                 {t("overview:import_products")}
                 <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
               </Button>
-              <div
-                style={{ display: isImportClicked ? "block" : "none" }}
-              >
-                <LoadingCircle />
-              </div>
             </div>
           </div>
         </div>
@@ -316,6 +309,7 @@ const SeriesHeader: React.FC<any> = (
         startProgress={startProgress}
         productCount={productCount}
         processedCount={processedCount}
+        isImportClicked={isImportClicked}
       />
     </>
   );

@@ -137,6 +137,7 @@
     "batch": "Charge",
     "more": "weitere",
     "confirm_delete": "Löschen bestätigen",
+    "confirm_import": "Bestätigen Sie den Import",
     "confirm_unarchive": "Bestätigen Sie die Dearchivierung",
     "multiple_products": "Produkte",
     "multiple_batches": "Chargen",
