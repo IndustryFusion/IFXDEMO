@@ -259,6 +259,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Patch('update-product-from-model')
   @ApiBody({
     description: 'Data to update the template',
