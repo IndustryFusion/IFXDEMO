@@ -55,7 +55,8 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   const [first, setFirst] = useState(0);
   const ROW_OPTS = [10, 20, 40] as const;
   const [rows, setRows] = useState<number>(() => {
-    const saved = Number(localStorage.getItem("modelPaginationValue"));
+    if (typeof window === "undefined") return 10;
+    const saved = Number(window.localStorage.getItem("modelPaginationValue"));
     return ROW_OPTS.includes(saved as any) ? saved : 10;  
   })
   const seriesData = useSelector(selectAssetSeries);
@@ -118,7 +119,8 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   }, [seriesData]);
 
   useEffect(() => {
-    const storedModelPaginatorValue = localStorage.getItem("modelPaginationValue");
+    if (typeof window === "undefined") return;
+    const storedModelPaginatorValue = window.localStorage.getItem("modelPaginationValue");
     if (storedModelPaginatorValue) {
       setModelPagination((prev) => ({
         ...prev,
@@ -321,7 +323,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
 
       <div className="flex justify-content-between align-items-center mb-3">
         <h3 className="dashboard-section-title">Recently added Product Models</h3>
-        <a href="#" className="dashboard-link">
+        <a href="/asset-series" className="dashboard-link">
           View all Process Data Twin <span><img src="/arrow-left-01.svg" /></span>
         </a>
       </div>
@@ -348,13 +350,19 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         paginatorTemplate={{
           layout:
             "CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown",
-          CurrentPageReport: (options) => (
-            <span className="custom-page-report">
-                {`${productData.length === 0 ? 0 : options.first }
-               - ${Math.min(options.first + options.rows, productData.length)}
-                 of ${productData.length} Product Models`}
-                </span>
-              ),
+         CurrentPageReport: (options) => {
+            const total = productData.length;
+            if (total === 0) {
+              return <span className="custom-page-report">0 - 0 of 0 Product Models</span>;
+            }
+            const start = options.first; 
+            const end = Math.min(options.first - 1 + options.rows, total); 
+            return (
+              <span className="custom-page-report">
+                {`${start} - ${end} of ${total} Product Models`}
+              </span>
+            );
+          },
           RowsPerPageDropdown: (options) => (
             <div className="flex align-items-center gap-2 custom-paginator-dropdown">
              <PaginatorDropdown
