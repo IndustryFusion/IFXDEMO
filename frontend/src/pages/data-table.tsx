@@ -323,7 +323,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
 
       <div className="flex justify-content-between align-items-center mb-3">
         <h3 className="dashboard-section-title">Recently added Product Models</h3>
-        <a href="#" className="dashboard-link">
+        <a href="/asset-series" className="dashboard-link">
           View all Process Data Twin <span><img src="/arrow-left-01.svg" /></span>
         </a>
       </div>
