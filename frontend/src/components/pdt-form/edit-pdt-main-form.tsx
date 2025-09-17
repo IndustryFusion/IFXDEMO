@@ -306,6 +306,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
               asset_category: assetCategoryType,
               asset_status
             },
+            isGeneratePDTModel: router.asPath.includes("generate-pdt") ? true : false
           };
           const productsUpdateResponse = await updateProductByModel(updateProductData)
           if(productsUpdateResponse) {
@@ -476,7 +477,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                       handlePDTModelUpdate()
                     }}
                   >
-                    <div>Update Process Data Twin</div>
+                    <div>{ router.asPath.includes("generate-pdt") ? "Generate PDT Model" : "Update Process Data Twin" }</div>
                   </Button>
               )                     
             )}
