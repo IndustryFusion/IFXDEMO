@@ -50,9 +50,9 @@ export class PdtModelService {
           const pdtModels = await this.pdtModel.find({company_id: company_ifric_id, type: { $in: templateIds }});
 
           // fetch pdt industrial specific ifric models
-          const ifricModel = await this.getIfricIndustrialModels(company_ifric_id, req);
+          const ifricModels = await this.getIfricIndustrialModels(company_ifric_id, req);
 
-          if(ifricModel.length) {
+          if(ifricModels.length) {
             const ifricHeaders = {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
@@ -65,13 +65,25 @@ export class PdtModelService {
             };
 
             // filter non available models for pdt
-            filteredModel = ifricModel.filter((ifricModel: CreatePdtModelDto) => !pdtModels.find((pdtModel: CreatePdtModelDto) => ifricModel.product_name === pdtModel.product_name ));
+            const pdtMap = new Map<string, CreatePdtModelDto>(
+              pdtModels.map((pdt) => [pdt.product_name, pdt])
+            );
+
+            filteredModel = ifricModels.filter((ifricModel: CreatePdtModelDto) => {
+              const matched = pdtMap.get(ifricModel.product_name);
+
+              if (!matched) {
+                // keep if no matching product_name
+                return true;
+              }
+
+              // keep only if asset_count is greater
+              return ifricModel.asset_count > matched.asset_count;
+            });
 
             // take all model names and count for message
             const modelNames = filteredModel.map((model) => model.product_name);
             subscriber.next({ data: { processed, total, modelCount: filteredModel.length, modelNames } });
-
-            const companyData = await this.authService.getCompanyDetails(company_ifric_id, req);
 
             // fetch model specific unarchived products from ifric platform
             if(filteredModel.length) {
@@ -103,16 +115,22 @@ export class PdtModelService {
 
                           // create model from filtered models.
                           try {
-                            await this.pdtModel.create({
-                              ...model,
-                              relationship: model.relationship ?? {},
-                              live_data: model.live_data ?? {},
-                              isDPP: true,
-                              meta_data: { created_at: new Date() },
-                            });
+                            // check model already present then update only asset_count
+                            const checkModelPresent = await this.pdtModel.find({company_id: model.company_id, product_name: model.product_name})
+                            if(checkModelPresent.length) {
+                              await this.pdtModel.findOneAndUpdate({company_id: model.company_id, product_name: model.product_name}, { asset_count: model.asset_count })
+                            } else {
+                              await this.pdtModel.create({
+                                ...model,
+                                relationship: model.relationship ?? {},
+                                live_data: model.live_data ?? {},
+                                isDPP: true,
+                                meta_data: { created_at: new Date() },
+                              });
 
-                            modelPassedLogs.push({ [model.product_name]: "Model Imported Successfully" });
-                            modelpassedCount++;
+                              modelPassedLogs.push({ [model.product_name]: "Model Imported Successfully" });
+                              modelpassedCount++;
+                            }
                           } catch (err) {
                             modelFailedLogs.push({ [model.product_name]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Model Create Failed" });
                             modelFailedCount++;
@@ -143,17 +161,30 @@ export class PdtModelService {
                     try {
                       // Fetch asset details using Promise.allSettled
                       await Promise.allSettled(
-                        batch.map(async (asset) => {
+                        batch.map(async (asset: CreatePdtAssetCacheDto) => {
                           const assetId = asset.id;
                           try {
-                            // fetch product data from scorpio
-                            const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${assetId}`, { headers });
-                            if(response.data) {
-                              // create product in pdt scorpio
-                              const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
-                              if (reponsePDT.status == 201) {
-                                productPassedCount++;
-                                productPassedLogs.push({[assetId]: "Product Imported Successfully"})
+                            const checkAssetPresent = await this.pdtAssetCacheModel.find({id: assetId});
+                            if(!checkAssetPresent.length) {
+                              // fetch product data from scorpio
+                              const response = await axios.get(`${this.ifricPlatformScorpioUrl}/${assetId}`, { headers });
+                              if(response.data) {
+                                // create product in pdt scorpio
+                                const reponsePDT = await axios.post(this.scorpioUrl, response.data, { headers });
+                                if (reponsePDT.status == 201) {
+                                  // add product in pdt asset cache
+                                  const assetCacheData = new this.pdtAssetCacheModel({
+                                    ...asset,
+                                    isDPP: true,
+                                    asset_category: asset.asset_category ?? asset.type.split("/").pop(),
+                                    meta_data : {
+                                      created_at: new Date()
+                                    }
+                                  });
+                                  await assetCacheData.save();
+                                  productPassedCount++;
+                                  productPassedLogs.push({[assetId]: "Product Imported Successfully"})
+                                }
                               }
                             }
                           } catch (err) {
@@ -182,24 +213,6 @@ export class PdtModelService {
               }
 
               await Promise.all(batchPromises);
-
-              const bulkOps = filteredProducts.map((asset: CreatePdtAssetCacheDto) => {
-                delete asset._id;
-                return {
-                  insertOne: {
-                    document: {
-                      ...asset,
-                      isDPP: true,
-                      asset_category: asset.asset_category ?? asset.type.split("/").pop(),
-                      meta_data : {
-                        created_at: new Date()
-                      }
-                    }
-                  }
-                }
-              });
-              
-              await this.pdtAssetCacheModel.bulkWrite(bulkOps);
             }
           }
           
@@ -233,24 +246,27 @@ export class PdtModelService {
       const pdtModels = await this.pdtModel.find({company_id: company_ifric_id, type: { $in: templateIds }});
 
       // fetch pdt industrial specific ifric models
-      const ifricModel = await this.getIfricIndustrialModels(company_ifric_id, req);
+      const ifricModels = await this.getIfricIndustrialModels(company_ifric_id, req);
 
-      if(ifricModel.length) {
-        const ifricHeaders = {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': req.headers['authorization']
-        };
-
-        const headers = {
-          'Content-Type': 'application/ld+json',
-          'Accept': 'application/ld+json'
-        };
-
+      if(ifricModels.length) {
         // filter non available models for pdt
-        filteredModel = ifricModel.filter((ifricModel: CreatePdtModelDto) => !pdtModels.find((pdtModel: CreatePdtModelDto) => ifricModel.product_name === pdtModel.product_name ));
-        return filteredModel;
+        const pdtMap = new Map<string, CreatePdtModelDto>(
+          pdtModels.map((pdt) => [pdt.product_name, pdt])
+        );
+
+        filteredModel = ifricModels.filter((ifricModel: CreatePdtModelDto) => {
+          const matched = pdtMap.get(ifricModel.product_name);
+
+          if (!matched) {
+            // keep if no matching product_name
+            return true;
+          }
+
+          // keep only if asset_count is greater
+          return ifricModel.asset_count > matched.asset_count;
+        });
       }
+      return filteredModel;
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
