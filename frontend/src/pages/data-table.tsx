@@ -256,7 +256,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <img src="/menu-model/product-icon.svg" alt="Create PDT" />,
         accessgroup?.access_group?.create
       ),
-      disabled: !accessgroup?.access_group?.create || selectedProduct?.modelObject?.isDPP,
+      disabled: !accessgroup?.access_group?.create || !selectedProduct?.modelObject?.isPDT,
     },
     {
       label: t("overview:menu_item_3"),
@@ -270,7 +270,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <img src="/menu-model/edit-icon.svg" alt="Edit" />,
         accessgroup?.access_group?.update
       ),
-      disabled: !accessgroup?.access_group?.update || selectedProduct?.modelObject?.isDPP,
+      disabled: !accessgroup?.access_group?.update || !selectedProduct?.modelObject?.isPDT,
     },
     {
       label: t("overview:menu_item_4"),
@@ -281,7 +281,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <img src="/menu-model/copy-icon.svg" alt="Clone" width={16} height={16} />,
         accessgroup?.access_group?.create
       ),
-      disabled: !accessgroup?.access_group?.create || selectedProduct?.modelObject?.isDPP,
+      disabled: !accessgroup?.access_group?.create || !selectedProduct?.modelObject?.isPDT,
     },
     {
       label: t("overview:menu_item_6"),
@@ -292,7 +292,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <img src="/menu-model/delete-icon.svg" alt="Delete" width={16} height={16} />,
         accessgroup?.access_group?.delete
       ),
-      disabled: !accessgroup?.access_group?.delete || selectedProduct?.modelObject?.isDPP,
+      disabled: !accessgroup?.access_group?.delete || !selectedProduct?.modelObject?.isPDT,
     },
     {
       label: t("overview:menu_item_5"),

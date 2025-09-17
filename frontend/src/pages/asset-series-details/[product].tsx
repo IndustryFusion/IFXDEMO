@@ -134,7 +134,7 @@ const AssetSeries = () => {
   const [selectedModel, setSelectedModel] = useState("");
   const qrCodeStylingLibRef = useRef<any>(null);
   const [updatedDate, setUpdatedDate] = useState<string>('');
-  const [isDpp, setIsDpp] = useState<boolean>(false)
+  const [isPdt, setIsPdt] = useState<boolean>(false)
   const dropdownOptions =[
     {label: "All Products", value: "All Products"},
     {label: "Unique Serial Number Products", value: "Batch with Serial Number"},
@@ -155,7 +155,7 @@ const AssetSeries = () => {
       <Image src="/menu-model/product-icon.svg" width={18} height={18} alt="Create Product" />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create || isDpp,
+      disabled: !accessgroupIndexDb?.access_group?.create || !isPdt,
     },
     // {
     //   label: t("overview:menu_item_10"),
@@ -192,7 +192,7 @@ const AssetSeries = () => {
       <FiEdit3 />,
       accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group?.update || isDpp,
+      disabled: !accessgroupIndexDb?.access_group?.update || !isPdt,
     }
     ];
     const [currentTab, setCurrentTab] = useState("products");
@@ -292,7 +292,7 @@ const AssetSeries = () => {
       if(response){
         setIsFocused(response.auto_cert);
         setUpdatedDate(response.meta_data?.updated_at);
-        setIsDpp(response.isDPP);
+        setIsPdt(response.isPDT);
         setCurrentSeries(response.properties);
           setCompanyTwinCount(response.total_digital_twin ?? 0);
           setProductType(response.properties?.asset_category || '');
@@ -773,7 +773,7 @@ const AssetSeries = () => {
             );
           }
       },
-      disabled: !accessgroupIndexDb?.access_group?.update || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.update || !selectedProduct?.isPDT,
     },
     {
       label: "Clone",
@@ -791,7 +791,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.create || !selectedProduct?.isPDT,
     },
     {
       label: "View",
@@ -840,7 +840,7 @@ const AssetSeries = () => {
           );
         }
       },
-      disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.delete || !selectedProduct?.isPDT,
     },
   ];
 
