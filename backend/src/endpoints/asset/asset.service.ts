@@ -1678,7 +1678,7 @@ export class AssetService {
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                 updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
               } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
               }
             }
           } else {
@@ -1734,7 +1734,7 @@ export class AssetService {
                     [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
                   };
                 } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
                 }
               }
             } else if (templateProperties[key].segment==="component") {
