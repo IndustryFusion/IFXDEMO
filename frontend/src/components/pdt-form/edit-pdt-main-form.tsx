@@ -272,7 +272,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   
         const dataToSubmit = {
           type: modelObjecType,
-          company_id: accessGroupData?.company_ifric_id,
+          company_ifric_id: accessGroupData?.company_ifric_id,
           user_email: accessGroupData?.user_email,
           import_mode: "MO",
           crud_mode: "update",
