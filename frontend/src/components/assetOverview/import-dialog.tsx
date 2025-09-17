@@ -16,6 +16,7 @@ interface ImportDialogProps {
     startProgress: boolean,
     productCount: number,
     processedCount: number
+    isImportClicked: boolean
 }
  
 const ImportDialog: React.FC<ImportDialogProps> = ({ 
@@ -25,7 +26,8 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
     handleImportAsset,
     startProgress,
     productCount,
-    processedCount
+    processedCount,
+    isImportClicked
 }) => {
     const [isLoading, setIsLoading] = useState(false);
     const { t } = useTranslation(["overview"]);
@@ -71,26 +73,32 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                 footer={footerContent}
                 visible={importDialog}
                 onHide={() => setImportDialog(false)}
-                header={t("overview:confirm_delete")}
+                header={t("overview:confirm_import")}
             >
                <div>
-                    <div className="flex flex-column gap-2">
-                        <div className="clone-label">
-                            <strong> 
-                                {ModelCount} Models and their products will be imported 
-                            </strong>
+                    {
+                        isImportClicked ?
+                            <LoadingCircle />
+                        :
+
+                        <div className="flex flex-column gap-2">
+                            <div className="clone-label">
+                                <strong> 
+                                    {ModelCount} Models and their products will be imported 
+                                </strong>
+                            </div>
+                            <ExpandableSerialNumbers products={selectedModels} activeTab="Active"/>
+                            <div
+                                className="import-progress-bar"
+                                style={{ display: startProgress ? "block" : "none" }}
+                            >
+                                <ProgressBar
+                                value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
+                                displayValueTemplate={() => `${processedCount}/${productCount}`}
+                                />
+                            </div>
                         </div>
-                        <ExpandableSerialNumbers products={selectedModels} activeTab="Active"/>
-                        <div
-                            className="import-progress-bar"
-                            style={{ display: startProgress ? "block" : "none" }}
-                        >
-                            <ProgressBar
-                            value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
-                            displayValueTemplate={() => `${processedCount}/${productCount}`}
-                            />
-                        </div>
-                    </div>
+                    }
                 </div>
             </Dialog>
         </>
