@@ -277,7 +277,7 @@ export class PdtAssetCacheService {
         return obj;
       }, {} as Partial<CreatePdtAssetCacheDto>);
 
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, "meta_data.updated_at": new Date() } , {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, isPDT: true, "meta_data.updated_at": new Date() } , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
