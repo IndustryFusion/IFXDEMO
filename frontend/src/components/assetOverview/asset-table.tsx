@@ -189,7 +189,7 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/edit-icon.svg" alt="Edit" />,
       accessgroupIndexDb?.access_group?.update
       ),
-      disabled: !accessgroupIndexDb?.access_group?.update || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.update || !selectedProduct?.isPDT,
     },
     {
       label: t("overview:menu_item_4"),
@@ -212,7 +212,7 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.create
       ),
-      disabled: !accessgroupIndexDb?.access_group?.create || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.create || !selectedProduct?.isPDT,
     },
     {
       label: t("overview:menu_item_5"),
@@ -257,7 +257,7 @@ const AssetTable: React.FC<any> = ({
       <img src="/menu-model/delete-icon.svg" alt="Copy" width={16} height={16} />,
       accessgroupIndexDb?.access_group?.delete
       ),
-      disabled: !accessgroupIndexDb?.access_group?.delete || selectedProduct?.isDPP,
+      disabled: !accessgroupIndexDb?.access_group?.delete || !selectedProduct?.isPDT,
     },
   ];
 
