@@ -1494,7 +1494,11 @@ export class AssetService {
                 const assetResponses = await Promise.allSettled(
                   batch.map(async (asset) => {
                     try {
-                      await this.updateAssetById(asset.id, { ...data, isModelUpdate: true }, req);
+                      if(data.isGeneratePDTModel) {
+                        await this.generatePdt(asset.id, data, req)
+                      } else {
+                        await this.updateAssetById(asset.id, { ...data, isModelUpdate: true }, req);
+                      }
                     } catch (err) {
                       if (err instanceof HttpException) {
                         return { status: "error", message: `Error for Update Product ${asset.asset_serial_number} - ${err.getResponse()}` };

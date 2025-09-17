@@ -306,6 +306,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
               asset_category: assetCategoryType,
               asset_status
             },
+            isGeneratePDTModel: router.pathname.includes("generate-pdt") ? true : false
           };
           const productsUpdateResponse = await updateProductByModel(updateProductData)
           if(productsUpdateResponse) {
