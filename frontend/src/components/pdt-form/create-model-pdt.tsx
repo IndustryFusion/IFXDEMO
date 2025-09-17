@@ -58,6 +58,8 @@ const CreateModelPDT: React.FC = () => {
   const [loading, setLoading] = useState(false);
   
   const continueNavRef = useRef(false); 
+  const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+  const hasLocalModelDraftName = () => (typeof window !== 'undefined') && !!localStorage.getItem(MODEL_DRAFT_NAME_KEY);
 
   const extractFirstDraft = (res: any) =>
     Array.isArray(res?.data) ? res.data[0] ?? null
@@ -297,6 +299,8 @@ const CreateModelPDT: React.FC = () => {
 
       if (target) {
         goToPending(target);
+      }else {
+        router.back();
       }
     } catch {
 
@@ -313,6 +317,8 @@ const CreateModelPDT: React.FC = () => {
 
     if (target) {
       goToPending(target);
+    }else {
+      router.back();
     }
   }, [pendingUrl]);
 
@@ -348,15 +354,16 @@ const CreateModelPDT: React.FC = () => {
           isDirty={isDirty}
           setIsDirty={setIsDirty}
           loading={loading}
+          openDraftDialog={() => setDraftDialog(true)}
         />
       <ModelDraftDialog
         draftDialog={draftDialog}
         setDraftDialog={setDraftDialog}
         onSave={handleDialogSave}
         onCancel={handleDialogCancel}
-        isUpdate={isUpdateMode}
+        isUpdate={hasLocalModelDraftName()}
 
-        isResolving={isResolvingMode}
+        isResolving={false}
         productName={
           typeof formData?.product_name === 'string'
             ? formData.product_name

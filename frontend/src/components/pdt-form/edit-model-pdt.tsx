@@ -64,7 +64,8 @@ const EditModelPDT: React.FC = () => {
 
   const encodedProductName = decodeURIComponent(productName);
   const [selectedProductName, setSelectedProductName] = useState(encodedProductName);
-
+  const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+  const hasLocalModelDraftName = () => (typeof window !== 'undefined') && !!localStorage.getItem(MODEL_DRAFT_NAME_KEY);
    const extractFirstDraft = (res: any) =>
     Array.isArray(res?.data) ? res.data[0] ?? null
     : (res?.data && typeof res.data === 'object') ? res.data
@@ -249,7 +250,11 @@ const EditModelPDT: React.FC = () => {
         setPendingIsPop(false);
         setPendingUrl(null);
 
-        if (target) goToPending(target);
+        if (target) {
+          goToPending(target);
+        } else {
+          router.back();           
+        }
       } catch {
         
       }
@@ -263,7 +268,11 @@ const EditModelPDT: React.FC = () => {
       setPendingIsPop(false);
       setPendingUrl(null);
 
-      if (target) goToPending(target);
+      if (target) {
+          goToPending(target);
+        } else {
+          router.back();           
+      }
     }, [pendingUrl]);
 
   /* ───────── handleNodeSelect ───────── */
@@ -399,6 +408,7 @@ const EditModelPDT: React.FC = () => {
           isDirty={isDirty}
           setIsDirty={setIsDirty}
           loading={loading}
+          openDraftDialog={() => setDraftDialog(true)} 
         />
 
 
@@ -407,8 +417,9 @@ const EditModelPDT: React.FC = () => {
             setDraftDialog={setDraftDialog}
             onSave={handleDialogSave}
             onCancel={handleDialogCancel}
-            isUpdate={isUpdateMode}
-            isResolving={isResolvingMode}
+            isUpdate={hasLocalModelDraftName()}
+
+            isResolving={false}
             productName={
               typeof formData?.product_name === 'string'
                 ? formData.product_name

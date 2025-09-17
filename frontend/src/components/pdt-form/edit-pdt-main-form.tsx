@@ -1,5 +1,5 @@
 
-import React, { forwardRef, useImperativeHandle, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
@@ -33,6 +33,7 @@ export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
+  openDraftDialog?: () => void;
 };
 
 export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
@@ -157,47 +158,54 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
       return Object.fromEntries(Object.entries(props).filter(([k]) => !ban.has(k)));
     };
 
+        const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+        const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
+        const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
+        const removeLS = (k: string) => { if (typeof window !== 'undefined') localStorage.removeItem(k); };
+        useEffect(() => {
+          return () => {
+            removeLS(MODEL_DRAFT_NAME_KEY);
+          };
+        }, []);
 
-
-    const handleSaveAndCloseDraft = async () => {
-      try {
-        const name = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
-        const resp = await getModelDraftByName(name).catch(() => null);
-        const existing = extractFirstDraft(resp);
-        const existingId = existing?._id || existing?.id || null;
-
-        const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
-        const normalizedProps = normalizeTranslations(propsWithoutMeta, getTranslationValue);
-
-        if (existingId) {
-          await updateModelDraftById(
-            existingId,
-            { properties: normalizedProps },
-            toast
-          );
-          showToast(toast, "success", "Success", "Draft updated successfully");
-        } else {
-          await handleModelDraftSave(
-            (restProps as any).API_URL,
-            toast,
-            () => {},
-            (restProps as any).formData,
-            setDraftCreated,
-            modelObjecType
-          );
+      const handleSaveAndCloseDraft = async () => {
+        try {
+        
+          const propsWithoutMeta = (restProps as any).formData;
+          const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
+    
+          const draftNameInLS = getLS(MODEL_DRAFT_NAME_KEY);
+    
+          if (draftNameInLS) {
+            const upd = await updateModelDraftByName(draftNameInLS, { properties: normalizedProps });
+            if (!upd?.success) throw new Error('Failed to update model draft');
+            showToast(toast, 'success', 'Success', 'Draft updated successfully');
+          } else {
+            const res = await handleModelDraftSave(
+              (restProps as any).API_URL,
+              toast,
+              () => {},
+              (restProps as any).formData,
+              setDraftCreated,
+              modelObjecType
+            );
+            const createdDraftName =  res?.data?.draft?.draft_name 
+            if (createdDraftName) setLS(MODEL_DRAFT_NAME_KEY, String(createdDraftName));
+            showToast(toast, 'success', 'Success', 'Draft created successfully');
+          }
+    
+          dispatch(fetchModelDrafts({ toast }));
+          setIsDirty(false);
+        } catch (err: any) {
+          console.error(err);
+          toast.current?.show({
+            severity: 'error',
+            summary: 'Error',
+            detail: err?.response?.data?.message ?? 'Draft save failed',
+          });
         }
-
-        dispatch(fetchModelDrafts({ toast }));
-        setIsDirty(false); // important for route guard + button state
-      } catch (err: any) {
-        console.error(err);
-        toast.current?.show({
-          severity: 'error',
-          summary: 'Error',
-          detail: err?.response?.data?.message ?? 'Draft save failed',
-        });
-      }
-    };
+      };
+    
 
     useImperativeHandle(ref, () => ({
       saveDraft: async () => {
@@ -437,6 +445,24 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
+          <Button
+            className="global-button is-grey mr-2"
+            type="button"
+            onClick={handleSaveAndCloseDraft}
+            disabled={!modelObjecType || !isDirty}
+          >
+          <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
+            <div>Save Draft</div>
+          </Button>
+          <Button
+            className="global-button is-red mr-2"
+            type="button"
+            onClick={() => (restProps as any).openDraftDialog?.()}
+            disabled={!modelObjecType || !isDirty}
+          >
+            <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
+            <div>Cancel</div>
+          </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>

@@ -126,6 +126,7 @@
     "existingDraft": "Existing draft found for {{name}}. This will update it.",
     "noExistingDraft": "No existing draft for {{name}}. This will create a new draft.",
     
-    "saveDraft":        "Save Draft"
+    "saveDraft":        "Save Draft",
+    "saveAsDraft":      "Save as draft"
 
 }

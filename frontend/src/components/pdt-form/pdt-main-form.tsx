@@ -1,5 +1,5 @@
 
-import React, { useImperativeHandle, useState, forwardRef  } from 'react';
+import React, { useImperativeHandle, useState, forwardRef, useEffect  } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
@@ -17,7 +17,7 @@ import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
-import { createModelObject } from "@/utility/asset";
+import { createModelObject, updateModelDraftByName } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
@@ -33,6 +33,7 @@ import LoadingCircle from "@/components/loader/dialog-loader";
 type ExtraProps = {
   isDirty: boolean;              
   setIsDirty: (v: boolean) => void; 
+  openDraftDialog?: () => void;     
 };
 
 
@@ -62,7 +63,15 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const { formData,schema } = restProps;
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-
+  const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+  const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
+  const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
+  const removeLS = (k: string) => { if (typeof window !== 'undefined') localStorage.removeItem(k); };
+  useEffect(() => {
+    return () => {
+      removeLS(MODEL_DRAFT_NAME_KEY);
+    };
+  }, []);
   const renderSection = () => {
     switch (activeIndex) {
       case 0:
@@ -139,62 +148,32 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
   const handleSaveAndCloseDraft = async () => {
     try {
-      const name = getDefaultProductName((restProps as any).formData?.product_name);
-      if (!name) {
-        await handleModelDraftSave(
-          (restProps as any).API_URL,
-          toast,
-          () => {}, 
-          (restProps as any).formData,
-          setDraftCreated,
-          modelObjecType
-        );
-        dispatch(fetchModelDrafts({ toast }));
-        setIsDirty(false);
-        return;
-      }
-
-      const extractFirst = (res: any) =>
-        Array.isArray(res?.data) ? res.data[0] ?? null
-        : (res?.data && typeof res.data === 'object')   ? res.data
-        : (res && typeof res === 'object')              ? res
-        : null;
-
-      const sanitizeProperties = (props: Record<string, any> = {}) => {
-        const ban = new Set(['metaData','meta_data','type','_id','__v']);
-        return Object.fromEntries(
-          Object.entries(props).filter(([k]) => !ban.has(k))
-        );
-      };
-
-      const resp       = await getModelDraftByName(name).catch(() => null);
-      const existing   = extractFirst(resp);
-      const existingId = existing?._id || existing?.id || null;
-
-      const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
+    
+      const propsWithoutMeta = (restProps as any).formData;
       const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
 
-      if (existingId) {
-        await updateModelDraftById(
-          existingId,
-          { ...existing, properties: normalizedProps },
-          toast
-        );
+      const draftNameInLS = getLS(MODEL_DRAFT_NAME_KEY);
+
+      if (draftNameInLS) {
+        const upd = await updateModelDraftByName(draftNameInLS, { properties: normalizedProps });
+        if (!upd?.success) throw new Error('Failed to update model draft');
         showToast(toast, 'success', 'Success', 'Draft updated successfully');
       } else {
-        await handleModelDraftSave(
+        const res = await handleModelDraftSave(
           (restProps as any).API_URL,
           toast,
-          () => {}, 
+          () => {},
           (restProps as any).formData,
           setDraftCreated,
           modelObjecType
         );
+        const createdDraftName =  res?.data?.draft?.draft_name 
+        if (createdDraftName) setLS(MODEL_DRAFT_NAME_KEY, String(createdDraftName));
+        showToast(toast, 'success', 'Success', 'Draft created successfully');
       }
 
       dispatch(fetchModelDrafts({ toast }));
       setIsDirty(false);
-
     } catch (err: any) {
       console.error(err);
       toast.current?.show({
@@ -359,10 +338,18 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
             onClick={handleSaveAndCloseDraft}
             disabled={!modelObjecType || !isDirty}
           >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
+          <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
+            <div>Save Draft</div>
           </Button>
-
+          <Button
+            className="global-button is-red mr-2"
+            type="button"
+            onClick={() => (restProps as any).openDraftDialog?.()}
+            disabled={!modelObjecType || !isDirty}
+          >
+            <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
+            <div>Cancel</div>
+          </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>

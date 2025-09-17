@@ -142,8 +142,8 @@ export const handleDraftSave =async(
           })
           console.log("response here for draft", response);
           if(response?.data){
-            showToast(toast, "success", "Success", "Draft created successfully");
             setDraftCreated(true);
+            return response;
           }else{
             showToast(toast, "error", "Error",response?.data?.message );
           }     
@@ -427,7 +427,7 @@ export const handleModelDraftSave = async (
   formData: any,
   setDraftCreated: Dispatch<SetStateAction<boolean>>,
   modelObjecType: string | null
-):Promise<void>  => {
+)  => {
   const nonEmptyValues = Object.fromEntries(
     Object.entries(formData).filter(([_, value]) => value != null && value !== "")
   );
@@ -445,12 +445,10 @@ export const handleModelDraftSave = async (
     const response = await axios.post(`${API_URL}/model-pdt-draft`, draftData, {
       headers: { "Content-Type": "application/json" },
     });
-    console.log("draftData",draftData)
-    console.log("response",response)
     if (response.status === 201 || response.status === 200) {
-      showToast(toast, "success", "Success", "Draft saved successfully");
       setDraftDialog?.(false); 
       setDraftCreated(true);
+      return response
     }
   } catch (error) {
     console.log("error",error)

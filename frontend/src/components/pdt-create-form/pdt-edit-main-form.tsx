@@ -13,7 +13,7 @@ import EditPDTMainForm from './pdt-edit-form';
 import { useRouter } from 'next/router';
 import { useToast } from '@/hooks/useToast';
 import { getMongoTemplateByType, getAssetCreationCustomProperties } from '@/utility/templates';
-import { getAssetById, getCompanyIfricId } from '@/utility/asset';
+import { getAssetById, getCompanyIfricId, updateProductDraftByName } from '@/utility/asset';
 import { getAccessGroup } from "@/utility/indexed-db";
 import { store } from '@/redux/store';
 import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '@/utility/product-drafts';
@@ -456,47 +456,70 @@ export const EditPDTForm: React.FC = () => {
       return;
     }
     try {
-      const resp = await getAssetDraftByName(name).catch(() => null);
-      const existing = extractFirstDraft(resp);
-      const existingId = existing?._id || existing?.id || null;
+      const draftNameInLS = (typeof window !== 'undefined') ? localStorage.getItem(PDT_DRAFT_NAME_KEY) : null;
 
-      if (existingId) {
+      if (draftNameInLS) {
         const rawProps = updateBodyProductDraft(formData);
         const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
         const updateBody = { properties: finalPropsData };
-        await updateDraftById(existingId, updateBody, toastRef);
+
+        const upd = await updateProductDraftByName(draftNameInLS, updateBody);
+        if (!upd?.success) throw new Error(upd?.error || 'Failed to update draft');
         showToast(toastRef, 'success', 'Draft Updated', 'Your draft was updated successfully.');
       } else {
-        await handleDraftSave(
+        const res = await handleDraftSave(
           process.env.NEXT_PUBLIC_IFX_BACKEND_URL!,
           toastRef,
           formData,
           setDraftCreated,
           modelObjecType
         );
+        const createdDraftName = res?.data?.data?.draft?.draft_name;
+        if (createdDraftName && typeof window !== 'undefined') {
+          localStorage.setItem(PDT_DRAFT_NAME_KEY, String(createdDraftName));
+        }
         showToast(toastRef, 'success', 'Draft Created', 'Your draft was saved successfully.');
       }
 
       setIsDirty(false);
       setDraftDialog(false);
+
       const target = pendingUrl;
       setPendingIsPop(false);
       setPendingUrl(null);
-      if (target) goToPending(target);
+
+      if (target) {
+        goToPending(target);
+      } else {
+        router.back();
+      }
     } catch (err: any) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Unable to save draft.';
       showToast(toastRef, 'error', 'Save failed', msg);
     }
-  }, [formData, modelObjecType, pendingUrl]);
+  }, [
+    formData,
+    modelObjecType,
+    schema,
+    pendingIsPop,
+    pendingUrl,
+    router,
+  ]);
 
   const handleDialogCancel = useCallback(() => {
     setDraftDialog(false);
     setIsDirty(false);
-    const target = pendingUrl;
+    const target = pendingUrl; 
     setPendingIsPop(false);
     setPendingUrl(null);
-    if (target) goToPending(target);
+    if (target) {
+      goToPending(target);
+    } else {
+      router.back();
+    }
   }, [pendingUrl]);
+  const PDT_DRAFT_NAME_KEY = 'pdt_draft_name';
+  const hasLocalDraftName = () =>(typeof window !== 'undefined') && !!localStorage.getItem(PDT_DRAFT_NAME_KEY);
   return (
     <div className="main_content_wrapper-pdt-form-model">
         <EditPDTMainForm
@@ -529,6 +552,7 @@ export const EditPDTForm: React.FC = () => {
           isDirty={isDirty}
           setIsDirty={setIsDirty}
           loading={loading}
+          openDraftDialog={() => setDraftDialog(true)}
         />
          <DraftDialog
           draftDialog={draftDialog}
@@ -538,9 +562,9 @@ export const EditPDTForm: React.FC = () => {
           currentTemplateType={modelObjecType}
           onSave={handleDialogSave}
           onCancel={handleDialogCancel}
-          isUpdate={isUpdateMode}
-          selectedDraftId={resolvedDraftId ?? undefined}
-          isResolving={isResolvingMode}
+          isUpdate={hasLocalDraftName()}
+          selectedDraftId={undefined}
+          isResolving={false}
           productName={getDefaultProductName(formData?.product_name ?? '')}
         />
     </div>

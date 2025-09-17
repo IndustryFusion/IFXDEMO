@@ -1,5 +1,5 @@
 
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
@@ -30,6 +30,7 @@ import LoadingCircle from "@/components/loader/dialog-loader";
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
+  openDraftDialog?: () => void;
 };
 
 export type EditPDTMainFormHandle = { saveDraft: () => Promise<void> };
@@ -148,42 +149,82 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
     setActiveIndex(newIndex);
   };
 
+  const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
+  const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
+
+
+  const PDT_DRAFT_NAME_KEY = 'pdt_draft_name';
+
+  useEffect(() => {
+    return () => {
+      clearAssetLocalStorage();
+    };
+  }, []);
+
+  const clearAssetLocalStorage = () => {
+    if (typeof window === "undefined") return;
+    const keysToClear = [ PDT_DRAFT_NAME_KEY]; 
+    Object.keys(localStorage)
+      .filter((k) => keysToClear.some((p) => k.startsWith(p)))
+      .forEach((k) => localStorage.removeItem(k));
+  };
 
   const handleSaveAndCloseDraft = async () => {
-    try {
-      const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
-      if (!productName) {
-        toast.current?.show({ severity: 'warn', summary: 'Missing Product Name', detail: 'Please enter a Product Name to save a draft.' });
-        return;
-      }
-
-      const resp = await getAssetDraftByName(productName).catch(() => null);
-      const existing = extractFirstDraft(resp);
-      const existingId = existing?._id || existing?.id || null;
-
-      if (existingId) {
-        const rawProps = updateBodyProductDraft(formData);
-        const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
-        await updateDraftById(existingId, { properties: finalPropsData }, toast);
-        showToast(toast, 'success', 'Draft Updated', 'Your draft was updated successfully.');
-      } else {
-        await handleDraftSave(
-          (restProps as any).API_URL,
-          toast,
-          (restProps as any).formData,
-          setDraftCreated,
-          modelObjecType
-        );
-        showToast(toast, 'success', 'Draft Created', 'Your draft was saved successfully.');
-      }
-
-      dispatch(fetchDrafts({ toast }));
-      setIsDirty(false); 
-    } catch (err: any) {
-      const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Draft save failed';
-      toast.current?.show({ severity: 'error', summary: 'Error', detail: msg });
-    }
-  };
+     try {
+       const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
+       if (!productName) {
+         toast.current?.show({
+           severity: 'warn',
+           summary: 'Missing Product Name',
+           detail: 'Please enter a Product Name to save a draft.'
+         });
+         return;
+       }
+ 
+       const draftNameInLS = getLS(PDT_DRAFT_NAME_KEY);
+ 
+       if (draftNameInLS) {
+         const rawProps = updateBodyProductDraft((restProps as any).formData);
+         const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
+ 
+         const upd = await updateProductDraftByName(draftNameInLS, { properties: finalPropsData });
+         if (!upd?.success) {
+           throw new Error(upd?.error || 'Failed to update draft');
+         }
+ 
+         toast.current?.show({
+           severity: 'success',
+           summary: 'Success',
+           detail: 'Draft updated successfully'
+         });
+       } else {
+         const res = await handleDraftSave(
+           (restProps as any).API_URL,
+           toast,
+           (restProps as any).formData,
+           setDraftCreated,
+           modelObjecType
+         );
+         const createdDraftName = res?.data?.draft?.draft_name;
+         if (createdDraftName) setLS(PDT_DRAFT_NAME_KEY, String(createdDraftName));
+         toast.current?.show({
+           severity: 'success',
+           summary: 'Success',
+           detail: 'Draft created successfully'
+         });
+       }
+ 
+       dispatch(fetchDrafts({ toast }));
+       (restProps as any).setIsDirty?.(false);
+     } catch (err: any) {
+       console.error(err);
+       toast.current?.show({
+         severity: 'error',
+         summary: 'Error',
+         detail: err?.response?.data?.message ?? err?.message ?? 'Draft save failed',
+       });
+     }
+   };
 
   useImperativeHandle(ref, () => ({ saveDraft: handleSaveAndCloseDraft }));
 
@@ -371,6 +412,24 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
+           <Button
+           className="global-button is-grey mr-2"
+           type="button"
+           onClick={handleSaveAndCloseDraft}
+           disabled={!modelObjecType || !isDirty}
+         >
+           <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
+           <div>Save Draft</div>
+         </Button>
+         <Button
+           className="global-button is-red mr-2"
+           type="button"
+           onClick={() => (restProps as any).openDraftDialog?.()}
+           disabled={!modelObjecType || !isDirty}
+         >
+           <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
+           <div>Cancel</div>
+         </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>
