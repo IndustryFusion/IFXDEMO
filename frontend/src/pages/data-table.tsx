@@ -350,13 +350,19 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         paginatorTemplate={{
           layout:
             "CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown",
-          CurrentPageReport: (options) => (
-            <span className="custom-page-report">
-                {`${productData.length === 0 ? 0 : options.first }
-               - ${Math.min(options.first + options.rows, productData.length)}
-                 of ${productData.length} Product Models`}
-                </span>
-              ),
+         CurrentPageReport: (options) => {
+            const total = productData.length;
+            if (total === 0) {
+              return <span className="custom-page-report">0 - 0 of 0 Product Models</span>;
+            }
+            const start = options.first; 
+            const end = Math.min(options.first - 1 + options.rows, total); 
+            return (
+              <span className="custom-page-report">
+                {`${start} - ${end} of ${total} Product Models`}
+              </span>
+            );
+          },
           RowsPerPageDropdown: (options) => (
             <div className="flex align-items-center gap-2 custom-paginator-dropdown">
              <PaginatorDropdown
