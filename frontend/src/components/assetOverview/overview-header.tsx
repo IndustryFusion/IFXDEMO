@@ -19,7 +19,7 @@ import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { updateAssetData } from "@/redux/asset/assetsSlice";
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import LoadingCircle from "@/components/loader/dialog-loader";
+
 
 type overviewHeaderProps = {
   assetCount: number;
@@ -164,12 +164,12 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
 
   const handleImportDialog = async () => {
     try {
+      setImportDialog(true);
       setIsImportClicked(true);
       const response = await importModelCount();
       if(response.length) {
         setImportModel(response);
       }
-      setImportDialog(true);
     } catch(error: any) {
       if (axios.isAxiosError(error)) {
         showToast(toast, 'error', 'Error', error.response?.data.message);
@@ -250,7 +250,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
             {/* <div className="global-button is-grey dropdown"></div> */}
             <div>
               <Button
-                style={{ display: isImportClicked ? "none" : "inline-flex" }}
                 className="global-button is-grey import_items_button"
                 disabled={accessgroupIndexDb?.create !== true} 
                 tooltip={!accessgroupIndexDb?.create ? tooltipContent : undefined}
@@ -260,11 +259,6 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
                 {t("overview:import_products")}
                 <img src="/button_icons/download_icon.svg" alt="plus icon" width={20} height={20} />
               </Button>
-              <div
-                style={{ display: isImportClicked ? "block" : "none" }}
-              >
-                <LoadingCircle />
-              </div>
             </div>
             <div className="global-button is-grey dropdown"></div>
             {/* <div className={` global-button product-create-btn
@@ -324,6 +318,7 @@ const OverviewHeader: React.FC<overviewHeaderProps> = ({
       startProgress={startProgress}
       productCount={productCount}
       processedCount={processedCount}
+      isImportClicked={isImportClicked}
     />
     </>
   );
