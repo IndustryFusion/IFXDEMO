@@ -259,6 +259,7 @@ export class AssetController {
     }
   }
 
+  @UseGuards(AuthGuard)
   @Patch('update-product-from-model')
   @ApiBody({
     description: 'Data to update the template',
@@ -278,9 +279,9 @@ export class AssetController {
       },
     },
   })    
-  async updateProductByModel(@Body() data, @Req() req: Request) {
+  async updateProductByModel(@Body() data) {
     try {
-      const response = await this.assetService.updateProductByModel(data, req);
+      const response = await this.assetService.updateProductByModel(data);
       if(response['status'] == 200 || response['status'] == 204) {
         return {
           success: true,
@@ -290,6 +291,34 @@ export class AssetController {
       } else {
         return response;
       }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('generate-pdt-from-model')
+  @ApiBody({
+    description: 'Data to update the template',
+    schema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', example: 'TypeA' },
+        title: { type: 'string', example: 'Template A' },
+        description: { type: 'string', example: 'This is a template for product A' },
+        company_ifric_id: { type: 'string', example: '12345' },
+        assetId: { type: 'string', example: 'asset123' },
+        templateId: { type: 'string', example: 'template123' },
+        properties: {
+          type: 'object',
+          additionalProperties: true, // Allows flexibility if `IcsField` has a complex structure
+        },
+      },
+    },
+  })    
+  async generateBulkPdt(@Body() data, @Req() req: Request) {
+    try {
+      return await this.assetService.generateBulkPdt(data, req);
     } catch (err) {
       throw err;
     }

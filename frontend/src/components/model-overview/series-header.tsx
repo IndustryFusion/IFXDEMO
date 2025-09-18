@@ -133,7 +133,7 @@ const SeriesHeader: React.FC<any> = (
           dispatch(fetchModelObjects());
           dispatch(updateAssetData([]));
           setTimeout(() => {
-            setImportDialog(false);
+            // setImportDialog(false);
             showToast(toast, 'success', 'Success', data.message);
             SetStartProgress(false);
             setProductCount(0);

@@ -19,7 +19,7 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
-import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel, createModelObject } from "@/utility/asset";
+import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel, createModelObject, generatePdtProductByModel } from "@/utility/asset";
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { showToast } from '@/utility/toast';
@@ -370,7 +370,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   
         const dataToSubmit = {
           type: modelObjecType,
-          company_id: accessGroupData?.company_ifric_id,
+          company_ifric_id: accessGroupData?.company_ifric_id,
           user_email: accessGroupData?.user_email,
           import_mode: "MO",
           crud_mode: "update",
@@ -398,21 +398,32 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
             import_mode: "MO",
             crud_mode: "update",
             user_email: accessGroupData?.user_email,
-            product_name: product_name.trim(),
+            product_name: productName,
             updatedData: {
               ...processedFormData,
               asset_category: assetCategoryType,
               asset_status
             },
-            isGeneratePDTModel: router.asPath.includes("generate-pdt") ? true : false
           };
-          const productsUpdateResponse = await updateProductByModel(updateProductData)
-          if(productsUpdateResponse) {
-            toast.current?.show({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'PDT Model updated successfully'
-            });
+
+          if(router.asPath.includes("generate-pdt")) {
+            const productsUpdateResponse = await generatePdtProductByModel(updateProductData)
+            if(productsUpdateResponse) {
+              toast.current?.show({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'PDT Model Generated successfully'
+              });
+            }
+          } else {
+            const productsUpdateResponse = await updateProductByModel(updateProductData)
+            if(productsUpdateResponse) {
+              toast.current?.show({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'PDT Model updated successfully'
+              });
+            }
           }
             
           await dispatch(fetchAssetSeriesAsync());

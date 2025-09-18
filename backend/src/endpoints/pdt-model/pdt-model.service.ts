@@ -592,6 +592,9 @@ export class PdtModelService {
 
       const models = await this.pdtModel.aggregate([
         { $match: { isPDT: true } },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
         {
           $group: {
             _id: "$product_name",
@@ -629,6 +632,72 @@ export class PdtModelService {
 
       return models;
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      } else if(error.response) {
+        throw new HttpException(error.response.data.message, error.response.status);
+      } else {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async filterModelBySearchKey(searchKey: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      const models = await this.pdtModel.aggregate([
+        { $match: { 
+            isPDT: true,
+            $or: [
+              { product_name: { $regex: searchKey, $options: "i" } },
+              { "properties.asset_category": { $regex: searchKey, $options: "i" } }
+            ]
+          } },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
+        {
+          $group: {
+            _id: "$product_name",
+            doc: { $first: "$$ROOT" } 
+          }
+        },
+        {
+          $replaceRoot: { newRoot: "$doc" } 
+        },
+        {
+          $project: {
+            _id: 1, 
+            model_name: "$product_name",
+            product_type: "$type",
+            product_category: "$properties.asset_category",
+            product_image: { $ifNull: [ "$properties.product_image", null ] },
+            company_ifric_id: "$company_id"
+          }
+        }
+      ]);
+
+      const companyNames = {};
+      for (const p of models) {
+        if(!companyNames[p.company_ifric_id]) {
+          const companyResponse = await axios.get(
+            `${this.registryUrl}/auth/get-company-details/${p.company_ifric_id}`,
+            { headers: registryHeaders }
+          );
+          companyNames[p.company_ifric_id] = companyResponse.data[0]?.company_name;
+          p.company_name = companyResponse.data[0]?.company_name;
+        } else {
+          p.company_name = companyNames[p.company_ifric_id];
+        }
+      }
+
+      return models;
+    } catch(error) {
       if (error instanceof HttpException) {
         throw error;
       } else if(error.response) {

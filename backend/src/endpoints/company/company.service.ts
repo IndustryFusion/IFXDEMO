@@ -30,6 +30,9 @@ export class CompanyService {
         const company_ifric_id = companyResponse.data[0].company_ifric_id;
         const assetData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, isPDT: true } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           {
             $group: {
               _id: "$type",
@@ -56,6 +59,9 @@ export class CompanyService {
 
         const modelData = await this.pdtModel.aggregate([
           { $match: { company_id: company_ifric_id, isPDT: true } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           {
             $group: {
               _id: "$product_name",
