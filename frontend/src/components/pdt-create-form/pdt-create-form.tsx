@@ -223,7 +223,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
       toast.current?.show({
         severity: 'error',
         summary: 'Error',
-        detail: err?.response?.data?.message ?? err?.message ?? 'Draft save failed',
+        detail: err?.response?.data?.message ?? 'Draft save failed',
       });
     }
   };
