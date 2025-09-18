@@ -114,6 +114,9 @@ export class PdtAssetCacheService {
     try {
       return await this.pdtAssetCacheModel.aggregate([
         { $match: { isPDT: true } },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
         {
           $group: {
             _id: "$type",

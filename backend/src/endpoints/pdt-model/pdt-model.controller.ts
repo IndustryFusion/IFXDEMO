@@ -75,6 +75,12 @@ export class PdtModelController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('get-searched-models/:searched_text')
+  getSearchedModels(@Req() req: Request, @Param('searched_text') searched_text: string) {
+    return this.pdtModelService.filterModelBySearchKey(searched_text, req);
+  }
+
+  @UseGuards(AuthGuard)
   @Get(':id')
   @ApiOperation({ summary: 'Find a model object by ID' })
   @ApiParam({ name: 'id', description: 'Model object ID' })
