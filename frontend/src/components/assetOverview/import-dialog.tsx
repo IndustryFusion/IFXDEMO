@@ -7,6 +7,7 @@ import LoadingCircle from "@/components/loader/dialog-loader";
 import { useTranslation } from "next-i18next";
 import ExpandableSerialNumbers from "./expand-asset-serial-number-dialog";
 import { ProgressBar } from 'primereact/progressbar';
+import Image from "next/image";
 
 interface ImportDialogProps {
     selectedModels?: Record<string,any>[];
@@ -37,6 +38,8 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
         }
         return 0;
     }, [selectedModels]);
+    const [step, setStep] = useState<number>(1);
+    const [showLog, setShowLog] = useState<boolean>(false);
 
     const handleSaveClick = async () => {
         if(selectedModels.length) {
@@ -50,17 +53,42 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
         <div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1px' }}>
             <span className="mt-2">{isLoading && <LoadingCircle />}</span>
-            <Button
-                className="cancel-btn"
-                label={t("overview:cancel")}
-                onClick={() => setImportDialog(false)}
-            />
-            <Button
-              className="action-btn-save"
-              label={t("overview:ok")} 
-              onClick={() => handleSaveClick()} 
-              autoFocus 
-            />
+                {step === 1 ? (
+                    <div className="flex gap-3">
+                        <Button
+                            className="global-button is-grey"
+                            icon={()=>(<Image src="/button_icons/close_icon.svg" width={16} height={16} alt="Cancel" />)}
+                            label={t("overview:cancel")}
+                            disabled={isImportClicked}
+                            onClick={() => setImportDialog(false)}
+                        />
+                        <Button
+                            className="global-button"
+                            label={t("overview:start_import")}
+                            icon={()=>(<Image src="/button_icons/save_icon.svg" width={16} height={16} alt="Cancel" />)}
+                            onClick={() => {handleSaveClick(); setStep(2)}}
+                            disabled={isImportClicked}
+                            autoFocus
+                        />
+                    </div>
+                ) : (
+                    <div className="flex gap-3">
+                        <Button
+                            className="global-button is-grey"
+                            label={t("overview:view_detailed_log")}
+                        onClick={() => setShowLog(true)}
+                        disabled={startProgress}
+                        />
+                        <Button
+                            className="global-button"
+                            label={t("overview:done")}
+                            icon={()=>(<Image src="/button_icons/save_icon.svg" width={16} height={16} alt="Close dialog" />)}
+                            onClick={() => {setImportDialog(false); setStep(1); setShowLog(false)}}
+                            autoFocus
+                            disabled={startProgress}
+                        />
+                    </div>
+                )}
           </span>
         </div>
     );
@@ -69,34 +97,117 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
         <>
             <Dialog
                 className="clone-dialog"
-                style={{ width: "30vw" }}
+                style={{ width: "100vw", maxWidth: "640px" }}
                 footer={footerContent}
                 visible={importDialog}
+                draggable={false}
+                dismissableMask={false}
+                closable={false}
                 onHide={() => setImportDialog(false)}
-                header={t("overview:confirm_import")}
+                header={t("overview:import_product_data")}
             >
                <div>
                     {
                         isImportClicked ?
                             <LoadingCircle />
                         :
-
-                        <div className="flex flex-column gap-2">
-                            <div className="clone-label">
-                                <strong> 
-                                    {ModelCount} Models and their products will be imported 
-                                </strong>
-                            </div>
-                            <ExpandableSerialNumbers products={selectedModels} activeTab="Active"/>
+                        <div>
+                            {step === 1 ? (
+                                <div className="flex flex-column gap-3">
+                                    <div>You’re about to import <span className="blue_text_highlight">{ModelCount} product models</span> and <span className="blue_text_highlight">{productCount} products</span> from FusionPass.
+                                    </div>
+                                    <div className="flex align-items-stretch gap-4">
+                                        <div className="import_fp_badge flex align-items-center">
+                                            <Image src="/fp_circular_logo.svg" width={48} height={48} alt="fp_logo" draggable={false}/>
+                                            <div className="flex align-items-center">
+                                                <Image src="/import_model_icon.svg" draggable={false} width={24} height={24} alt="product model" />
+                                                <div>{ModelCount} Product Models</div>
+                                            </div>
+                                        </div>
+                                        <Image style={{alignSelf: "center"}} src="/import_grey_arrow.svg" width={24} height={24} alt="arrow right" draggable={false} />
+                                        <div className="import_fp_badge flex align-items-center">
+                                            <Image src="/import_ifx_logo.svg" width={215} height={48} alt="fpifx_logo" draggable={false}/>
+                                        </div>
+                                    </div>
+                                    <ExpandableSerialNumbers products={selectedModels} activeTab="Active"/>
+                                    <div>Once your Product Data are imported, you can start using them to create Process Data Twins. Do you want to continue?</div>
+                                </div>
+                            ) : (
+                                <div className="flex flex-column gap-2">
+                                    <div className="import_dialog_heading">{!startProgress ? "Import Finished" : "Importing..."}</div>
                             <div
                                 className="import-progress-bar"
                                 style={{ display: startProgress ? "block" : "none" }}
                             >
-                                <ProgressBar
-                                value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
-                                displayValueTemplate={() => `${processedCount}/${productCount}`}
-                                />
+                                <div className="import_progressbar_track">
+                                    <ProgressBar className="import_progressbar"
+                                    value={productCount > 0 ? (processedCount / productCount) * 100 : 0}
+                                    // displayValueTemplate={() => `${processedCount}/${productCount}`}
+                                    displayValueTemplate={()=>(null)}
+                                    />
+                                    <div>{(productCount > 0 ? ((processedCount / productCount) * 100) : 0 ).toFixed(0)}{" "}%</div>
+                                </div>
+
+                                <div className="blue_text_highlight text-center mt-2">Your Product Models are being imported.<br></br>Please hang on.</div>
+                                
                             </div>
+                                            {!startProgress && (
+                                                <div className="import_summary_block">
+                                                    <div className="flex align-items-center gap-4 import_summary_header">
+                                                        <div><strong>{ModelCount}</strong>{" "}Product Model</div>
+                                                        <div><strong>{productCount}</strong>{" "}Products</div>
+                                                        <div><strong>0</strong>{" "}Errors</div>
+                                                    </div>
+                                                    <div className={`import_log_wrapper ${showLog ? "log_active" : ""}`}>
+                                                        <div>
+                                                            <div className="flex flex-column gap-2">
+                                                                <div className="log_details_title"><strong>2</strong> Product Model Errors</div>
+                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                    <div className="log_details_cell flex align-items-center gap-2">
+                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                        <div>Body Soufflé Fénes 250ml</div>
+                                                                    </div>
+                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                                </div>
+                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                    <div className="log_details_cell flex align-items-center gap-2">
+                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                        <div>Body Soufflé Fénes 250ml</div>
+                                                                    </div>
+                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex flex-column gap-2">
+                                                                <div className="log_details_title"><strong>3</strong> Product Errors</div>
+                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                    <div className="log_details_cell flex align-items-center gap-2">
+                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                        <div>Body Soufflé Fénes 250ml</div>
+                                                                    </div>
+                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                                </div>
+                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                    <div className="log_details_cell flex align-items-center gap-2">
+                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                        <div>Body Soufflé Fénes 250ml</div>
+                                                                    </div>
+                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                                </div>
+                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                    <div className="log_details_cell flex align-items-center gap-2">
+                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                        <div>Body Soufflé Fénes 250ml</div>
+                                                                    </div>
+                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex justify-content-center"><Button onClick={() => setShowLog(!showLog)} className="global-button is-link" icon={<Image src="/dropdown-icon-blue.svg" width={16} height={16} alt="Show summary" className={showLog ? "rotate-180" : ""} />} label={showLog ? "Hide details" : "Show Details"}></Button></div>
+                                                </div>
+                                            )}
+                        </div>
+                            )}
                         </div>
                     }
                 </div>
