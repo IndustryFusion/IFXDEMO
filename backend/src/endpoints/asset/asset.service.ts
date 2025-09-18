@@ -1256,6 +1256,53 @@ export class AssetService {
     }
   }
 
+  async templateFetch(type: string, product_name: string | Record<string,any>, company_ifric_id) {
+    try {
+      // fetch template data 
+      const templateData = await this.mongoTemplatesService.getTemplateByType(type);
+
+      if (!templateData || templateData.length === 0) {
+        throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
+      }
+
+      type TranslationType = { default: boolean; value: string };
+      const productName = typeof product_name === "object"
+      ? (Object.values(product_name) as TranslationType[]).find(t => t.default)?.value
+      : product_name;
+
+      const [ customAssetProperties, customModelProperties ] = await Promise.all([
+        this.mongoTemplatesService.getAssetCreationCustomProperties(company_ifric_id, btoa(templateData.$id), productName),
+        this.mongoTemplatesService.getModelCreationCustomProperties(company_ifric_id, btoa(templateData.$id))
+      ])
+
+      if (customAssetProperties.length) {
+        const customPropsObj = JSON.parse(customAssetProperties[0].properties);
+        templateData.properties = {
+          ...templateData.properties,
+          ...customPropsObj
+        };
+      }
+
+      if (customModelProperties.length) {
+        const customPropsObj = JSON.parse(customModelProperties[0].properties);
+        templateData.properties = {
+          ...templateData.properties,
+          ...customPropsObj
+        };
+      }
+
+      return templateData.properties;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async updateAssetById(id: string, data, req: Request) {
     const startTime = new Date();
     let unique_identifier = "";
@@ -1282,44 +1329,10 @@ export class AssetService {
             'Accept': 'application/json',
           },
         });
-
-        // fetch template data 
-        const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
-
-        if (!templateData || templateData.length === 0) {
-          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
-        }
-
-        type TranslationType = { default: boolean; value: string };
-        const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
-        const productName = typeof productNameData === "object"
-        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
-        : productNameData;
-
-        const [ customAssetProperties, customModelProperties ] = await Promise.all([
-          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
-          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
-        ])
-
-        if (customAssetProperties.length) {
-          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        if (customModelProperties.length) {
-          const customPropsObj = JSON.parse(customModelProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        const templateProperties = templateData.properties;
         
         const contextUrl = urlResponse.data['@context'][1]['@vocab'];
+
+        const templateProperties = await this.templateFetch(data.type, data.updatedData["product_name"], data.company_ifric_id);
         let updatedData = {};
         
         let assetData = await this.getAssetDataById(id, req);
@@ -1357,11 +1370,11 @@ export class AssetService {
               } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                 updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
               } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
+                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
               }
             }
           } else {
-            if(templateProperties[key]) {
+            if(templateProperties[key] && data.updatedData[key]) {
               const defaultValues = {
                 type: "Property",
                 [`${contextUrl}model`]: templateProperties[key].model,
@@ -1412,7 +1425,7 @@ export class AssetService {
                     [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
                   };
                 } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
+                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
                 }
               }
             }
@@ -1489,43 +1502,8 @@ export class AssetService {
           'Accept': 'application/json',
         },
       });
-
-      // fetch template data 
-      const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
-
-      if (!templateData || templateData.length === 0) {
-        throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
-      }
-
-      type TranslationType = { default: boolean; value: string };
-      const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
-      const productName = typeof productNameData === "object"
-      ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
-      : productNameData;
-
-      const [ customAssetProperties, customModelProperties ] = await Promise.all([
-        this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
-        this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
-      ])
-
-      if (customAssetProperties.length) {
-        const customPropsObj = JSON.parse(customAssetProperties[0].properties);
-        templateData.properties = {
-          ...templateData.properties,
-          ...customPropsObj
-        };
-      }
-
-      if (customModelProperties.length) {
-        const customPropsObj = JSON.parse(customModelProperties[0].properties);
-        templateData.properties = {
-          ...templateData.properties,
-          ...customPropsObj
-        };
-      }
-
-      const templateProperties = templateData.properties;
       const contextUrl = urlResponse.data['@context'][1]['@vocab'];
+      const templateProperties = await this.templateFetch(data.type, data.updatedData["product_name"], data.company_ifric_id);
 
       const assetData = await this.pdtAssetCacheModel.find({ company_ifric_id: data.company_ifric_id, product_name: data.product_name, archived: false });
       const logDetails = [];
@@ -1581,11 +1559,11 @@ export class AssetService {
                             } else if(templateProperties[key] && templateProperties[key].segment === "component") {
                               updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
                             } else {
-                              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? "NULL" };
+                              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
                             }
                           }
                         } else {
-                          if(templateProperties[key]) {
+                          if(templateProperties[key] && data.updatedData[key]) {
                             const defaultValues = {
                               type: "Property",
                               [`${contextUrl}model`]: templateProperties[key].model,
@@ -1636,7 +1614,7 @@ export class AssetService {
                                   [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
                                 };
                               } else {
-                                updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] ?? "NULL" };
+                                updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
                               }
                             }
                           }
@@ -1756,46 +1734,10 @@ export class AssetService {
             'Accept': 'application/json',
           },
         });
-
-        // fetch template data 
-        const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
-
-        if (!templateData || templateData.length === 0) {
-          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
-        }
-
-        type TranslationType = { default: boolean; value: string };
-        const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
-        const productName = typeof productNameData === "object"
-        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
-        : productNameData;
-
-        const [ customAssetProperties, customModelProperties ] = await Promise.all([
-          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
-          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
-        ])
-
-        if (customAssetProperties.length) {
-          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        if (customModelProperties.length) {
-          const customPropsObj = JSON.parse(customModelProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        const templateProperties = templateData.properties;
-        
         const contextUrl = urlResponse.data['@context'][1]['@vocab'];
+        const templateProperties = await this.templateFetch(data.type, data.updatedData["product_name"], data.company_ifric_id);
+
         let updatedData: Record<string,any> = {};
-        
         let assetData = await this.getAssetDataById(id, req);
       
         for(let key in templateProperties) {
@@ -1990,41 +1932,6 @@ export class AssetService {
       if (assetData) {
         const batchSize = 50;
         const batchPromises = [];
-        // fetch template data 
-        const templateData = await this.mongoTemplatesService.getTemplateByType(data.type);
-
-        if (!templateData || templateData.length === 0) {
-          throw new HttpException("Template not found", HttpStatus.NOT_FOUND);
-        }
-
-        type TranslationType = { default: boolean; value: string };
-        const productNameData = data.updatedData["product_name"] || data.updatedData["product_name_translations"]
-        const productName = typeof productNameData === "object"
-        ? (Object.values(productNameData) as TranslationType[]).find(t => t.default)?.value
-        : productNameData;
-
-        const [ customAssetProperties, customModelProperties ] = await Promise.all([
-          this.mongoTemplatesService.getAssetCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id), productName),
-          this.mongoTemplatesService.getModelCreationCustomProperties(data.company_ifric_id, btoa(templateData.$id))
-        ])
-
-        if (customAssetProperties.length) {
-          const customPropsObj = JSON.parse(customAssetProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        if (customModelProperties.length) {
-          const customPropsObj = JSON.parse(customModelProperties[0].properties);
-          templateData.properties = {
-            ...templateData.properties,
-            ...customPropsObj
-          };
-        }
-
-        const templateProperties = templateData.properties;
 
         // get the context url
         const urlResponse = await axios.get(this.context, {
@@ -2034,6 +1941,7 @@ export class AssetService {
         });
         
         const contextUrl = urlResponse.data['@context'][1]['@vocab'];
+        const templateProperties = await this.templateFetch(data.type, data.updatedData["product_name"], data.company_ifric_id);
 
         for (let i = 0; i < assetData.length; i += batchSize) {
           const batch = assetData.slice(i, i + batchSize);
