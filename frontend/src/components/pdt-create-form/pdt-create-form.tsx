@@ -1,5 +1,5 @@
 
-import React, { useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import React, { useRef, useState, forwardRef, useImperativeHandle, useEffect } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
@@ -13,7 +13,7 @@ import { getTranslationValue, handleDraftSave, handleModelDraftSave, normalizeTr
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
-import { postAsset } from "@/utility/asset";
+import { postAsset, updateProductDraftByName } from "@/utility/asset";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
@@ -29,6 +29,9 @@ import LoadingCircle from "@/components/loader/dialog-loader";
 type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
+  openDraftDialog?: () => void;
+  onCancel?: () => void;                                
+  resetBaseline?: (fd: Record<string, any>) => void;    
  };
 
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
@@ -63,6 +66,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
   const closeDialog = (_: boolean) => {};  
+  console.log("restProps",restProps)
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
@@ -145,7 +149,27 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
         return null;
     }
   };
-  
+
+  const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
+  const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
+
+
+  const PDT_DRAFT_NAME_KEY = 'pdt_draft_name';
+
+  useEffect(() => {
+    return () => {
+      clearAssetLocalStorage();
+    };
+  }, []);
+
+  const clearAssetLocalStorage = () => {
+    if (typeof window === "undefined") return;
+    const keysToClear = [ PDT_DRAFT_NAME_KEY]; 
+    Object.keys(localStorage)
+      .filter((k) => keysToClear.some((p) => k.startsWith(p)))
+      .forEach((k) => localStorage.removeItem(k));
+  };
+
   const handleSaveAndCloseDraft = async () => {
     try {
       const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
@@ -158,34 +182,32 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
         return;
       }
 
-      const resp = await getAssetDraftByName(productName).catch(() => null);
-      const existing = extractFirstDraft(resp);
-      const existingId = existing?._id || existing?.id || null;
+      const draftNameInLS = getLS(PDT_DRAFT_NAME_KEY);
 
-      if (existingId) {
-        const rawProps = updateBodyProductDraft(formData);
-
+      if (draftNameInLS) {
+        const rawProps = updateBodyProductDraft((restProps as any).formData);
         const finalPropsData = normalizeTranslations(rawProps, getTranslationValue);
-        await updateDraftById(
-          existingId,
-          {              
-            properties: finalPropsData,
-          },
-          toast
-        );
+
+        const upd = await updateProductDraftByName(draftNameInLS, { properties: finalPropsData });
+        if (!upd?.success) {
+          throw new Error(upd?.error || 'Failed to update draft');
+        }
+
         toast.current?.show({
           severity: 'success',
           summary: 'Success',
           detail: 'Draft updated successfully'
         });
       } else {
-        await handleDraftSave(
+        const res = await handleDraftSave(
           (restProps as any).API_URL,
           toast,
           (restProps as any).formData,
           setDraftCreated,
           modelObjecType
         );
+        const createdDraftName = res?.data?.draft?.draft_name;
+        if (createdDraftName) setLS(PDT_DRAFT_NAME_KEY, String(createdDraftName));
         toast.current?.show({
           severity: 'success',
           summary: 'Success',
@@ -194,6 +216,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
       }
 
       dispatch(fetchDrafts({ toast }));
+      (restProps as any).resetBaseline?.((restProps as any).formData);
       (restProps as any).setIsDirty?.(false);
     } catch (err: any) {
       console.error(err);
@@ -360,12 +383,18 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || !(restProps as any).isDirty}
           >
-            <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
-            <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
+            <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
+            <div>Save Draft</div>
           </Button>
-
+          <Button
+            className="global-button is-red"
+            type="button"
+            onClick={() => (restProps as any).onCancel?.()}  
+          >
+            <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
+            <div>Cancel</div>
+          </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>

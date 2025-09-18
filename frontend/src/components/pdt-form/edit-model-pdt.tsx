@@ -17,7 +17,7 @@ import { store } from '@/redux/store';
 import { getModelDraftByName } from '@/utility/model-drafts';
 import ModelDraftDialog from '../draft/model-draft-dialog';
 import { getMongoTemplateByType } from '@/utility/templates';
-
+import { useDirtyPath } from '@/utility/pdt-form/utils';
 type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export type MainFormHandle = { saveDraft: () => Promise<void> };
 const EditModelPDT: React.FC = () => {
@@ -56,6 +56,7 @@ const EditModelPDT: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const continueNavRef = useRef(false);
   const mainFormRef = useRef<MainFormHandle>(null);
+  const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   const router = useRouter(); 
   let { productName, type } = router.query as {
     productName: string,
@@ -64,7 +65,8 @@ const EditModelPDT: React.FC = () => {
 
   const encodedProductName = decodeURIComponent(productName);
   const [selectedProductName, setSelectedProductName] = useState(encodedProductName);
-
+  const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+  const hasLocalModelDraftName = () => (typeof window !== 'undefined') && !!localStorage.getItem(MODEL_DRAFT_NAME_KEY);
    const extractFirstDraft = (res: any) =>
     Array.isArray(res?.data) ? res.data[0] ?? null
     : (res?.data && typeof res.data === 'object') ? res.data
@@ -103,10 +105,10 @@ const EditModelPDT: React.FC = () => {
   const handleFormDataChange = useCallback((updater: any) => {
     setFormData(prev => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      if (JSON.stringify(prev) !== JSON.stringify(next)) setIsDirty(true);
+      applyChange(prev, next);    
       return next;
     });
-  }, []);
+  }, [applyChange]);
 
   const fetchModelDraftData = async (draftName: string) => {
     try {
@@ -127,7 +129,19 @@ const EditModelPDT: React.FC = () => {
       setLoading(false);
     }
   };
-  
+  const resetBaseline = useCallback((fd: Record<string, any>) => {
+    setBaseline(fd);
+    setIsDirty(false);
+  }, [setBaseline]);
+
+  const handleCancel = useCallback(() => {
+    if (!hasChanges()) { 
+      router.back();
+      return;
+    }
+    setDraftDialog(true);
+  }, [isDirty, router]);
+
   useEffect(() => {
     if(type === "model-edit") {
       if (templates.length > 0 && !expandedTemplateId && type === "model-edit") {
@@ -232,7 +246,7 @@ const EditModelPDT: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [isDirty, router, resolveDraftMode]);
+  }, [hasChanges, router, resolveDraftMode]);
 
   const goToPending = (as?: string | null) => {
     if (!as) return;
@@ -242,6 +256,7 @@ const EditModelPDT: React.FC = () => {
   const handleDialogSave = useCallback(async () => {
       try {
         await mainFormRef.current?.saveDraft();
+        setBaseline(formData);
         setIsDirty(false);
         setDraftDialog(false);
 
@@ -249,7 +264,11 @@ const EditModelPDT: React.FC = () => {
         setPendingIsPop(false);
         setPendingUrl(null);
 
-        if (target) goToPending(target);
+        if (target) {
+          goToPending(target);
+        } else {
+          router.back();           
+        }
       } catch {
         
       }
@@ -263,7 +282,11 @@ const EditModelPDT: React.FC = () => {
       setPendingIsPop(false);
       setPendingUrl(null);
 
-      if (target) goToPending(target);
+      if (target) {
+          goToPending(target);
+        } else {
+          router.back();           
+      }
     }, [pendingUrl]);
 
   /* ───────── handleNodeSelect ───────── */
@@ -293,11 +316,15 @@ const EditModelPDT: React.FC = () => {
         }
         setFormData({});
         setSelectedDraft(null);
+        setBaseline({});
+        setIsDirty(false);
       }
 
       if (nodeType === 'modelObject') {
         const processedData = preprocessModelObjectData(data);
         setFormData(processedData);
+        setBaseline(processedData);
+        setIsDirty(false);
         setSelectedProductName(data.product_name || "");
 
         // Configure template-related details
@@ -399,6 +426,9 @@ const EditModelPDT: React.FC = () => {
           isDirty={isDirty}
           setIsDirty={setIsDirty}
           loading={loading}
+          openDraftDialog={() => setDraftDialog(true)} 
+          onCancel={handleCancel}
+          resetBaseline={resetBaseline}
         />
 
 
@@ -407,8 +437,8 @@ const EditModelPDT: React.FC = () => {
             setDraftDialog={setDraftDialog}
             onSave={handleDialogSave}
             onCancel={handleDialogCancel}
-            isUpdate={isUpdateMode}
-            isResolving={isResolvingMode}
+            isUpdate={isUpdateMode || hasLocalModelDraftName()}
+            isResolving={isResolvingMode}    
             productName={
               typeof formData?.product_name === 'string'
                 ? formData.product_name

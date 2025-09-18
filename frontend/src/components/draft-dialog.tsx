@@ -33,6 +33,9 @@ const DraftDialog: React.FC<DraftDialogProps> = ({
     onCancel?.();
   };
 
+  const onhide = () => {
+    setDraftDialog(false);
+  };
   const headerText    = isUpdate ? t('updateDraft')    : t('saveDraft');
   const primaryLabel  = isUpdate ? t('updateDraft')    : t('saveAsDraft');
   const bodyText      = isResolving
@@ -64,7 +67,7 @@ const DraftDialog: React.FC<DraftDialogProps> = ({
       className="draft-dialog"
       style={{ width: '600px' }}
       visible={draftDialog}
-      onHide={handleCancel}
+      onHide={onhide}
       header={headerText}
       footer={footerContent}
       dismissableMask

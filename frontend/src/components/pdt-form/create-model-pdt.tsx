@@ -16,6 +16,7 @@ import ModelDraftDialog from '../draft/model-draft-dialog';
 import { useRouter } from 'next/router';
 import { getModelDraftByName } from '@/utility/model-drafts';
 import { getMongoTemplateByType } from '@/utility/templates';
+import { useDirtyPath } from '@/utility/pdt-form/utils';
 type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export type MainFormHandle = {
   saveDraft: () => Promise<void>;
@@ -56,8 +57,10 @@ const CreateModelPDT: React.FC = () => {
   const mainFormRef = useRef<MainFormHandle>(null);
   const [pendingIsPop, setPendingIsPop]       = useState(false);
   const [loading, setLoading] = useState(false);
-  
+  const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   const continueNavRef = useRef(false); 
+  const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+  const hasLocalModelDraftName = () => (typeof window !== 'undefined') && !!localStorage.getItem(MODEL_DRAFT_NAME_KEY);
 
   const extractFirstDraft = (res: any) =>
     Array.isArray(res?.data) ? res.data[0] ?? null
@@ -137,6 +140,7 @@ const CreateModelPDT: React.FC = () => {
           setAssetCategory(assetCategoryType);
 
           setFormData({});
+          setBaseline({});
           setSelectedDraft(null);
           setIsDirty(false);
         }
@@ -156,19 +160,13 @@ const CreateModelPDT: React.FC = () => {
     }
   };
 
-  const handleFormDataChange = useCallback(
-    (updater: any) => {
-      setFormData(prev => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-
-        if (JSON.stringify(prev) !== JSON.stringify(next)) {
-          setIsDirty(true);
-        }
-        return next;
-      });
-    },
-    []
-  );
+  const handleFormDataChange = useCallback((updater: any) => {
+    setFormData(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      applyChange(prev, next);
+      return next;
+    });
+  }, [applyChange]);
   const handleDraftSelect = async (draft: Record<string,any>) => {
     try {
       setLoading(true);
@@ -193,6 +191,7 @@ const CreateModelPDT: React.FC = () => {
 
       setSelectedDraft(draft);
       setExpandedTemplateId(draft.type);
+      setBaseline(draft.properties);
       setIsDirty(false);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
@@ -214,7 +213,7 @@ const CreateModelPDT: React.FC = () => {
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!isDirty) return;
+      if (!hasChanges()) return;    
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -233,7 +232,7 @@ const CreateModelPDT: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-       if (!isDirty || continueNavRef.current) return;
+       if (!hasChanges() || continueNavRef.current) return;
       e.preventDefault();
       e.returnValue = ''; 
     };
@@ -250,7 +249,7 @@ const CreateModelPDT: React.FC = () => {
 
     if (as === router.asPath) return true;
 
-    if (isDirty) {
+    if (hasChanges()) {      
       setPendingUrl(as);         
       setPendingIsPop(true);
       setIsResolvingMode(true);
@@ -275,7 +274,7 @@ const CreateModelPDT: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [isDirty, router]);
+  }, [hasChanges, router]);
 
   const goToPending = (as?: string | null) => {
     if (!as) return;
@@ -285,9 +284,22 @@ const CreateModelPDT: React.FC = () => {
     Promise.resolve().then(() => router.push(as));
   };
 
+  const handleCancel = useCallback(() => {
+    if (!hasChanges()) { router.back(); return; }
+    setDraftDialog(true);
+  }, [hasChanges, router]);
+
+
+  const resetBaseline = useCallback((fd: Record<string, any>) => {
+    setBaseline(fd);
+    setIsDirty(false);
+  }, [setBaseline]);
+
+
   const handleDialogSave = useCallback(async () => {
     try {
       await mainFormRef.current?.saveDraft();
+      setBaseline(formData);
       setIsDirty(false);
       setDraftDialog(false);
 
@@ -297,6 +309,8 @@ const CreateModelPDT: React.FC = () => {
 
       if (target) {
         goToPending(target);
+      }else {
+        router.back();
       }
     } catch {
 
@@ -313,6 +327,8 @@ const CreateModelPDT: React.FC = () => {
 
     if (target) {
       goToPending(target);
+    }else {
+      router.back();
     }
   }, [pendingUrl]);
 
@@ -348,15 +364,18 @@ const CreateModelPDT: React.FC = () => {
           isDirty={isDirty}
           setIsDirty={setIsDirty}
           loading={loading}
+          openDraftDialog={() => setDraftDialog(true)}
+          onCancel={handleCancel}
+          resetBaseline={resetBaseline}
         />
       <ModelDraftDialog
         draftDialog={draftDialog}
         setDraftDialog={setDraftDialog}
         onSave={handleDialogSave}
         onCancel={handleDialogCancel}
-        isUpdate={isUpdateMode}
+        isUpdate={hasLocalModelDraftName()}
 
-        isResolving={isResolvingMode}
+        isResolving={false}
         productName={
           typeof formData?.product_name === 'string'
             ? formData.product_name
