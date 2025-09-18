@@ -17,7 +17,7 @@ import { extractFirstDraft, getAssetDraftByName, updateBodyProductDraft } from '
 import { getMongoTemplateByType, getAssetCreationCustomProperties } from "@/utility/templates";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { updateProductDraftByName } from '@/utility/asset';
-
+import { useDirtyPath } from '@/utility/pdt-form/utils';
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
 type PopStateInput = { url: string; as: string; options: { shallow?: boolean } };
 export const CreatePDTForm: React.FC = () => {
@@ -57,6 +57,7 @@ export const CreatePDTForm: React.FC = () => {
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   const [isResolvingMode, setIsResolvingMode] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
 
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -84,6 +85,7 @@ export const CreatePDTForm: React.FC = () => {
           setAssetCategory(assetCategoryType);
         }  
         setSelectedDraft(null);
+        setBaseline({});          
         setIsDirty(false);
         setFormData({});
       } 
@@ -125,6 +127,7 @@ export const CreatePDTForm: React.FC = () => {
         setSelectedTemplate(null);
         setSelectedDraft(null);
         setSelectedModelObject(data);
+        setBaseline(filteredData);
         setIsDirty(false); 
         return;
       }
@@ -161,6 +164,7 @@ export const CreatePDTForm: React.FC = () => {
 
       setSelectedDraft(draft);
       setExpandedTemplateId(draft.type);
+      setBaseline(draft.properties);
       setIsDirty(false);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
@@ -208,22 +212,19 @@ export const CreatePDTForm: React.FC = () => {
     dispatch(fetchModelObjects());
   }, [dispatch]);
 
-   const handleFormDataChange = useCallback(
-    (updater: any) => {
-      setFormData(prev => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        if (JSON.stringify(prev) !== JSON.stringify(next)) setIsDirty(true);
-        return next;
-      });
-    },
-    []
-  );
+  const handleFormDataChange = useCallback((updater: any) => {
+    setFormData(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      applyChange(prev, next);
+      return next;
+    });
+  }, [applyChange]);
 
 
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!isDirty) return;
+      if (!hasChanges()) return;      
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -242,7 +243,7 @@ export const CreatePDTForm: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirty || continueNavRef.current) return;
+      if (!hasChanges()  || continueNavRef.current) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -255,7 +256,7 @@ export const CreatePDTForm: React.FC = () => {
       }
       if (as === router.asPath) return true;
 
-      if (isDirty) {
+      if (hasChanges()) {     
         setPendingUrl(as);     
         setPendingIsPop(true);
 
@@ -280,7 +281,15 @@ export const CreatePDTForm: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [isDirty, router]);
+  }, [hasChanges, router]);
+
+  const handleCancel = useCallback(() => {
+    if (!hasChanges()) {
+      router.back();
+      return;
+    }
+    setDraftDialog(true);
+  }, [hasChanges, router]);
 
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -332,7 +341,7 @@ export const CreatePDTForm: React.FC = () => {
         }
         showToast(toastRef, 'success', 'Draft Created', 'Your draft was saved successfully.');
       }
-
+      setBaseline(formData);
       setIsDirty(false);
       setDraftDialog(false);
 
@@ -359,6 +368,10 @@ export const CreatePDTForm: React.FC = () => {
   ]);
 
 
+  const resetBaseline = useCallback((fd: Record<string, any>) => {
+    setBaseline(fd);
+    setIsDirty(false);
+  }, [setBaseline]);
 
   const handleDialogCancel = useCallback(() => {
     setDraftDialog(false);
@@ -410,6 +423,8 @@ export const CreatePDTForm: React.FC = () => {
           setIsDirty={setIsDirty}
           loading={loading}
           openDraftDialog={() => setDraftDialog(true)}
+          onCancel={handleCancel}                 
+          resetBaseline={resetBaseline}          
         />
 
         <DraftDialog

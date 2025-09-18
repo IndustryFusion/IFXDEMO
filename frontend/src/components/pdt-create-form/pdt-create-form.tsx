@@ -30,6 +30,8 @@ type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
   openDraftDialog?: () => void;
+  onCancel?: () => void;                                
+  resetBaseline?: (fd: Record<string, any>) => void;    
  };
 
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
@@ -214,6 +216,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
       }
 
       dispatch(fetchDrafts({ toast }));
+      (restProps as any).resetBaseline?.((restProps as any).formData);
       (restProps as any).setIsDirty?.(false);
     } catch (err: any) {
       console.error(err);
@@ -380,7 +383,6 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || !(restProps as any).isDirty}
           >
             <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
             <div>Save Draft</div>
@@ -388,8 +390,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
           <Button
             className="global-button is-red"
             type="button"
-            onClick={() => (restProps as any).openDraftDialog?.()} 
-            disabled={!modelObjecType || !(restProps as any).isDirty}
+            onClick={() => (restProps as any).onCancel?.()}  
           >
             <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
             <div>Cancel</div>

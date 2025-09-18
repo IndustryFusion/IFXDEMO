@@ -1,4 +1,6 @@
 
+import { useCallback, useRef } from "react";
+
 export const formatProductType = (uri: string): string => {
     if (!uri) return '';
     const slug = uri.substring(uri.lastIndexOf('/') + 1);
@@ -111,4 +113,69 @@ export function buildCustomProperty(payload:any) {
     
 
   }
+}
+
+
+const sortDeep = (v: any): any =>
+  Array.isArray(v)
+    ? v.map(sortDeep)
+    : v && typeof v === "object"
+    ? Object.keys(v)
+        .sort()
+        .reduce((o, k) => {
+          o[k] = sortDeep(v[k]);
+          return o;
+        }, {} as any)
+    : v;
+
+const stable = (x: any) => JSON.stringify(sortDeep(x ?? null));
+
+export function useDirtyPath(setIsDirty: (v: boolean) => void) {
+  const baselineRef = useRef<Record<string, any>>({});
+  const dirtyRef = useRef<Set<string>>(new Set());
+
+  const setBaseline = useCallback(
+    (obj: Record<string, any>) => {
+      baselineRef.current = obj ?? {};
+      dirtyRef.current.clear();
+      setIsDirty(false);
+    },
+    [setIsDirty]
+  );
+
+
+  const applyChange = useCallback(
+    (prev: Record<string, any> | undefined, next: Record<string, any>) => {
+      const base = baselineRef.current || {};
+      const keys = new Set<string>([
+        ...Object.keys(prev || {}),
+        ...Object.keys(next || {}),
+      ]);
+
+      let mutated = false;
+
+      for (const k of keys) {
+        if (prev?.[k] === next?.[k]) continue;
+
+        const equalToBaseline = stable(next?.[k]) === stable(base?.[k]);
+        if (equalToBaseline) {
+          if (dirtyRef.current.delete(k)) mutated = true;
+        } else {
+          if (!dirtyRef.current.has(k)) {
+            dirtyRef.current.add(k);
+            mutated = true;
+          }
+        }
+      }
+
+      if (mutated) setIsDirty(dirtyRef.current.size > 0);
+      return mutated;
+    },
+    [setIsDirty]
+  );
+
+  const hasChanges = useCallback(() => dirtyRef.current.size > 0, []);
+  const dirtyKeys = useCallback(() => Array.from(dirtyRef.current), []);
+
+  return { setBaseline, applyChange, hasChanges, dirtyKeys };
 }

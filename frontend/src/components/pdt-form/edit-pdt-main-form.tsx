@@ -19,7 +19,7 @@ import { AppDispatch } from '@/redux/store';
 import "../../styles/model-object.css";
 import { getAccessGroup } from '@/utility/indexed-db';
 import { useRouter } from 'next/router';
-import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel } from "@/utility/asset";
+import { updateModelObject, getCompanyIfricId, updateModelDraftByName, updateProductByModel, createModelObject } from "@/utility/asset";
 import { fetchAssetSeriesAsync } from '@/redux/asset-series/assetSeriesSlice';
 import { fetchModelObjects } from '@/redux/model-objects/modelObjectsSlice';
 import { showToast } from '@/utility/toast';
@@ -146,66 +146,156 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   
     setActiveIndex(newIndex);
   };
-  
-  const extractFirstDraft = (res: any) =>
-      Array.isArray(res?.data) ? res.data[0] ?? null
-      : (res?.data && typeof res.data === 'object') ? res.data
-      : (res && typeof res === 'object') ? res
-      : null;
 
     const sanitizeProperties = (props: Record<string, any> = {}) => {
       const ban = new Set(['metaData', 'meta_data', 'type', '_id', '__v']);
       return Object.fromEntries(Object.entries(props).filter(([k]) => !ban.has(k)));
     };
 
-        const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
-        const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
-        const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
-        const removeLS = (k: string) => { if (typeof window !== 'undefined') localStorage.removeItem(k); };
-        useEffect(() => {
-          return () => {
-            removeLS(MODEL_DRAFT_NAME_KEY);
-          };
-        }, []);
-
-      const handleSaveAndCloseDraft = async () => {
-        try {
-        
-          const propsWithoutMeta = (restProps as any).formData;
-          const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
-    
-          const draftNameInLS = getLS(MODEL_DRAFT_NAME_KEY);
-    
-          if (draftNameInLS) {
-            const upd = await updateModelDraftByName(draftNameInLS, { properties: normalizedProps });
-            if (!upd?.success) throw new Error('Failed to update model draft');
-            showToast(toast, 'success', 'Success', 'Draft updated successfully');
-          } else {
-            const res = await handleModelDraftSave(
-              (restProps as any).API_URL,
-              toast,
-              () => {},
-              (restProps as any).formData,
-              setDraftCreated,
-              modelObjecType
-            );
-            const createdDraftName =  res?.data?.draft?.draft_name 
-            if (createdDraftName) setLS(MODEL_DRAFT_NAME_KEY, String(createdDraftName));
-            showToast(toast, 'success', 'Success', 'Draft created successfully');
-          }
-    
-          dispatch(fetchModelDrafts({ toast }));
-          setIsDirty(false);
-        } catch (err: any) {
-          console.error(err);
-          toast.current?.show({
-            severity: 'error',
-            summary: 'Error',
-            detail: err?.response?.data?.message ?? 'Draft save failed',
-          });
-        }
+    const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
+    const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
+    const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
+    const removeLS = (k: string) => { if (typeof window !== 'undefined') localStorage.removeItem(k); };
+    useEffect(() => {
+      return () => {
+        removeLS(MODEL_DRAFT_NAME_KEY);
       };
-    
+    }, []);
+
+    const handleSaveAndCloseDraft = async () => {
+      try {
+      
+        const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
+        const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
+  
+        const draftNameInLS = getLS(MODEL_DRAFT_NAME_KEY);
+  
+        if (draftNameInLS) {
+          const upd = await updateModelDraftByName(draftNameInLS, { properties: normalizedProps });
+          if (!upd?.success) throw new Error('Failed to update model draft');
+          showToast(toast, 'success', 'Success', 'Draft updated successfully');
+        } else {
+          const res = await handleModelDraftSave(
+            (restProps as any).API_URL,
+            toast,
+            () => {},
+            (restProps as any).formData,
+            setDraftCreated,
+            modelObjecType
+          );
+          const createdDraftName =  res?.data?.draft?.draft_name 
+          if (createdDraftName) setLS(MODEL_DRAFT_NAME_KEY, String(createdDraftName));
+          showToast(toast, 'success', 'Success', 'Draft created successfully');
+        }
+  
+        dispatch(fetchModelDrafts({ toast }));
+        (restProps as any).resetBaseline?.((restProps as any).formData); 
+        (restProps as any).setIsDirty?.(false);
+      } catch (err: any) {
+        console.error(err);
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.response?.data?.message ?? 'Draft save failed',
+        });
+      }
+    };
+
+  const handlePDTModelSave = async () => {
+    try {
+      setIsSubmitting(true);
+      const accessGroupData = await getAccessGroup();
+      if (!accessGroupData?.access_group?.create) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "You don't have permission to create assets."
+        });
+        return;
+      }
+
+      const product_name = getDefaultProductName(formData.product_name);
+
+      if (!accessGroupData?.company_ifric_id) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: "Company IFRIC ID is missing. Please log in again."
+        });
+        return;
+      }
+
+      if (!product_name) {
+        toast.current?.show({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Product name is missing.'
+        });
+        return;
+      }
+
+      const processedFormData = Object.entries(formData).reduce(
+        (acc, [key, value]) => {
+          if (key.endsWith("_translations") && typeof value === "object") {
+            const baseKey = key.replace("_translations", "");
+            acc[baseKey] = value; 
+          } else if (!key.endsWith("_translations")) {
+            acc[key] = value; 
+          }
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+
+      let asset_status = 'incomplete';
+      if(allComponentStatus) {
+        const values = Object.values(allComponentStatus).includes('inComplete');
+        if(!values && formData.product_image) {
+          asset_status = 'complete'
+        }
+      }
+
+      const assetCategoryType = schema.title;
+
+      const dataToSubmit = {
+        type: modelObjecType,
+        company_id: accessGroupData?.company_ifric_id,
+        user_email: accessGroupData?.user_email,
+        import_mode: "MO",
+        crud_mode: "CREATE",
+        product_name: product_name.trim(),
+        created_at: new Date(),
+        properties: {
+          ...processedFormData,
+          asset_category: assetCategoryType,
+          asset_status
+        },
+      };
+
+      const modelObjectResponse = await createModelObject(dataToSubmit);
+      if (modelObjectResponse.status === 201) {
+        toast.current?.show({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'PDT Model created successfully'
+        });
+        await dispatch(fetchAssetSeriesAsync());
+        await dispatch(fetchModelObjects());
+        setTimeout(()=>{
+          router.push("/asset-series");
+        },1000)
+      }
+    } catch(error: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.response?.data?.message ?? 'PDT Model save failed',
+      });
+      router.push("/asset-series");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
     useImperativeHandle(ref, () => ({
       saveDraft: async () => {
@@ -421,6 +511,70 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   }
 
 
+  const PRODUCT_NAME_INPUT_ID = "product_name";
+  const INVALID_CLASS = "input-invalid";
+
+  const productNameInputElRef = React.useRef<HTMLInputElement | null>(null);
+  const productNameListenerRef = React.useRef<((e: Event) => void) | null>(null);
+
+  const showProductNameInvalidUI = () => {
+
+    setActiveIndex(0);
+
+    setTimeout(() => {
+      const el = document.getElementById(PRODUCT_NAME_INPUT_ID) as HTMLInputElement | null;
+      productNameInputElRef.current = el;
+      if (!el) return;
+
+      el.classList.add(INVALID_CLASS);
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus?.();
+
+      if (!productNameListenerRef.current) {
+        productNameListenerRef.current = (e: Event) => {
+          const target = e.target as HTMLInputElement;
+          const val = target?.value?.trim();
+          if (val) target.classList.remove(INVALID_CLASS);
+          else target.classList.add(INVALID_CLASS);
+        };
+        el.addEventListener("input", productNameListenerRef.current);
+        el.addEventListener("change", productNameListenerRef.current);
+      }
+    }, 0);
+  };
+
+
+  useEffect(() => {
+    return () => {
+      const el = productNameInputElRef.current;
+      if (el && productNameListenerRef.current) {
+        el.removeEventListener("input", productNameListenerRef.current);
+        el.removeEventListener("change", productNameListenerRef.current);
+        el.classList.remove(INVALID_CLASS);
+      }
+      productNameListenerRef.current = null;
+    };
+  }, []);
+
+
+  const handleCreatePDTModelClick = () => {
+    const name = getDefaultProductName(formData?.product_name);
+    const empty = !name || String(name).trim() === "" || String(name).trim() === "NULL";
+
+    if (empty) {
+      toast.current?.show({
+        severity: "error",
+        summary: "Product Name Mandatory",
+        detail: "Please enter a Product Name.",
+      });
+      showProductNameInvalidUI();   
+      return;
+    }
+
+    handlePDTModelSave();
+  };
+
+
   return (
     <>
       <div style={{height: '100%'}} className='content-container'>
@@ -430,40 +584,41 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
               activeIndex={activeIndex}
               onSelect={(idx) => handleStepSelect(idx)}
             />
-            {/* {activeIndex === 0 && (
-              <div className="product-type-dropdown label-and-input-wrapper">
-                <TemplateDropdown
-                  templates={templates}
-                  modelObjects={modelObjects}
-                  onNodeSelect={onNodeSelect}
-                  templateName={selectedTemplateName}  
-                  disableTemplateSelection={false}
-                  onDraftSelect={onDraftSelect}
-                  source={source}
-                />
-              </div>
-            )} */}
+
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
-            className="global-button is-grey mr-2"
-            type="button"
-            onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || !isDirty}
-          >
-          <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
-            <div>Save Draft</div>
-          </Button>
-          <Button
-            className="global-button is-red mr-2"
-            type="button"
-            onClick={() => (restProps as any).openDraftDialog?.()}
-            disabled={!modelObjecType || !isDirty}
-          >
-            <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
-            <div>Cancel</div>
-          </Button>
+          {!isDraftMode ? (
+            <>
+              <Button
+                  className="global-button is-grey mr-2"
+                  type="button"
+                  onClick={handleSaveAndCloseDraft}
+                >
+                  <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
+                  <div>Save Draft</div>
+                </Button>
+
+              <Button
+                className="global-button is-red mr-2"
+                type="button"
+                onClick={() => (restProps as any).onCancel?.()} 
+              >
+                <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
+                <div>Cancel</div>
+              </Button>
+            </>
+
+          ) : (
+            <Button
+              className="global-button"
+              type="button"
+              onClick={handleCreatePDTModelClick}  
+            >
+              <div>Create PDT Model</div>
+            </Button>
+          )}
+        
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
           </Button>

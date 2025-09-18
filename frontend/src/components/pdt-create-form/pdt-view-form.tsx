@@ -144,7 +144,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
-          <Button
+          {/* <Button
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
@@ -152,7 +152,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
           >
             <img src="/button_icons/paint_brush.svg" width={18} height={18} alt="" />
             <div>Save&nbsp;and&nbsp;Close&nbsp;Draft</div>
-          </Button>
+          </Button> */}
 
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
             <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>

@@ -34,6 +34,8 @@ type ExtraProps = {
   isDirty: boolean;              
   setIsDirty: (v: boolean) => void; 
   openDraftDialog?: () => void;     
+  onCancel?: () => void;                               
+  resetBaseline?: (fd: Record<string, any>) => void;     
 };
 
 
@@ -148,8 +150,14 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
   const handleSaveAndCloseDraft = async () => {
     try {
-    
-      const propsWithoutMeta = (restProps as any).formData;
+
+      const sanitizeProperties = (props: Record<string, any> = {}) => {
+        const ban = new Set(['metaData','meta_data','type','_id','__v']);
+        return Object.fromEntries(
+          Object.entries(props).filter(([k]) => !ban.has(k))
+        );
+      };
+      const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
       const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
 
       const draftNameInLS = getLS(MODEL_DRAFT_NAME_KEY);
@@ -173,6 +181,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
       }
 
       dispatch(fetchModelDrafts({ toast }));
+      (restProps as any).resetBaseline?.((restProps as any).formData); 
       setIsDirty(false);
     } catch (err: any) {
       console.error(err);
@@ -336,7 +345,6 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
             className="global-button is-grey mr-2"
             type="button"
             onClick={handleSaveAndCloseDraft}
-            disabled={!modelObjecType || !isDirty}
           >
           <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
             <div>Save Draft</div>
@@ -344,8 +352,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
           <Button
             className="global-button is-red mr-2"
             type="button"
-            onClick={() => (restProps as any).openDraftDialog?.()}
-            disabled={!modelObjecType || !isDirty}
+            onClick={() => (restProps as any).onCancel?.()}   
           >
             <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
             <div>Cancel</div>
