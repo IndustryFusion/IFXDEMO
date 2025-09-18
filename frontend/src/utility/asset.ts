@@ -596,6 +596,27 @@ export const updateProductByModel = async (
   }
 };
 
+export const generatePdtProductByModel = async (data: ModelObjectData) => {
+  try {
+    const response = await api.patch(`${BACKEND_API_URL}/asset/generate-pdt-from-model`,data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        }
+      }
+    );
+
+    return response.data;
+  } catch (error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}
+
 export const getCompanyModelObject = async (companyIfricId: string) => {
   try {
     return await api.get(
