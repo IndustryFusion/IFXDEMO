@@ -114,9 +114,6 @@ export class PdtAssetCacheService {
     try {
       return await this.pdtAssetCacheModel.aggregate([
         { $match: { isPDT: true } },
-        { 
-          $sort: { "_id": -1, "meta_data.created_at": -1 }
-        },
         {
           $group: {
             _id: "$type",
@@ -126,6 +123,11 @@ export class PdtAssetCacheService {
         {
           $replaceRoot: { newRoot: "$doc" } 
         },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
+        { $skip: count - 20 },
+        { $limit: 20 },
         {
           $project: {
             _id: 1, 
@@ -137,11 +139,8 @@ export class PdtAssetCacheService {
               ]
             },
           }
-        },
-        {
-          $sort: { template_type: 1 } 
         }
-      ]).skip(count - 20).limit(20);
+      ]);
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
