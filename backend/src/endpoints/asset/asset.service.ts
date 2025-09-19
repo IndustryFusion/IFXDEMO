@@ -1701,6 +1701,143 @@ export class AssetService {
     }
   }
 
+  async generatePdtDataFormatter(templateProperties: Record<string,any>, assetData: Record<string,any>, contextUrl: string, data: Record<string,any>, req: Request ) {
+    try {
+      let updatedData: Record<string,any> = {};
+      for(let key in templateProperties) {
+        if(key === 'asset_count') {
+          return;
+        }
+        const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
+        if(actualKey && assetData[actualKey]) {
+          // check whether the value has translations. If yes change the required format.
+          if(templateProperties[key] && templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
+            let translationData = [], value = "";
+            Object.keys(data.updatedData[key]).forEach(translationKey => {
+              const translationValue = data.updatedData[key][translationKey];
+              // set the default value
+              if(translationValue.default) {
+                value = translationValue.value
+              }
+              const obj = {
+                [`${contextUrl}default`]: translationValue.default,
+                [`${contextUrl}language`]: translationKey,
+                "value": translationValue.value
+              }
+              translationData.push(obj);
+            })
+            updatedData[actualKey] = { ...assetData[actualKey], [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
+          } else {
+            if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+              const newObj = {};
+              Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                newObj[`${contextUrl}${realtimeKey}`] = (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey];
+              })
+              updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
+            } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+              updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
+            } else {
+              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
+            }
+          }
+        } else {
+          // if any new data added
+          if(templateProperties[key] && data.updatedData[key]) {
+            const defaultValues = {
+              type: "Property",
+              [`${contextUrl}model`]: templateProperties[key].model,
+              [`${contextUrl}segment`]: templateProperties[key].segment,
+              [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
+              value: "NULL"
+            }
+            
+            if(templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
+              let translationData = [], value = "";
+              Object.keys(data.updatedData[key]).forEach(translationKey => {
+                const translationValue = data.updatedData[key][translationKey];
+                // set the default value
+                if(translationValue.default) {
+                  value = translationValue.value
+                }
+                const obj = {
+                  [`${contextUrl}default`]: translationValue.default,
+                  [`${contextUrl}language`]: translationKey,
+                  "value": translationValue.value
+                }
+                translationData.push(obj);
+              })
+              updatedData[`${contextUrl}${key}`] = { ...defaultValues, [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
+            } else {
+              // if newly added custom field data
+              if(templateProperties[key] && templateProperties[key].segment === "realtime") {
+                const newObj = {};
+                Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
+                  newObj[`${contextUrl}${realtimeKey}`] = {
+                    type: "Property",
+                    value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
+                  };
+                })
+                updatedData[`${contextUrl}${key}`] = {
+                  ...defaultValues, 
+                  ...newObj,
+                  [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
+                  [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
+                  };
+              } else if(templateProperties[key] && templateProperties[key].segment === "component") {
+                updatedData[`${contextUrl}${key}`] = { 
+                  ...defaultValues, 
+                  object: data.updatedData[key],
+                  [`${contextUrl}type`]: "Relationship",
+                  [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+                  [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+                  [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
+                };
+              } else {
+                updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
+              }
+            }
+          } else if (templateProperties[key].segment==="component") {
+            updatedData[`${contextUrl}${key}`] = {
+              [`${contextUrl}type`]: "Relationship",
+              object: "NULL",
+              [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
+              [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
+              [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
+              [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
+              [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
+              [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type }
+            }
+          } else if (templateProperties[key].segment === "realtime") {
+            updatedData[`${contextUrl}${key}`] = {
+              [`${contextUrl}type`]: "Property",
+              value: "NULL",
+              [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
+              [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
+              [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
+              [`${contextUrl}bindingPoint`]: { type: 'Property', value: ""},
+              [`${contextUrl}dataType`]: { type: 'Property', value: "" },
+              [`${contextUrl}accuracy`]: { type: 'Property', value: templateProperties[key].accuracy },
+              [`${contextUrl}unit`]: { type: 'Property', value: templateProperties[key].unit ?? ""},
+              [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic },
+              [`${contextUrl}customConfig`]: { type: 'Property', value: (templateProperties[key].customConfig === undefined || templateProperties[key].customConfig === "null" || templateProperties.customConfig === null) ? "" : templateProperties[key].customConfig},
+            };
+          }
+        }
+      }
+      
+      updatedData['@context'] = this.context;
+      return updatedData;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async generatePdt(id: string, data, req: Request) {
     const startTime = new Date();
     let unique_identifier = "";
@@ -1736,132 +1873,9 @@ export class AssetService {
         });
         const contextUrl = urlResponse.data['@context'][1]['@vocab'];
         const templateProperties = await this.templateFetch(data.type, data.updatedData["product_name"], data.company_ifric_id);
-
-        let updatedData: Record<string,any> = {};
         let assetData = await this.getAssetDataById(id, req);
-      
-        for(let key in templateProperties) {
-          if(key === 'asset_count') {
-            return;
-          }
-          const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
-          if(actualKey && assetData[actualKey]) {
-            // check whether the value has translations. If yes change the required format.
-            if(templateProperties[key] && templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
-              let translationData = [], value = "";
-              Object.keys(data.updatedData[key]).forEach(translationKey => {
-                const translationValue = data.updatedData[key][translationKey];
-                // set the default value
-                if(translationValue.default) {
-                  value = translationValue.value
-                }
-                const obj = {
-                  [`${contextUrl}default`]: translationValue.default,
-                  [`${contextUrl}language`]: translationKey,
-                  "value": translationValue.value
-                }
-                translationData.push(obj);
-              })
-              updatedData[actualKey] = { ...assetData[actualKey], [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
-            } else {
-              if(templateProperties[key] && templateProperties[key].segment === "realtime") {
-                const newObj = {};
-                Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
-                  newObj[`${contextUrl}${realtimeKey}`] = (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey];
-                })
-                updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
-              } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
-              } else {
-                updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
-              }
-            }
-          } else {
-            // if any new data added
-            if(templateProperties[key] && data.updatedData[key]) {
-              const defaultValues = {
-                type: "Property",
-                [`${contextUrl}model`]: templateProperties[key].model,
-                [`${contextUrl}segment`]: templateProperties[key].segment,
-                [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
-                value: "NULL"
-              }
-              
-              if(templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
-                let translationData = [], value = "";
-                Object.keys(data.updatedData[key]).forEach(translationKey => {
-                  const translationValue = data.updatedData[key][translationKey];
-                  // set the default value
-                  if(translationValue.default) {
-                    value = translationValue.value
-                  }
-                  const obj = {
-                    [`${contextUrl}default`]: translationValue.default,
-                    [`${contextUrl}language`]: translationKey,
-                    "value": translationValue.value
-                  }
-                  translationData.push(obj);
-                })
-                updatedData[`${contextUrl}${key}`] = { ...defaultValues, [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
-              } else {
-                // if newly added custom field data
-                if(templateProperties[key] && templateProperties[key].segment === "realtime") {
-                  const newObj = {};
-                  Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
-                    newObj[`${contextUrl}${realtimeKey}`] = {
-                      type: "Property",
-                      value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
-                    };
-                  })
-                  updatedData[`${contextUrl}${key}`] = {
-                    ...defaultValues, 
-                    ...newObj,
-                    [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
-                    [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
-                   };
-                } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                  updatedData[`${contextUrl}${key}`] = { 
-                    ...defaultValues, 
-                    object: data.updatedData[key],
-                    [`${contextUrl}type`]: "Relationship",
-                    [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
-                    [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
-                    [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
-                  };
-                } else {
-                  updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
-                }
-              }
-            } else if (templateProperties[key].segment==="component") {
-              updatedData[`${contextUrl}${key}`] = {
-                [`${contextUrl}type`]: "Relationship",
-                object: "NULL",
-                [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
-                [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
-                [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
-                [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
-                [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
-                [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type }
-              }
-            } else if (templateProperties[key].segment === "realtime") {
-              updatedData[`${contextUrl}${key}`] = {
-                [`${contextUrl}type`]: "Property",
-                value: "NULL",
-                [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
-                [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
-                [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
-                [`${contextUrl}bindingPoint`]: { type: 'Property', value: ""},
-                [`${contextUrl}dataType`]: { type: 'Property', value: "" },
-                [`${contextUrl}accuracy`]: { type: 'Property', value: templateProperties[key].accuracy },
-                [`${contextUrl}unit`]: { type: 'Property', value: templateProperties[key].unit ?? ""},
-                [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic },
-                [`${contextUrl}customConfig`]: { type: 'Property', value: (templateProperties[key].customConfig === undefined || templateProperties[key].customConfig === "null" || templateProperties.customConfig === null) ? "" : templateProperties[key].customConfig},
-              };
-            }
-          }
-        }
-        
-        updatedData['@context'] = this.context;
+
+        const updatedData = await this.generatePdtDataFormatter(templateProperties, assetData, contextUrl, data, req);
         const url = this.scorpioUrl + '/' + id + '/attrs';
         const response = await axios.post(url, updatedData, { headers });
 
@@ -1952,133 +1966,11 @@ export class AssetService {
                 const assetResponses = await Promise.allSettled(
                   batch.map(async (asset) => {
                     try {
-                      let updatedData: Record<string,any> = {};
-
                       const fetchUrl = this.scorpioUrl + '/' + asset.id;
                       let fetchResponse = await axios.get(fetchUrl, { headers });
                       const assetData = fetchResponse.data;
-                      for(let key in templateProperties) {
-                        if(key === 'asset_count') {
-                          return;
-                        }
-                        const actualKey = Object.keys(assetData).find(assetDataKey => assetDataKey.includes(key.replace(":", "#")));
-                        if(actualKey && assetData[actualKey]) {
-                          // check whether the value has translations. If yes change the required format.
-                          if(templateProperties[key] && templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
-                            let translationData = [], value = "";
-                            Object.keys(data.updatedData[key]).forEach(translationKey => {
-                              const translationValue = data.updatedData[key][translationKey];
-                              // set the default value
-                              if(translationValue.default) {
-                                value = translationValue.value
-                              }
-                              const obj = {
-                                [`${contextUrl}default`]: translationValue.default,
-                                [`${contextUrl}language`]: translationKey,
-                                "value": translationValue.value
-                              }
-                              translationData.push(obj);
-                            })
-                            updatedData[actualKey] = { ...assetData[actualKey], [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
-                          } else {
-                            if(templateProperties[key] && templateProperties[key].segment === "realtime") {
-                              const newObj = {};
-                              Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
-                                newObj[`${contextUrl}${realtimeKey}`] = (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey];
-                              })
-                              updatedData[actualKey] = { ...assetData[actualKey], ...newObj };
-                            } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                              updatedData[actualKey] = { ...assetData[actualKey], object: data.updatedData[key] };
-                            } else {
-                              updatedData[actualKey] = { ...assetData[actualKey], value: data.updatedData[key] ?? assetData[actualKey].value };
-                            }
-                          }
-                        } else {
-                          // if any new data added
-                          if(templateProperties[key] && data.updatedData[key]) {
-                            const defaultValues = {
-                              type: "Property",
-                              [`${contextUrl}model`]: templateProperties[key].model,
-                              [`${contextUrl}segment`]: templateProperties[key].segment,
-                              [`${contextUrl}owner_ref`]: templateProperties[key].owner_ref,
-                              value: "NULL"
-                            }
-                            
-                            if(templateProperties[key].translation && typeof data.updatedData[key] === 'object') {
-                              let translationData = [], value = "";
-                              Object.keys(data.updatedData[key]).forEach(translationKey => {
-                                const translationValue = data.updatedData[key][translationKey];
-                                // set the default value
-                                if(translationValue.default) {
-                                  value = translationValue.value
-                                }
-                                const obj = {
-                                  [`${contextUrl}default`]: translationValue.default,
-                                  [`${contextUrl}language`]: translationKey,
-                                  "value": translationValue.value
-                                }
-                                translationData.push(obj);
-                              })
-                              updatedData[`${contextUrl}${key}`] = { ...defaultValues, [`${contextUrl}translation`]: {type: 'Property', value: translationData}, value };
-                            } else {
-                              // if newly added custom field data
-                              if(templateProperties[key] && templateProperties[key].segment === "realtime") {
-                                const newObj = {};
-                                Object.keys(data.updatedData[key]).forEach((realtimeKey) => {
-                                  newObj[`${contextUrl}${realtimeKey}`] = {
-                                    type: "Property",
-                                    value: (data.updatedData[key][realtimeKey] === null || data.updatedData[key][realtimeKey] === "null") ? "" : data.updatedData[key][realtimeKey]
-                                  };
-                                })
-                                updatedData[`${contextUrl}${key}`] = {
-                                  ...defaultValues, 
-                                  ...newObj,
-                                  [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic ?? ""},
-                                  [`${contextUrl}customConfig`]: { type: 'Property', value: (data.updatedData[key].customConfig === undefined || data.updatedData[key].customConfig === "null" || data.properties[key].customConfig === null) ? "" : data.properties[key].customConfig }
-                                };
-                              } else if(templateProperties[key] && templateProperties[key].segment === "component") {
-                                updatedData[`${contextUrl}${key}`] = { 
-                                  ...defaultValues, 
-                                  object: data.updatedData[key],
-                                  [`${contextUrl}type`]: "Relationship",
-                                  [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
-                                  [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
-                                  [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type } 
-                                };
-                              } else {
-                                updatedData[`${contextUrl}${key}`] = { ...defaultValues, value: data.updatedData[key] };
-                              }
-                            }
-                          } else if (templateProperties[key].segment==="component") {
-                            updatedData[`${contextUrl}${key}`] = {
-                              [`${contextUrl}type`]: "Relationship",
-                              object: "NULL",
-                              [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
-                              [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
-                              [`${contextUrl}class`]: { type: 'Property', value: templateProperties[key].class },
-                              [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
-                              [`${contextUrl}relationship`]: {type: 'Property', value: templateProperties[key].relationship},
-                              [`${contextUrl}relationship_type`]: { type: 'Property', value: templateProperties[key].relationship_type }
-                            }
-                          } else if (templateProperties[key].segment === "realtime") {
-                            updatedData[`${contextUrl}${key}`] = {
-                              [`${contextUrl}type`]: "Property",
-                              value: "NULL",
-                              [`${contextUrl}segment`]: { type: 'Property', value: templateProperties[key].segment },
-                              [`${contextUrl}model`]: { type: 'Property', value: templateProperties[key].model },
-                              [`${contextUrl}owner_ref`]: { type: 'Property', value: templateProperties[key].owner_ref },
-                              [`${contextUrl}bindingPoint`]: { type: 'Property', value: ""},
-                              [`${contextUrl}dataType`]: { type: 'Property', value: "" },
-                              [`${contextUrl}accuracy`]: { type: 'Property', value: templateProperties[key].accuracy },
-                              [`${contextUrl}unit`]: { type: 'Property', value: templateProperties[key].unit ?? ""},
-                              [`${contextUrl}functionTopic`]: { type: 'Property', value: templateProperties[key].functionTopic },
-                              [`${contextUrl}customConfig`]: { type: 'Property', value: (templateProperties[key].customConfig === undefined || templateProperties[key].customConfig === "null" || templateProperties.customConfig === null) ? "" : templateProperties[key].customConfig},
-                            };
-                          }
-                        }
-                      }
-                      
-                      updatedData['@context'] = this.context;
+    
+                      const updatedData = await this.generatePdtDataFormatter(templateProperties, assetData, contextUrl, data, req);
                       const url = this.scorpioUrl + '/' + asset.id + '/attrs';
                       const response = await axios.post(url, updatedData, { headers });
 
