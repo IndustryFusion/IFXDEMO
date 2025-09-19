@@ -592,9 +592,6 @@ export class PdtModelService {
 
       const models = await this.pdtModel.aggregate([
         { $match: { isPDT: true } },
-        { 
-          $sort: { "_id": -1, "meta_data.created_at": -1 }
-        },
         {
           $group: {
             _id: "$product_name",
@@ -604,6 +601,11 @@ export class PdtModelService {
         {
           $replaceRoot: { newRoot: "$doc" } 
         },
+        { 
+          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        },
+        { $skip: count - 20 },
+        { $limit: 20 },
         {
           $project: {
             _id: 1, 
@@ -614,7 +616,7 @@ export class PdtModelService {
             company_ifric_id: "$company_id"
           }
         }
-      ]).skip(count - 20).limit(20);
+      ]);
 
       const companyNames = {};
       for (const p of models) {
