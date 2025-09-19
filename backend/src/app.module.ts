@@ -59,6 +59,7 @@ import { ModelPdtDraftController } from './endpoints/model-pdt-draft/model-pdt-d
 import { ModelPdtDraftService } from './endpoints/model-pdt-draft/model-pdt-draft.service';
 import { CompanyController } from './endpoints/company/company.controller';
 import { CompanyService } from './endpoints/company/company.service';
+import { PruchasedPdtCache, PruchasedPdtCacheSchema } from './endpoints/schemas/purchased-pdt-cache.schema';
 
 dotenv.config();
 const mongoURI = process.env.MONGO_URL;
@@ -75,6 +76,7 @@ const mongoURI = process.env.MONGO_URL;
       { name: PdtAssetCache.name, schema: PdtAssetCacheSchema },
       { name: Log.name, schema: LogSchema },
       { name: ModelPDTDraft.name, schema: ModelPDTDraftSchema },
+      { name: PruchasedPdtCache.name, schema: PruchasedPdtCacheSchema },
     ]),
     JwtModule.register({
       global: true,
