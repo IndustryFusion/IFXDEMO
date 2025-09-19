@@ -123,8 +123,8 @@ export class PdtAssetCacheService {
         {
           $replaceRoot: { newRoot: "$doc" } 
         },
-        { 
-          $sort: { "_id": -1, "meta_data.created_at": -1 }
+        {
+          $sort: { type: 1 } 
         },
         { $skip: count - 20 },
         { $limit: 20 },
