@@ -19,10 +19,10 @@ import * as mongoose from 'mongoose';
 import { HydratedDocument } from 'mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 
-export type PruchasedPdtCacheDocument = HydratedDocument<PruchasedPdtCache>;
+export type PurchasedPdtCacheDocument = HydratedDocument<PurchasedPdtCache>;
 
 @Schema()
-export class PruchasedPdtCache extends Document {
+export class PurchasedPdtCache extends Document {
 
     @Prop({ required: true })
     company_ifric_id: string;
@@ -85,7 +85,7 @@ export class PruchasedPdtCache extends Document {
     report: [];
 
     @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-    metadata: Record<string,any>;
+    meta_data: Record<string,any>;
 }
 
-export const PruchasedPdtCacheSchema = SchemaFactory.createForClass(PruchasedPdtCache);
+export const PurchasedPdtCacheSchema = SchemaFactory.createForClass(PurchasedPdtCache);
