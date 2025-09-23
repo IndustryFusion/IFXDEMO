@@ -17,6 +17,7 @@ export class CreatePdtAssetCacheDto {
     meta_data?: Record<string,any>;
     _id?: string; 
     asset_category: string;
+    asset_serial_number: string;
 }
 
 export class UpdatePdtAssetCacheDto {   
