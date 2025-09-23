@@ -34,6 +34,7 @@ export class PurchasedPdtCacheService {
       filteredData.company_ifric_id = company_ifric_id;
       filteredData.asset_category = rawAsset.asset_category ?? rawAsset.type.split("/").pop();
       filteredData.asset_cert_valid = asset_cert_valid;
+      filteredData.isCacheUpdated = true;
       filteredData.meta_data = {
         created_at: new Date(),
         created_by: "purchased"
