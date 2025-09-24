@@ -53,4 +53,18 @@ export class PurchasedPdtCacheService {
       }
     }
   }
+
+  async findAll(company_ifric_id: string) {
+    try {
+      return await this.purchasedPdtCacheModel.find({company_ifric_id, isCacheUpdated: true });
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
 }
