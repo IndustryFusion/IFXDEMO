@@ -42,6 +42,7 @@ import { useRouter } from 'next/router';
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { customAccessTemplate } from "@/utility/restriction";
 import { created1, flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, productsBodyTemplate1, ProductsHeader, skuBodyTemplate, skuBodyTemplate1, skuHeader } from "@/utility/model-table";
+import { Skeleton } from "primereact/skeleton";
 
 
 const AssetTable: React.FC<any> = ({
@@ -70,7 +71,8 @@ const AssetTable: React.FC<any> = ({
   paginatorDropdown,
   accessgroupIndexDb,
   setIsAssetLoading,
-  filterBatches
+  filterBatches,
+  isAssetLoading
 }) => {
 
   const [rangeDisplay, setRangeDisplay] = useState('');
@@ -261,17 +263,22 @@ const AssetTable: React.FC<any> = ({
     },
   ];
 
+  const rowSkeleton = (width: string = "100%") => (
+    <Skeleton width={width} height="1rem" borderRadius="10px" />
+  );
+
   const columnConfig = [
     {
       selectionMode: "multiple",
       headerStyle: { width: "3rem" },
       columnKey: "assetSelectCheckBox",
+      body: isAssetLoading ? rowSkeleton("1rem") : null
     },
     {
       columnKey: "productName",
       field: `product_name`,
       header: productNameHeader(t, toggleColor, isBlue),
-      body: productNameBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : productNameBodyTemplate,
       sortable: false,
 
     },
@@ -279,21 +286,21 @@ const AssetTable: React.FC<any> = ({
       columnKey: "type",
       field: "type",
       header: productTypeHeader(t),
-      body: assetTypeBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : assetTypeBodyTemplate,
       sortable: false,
 
     },
     {
       columnKey: 'flags',
       header: FlagHeader,
-      body: flagBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : flagBodyTemplate,
       sortable: false
     },
     {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
-      body: brandBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : brandBodyTemplate,
   
       sortable: false,
       sortFunction: (e) => {
@@ -330,7 +337,7 @@ const AssetTable: React.FC<any> = ({
     {
       field: "id",
       header: ifricIdHeader(t),
-      body: assetIdBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : assetIdBodyTemplate,
       columnKey: "ifricId",
       sortable: true
     },
@@ -338,10 +345,10 @@ const AssetTable: React.FC<any> = ({
       columnKey: "serialNumber",
       field: "asset_serial_number",
       header: serialNumberHeader(t),
-      body: serialNumberBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : serialNumberBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
-        e.data.sort((a, b) => {
+        return [...e.data].sort((a, b) => {
           const aData = a.asset_serial_number;
           const bData = b.asset_serial_number;
 
@@ -351,24 +358,23 @@ const AssetTable: React.FC<any> = ({
             return bData.localeCompare(aData);
           }
         });
-        return e.data;
       }
     },
         {
           columnKey: "created",
           field: "created",
           header: "Created",
-          body: created1,
+          body: isAssetLoading ? rowSkeleton() : created1,
           // sortable: true,
         },
     {
       columnKey: "Certificate",
-      field: `certificate`,
+      field: "certificate",
       header: certificateHeader(t),
-      body: certificateBodyTemplate,
+      body: isAssetLoading ? rowSkeleton() : (rowData: Asset) => certificateBodyTemplate(rowData, t, router),
       sortable: true,
       sortFunction: (e) => {
-        e.data.sort((a, b) => {
+        return [...e.data].sort((a, b) => {
           const aValid = a.asset_cert_valid;
           const bValid = b.asset_cert_valid;
 
@@ -378,7 +384,6 @@ const AssetTable: React.FC<any> = ({
             return aValid === bValid ? 0 : aValid ? -1 : 1;
           }
         });
-        return e.data;
       }
     },
           //  {
@@ -402,12 +407,13 @@ const AssetTable: React.FC<any> = ({
           //   },
              {
       columnKey: "actions",
-      body: actionItemsTemplate,
+      body: isAssetLoading ? rowSkeleton() : actionItemsTemplate,
     }
    
       ];
 
   const handleRowClick = (rowData: any) => {
+    if(isAssetLoading) return;
     const id = rowData?.data?.id ?? ""; 
     router.push({ pathname: `/asset/view/${id}`, query: { type: "product" } })
   };
@@ -583,7 +589,7 @@ const AssetTable: React.FC<any> = ({
       )}
       <DataTable
         emptyMessage={emptyMessage}
-        value={assetsData} // Use the fetched assets as the data source
+        value={isAssetLoading ? Array.from({ length: 5 }, (_, i) => ({ id: i })) : assetsData} // Use the fetched assets as the data source
         first={currentPage * Number(selectedRowsPerPage)}
         paginator
         paginatorClassName="product_table_pagination"

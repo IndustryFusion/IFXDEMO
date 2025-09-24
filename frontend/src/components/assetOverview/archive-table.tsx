@@ -44,9 +44,10 @@ import DeleteDialog from "@/components/assetOverview/delete-dialog";
 import { deleteAsset } from "@/utility/asset-overview";
 import { customAccessTemplate } from "@/utility/restriction";
 import { PdtHeader, skuBodyTemplate1, skuHeader } from '@/utility/model-table';
+import { Skeleton } from 'primereact/skeleton';
 
 const ArchiveTable:React.FC<any> = ({archiveData,activeTab, assetIdBodyTemplate, selectedRowsPerPage,
-   currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength
+   currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength, loading
   }) => {
   const [enableReordering, setEnableReordering] = useState(false);
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
@@ -183,39 +184,44 @@ const menuModel = [
     disabled: !accessgroupIndexDb?.access_group?.delete || !selectedProduct?.isPDT
   },
 ];
+
+const rowSkeleton = (width: string = "100%") => (
+        <Skeleton width={width} height="1rem" borderRadius="10px" />
+      );
   
 const archiveColumnConfig = [
   {
     selectionMode: "multiple" as "multiple",
     headerStyle: { width: "3rem" },
     columnKey: "assetSelectCheckBox",
+    body: loading ? rowSkeleton() : undefined
   },
   {
     columnKey: "productName",
     field: `product_name`,
     header: productNameHeader(t, toggleColor, isBlue),
-    body: productNameBodyTemplate,
+    body: loading ? rowSkeleton() : productNameBodyTemplate,
     sortable: true,
   },
   {
     columnKey: "type",
     field: "type",
     header: productTypeHeader(t),
-    body: assetTypeBodyTemplate,
+    body: loading ? rowSkeleton() : assetTypeBodyTemplate,
     sortable: true,
   },
   {
     columnKey: "isPDT",
     field: "isPDT",
     header: typeHeader,
-    body: typeBodyTemplate,
+    body: loading ? rowSkeleton() : typeBodyTemplate,
     sortable: true,
   },
   {
     columnKey: "brand",
     field: `brand`,
     header: brandHeader(t, toggleColor, isBlue),
-   body: brandBodyTemplate,
+   body: loading ? rowSkeleton() : brandBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       e.data.sort((a, b) => {
@@ -235,7 +241,7 @@ const archiveColumnConfig = [
     columnKey: "sku",
     field: "sku",
     header: skuHeader(),
-    body: skuBodyTemplate1,
+    body: loading ? rowSkeleton() : skuBodyTemplate1,
     headerStyle: { width: "8rem" }, 
   },
   // {
@@ -263,7 +269,7 @@ const archiveColumnConfig = [
     columnKey: "created",
     field: `created`,
     header: "Created",
-    body: createdAtBodyTemplate,
+    body: loading ? rowSkeleton() : createdAtBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       const sortedData = [...e.data].sort((a, b) => {
@@ -305,7 +311,7 @@ const archiveColumnConfig = [
   // },
   {
     columnKey: "actions",
-    body: actionItemsTemplate,
+    body: loading ? rowSkeleton() : actionItemsTemplate,
   },
 ];
 
@@ -412,6 +418,7 @@ const archiveColumnConfig = [
   };
   
   const  handleRowClick =(rowData: { data?: { id?: string } })=>{
+    if(loading) return;
     router.push({ pathname: "/asset-view", query: { value: rowData?.data?.id, type: "archive" }})
   }
 
@@ -558,7 +565,7 @@ const emptyMessage = () => {
          )}
         <DataTable
         emptyMessage={emptyMessage}
-        value={filterArchiveData} 
+        value={loading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : filterArchiveData} 
        first={currentPage * Number(selectedRowsPerPage)}
         paginator
         paginatorClassName='product_table_pagination'

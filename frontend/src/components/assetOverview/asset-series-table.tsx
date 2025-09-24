@@ -36,6 +36,8 @@ import { useRouter } from 'next/navigation';
 import { createRoot } from "react-dom/client";
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { PdtHeader } from "@/utility/model-table";
+import { Skeleton } from "primereact/skeleton";
+import moment from "moment";
 
 const AssetSeriesTable: React.FC<any> = ({
   currentPage,
@@ -84,37 +86,41 @@ const AssetSeriesTable: React.FC<any> = ({
       createRoot(dropdownContainer).render(paginatorDropdown);   
     }
   }, [assetsData])
+
+  const rowSkeleton = (width: string = "100%"): React.ReactNode => (
+  <Skeleton width={width} height="1rem" borderRadius="10px" />
+);
  
   const columnConfig = [
     {
         columnKey: "productName",
         field: `product_name`,
         header: productNameHeader(t, toggleColor, isBlue),
-        body: productNameBodyTemplate,
+        body: loading ? rowSkeleton() : productNameBodyTemplate,
         sortable: true
     },
     {
         columnKey: "type",
         field: "type",
         header: productTypeHeader(t),
-        body: assetTypeBodyTemplate,
+        body: loading ? rowSkeleton() : assetTypeBodyTemplate,
         sortable: true
     },
     {
       columnKey: "isPDT",
       field: "isPDT",
       header: typeHeader,
-      body: typeBodyTemplate,
+      body: loading ? rowSkeleton() : typeBodyTemplate,
       sortable: true,
     },
     {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
-      body: brandBodyTemplate,
+      body: loading ? rowSkeleton() : brandBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
-        e.data.sort((a, b) => {
+        return [...e.data].sort((a, b) => {
           const aData = a["brand"] || null;
           const bData = b["brand"] || null;
          
@@ -124,13 +130,12 @@ const AssetSeriesTable: React.FC<any> = ({
 
           return e.order === 1 ? aData.localeCompare(bData) : bData.localeCompare(aData);
         });
-        return e.data;
       }
     },
     {
       field: "id",
       header: ifricIdHeader(t),
-      body: assetIdBodyTemplate,
+      body: loading ? rowSkeleton() : assetIdBodyTemplate,
       columnKey: "ifricId",
       sortable: true
     },
@@ -145,10 +150,10 @@ const AssetSeriesTable: React.FC<any> = ({
       columnKey: "serialNumber",
       field: "asset_serial_number",
       header: serialNumberHeader(t),
-      body: serialNumberBodyTemplate,
+      body: loading ? rowSkeleton() : serialNumberBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
-        e.data.sort((a, b) => {
+        return [...e.data].sort((a, b) => {
           const aData = a.asset_serial_number;
           const bData = b.asset_serial_number;
     
@@ -158,7 +163,6 @@ const AssetSeriesTable: React.FC<any> = ({
             return bData.localeCompare(aData);
           }
         });
-        return e.data;
       }
     },
     ...(filterBatches === "Batch with Serial Number" ?
@@ -166,7 +170,7 @@ const AssetSeriesTable: React.FC<any> = ({
       columnKey: "serialNumber",
       field: "asset_serial_number",
       header: serialNumberHeader(t),
-      body: serialNumberBodyTemplate,
+      body: loading ? rowSkeleton() : serialNumberBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
@@ -188,7 +192,7 @@ const AssetSeriesTable: React.FC<any> = ({
             columnKey: "groupId",
             field: "batch_group_id",
             header: groupIdHeader(t),
-            body: groupIdBodyTemplate,
+            body: loading ? rowSkeleton() : groupIdBodyTemplate,
             sortable: true,
           }
         ]
@@ -197,7 +201,7 @@ const AssetSeriesTable: React.FC<any> = ({
     columnKey: "created",
     field: `created`,
     header: createdHeader(t),
-    body: createdAtBodyTemplate,
+    body: loading ? rowSkeleton() : createdAtBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       const sortedData = [...e.data].sort((a, b) => {
@@ -221,7 +225,7 @@ const AssetSeriesTable: React.FC<any> = ({
     columnKey: "Certificate",
     field: `certificate`,
     header: certificateHeader(t),
-    body: certificateBodyTemplate,
+    body: loading ? rowSkeleton() : (rowData: Asset) => certificateBodyTemplate(rowData, t, router),
     sortable: true,
     sortFunction: (e) => {
       e.data.sort((a, b) => {
@@ -239,25 +243,26 @@ const AssetSeriesTable: React.FC<any> = ({
   },
     {
       columnKey: "actions",
-      body: actionItemsTemplate,
+      body: loading ? rowSkeleton() : actionItemsTemplate,
     }
 
   ];
 
   const handleRowClick = (rowData: any) => {
+    if(loading) return;
       const assetId = rowData?.data?.id ?? ""; 
       router.push({ pathname: `/asset/view/${assetId}`, query: { type: "product" } })
   };
 
   return (
     <div className=""> 
-      {loading ? (
+      {/* {loading ? (
           <LoadingScreen />
         ) : (
-          <>
+          <> */}
             <DataTable
               emptyMessage={t("overview:empty_message_products")}
-              value={assetsData}
+              value={loading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : assetsData}
               first={currentPage * Number(selectedRowsPerPage)}
               paginator
               paginatorClassName="product_table_pagination"
@@ -293,8 +298,8 @@ const AssetSeriesTable: React.FC<any> = ({
               {columnConfig.map((col) => <Column key={col.columnKey} {...col} />)}
             </DataTable>
             <span className="pagination-range-display">{rangeDisplay} {t("overview:second_header_text")}</span>
-          </>
-        )}
+          {/* </>
+        )} */}
     </div>
   );
 };

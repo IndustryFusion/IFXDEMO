@@ -673,11 +673,11 @@ const AssetSeries = () => {
              className={`${showOverviewCards ? "model-table-container-hide":"model-table-container-show"}`}
             >
             <div style={{height: "100%", width: "100%"}}>
-              {!loaded || isLoading ? (
+              {/* {!loaded || isLoading ? (
                 <div className="model-table-loader">
                   <LoadingScreen/>
                   </div>
-              ) : filterModelAssets.length >= 0 && (
+              ) : filterModelAssets.length >= 0 && ( */}
                 <>
                 {activeTab === "Active" && 
              <ModelTable
@@ -687,6 +687,7 @@ const AssetSeries = () => {
               selectedAssets={selectedAssets}
               setSelectedAssets={setSelectedAssets}
               handleSelect={handleSelect}
+              loaded={loaded}
               setShowSelectedAsset={setShowSelectedAsset}
               setSelectedProduct={setSelectedProduct}
               selectedProduct={selectedProduct}
@@ -744,6 +745,7 @@ const AssetSeries = () => {
                 />
               }
               draftsDataLength = {ModelsCount.get(activeTab) ?? 0}
+              isLoading={isLoading}
             />
              }
               {
@@ -767,10 +769,11 @@ const AssetSeries = () => {
              toast={toast}
              archiveDataLength = {ModelsCount.get(activeTab) ?? 0}
              fetchArchiveData={fetchArchiveData}
+             isLoading = {isLoading}
               />
              } 
             </>
-              )}
+              {/* )} */}
             </div>
             </div>
       </div>

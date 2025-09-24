@@ -298,14 +298,14 @@ export const createdAtBodyTemplate = (rowData: Asset): React.ReactNode => {
   );
 };
 
-export const certificateBodyTemplate = (rowData: Asset): React.ReactNode => {
-  const { t } = useTranslation(["overview", "placeholder"]);
-  const router = useRouter();
+export const certificateBodyTemplate = (rowData: Asset, t: (key: string) => string, router: any): React.ReactNode => {
+  // const { t } = useTranslation(["overview", "placeholder"]);
+  // const router = useRouter();
   return (
     <div>
       {rowData.asset_cert_valid ? 
         <div className="flex align-items-center justify-content-center overview-certified  "
-        onClick={()=> {router.push("/certificates?asset_ifric_id=" + rowData.id)}} style={{ color: "white", backgroundColor: "#3874C9", width: "105px",padding:"5px", cursor: "pointer"}}>
+        onClick={(e)=> { e.stopPropagation(); router.push("/certificates?asset_ifric_id=" + rowData.id)}} style={{ color: "white", backgroundColor: "#3874C9", width: "105px",padding:"5px", cursor: "pointer"}}>
            <p className="certified-text">{t("overview:certified")}</p>
            <img 
             className="ml-1"

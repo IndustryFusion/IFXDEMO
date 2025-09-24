@@ -35,9 +35,10 @@ import { unarchiveModelObject } from '@/utility/asset';
 import { createRoot } from 'react-dom/client';
 import Image from 'next/image';
 import { customAccessTemplate } from "@/utility/restriction";
+import { Skeleton } from 'primereact/skeleton';
 
 const ArchiveTable:React.FC<any> = ({activeTab,archiveData, 
-  paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength, fetchArchiveData
+  paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength, fetchArchiveData, isLoading
 }) => {
   // const [archiveData, setArchiveData] = useState([]);
   const [enableReordering, setEnableReordering] = useState(false);
@@ -128,18 +129,23 @@ const actionItemsTemplate = (rowData: Asset) => {
     </button>
   );
 };
+
+const rowSkeleton = (width: string = "100%") => (
+      <Skeleton width={width} height="1rem" borderRadius="10px" />
+ );
   
 const archiveColumnConfig = [
   {
     selectionMode: "multiple" as "multiple",
     headerStyle: { width: "3rem" },
     columnKey: "modelSelectCheckBox",
+    body: isLoading ? rowSkeleton() : undefined
   },
   {
     columnKey: "productName",
     field: "product_name",
     header: draftProductNameHeader(t, toggleColor, isBlue),
-    body: productNameBodyTemplate, // Ensure this is correctly set
+    body: isLoading ? rowSkeleton() : productNameBodyTemplate, // Ensure this is correctly set
     sortable: true,
     // headerStyle: { width: "25rem" },
   },
@@ -147,7 +153,7 @@ const archiveColumnConfig = [
     columnKey: "type",
     field: "type",
     header: productTypeHeader(t),
-    body: assetTypeBodyTemplate,
+    body: isLoading ? rowSkeleton() : assetTypeBodyTemplate,
     sortable: true,
     // headerStyle: { width: "23rem" },
   },
@@ -155,14 +161,14 @@ const archiveColumnConfig = [
     columnKey: "pdtFlag",
     field: "isPDT",
     header: PdtHeader(t),
-    body: flagBodyTemplate,
+    body: isLoading ? rowSkeleton() : flagBodyTemplate,
     // sortable: true
   },
   {
     columnKey: "brand",
     field: `brand`,
     header: brandHeader(t, toggleColor, isBlue),
-   body: brandBodyTemplate,
+   body: isLoading ? rowSkeleton() : brandBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
@@ -183,7 +189,7 @@ const archiveColumnConfig = [
     columnKey: "sku",
     field: "sku",
     header: skuHeader(),
-    body: skuBodyTemplate,
+    body: isLoading ? rowSkeleton() : skuBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       const sortedData = [...e.data]; 
@@ -207,14 +213,14 @@ const archiveColumnConfig = [
     field: "created_date",
     // header: PdtHeader(t),
     header: "Created Date",
-    body: createdAtBodyTemplateModelArchive,
+    body: isLoading ? rowSkeleton() : createdAtBodyTemplateModelArchive,
     // sortable: true
   },
   {
     columnKey: "Products",
     field: "products",
     header: ProductsHeader(t),
-    body: productsBodyTemplate,
+    body: isLoading ? rowSkeleton() : productsBodyTemplate,
     sortable: true,
     sortFunction: (e) => {
       const sortedData = [...e.data];
@@ -231,7 +237,7 @@ const archiveColumnConfig = [
   },
   {
     columnKey: "actions",
-    body: actionItemsTemplate,
+    body: isLoading ? rowSkeleton() : actionItemsTemplate,
   }
 ];
  
@@ -351,6 +357,7 @@ useEffect(() => {
     )
   }
   const  handleRowClick =(rowData: { data?: { product_name?: string } })=>{
+    if(isLoading) return;
     const encodedProductName = rowData ? encodeURIComponent(rowData?.data?.product_name) ?? "" : "";
     router.push(`/asset-series-details/${encodedProductName}`);
     }
@@ -381,7 +388,7 @@ useEffect(() => {
       <DataTable
       emptyMessage={emptyMessage}
        selectionMode="checkbox" 
-      value={filterArchiveModels} 
+      value={isLoading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : filterArchiveModels} 
       first={currentPage * Number(selectedRowsPerPage)}
       paginator
       paginatorClassName='product_table_pagination'
