@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BreadCrumb } from "primereact/breadcrumb";
 import { MenuItem } from "primereact/menuitem";
 import Link from "next/link";
@@ -39,7 +39,11 @@ export default function NavigationBar() {
     const { t } = useTranslation("navigation");
     const [buyPlans, setBuyPlans] = useState(false);
     const [dropdownVisible, setDropdownVisible] = useState(false);
-    const [assetId,setAssetId]=useState("")
+    const [assetID, setAssetID] = useState("")
+    const prevPathRef = useRef<string | null>(null);
+    const PREV_PATH_KEY = "prevPath"; // to also persist in sessionStorage
+
+
 
     const routeMap: { [key: string]: string } = {
         "/dashboard": t("sidebar.dashboard"),
@@ -48,8 +52,8 @@ export default function NavigationBar() {
         "/asset-overview": "Products Overview",
         "/asset/create/create-asset": "Create Product",
         "/asset/edit": "Edit Product",
-        "/asset/view":"PDT Product View",
-        "/asset/create/":"Create PDT",
+        "/asset/view": "PDT Product View",
+        "/asset/create/": "Create PDT",
         "/asset/edit/generatePdt": "Generate PDT",
         "/model-object/edit": "Edit Product Model",
         "/model-object/edit/generatePdt": "Generate Model PDT",
@@ -222,11 +226,8 @@ export default function NavigationBar() {
 
     useEffect(() => {
         if (!router.isReady) return;
-
         const pathWithoutQuery = router.asPath.split("?")[0];
         const query = router.query;
-       
-        // const { assetId } = router.query;
         let modelName = "";
         let title = Object.keys(routeMap).find(key => pathWithoutQuery.startsWith(key))
             ? routeMap[Object.keys(routeMap).find(key => pathWithoutQuery.startsWith(key))!]
@@ -234,6 +235,9 @@ export default function NavigationBar() {
 
         const mainPages = ["/dashboard", "/asset-series", "/asset-overview"];
         const isMainPage = mainPages.some(page => pathWithoutQuery.startsWith(page));
+        const prevPath =
+            prevPathRef.current ??
+            (typeof window !== "undefined" ? sessionStorage.getItem(PREV_PATH_KEY) : null);
 
         switch (true) {
             case pathWithoutQuery.startsWith("/dashboard"):
@@ -275,15 +279,16 @@ export default function NavigationBar() {
                     handleCrumb(routeMap["/model-object/edit/generatePdt"] || "Generate PDT", "/model-object/edit/generatePdt");
                     handleCrumb(modelName, pathWithoutQuery);
                     title = "Generate Model PDT";
-
-                } else {       
-                    const assetType = query.type;
-                    handleCrumb(
-                        routeMap["/asset/view"] || "PDT Model View",
-                        `/asset/view/${assetId}`
-                    );
+                } else {
+                    if (prevPath?.startsWith("/asset-series") || prevPath?.startsWith("/model-object")) {
+                        handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                    } else {
+                        handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
+                    }
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", `/asset/view/${assetID}?type=product`);
                     handleCrumb("Edit Product Model", pathWithoutQuery);
                     title = "Edit Product Model";
+
                 }
                 break;
             }
@@ -296,19 +301,25 @@ export default function NavigationBar() {
                 title = routeMap["/asset/edit/generatePdt"] || "Edit Product";
                 break;
 
-            case pathWithoutQuery.startsWith("/asset/view"):
-                handleCrumb(routeMap["/asset/view"] || "PDT Model View", pathWithoutQuery);
-                handleCrumb(routeMap[pathWithoutQuery] || "PDT View", pathWithoutQuery);
+            case pathWithoutQuery.startsWith("/asset/view"): {
+                const segments = pathWithoutQuery.split("/").filter(Boolean);
+                const assetId = segments.length > 2 ? decodeURIComponent(segments[2]) : "";
+                modelName = (query.value as string) || "Model";
+                if (assetId) {
+                    setAssetID(assetId);
+                    if (prevPath?.startsWith("/asset-series") || prevPath?.startsWith("/model-object")) {
+                        handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                    } else {
+                        handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
+                    }
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", "/asset/view");
+                    title = routeMap["/asset/view"] || "PDT Product View";
+                } else {
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", pathWithoutQuery);
+                    title = routeMap["/asset/view"] || "PDT Product View";
+                }
                 break;
-
-            case pathWithoutQuery.startsWith("/asset/view/"):
-                const assetId = decodeURIComponent(pathWithoutQuery.split("/").pop() || "Asset");
-                setAssetId(assetId);
-                handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
-                handleCrumb(routeMap["/asset/view"] || "PDT Model View", "/asset/view");
-                handleCrumb(assetId, pathWithoutQuery);
-                title = routeMap["/asset/view"] || "PDT Model View";
-                break;
+            }
 
             default:
                 const fallbackSegments = pathWithoutQuery.split("/").filter(Boolean);
@@ -317,6 +328,10 @@ export default function NavigationBar() {
                     handleCrumb(decodeURIComponent(seg), url);
                 });
                 break;
+        }
+        prevPathRef.current = pathWithoutQuery;
+        if (typeof window !== "undefined") {
+            sessionStorage.setItem(PREV_PATH_KEY, pathWithoutQuery);
         }
 
         setPageTitle(title);
