@@ -55,6 +55,14 @@ body {
   gap: 12px;
   overflow: hidden;
 }
+
+.sidebar_wrapper.collapse .sidebar_logo{
+  width: 156px;
+}
+.sidebar_logo{
+  transition: width 300ms ease-in-out;
+}
+
 .sidebar_content {
   padding: 10px 15px 32px 15px;
   height: calc(100vh - 92px);
