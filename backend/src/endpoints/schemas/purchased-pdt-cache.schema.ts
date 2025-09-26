@@ -25,6 +25,9 @@ export type PurchasedPdtCacheDocument = HydratedDocument<PurchasedPdtCache>;
 export class PurchasedPdtCache extends Document {
 
     @Prop({ required: true })
+    id: string;
+
+    @Prop({ required: true })
     company_ifric_id: string;
 
     @Prop({ required: true })

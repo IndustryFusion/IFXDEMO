@@ -34,6 +34,7 @@ export class PurchasedPdtCacheService {
       filteredData.company_ifric_id = company_ifric_id;
       filteredData.asset_category = rawAsset.asset_category ?? rawAsset.type.split("/").pop();
       filteredData.asset_cert_valid = asset_cert_valid;
+      filteredData.isCacheUpdated = true;
       filteredData.meta_data = {
         created_at: new Date(),
         created_by: "purchased"
@@ -42,6 +43,20 @@ export class PurchasedPdtCacheService {
       // Save to MongoDB
       const product = new this.purchasedPdtCacheModel(filteredData);
       return await product.save();
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async findAll(company_ifric_id: string) {
+    try {
+      return await this.purchasedPdtCacheModel.find({company_ifric_id, isCacheUpdated: true });
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

@@ -189,7 +189,7 @@ export class PdtModelService {
                             }
                           } catch (err) {
                             productFailedCount++;
-                            productFailedLogs[asset.product_name] = { [asset.asset_serial_number]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Product Import Failed" };
+                            productFailedLogs[asset.product_name][asset.asset_serial_number] =  err.response?.message || err.response?.data?.title || err.response?.data?.message || "Product Import Failed";
                             if (err.response?.status === 404) {
                               return null; 
                             } else if (err.response) {

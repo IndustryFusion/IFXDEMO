@@ -10,4 +10,9 @@ export class PurchasedPdtCacheController {
   create(@Param('company_ifric_id') company_ifric_id: string, @Param('asset_ifric_id') asset_ifric_id: string, @Param('asset_cert_valid') asset_cert_valid: string) {
     return this.purchasedPdtCacheService.create(company_ifric_id, asset_ifric_id, Boolean(asset_cert_valid));
   }
+
+  @Get(":company_ifric_id")
+  findAll(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.purchasedPdtCacheService.findAll(company_ifric_id);
+  }
 }
