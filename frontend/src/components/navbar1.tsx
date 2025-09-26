@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BreadCrumb } from "primereact/breadcrumb";
 import { MenuItem } from "primereact/menuitem";
 import Link from "next/link";
@@ -39,6 +39,11 @@ export default function NavigationBar() {
     const { t } = useTranslation("navigation");
     const [buyPlans, setBuyPlans] = useState(false);
     const [dropdownVisible, setDropdownVisible] = useState(false);
+    const [assetID, setAssetID] = useState("")
+    const prevPathRef = useRef<string | null>(null);
+    const PREV_PATH_KEY = "prevPath"; // to also persist in sessionStorage
+
+
 
     const routeMap: { [key: string]: string } = {
         "/dashboard": t("sidebar.dashboard"),
@@ -47,6 +52,8 @@ export default function NavigationBar() {
         "/asset-overview": "Products Overview",
         "/asset/create/create-asset": "Create Product",
         "/asset/edit": "Edit Product",
+        "/asset/view": "PDT Product View",
+        "/asset/create/": "Create PDT",
         "/asset/edit/generatePdt": "Generate PDT",
         "/model-object/edit": "Edit Product Model",
         "/model-object/edit/generatePdt": "Generate Model PDT",
@@ -55,11 +62,56 @@ export default function NavigationBar() {
         "/help-center": t("sidebar.helpCenter"),
         "/issue-tickets": "Issue Tickets",
     };
+ 
+    const home = {
+        icon: "pi pi-home",
+        template: () => (
+            <Link href="/dashboard">
+                <Image
+                    src="/sidebar/home_icon.svg"
+                    alt="Home"
+                    width={18}
+                    height={18}
+                    style={{ cursor: "pointer" }}
+                />
+            </Link>
+        ),
+    };
 
+    // --- Create a MenuItem for breadcrumb ---
+    const createBreadcrumb = (label: string, url: string): MenuItem => ({
+        label,
+        url,
+        template: (item: MenuItem) => (
+            <span
+                style={{ cursor: "pointer" }}
+                onClick={() => router.push(item.url ?? "/")}
+            >
+                {item.label}
+            </span>
+        ),
+    });
 
-    const fetchCompanyDetails = async (
-        companyIfricId: string
-    ) => {
+    const handleCrumb = (label: string, url: string, isMainPage = false) => {
+        const crumb = createBreadcrumb(label, url);
+
+        let storedBreadcrumbs: { label: string; url?: string }[] = [];
+        if (!isMainPage) {
+            const existing = localStorage.getItem("BreadCrumbVar");
+            if (existing) storedBreadcrumbs = JSON.parse(existing);
+        }
+
+        if (isMainPage) {
+            storedBreadcrumbs = [{ label, url }];
+        } else {
+            const alreadyExists = storedBreadcrumbs.some(b => b.url === crumb.url);
+            if (!alreadyExists) storedBreadcrumbs.push({ label, url });
+        }
+        localStorage.setItem("BreadCrumbVar", JSON.stringify(storedBreadcrumbs));
+        setBreadcrumbItems(storedBreadcrumbs.map(b => createBreadcrumb(b.label, b.url!)));
+    };
+
+     const fetchCompanyDetails = async (companyIfricId: string) => {
         try {
             const response = await getCompanyDetailsById(companyIfricId);
             if (response?.data?.[0]) {
@@ -174,167 +226,116 @@ export default function NavigationBar() {
 
     useEffect(() => {
         if (!router.isReady) return;
+        const pathWithoutQuery = router.asPath.split("?")[0];
+        const query = router.query;
+        let modelName = "";
+        let title = Object.keys(routeMap).find(key => pathWithoutQuery.startsWith(key))
+            ? routeMap[Object.keys(routeMap).find(key => pathWithoutQuery.startsWith(key))!]
+            : decodeURIComponent(pathWithoutQuery.split("/").filter(Boolean).pop() || "");
 
-        const { asPath } = router;
-        const pathWithoutQuery = asPath.split("?")[0];
-        const segments = pathWithoutQuery.split("/").filter(Boolean);
+        const mainPages = ["/dashboard", "/asset-series", "/asset-overview"];
+        const isMainPage = mainPages.some(page => pathWithoutQuery.startsWith(page));
+        const prevPath =
+            prevPathRef.current ??
+            (typeof window !== "undefined" ? sessionStorage.getItem(PREV_PATH_KEY) : null);
 
-        const breadcrumbs: MenuItem[] = [];
-        if (segments[0] === "asset-series-details") {
-            breadcrumbs.push({
-                label: routeMap["/asset-series-details"],
-                template: (item) => <Link href="/asset-series">Product Models</Link>,
-            });
-            breadcrumbs.push({
-                label: routeMap["/asset-series-details"],
-            });
-            if (segments[1]) {
-                breadcrumbs.push({
-                    label: decodeURIComponent(segments[1]),
-                });
+        switch (true) {
+            case pathWithoutQuery.startsWith("/dashboard"):
+                handleCrumb(title, pathWithoutQuery, true);
+                break;
+
+            case pathWithoutQuery.startsWith("/asset-series") && pathWithoutQuery === "/asset-series":
+                handleCrumb(title, pathWithoutQuery, true);
+                break;
+
+            case pathWithoutQuery.startsWith("/asset-series-details"):
+                modelName = decodeURIComponent(pathWithoutQuery.split("/").pop() || "Details");
+                handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                handleCrumb(modelName, pathWithoutQuery);
+                title = routeMap["/asset-series-details"] || "Product Model Details";
+                break;
+
+            case pathWithoutQuery.startsWith("/asset-overview"):
+                handleCrumb(title, pathWithoutQuery, true);
+                break;
+
+            case pathWithoutQuery === "/model-object/product-model-view":
+                modelName = (query.value as string) || "Model";
+                handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                handleCrumb(routeMap["/asset-series-details"] || "Product Model Details", `/asset-series-details/${modelName}`);
+                handleCrumb(routeMap[pathWithoutQuery] || "Product Model View", pathWithoutQuery);
+                title = routeMap[pathWithoutQuery] || "Product Model View";
+                break;
+
+            case pathWithoutQuery.startsWith("/model-object/pdt-model"):
+                handleCrumb(routeMap[pathWithoutQuery] || "Create Digital Twin", pathWithoutQuery);
+                break;
+
+            case pathWithoutQuery.startsWith("/model-object/edit/"): {
+                const modelName = decodeURIComponent(pathWithoutQuery.split("/").pop() || "Model");
+                handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+
+                if (query.source === "generate-pdt") {
+                    handleCrumb(routeMap["/model-object/edit/generatePdt"] || "Generate PDT", "/model-object/edit/generatePdt");
+                    handleCrumb(modelName, pathWithoutQuery);
+                    title = "Generate Model PDT";
+                } else {
+                    if (prevPath?.startsWith("/asset-series") || prevPath?.startsWith("/model-object")) {
+                        handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                    } else {
+                        handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
+                    }
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", `/asset/view/${assetID}?type=product`);
+                    handleCrumb("Edit Product Model", pathWithoutQuery);
+                    title = "Edit Product Model";
+
+                }
+                break;
+            }
+            case pathWithoutQuery.startsWith("/asset/create"):
+                handleCrumb(routeMap[pathWithoutQuery] || "Create Product", pathWithoutQuery);
+                break;
+            case pathWithoutQuery.startsWith("/asset/edit/"):
+                handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
+                handleCrumb(routeMap["/asset/edit/generatePdt"] || "Edit Product", "/asset/edit");
+                title = routeMap["/asset/edit/generatePdt"] || "Edit Product";
+                break;
+
+            case pathWithoutQuery.startsWith("/asset/view"): {
+                const segments = pathWithoutQuery.split("/").filter(Boolean);
+                const assetId = segments.length > 2 ? decodeURIComponent(segments[2]) : "";
+                modelName = (query.value as string) || "Model";
+                if (assetId) {
+                    setAssetID(assetId);
+                    if (prevPath?.startsWith("/asset-series") || prevPath?.startsWith("/model-object")) {
+                        handleCrumb(routeMap["/asset-series"] || "Product Models", "/asset-series", true);
+                    } else {
+                        handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
+                    }
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", "/asset/view");
+                    title = routeMap["/asset/view"] || "PDT Product View";
+                } else {
+                    handleCrumb(routeMap["/asset/view"] || "PDT Product View", pathWithoutQuery);
+                    title = routeMap["/asset/view"] || "PDT Product View";
+                }
+                break;
             }
 
-            setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/asset-series-details"]));
-            return;
+            default:
+                const fallbackSegments = pathWithoutQuery.split("/").filter(Boolean);
+                fallbackSegments.forEach((seg, idx) => {
+                    const url = "/" + fallbackSegments.slice(0, idx + 1).join("/");
+                    handleCrumb(decodeURIComponent(seg), url);
+                });
+                break;
         }
-        else if (segments[0] === "agreements"){
-            breadcrumbs.push({
-                label: routeMap["/agreements"],
-                template: (item) => <Link href="/agreements">{item.label}</Link>,
-            });
-            if (router.query.filter) {
-                breadcrumbs.push({
-                  label: t(`sidebar.${decodeURIComponent(router.query.filter as string).toLowerCase().replace(/\s+/g, "_")}`),
-                });
-              }else{
-                breadcrumbs.push({
-                    label: t("sidebar.all")
-                  });
-              }
-            setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/agreements"]));
-            return;
-        } else if (segments[0] === "model-object" && segments[1] === "edit"){
-            breadcrumbs.push({
-                label: routeMap["/asset-series"],
-                template: (item) => <Link href="/asset-series">{item.label}</Link>,
-            });
-
-            if(asPath.includes("generate-pdt")) {
-                breadcrumbs.push({
-                    label: routeMap["/asset/edit/generatePdt"]
-                });
-                setPageTitle(decodeURIComponent(routeMap["/model-object/edit/generatePdt"]));
-            } else {
-                breadcrumbs.push({
-                    label: routeMap["/model-object/edit"]
-                });
-                setPageTitle(decodeURIComponent(routeMap["/model-object/edit"]));
-            }
-            
-            breadcrumbs.push({
-                label: decodeURIComponent(segments[2])
-            });
-            setBreadcrumbItems(breadcrumbs);
-            return;
-        } else if (segments[0] === "model-object" && segments[1] === "product-model-view"){
-            breadcrumbs.push({
-                label: routeMap["/asset-series"],
-                template: (item) => <Link href="/asset-series">{item.label}</Link>,
-            });
-            breadcrumbs.push({
-                label: routeMap["/model-object/product-model-view"]
-            });
-            breadcrumbs.push({
-                label: decodeURIComponent(router.query.value as string),
-              });
-            setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/model-object/product-model-view"]));
-            return;
-        }
-        else if (segments[0] === "model-object" && segments[1] === "pdt-model"){
-            breadcrumbs.push({
-                label: routeMap["/asset-series"],
-                template: (item) => <Link href="/asset-series">{item.label}</Link>,
-            });
-            breadcrumbs.push({
-                label: routeMap["/model-object/pdt-model"]
-            });
-            setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/model-object/pdt-model"]));
-            return;
-        }
-        else if (segments[0] === "asset" && segments[1] === "create"){
-            breadcrumbs.push({
-                label: routeMap["/asset-overview"],
-                template: (item) => <Link href="/asset-overview">{item.label}</Link>,
-            });
-            breadcrumbs.push({
-                label: routeMap["/asset/create/create-asset"]
-            });
-            setBreadcrumbItems(breadcrumbs);
-            setPageTitle(decodeURIComponent(routeMap["/asset/create/create-asset"]));
-            return;
-        }
-        else if (segments[0] === "asset" && segments[1] === "edit"){
-            breadcrumbs.push({
-                label: routeMap["/asset-overview"],
-                template: (item) => <Link href="/asset-overview">{item.label}</Link>,
-            });
-            if(asPath.includes("generate-pdt")) {
-                breadcrumbs.push({
-                    label: routeMap["/asset/edit/generatePdt"]
-                });
-                setPageTitle(decodeURIComponent(routeMap["/asset/edit/generatePdt"]));
-            } else {
-                breadcrumbs.push({
-                    label: routeMap["/asset/edit"]
-                });
-                setPageTitle(decodeURIComponent(routeMap["/asset/edit"]));
-            }
-            
-            setBreadcrumbItems(breadcrumbs);
-            return;
+        prevPathRef.current = pathWithoutQuery;
+        if (typeof window !== "undefined") {
+            sessionStorage.setItem(PREV_PATH_KEY, pathWithoutQuery);
         }
 
-        // Generic handling
-        let accumulatedPath = "";
-        for (let i = 0; i < segments.length; i++) {
-            accumulatedPath += "/" + segments[i];
-            const label = routeMap[accumulatedPath];
-
-            if (label) {
-                const isLast = i === segments.length - 1;
-                breadcrumbs.push({
-                    label,
-                    ...(isLast
-                        ? {}
-                        : {
-                            template: (item) => <Link href={accumulatedPath}>{item.label}</Link>,
-                        }),
-                });
-            }
-        }
-
-        setBreadcrumbItems(breadcrumbs);
-        setPageTitle(breadcrumbs[breadcrumbs.length - 1]?.label || "");
+        setPageTitle(title);
     }, [router.asPath, router.isReady]);
-
-    const home = {
-        icon: "pi pi-home",
-        template: () => (
-            <Link href="/dashboard">
-                <Image
-                    src="/sidebar/home_icon.svg"
-                    alt="Home"
-                    width={18}
-                    height={18}
-                    style={{ cursor: "pointer" }}
-                />
-            </Link>
-        ),
-    };
 
     const handleLocalization = async (lang: string) => {
         await router.push(router.asPath, undefined, { locale: lang });

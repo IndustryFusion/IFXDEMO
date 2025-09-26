@@ -46,6 +46,7 @@ function Sidebar() {
   const [showPlans, setShowPlans] = useState<boolean>(false);
   const [buyPlans, setBuyPlans] = useState<boolean>(false);
   const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
+  const [activeMenu, setActiveMenu] = useState<string>("");
 
   useEffect(() => {
 
@@ -92,6 +93,22 @@ function Sidebar() {
       }
     }
   }, []); // Empty dependency array ensures this runs once on mount
+useEffect(() => {
+  const entryPoint = localStorage.getItem("EntryPointVar");
+
+  // immediate dashboard highlight when path is dashboard
+  if (router.pathname.startsWith("/dashboard")) {
+    setActiveMenu("dashboard");
+    return;
+  }
+
+  if (entryPoint === "asset-overview") {
+    setActiveMenu("asset-overview");
+  } else {
+    // default to asset-series for everything else (including model-object / asset)
+    setActiveMenu("asset-series");
+  }
+}, [router.asPath]); // run when route changes
 
   useEffect(() => {
     getSidebarState().then((state) => {
@@ -110,8 +127,17 @@ function Sidebar() {
     setSidebarState("expanded");
   }
   function handleRoute(value: string) {
-    router.push(`/${value}`);
+  // set EntryPointVar proactively for instant sidebar + breadcrumb alignment
+  if (value === "dashboard") {
+    localStorage.setItem("EntryPointVar", "dashboard");
+  } else if (value === "asset-overview") {
+    localStorage.setItem("EntryPointVar", "asset-overview");
+  } else if (value === "asset-series") {
+    localStorage.setItem("EntryPointVar", "asset-series");
   }
+
+  router.push(`/${value}`);
+}
 
   const plansHeader = (options: any) => {
     return (
@@ -192,8 +218,7 @@ function Sidebar() {
       <div className="sidebar_content">
         <div className="sidebar_link_wrapper">
           <Button
-            className={`sidebar_navlink ${router.pathname === "/dashboard" ? "is_active" : ""
-              }`}
+            className={`sidebar_navlink ${activeMenu === "dashboard" ? "is_active" : ""}`}
             onClick={() => handleRoute("dashboard")}
             tooltip={!sidebarOpen ? t("sidebar.dashboard") : undefined}
             tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
@@ -218,8 +243,7 @@ function Sidebar() {
             {t("sidebar.digitalProductPass")}
           </div>
           <Button
-            className={`sidebar_navlink ${router.pathname === "/asset-series" ? "is_active" : ""
-              }`}
+            className={`sidebar_navlink ${activeMenu === "asset-series" ? "is_active" : ""}`}
             tooltip={!sidebarOpen ? t("sidebar.assetModel") : undefined}
             tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
             onClick={() => handleRoute("asset-series")}
@@ -238,8 +262,7 @@ function Sidebar() {
             </div>
           </Button>
           <Button
-            className={`sidebar_navlink ${router.pathname === "/asset-overview" ? "is_active" : ""
-              }`}
+            className={`sidebar_navlink ${activeMenu === "asset-overview" ? "is_active" : ""}`}
             onClick={() => handleRoute("asset-overview")}
             tooltip={!sidebarOpen ? t("sidebar.assets") : undefined}
             tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
