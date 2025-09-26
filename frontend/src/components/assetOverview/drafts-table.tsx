@@ -39,6 +39,7 @@ import Image from 'next/image';
 import { checkboxContainer } from "@/utility/products-table";
 import { customAccessTemplate } from "@/utility/restriction";
 import { skuBodyTemplate1, skuHeader } from '@/utility/model-table';
+import { Skeleton } from 'primereact/skeleton';
 
 const DraftsTable: React.FC<any> = (
     {
@@ -58,7 +59,8 @@ const DraftsTable: React.FC<any> = (
         accessgroupIndexDb,
         paginatorDropdown,
         draftsDataLength,
-        fetchDraftAssets
+        fetchDraftAssets,
+        loading
     }
 ) => {
     const [rangeDisplay, setRangeDisplay] = useState('');
@@ -115,17 +117,22 @@ const DraftsTable: React.FC<any> = (
       );
     };
 
+    const rowSkeleton = (width: string = "100%") => (
+        <Skeleton width={width} height="1rem" borderRadius="10px" />
+      );
+
     const draftAssetsColumnConfig = [
         {
           selectionMode: "multiple" as "multiple",
           headerStyle: { width: "3rem" },
           columnKey: "assetSelectCheckBox",
+          body: loading ? rowSkeleton() : undefined
         },
         {
           columnKey: "productName",
           field: "properties.product_name",
           header: draftProductNameHeader(t, toggleColor, isBlue),
-          body: draftProductNameTemplate,
+          body: loading ? rowSkeleton() : draftProductNameTemplate,
           sortFunction: (e) => {
             const sortedData = [...e.data].sort((a, b) => {
               const aName = String(getProductName(a?.properties?.product_name) || "").toLowerCase();
@@ -142,21 +149,21 @@ const DraftsTable: React.FC<any> = (
           columnKey: "type",
           field: "type",
           header: productTypeHeader(t),
-          body: draftAssetTypeBodyTemplate,
+          body: loading ? rowSkeleton() : draftAssetTypeBodyTemplate,
           sortable: true,
         },
         {
           columnKey: "isPDT",
           field: "isPDT",
           header: typeHeader,
-          body: typeBodyTemplatePdtDraft,
+          body: loading ? rowSkeleton() : typeBodyTemplatePdtDraft,
           sortable: true,
         },
         {
           columnKey: "brand",
           field: `brand`,
           header: brandHeader(t, toggleColor, isBlue),
-          body:draftBrandBodyTemplate,
+          body: loading ? rowSkeleton() : draftBrandBodyTemplate,
           sortable: true,
           sortFunction: (e) => {
             e.data.sort((a, b) => {
@@ -206,14 +213,14 @@ const DraftsTable: React.FC<any> = (
           columnKey: "sku",
           field: "sku",
           header: skuHeader(),
-          body: skuBodyTemplate1,
+          body: loading ? rowSkeleton() : skuBodyTemplate1,
           headerStyle: { width: "8rem" }, 
         },
         {
           columnKey: "created",
           field: `created`,
           header: "Created",
-          body: createdAtBodyTemplate,
+          body: loading ? rowSkeleton() : createdAtBodyTemplate,
           sortable: false,
           sortFunction: (e) => {
             const sortedData = [...e.data].sort((a, b) => {
@@ -232,7 +239,7 @@ const DraftsTable: React.FC<any> = (
         },
         {
           columnKey: "actions",
-          body: actionItemsTemplate,
+          body: loading ? rowSkeleton() : actionItemsTemplate,
         } 
       ];
 
@@ -384,6 +391,7 @@ const DraftsTable: React.FC<any> = (
     }
 
    const  handleRowClick =(rowData: { data?: { draft_name?: string } })=>{
+    if(loading) return;
     const encodedDraftName = rowData ? encodeURIComponent(rowData?.data?.draft_name ?? "") : "";
     router.push(`/asset/edit/urn:ifric:ifx?draft_name=${encodedDraftName}&draft=true`);
   }
@@ -415,7 +423,7 @@ const DraftsTable: React.FC<any> = (
           )}
           <DataTable
             emptyMessage={emptyMessage}
-            value={draftData} // Use the fetched assets as the data source
+            value={loading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : draftData} // Use the fetched assets as the data source
             first={currentPage * Number(selectedRowsPerPage)}
             paginator
             paginatorClassName="product_table_pagination"

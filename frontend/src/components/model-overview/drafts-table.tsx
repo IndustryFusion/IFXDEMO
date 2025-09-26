@@ -21,6 +21,7 @@ import { createRoot } from 'react-dom/client';
 import CloneDialog from "@/components/assetOverview/clone-dialog";
 import Image from 'next/image';
 import { customAccessTemplate } from "@/utility/restriction";
+import { Skeleton } from 'primereact/skeleton';
 
 const DraftsTable:React.FC<any> = ({
   currentPage,
@@ -44,7 +45,7 @@ const DraftsTable:React.FC<any> = ({
   handleDeleteModelObject,
   onPage,
   toast,
-  paginatorDropdown, draftsDataLength
+  paginatorDropdown, draftsDataLength, isLoading
 }) => {
 
   const [rangeDisplay, setRangeDisplay] = useState('');
@@ -77,18 +78,23 @@ useEffect(() => {
   
   }
 }, []);
+
+ const rowSkeleton = (width: string = "100%") => (
+      <Skeleton width={width} height="1rem" borderRadius="10px" />
+ );
  
   const columnConfig = [
     {
       selectionMode: "multiple" as "multiple",
       headerStyle: { width: "3rem" },
       columnKey: "modelSelectCheckBox",
+      body: isLoading ? rowSkeleton() : undefined
     },
     {
       columnKey: "productName",
       field: `product_name`,
       header: productNameHeader(t, toggleColor, isBlue),
-      body: productNameBodyTemplate,
+      body: isLoading ? rowSkeleton() : productNameBodyTemplate,
       sortable: true,
       // headerStyle: { width: "26rem" },
       sortFunction: (e) => {
@@ -108,7 +114,7 @@ useEffect(() => {
       columnKey: "type",
       field: "type",
       header: productTypeHeader(t),
-      body: assetTypeBodyTemplate,
+      body: isLoading ? rowSkeleton() : assetTypeBodyTemplate,
       sortable: true,
     },
     {
@@ -116,14 +122,14 @@ useEffect(() => {
       field: "isPDT",
       // header: PdtHeader(t),
       header: "Label Name",
-      body: pdtModelDraftFlagTemplate,
+      body: isLoading ? rowSkeleton() : pdtModelDraftFlagTemplate,
       // sortable: true
     },
     {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
-      body: brandBodyTemplate,
+      body: isLoading ? rowSkeleton() : brandBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
         e.data.sort((a, b) => {
@@ -143,7 +149,7 @@ useEffect(() => {
       columnKey: "sku",
       field: "sku",
       header: skuHeader(),
-      body: skuBodyTemplate,
+      body: isLoading ? rowSkeleton() : skuBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data].sort((a, b) => {
@@ -159,7 +165,7 @@ useEffect(() => {
       columnKey: "created",
       field: `created`,
       header: createdHeader(t),
-      body: createdAtBodyTemplate,
+      body: isLoading ? rowSkeleton() : createdAtBodyTemplate,
       sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data].sort((a, b) => {
@@ -176,7 +182,7 @@ useEffect(() => {
     } ,
     {
       columnKey: "actions",
-      body: actionItemsTemplate,
+      body: isLoading ? rowSkeleton() : actionItemsTemplate,
     },
    
   ];
@@ -279,6 +285,7 @@ useEffect(() => {
   }
 
   const  handleRowClick =(rowData: { data?: { draft_name?: string } })=>{
+    if(isLoading) return;
     const encodedDraftName = rowData ? encodeURIComponent(rowData?.data?.draft_name ?? "") : "";
     router.push(`/model-object/edit/${encodedDraftName}?type=draft-edit`);
   }
@@ -299,7 +306,7 @@ useEffect(() => {
         )}
       <DataTable
         emptyMessage={emptyMessage}
-        value={assetsData}// Use the fetched assets as the data source
+        value={isLoading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : assetsData}// Use the fetched assets as the data source
         first={currentPage * Number(selectedRowsPerPage)}
         onPage={onPage}
         paginator

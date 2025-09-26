@@ -24,6 +24,7 @@ import { createRoot } from 'react-dom/client';
 import Image from 'next/image';
 import CloneDialog from '../assetOverview/clone-dialog';
 import { customAccessTemplate } from "@/utility/restriction";
+import { Skeleton } from 'primereact/skeleton';
 
 const ModelTable:React.FC<any> = ({
   currentPage,
@@ -49,7 +50,8 @@ const ModelTable:React.FC<any> = ({
   toast,
   showOverviewCards,
   paginatorDropdown,
-  seriesDataLength
+  seriesDataLength,
+  loaded
 }) => {
 
   const [rangeDisplay, setRangeDisplay] = useState('');
@@ -59,6 +61,7 @@ const ModelTable:React.FC<any> = ({
   const [deleteDialog, setDeleteDialog] = useState(false);
   const router = useRouter();
   const encodedProductName = encodeURIComponent(selectedProduct && selectedProduct?.product_name);
+  const loading = !loaded;
 
   useEffect(() => {
     const startRow = currentPage * selectedRowsPerPage + 1;
@@ -81,19 +84,24 @@ const ModelTable:React.FC<any> = ({
     
     }
   }, []);
+
+  const rowSkeleton = (width: string = "100%") => (
+      <Skeleton width={width} height="1rem" borderRadius="10px" />
+    );
  
   const columnConfig = [
     {
       selectionMode: "multiple" as "multiple",
       headerStyle: { width: "3rem" },
       columnKey: "modelSelectCheckBox",
+      body: loading ? rowSkeleton() : undefined
     },
     {
       columnKey: "productName",
       field: `product_name`,
       // header: productNameHeader(t, toggleColor, isBlue),
       header:"Product Model Name",
-      body: productNameBodyTemplate,
+      body: loading ? rowSkeleton() : productNameBodyTemplate,
       // sortable: true,
       // headerStyle: { width: "25rem" },
     },
@@ -101,7 +109,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "type",
       field: "type",
       header: productTypeHeader(t),
-      body: assetTypeBodyTemplate,
+      body: loading ? rowSkeleton() : assetTypeBodyTemplate,
       // sortable: true,
       // headerStyle: { width: "23rem" },
     },
@@ -110,14 +118,14 @@ const ModelTable:React.FC<any> = ({
       field: "isPDT",
       // header: PdtHeader(t),
       header: "Label Name",
-      body: pdtFlagBodyTemplate,
+      body: loading ? rowSkeleton() : pdtFlagBodyTemplate,
       // sortable: true
     },
     {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
-      body: brandBodyTemplate,
+      body: loading ? rowSkeleton() : brandBodyTemplate,
       // sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data]; // Create a shallow copy to avoid modifying the original array
@@ -138,7 +146,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "sku",
       field: "sku",
       header: skuHeader(),
-      body: skuBodyTemplate,
+      body: loading ? rowSkeleton() : skuBodyTemplate,
       // sortable: true,
       //  headerStyle: { width: "23rem" },
       sortFunction: (e) => {
@@ -156,14 +164,14 @@ const ModelTable:React.FC<any> = ({
       field: "created_date",
       // header: PdtHeader(t),
       header: "Created Date",
-      body: created,
+      body: loading ? rowSkeleton() : created,
       // sortable: true
     },
     {
       columnKey: "Products",
       field: "products",
       header: ProductsHeader(t),
-      body: productsBodyTemplate,
+      body: loading ? rowSkeleton() : productsBodyTemplate,
       // sortable: true,
       sortFunction: (e) => {
         const sortedData = [...e.data];
@@ -180,7 +188,7 @@ const ModelTable:React.FC<any> = ({
     },
     {
       columnKey: "actions",
-      body: actionItemsTemplate,
+      body: loading ? rowSkeleton() : actionItemsTemplate,
     }
   ];
   
@@ -336,7 +344,7 @@ const ModelTable:React.FC<any> = ({
         )}
       <DataTable
         emptyMessage={emptyMessage}
-        value={assetsData}
+        value={loading ? Array.from({ length: 10 }, (_, i) => ({ id: i })) : assetsData}
         first={currentPage * Number(selectedRowsPerPage)}
         onPage={onPage}
         paginator
@@ -353,7 +361,7 @@ const ModelTable:React.FC<any> = ({
         }}
         scrollable
         // scrollHeight={`calc(100vh - 10px)`}
-        onRowClick={(rowData)=>{
+        onRowClick={(rowData)=>{ if(loading) return;
          return  router.push(`/asset-series-details/${encodeURIComponent(rowData?.data?.modelObject?.product_name)}`)
         } }
         selection={selectedAssets}

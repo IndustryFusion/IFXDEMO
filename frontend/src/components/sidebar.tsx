@@ -160,11 +160,12 @@ function Sidebar() {
         <div className="sidebar_logo_wrapper">
           <img
             src="/sidebar/logo_expanded.svg"
-            width={152}
-            height={40}
+            width={173}
+            height={45}
             alt="PDT Manager logo"
             onClick={() => handleRoute("dashboard")}
             style={{ cursor: "pointer" }}
+            className="sidebar_logo"
           ></img>
         </div>
         {!sidebarOpen && (

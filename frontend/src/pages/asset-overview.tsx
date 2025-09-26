@@ -797,14 +797,14 @@ const handleRefresh = ()=>{
             )}
             <div className={`${showOverviewCards ? "asset-table-container-hide":"asset-table-container-show"}`}>
               <div style={{ ...dataTableStyle, width: dataTableCardWidth }}>
-                {isAssetLoading ||
+                {/* {isAssetLoading ||
                 isLoading ||
                 (!initialFetchDone && !assets?.length) ? (
                   <div className="asset-table-loader">
                     <LoadingScreen />
                   </div>
                 ) : (
-                  <>
+                  <> */}
                     {activeTab === "Assets" && (
                       <AssetTable
                         currentPage={assetPagination.currentPage}
@@ -840,6 +840,7 @@ const handleRefresh = ()=>{
                         accessgroupIndexDb={accessgroupIndexDb}
                         setIsAssetLoading={setIsAssetLoading}
                         filterBatches={filterBatches}
+                        isAssetLoading = {isAssetLoading}
                       />
                     )}
                     {activeTab === "Draft" && (
@@ -870,6 +871,7 @@ const handleRefresh = ()=>{
                         }
                         draftsDataLength = {assetCounts.get(activeTab) ?? 0}
                         fetchDraftAssets={fetchDraftAssets}
+                        loading={isLoading}
                       />
                     )}
                     {activeTab === "Archive" && (
@@ -891,10 +893,11 @@ const handleRefresh = ()=>{
                       }
                       onPage={onPage}
                       archiveDataLength = {assetCounts.get(activeTab) ?? 0}
+                      loading={isLoading}
                       />
                     )}
-                  </>
-                )}
+                  {/* </>
+                )} */}
               </div>
               {showExtraCard && (
                 <div style={{ width: "40%" }}>
