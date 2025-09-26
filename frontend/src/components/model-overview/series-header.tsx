@@ -37,9 +37,11 @@ const SeriesHeader: React.FC<any> = (
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [processedCount, setProcessedCount] = useState<number>(0);
   const [importModel, setImportModel] = useState<Record<string,any>[]>([]);
+  const [importProductCount, setImportProductCount] = useState<number>(0);
   const [productCount, setProductCount] = useState<number>(0);
   const [importDialog, setImportDialog] = useState<boolean>(false);
   const [isImportClicked, setIsImportClicked] = useState<boolean>(false);
+  const [importResponseData, setImportResponseData] = useState<Record<string,any>>({});
   const dispatch = useDispatch<AppDispatch>();
   const assetOptions = [
     { label: t("overview:create_item_1"), value: "single", image: "/menu-model/product-icon.svg", hasPermission: accessgroupIndexDb?.create },
@@ -132,6 +134,7 @@ const SeriesHeader: React.FC<any> = (
           dispatch(fetchAssetSeriesAsync());
           dispatch(fetchModelObjects());
           dispatch(updateAssetData([]));
+          setImportResponseData(data);
           setTimeout(() => {
             // setImportDialog(false);
             showToast(toast, 'success', 'Success', data.message);
@@ -165,8 +168,9 @@ const SeriesHeader: React.FC<any> = (
       setImportDialog(true);
       setIsImportClicked(true);
       const response = await importModelCount();
-      if(response.length) {
-        setImportModel(response);
+      if(response) {
+        setImportModel(response.modelData);
+        setImportProductCount(response.productCount);
       }
     } catch(error: any) {
       if (axios.isAxiosError(error)) {
@@ -310,6 +314,8 @@ const SeriesHeader: React.FC<any> = (
         productCount={productCount}
         processedCount={processedCount}
         isImportClicked={isImportClicked}
+        importProductCount={importProductCount}
+        importResponseData={importResponseData}
       />
     </>
   );

@@ -16,8 +16,10 @@ interface ImportDialogProps {
     handleImportAsset: () => {},
     startProgress: boolean,
     productCount: number,
-    processedCount: number
-    isImportClicked: boolean
+    processedCount: number,
+    isImportClicked: boolean,
+    importProductCount: number,
+    importResponseData: Record<string,any>
 }
  
 const ImportDialog: React.FC<ImportDialogProps> = ({ 
@@ -28,7 +30,9 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
     startProgress,
     productCount,
     processedCount,
-    isImportClicked
+    isImportClicked,
+    importProductCount,
+    importResponseData
 }) => {
     const [isLoading, setIsLoading] = useState(false);
     const { t } = useTranslation(["overview"]);
@@ -114,7 +118,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                         <div>
                             {step === 1 ? (
                                 <div className="flex flex-column gap-3">
-                                    <div>You’re about to import <span className="blue_text_highlight">{ModelCount} product models</span> and <span className="blue_text_highlight">{productCount} products</span> from FusionPass.
+                                    <div>You’re about to import <span className="blue_text_highlight">{ModelCount} product models</span> and <span className="blue_text_highlight">{importProductCount} products</span> from FusionPass.
                                     </div>
                                     <div className="flex align-items-stretch gap-4">
                                         <div className="import_fp_badge flex align-items-center">
@@ -151,61 +155,69 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                 <div className="blue_text_highlight text-center mt-2">Your Product Models are being imported.<br></br>Please hang on.</div>
                                 
                             </div>
-                                            {!startProgress && (
-                                                <div className="import_summary_block">
-                                                    <div className="flex align-items-center gap-4 import_summary_header">
-                                                        <div><strong>{ModelCount}</strong>{" "}Product Model</div>
-                                                        <div><strong>{productCount}</strong>{" "}Products</div>
-                                                        <div><strong>0</strong>{" "}Errors</div>
-                                                    </div>
-                                                    <div className={`import_log_wrapper ${showLog ? "log_active" : ""}`}>
-                                                        <div>
-                                                            <div className="flex flex-column gap-2">
-                                                                <div className="log_details_title"><strong>2</strong> Product Model Errors</div>
-                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
-                                                                    <div className="log_details_cell flex align-items-center gap-2">
-                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
-                                                                        <div>Body Soufflé Fénes 250ml</div>
-                                                                    </div>
-                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                            {!startProgress && (
+                                <div className="import_summary_block">
+                                    <div className="flex align-items-center gap-4 import_summary_header">
+                                        <div><strong>{importResponseData.modelpassedCount}</strong>{" "}Product Model</div>
+                                        <div><strong>{importResponseData.productPassedCount}</strong>{" "}Products</div>
+                                        <div><strong>{(importResponseData.modelFailedCount ?? 0) + (importResponseData.productFailedCount ?? 0)}</strong>{" "}Errors</div>
+                                    </div>
+                                    <div className={`import_log_wrapper ${showLog ? "log_active" : ""}`}>
+                                        <div>
+                                            <div className="flex flex-column gap-2">
+                                                <div className="log_details_title"><strong>{importResponseData.modelFailedCount ?? 0}</strong> Product Model Errors</div>
+                                                {
+                                                    Object.keys(importResponseData.modelFailedLogs).length > 0 && (
+                                                        Object.entries(importResponseData.modelFailedLogs as Record<string, string>).map(([key, value]) => (
+                                                            <div key={key} className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                <div className="log_details_cell flex align-items-center gap-2">
+                                                                    <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                    <div>{key}</div>
                                                                 </div>
-                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
-                                                                    <div className="log_details_cell flex align-items-center gap-2">
-                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
-                                                                        <div>Body Soufflé Fénes 250ml</div>
-                                                                    </div>
-                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
-                                                                </div>
+                                                                <Button
+                                                                    style={{cursor: "auto", flexShrink: "0", background: "transparent", padding: "0px", border: "0px", outline: "0px"}}
+                                                                    tooltip={value}
+                                                                    tooltipOptions={{ position: "bottom" }} 
+                                                                    icon={<Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon"/>}
+                                                                /> 
                                                             </div>
-                                                            <div className="flex flex-column gap-2">
-                                                                <div className="log_details_title"><strong>3</strong> Product Errors</div>
-                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
-                                                                    <div className="log_details_cell flex align-items-center gap-2">
-                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
-                                                                        <div>Body Soufflé Fénes 250ml</div>
-                                                                    </div>
-                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
+                                                        ))
+                                                    )
+                                                }
+                                            </div>
+                                            <div className="flex flex-column gap-2">
+                                                <div className="log_details_title"><strong>{importResponseData.productFailedCount}</strong> Product Errors</div>   
+                                                {
+                                                    Object.keys(importResponseData.productFailedLogs).length > 0 && (
+                                                        Object.entries(importResponseData.productFailedLogs as Record<string, Record<string, string>>).map(([productName, productLogs]) => (
+                                                            (   
+                                                                <div key={productName}>
+                                                                    <div className="log_details_title"><strong>{productName}</strong> - {Object.keys(productLogs).length} Products Failed</div>
+                                                                    {Object.entries(productLogs).map(([key,value]) => (
+                                                                        <div key={key} className="log_details_cell flex align-items-center justify-content-between gap-4">
+                                                                            <div className="log_details_cell flex align-items-center gap-2">
+                                                                                <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
+                                                                                <div>{key}</div>
+                                                                            </div>
+                                                                            <Button
+                                                                                style={{cursor: "auto", flexShrink: "0", background: "transparent", padding: "0px", border: "0px", outline: "0px"}}
+                                                                                tooltip={value}
+                                                                                tooltipOptions={{ position: "bottom" }} 
+                                                                                icon={<Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon"/>}
+                                                                            />
+                                                                        </div>
+                                                                    ))}
                                                                 </div>
-                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
-                                                                    <div className="log_details_cell flex align-items-center gap-2">
-                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
-                                                                        <div>Body Soufflé Fénes 250ml</div>
-                                                                    </div>
-                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
-                                                                </div>
-                                                                <div className="log_details_cell flex align-items-center justify-content-between gap-4">
-                                                                    <div className="log_details_cell flex align-items-center gap-2">
-                                                                        <Image src="/industryFusion_icon-removebg-preview.png" draggable={false} width={28} height={28} alt="product model" className="log_details_cell_image" />
-                                                                        <div>Body Soufflé Fénes 250ml</div>
-                                                                    </div>
-                                                                    <Image src="/attention_icon_red.svg" draggable={false} width={13} height={13} alt="attention icon" />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex justify-content-center"><Button onClick={() => setShowLog(!showLog)} className="global-button is-link" icon={<Image src="/dropdown-icon-blue.svg" width={16} height={16} alt="Show summary" className={showLog ? "rotate-180" : ""} />} label={showLog ? "Hide details" : "Show Details"}></Button></div>
-                                                </div>
-                                            )}
+                                                            )
+                                                        ))
+                                                    )
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-content-center"><Button onClick={() => setShowLog(!showLog)} className="global-button is-link" icon={<Image src="/dropdown-icon-blue.svg" width={16} height={16} alt="Show summary" className={showLog ? "rotate-180" : ""} />} label={showLog ? "Hide details" : "Show Details"}></Button></div>
+                                </div>
+                            )}
                         </div>
                             )}
                         </div>

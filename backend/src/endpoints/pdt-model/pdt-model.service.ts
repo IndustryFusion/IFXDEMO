@@ -39,8 +39,8 @@ export class PdtModelService {
       (async () => {
         try {
           let filteredModel = [], filteredProducts = [], total = 0, processed = 0, productPassedCount = 0, modelpassedCount = 0,
-          productFailedCount = 0, modelFailedCount = 0, modelPassedLogs = [], productPassedLogs = [], modelFailedLogs = [],
-          productFailedLogs = [];
+          productFailedCount = 0, modelFailedCount = 0, modelPassedLogs = {}, productPassedLogs = {}, modelFailedLogs = {},
+          productFailedLogs = {};
 
           // fetch industrial specific templates
           const mongoTemplateIds = await this.mongodbTemplatesService.getIndustrialTemplates();
@@ -128,11 +128,11 @@ export class PdtModelService {
                                 meta_data: { created_at: new Date() },
                               });
 
-                              modelPassedLogs.push({ [model.product_name]: "Model Imported Successfully" });
-                              modelpassedCount++;
+                              modelPassedLogs[model.product_name] =  "Model Imported Successfully";
                             }
+                            modelpassedCount++;
                           } catch (err) {
-                            modelFailedLogs.push({ [model.product_name]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Model Create Failed" });
+                            modelFailedLogs[model.product_name] =  err.response?.message || err.response?.data?.title || err.response?.data?.message || "Model Create Failed";
                             modelFailedCount++;
                           }
                         })
@@ -183,13 +183,13 @@ export class PdtModelService {
                                   });
                                   await assetCacheData.save();
                                   productPassedCount++;
-                                  productPassedLogs.push({[assetId]: "Product Imported Successfully"})
+                                  productPassedLogs[asset.product_name] = { [asset.asset_serial_number]: "Product Imported Successfully" };
                                 }
                               }
                             }
                           } catch (err) {
                             productFailedCount++;
-                            productFailedLogs.push({[assetId]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Product Create Failed" })
+                            productFailedLogs[asset.product_name] = { [asset.asset_serial_number]: err.response?.message || err.response?.data?.title || err.response?.data?.message || "Product Import Failed" };
                             if (err.response?.status === 404) {
                               return null; 
                             } else if (err.response) {
@@ -237,7 +237,7 @@ export class PdtModelService {
 
   async importModelCount(company_ifric_id: string, req: Request) {
     try {
-      let filteredModel = [];
+      let filteredModel = [], productCount = 0;
       // fetch industrial specific templates
       const mongoTemplateIds = await this.mongodbTemplatesService.getIndustrialTemplates();
       const templateIds = mongoTemplateIds.map((template) => template.id);
@@ -265,8 +265,26 @@ export class PdtModelService {
           // keep only if asset_count is greater
           return ifricModel.asset_count > matched.asset_count;
         });
+        
+        // fetch product count to be imported
+        if(filteredModel.length) {
+          for(let value of filteredModel) {
+            const matched = pdtMap.get(value.product_name);
+            // if model already present in pdt then take the newly added count
+            if(matched) {
+              productCount += (value.asset_count - matched.asset_count);
+            } else {
+              productCount += value.asset_count
+            }
+          }
+        }
       }
-      return filteredModel;
+      
+      return {
+        status: 200,
+        modelData: filteredModel,
+        productCount
+      }
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
