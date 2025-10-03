@@ -29,7 +29,7 @@ import { InputText } from "primereact/inputtext";
 import Footer from "@/components/footer";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import 'primereact/resources/themes/saga-blue/theme.css';  
+import 'primereact/resources/themes/saga-blue/theme.css'; 
 
 // Template data type
 type Template = {
@@ -50,7 +50,7 @@ const GetListTemplate: React.FC = () => {
   const [searchTemplate, setSearchTemplate] = useState("");
   const router = useRouter();
   const toast = useRef<Toast>(null);
-  const { t } = useTranslation(['button', 'placeholder']);
+  const { t } = useTranslation(['button', 'placeholder','asset']);
   
   // Inside GetListTemplate component
   const navigateToTemplate = (id: string, title: string) => {
@@ -98,7 +98,7 @@ const GetListTemplate: React.FC = () => {
   // Function to render templates grid based on filter
   const renderGrid = (filter: string) => {
     if (!Array.isArray(templates)) {
-      return <div>Loading...</div>; // or any other loading/error state
+      return <div>{t("asset:loading")}</div>; // or any other loading/error state
     }
 
     const filteredTemplate = filteredTemplates || templates.filter(
@@ -138,7 +138,7 @@ const GetListTemplate: React.FC = () => {
 
   const allTabHeader = (
     <span className="">
-      All
+     {t("asset:all")}
       <i
         className="pi pi-bell p-overlay-badge ml-3"
         style={{ fontSize: "0.3rem" }}
@@ -174,7 +174,7 @@ const GetListTemplate: React.FC = () => {
       <div style={{ padding: "1rem 1rem 2rem 3rem", zoom: "85%",margin:"2rem 0" }} className="container">
         <div className="flex gap-5 mb-5">
           <p className="hover" style={{ fontWeight: "bold", fontSize: "1.5rem", marginTop: "80px", marginLeft:"4px" }}>
-            Asset Templates
+              {t("asset:asset_templates")}
           </p>
           <div style={{ marginTop: "5rem", marginLeft: "30rem"}}>
           <span className="p-input-icon-left" style={{width:"30rem", height:"3.5rem" }}>
@@ -221,7 +221,8 @@ export async function getStaticProps({ locale }: { locale: string }) {
         'header',
         'button',
         'placeholder',
-        'navigation'
+        'navigation',
+        'asset'
       ])),
     },
   }

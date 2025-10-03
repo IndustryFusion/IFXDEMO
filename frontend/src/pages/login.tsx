@@ -28,6 +28,8 @@ import 'primeicons/primeicons.css';
 import { redirect, useRouter } from 'next/navigation';
 import { useDispatch } from "react-redux";
 import { login, startTimer } from "@/redux/auth/authSlice";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from "next-i18next";
 
 const Login: React.FC = () => {
     // states
@@ -40,6 +42,7 @@ const Login: React.FC = () => {
     const router = useRouter();
     const submitButtonRef = useRef<HTMLButtonElement>(null);
     const dispatch = useDispatch();
+    const { t } = useTranslation("navigation");
 
     // validate username, it should be  Alpha Numeric includes underscore _
     const validateUsername = (value: string): boolean => {
@@ -147,18 +150,18 @@ const Login: React.FC = () => {
         <div className="flex flex-row justify-content-center align-content-center surface-ground" style={{ minHeight: "calc(100vh - 20px)" }}>
             <Toast ref={toast} />
             {isLoggedIn ? (
-                <h1>Welcome</h1>
+                <h1>{t("login.welcome")}</h1>
             ) : (
                 <>
                     <Card className="flex login-card" style={{ marginTop: "50px", width: "500px", height: "600px" }}>
-                        <h1 style={{ color: "white", marginTop: "5px" }}> IFX Platform </h1>
+                        <h1 style={{ color: "white", marginTop: "5px" }}>{t("login.ifx_platform")} </h1>
                     </Card>
                     <Card className="flex"
                         style={{ color: "balck", marginTop: "50px", width: "500px", height: "600px" }}>
                         <h2 style={{ color: "black", marginTop: "80px", marginLeft: "150px" }}> Login </h2>
                         <div className="flex flex-column gap-2 mb-2" style={{ marginLeft: "50px", marginTop: "50px" }}>
                             <label htmlFor="username" className="mb-1">
-                                Username
+                              {t("login.user_name")}
                             </label>
                             <InputText
                                 id="username"
@@ -177,7 +180,7 @@ const Login: React.FC = () => {
                         </div>
                         <div className="flex flex-column gap-2 mb-2" style={{ marginLeft: "50px", marginTop: "20px" }} >
                             <label htmlFor="password" className="p-mb-1">
-                                Password
+                               {t("login.password")}
                             </label>
                             <Password value={password} className={`${!passwordValid ? "p-invalid" : ""}`}
                                 toggleMask
@@ -216,4 +219,11 @@ const Login: React.FC = () => {
     );
 };
 
+export async function getServerSideProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, ['navigation'])),
+    },
+  };
+}
 export default Login;

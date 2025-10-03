@@ -13,6 +13,7 @@ import { useRouter } from "next/router";
 import { ManagePlansTourProvider } from "@/components/ui-navigation-guide/manage-plan";
 import InputSwitchCommon from "@/components/customPlans/monthly-yearly-toggle";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from "next-i18next";
 
 interface CompanySubscription {
   _id: string;
@@ -70,6 +71,7 @@ const PricingPlans = () => {
   const [isYearlyBilling, setIsYearlyBilling] = useState<boolean>(false);
   const [selectedPlanCode, setSelectedPlanCode] = useState<string>("1");
   const [loaded, setLoaded] = useState<boolean>(false);
+  const { t } = useTranslation("navigation");
   const [addonSelections, setAddonSelections] = useState({
     selectedProductCertificates: {
       addon_code: "A2",
@@ -158,7 +160,7 @@ const PricingPlans = () => {
                   onClick={handleNavigate}
                   className="subscribe-card-btn mr-3"
                 >
-                  Update Plan
+                  {t("navbar.updatePlan")}
                   <img
                     src="/time-schedule.svg"
                     alt="manage-plan-img"

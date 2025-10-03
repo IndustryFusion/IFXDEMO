@@ -50,6 +50,7 @@
         "digitalTwinCreator": "Digitaler Zwilling",
         "pdt": "Prozess-Datenzwilling",
         "ifx": "IndustryFusion-X",
+        "if":"IndustryFusion",
         "processTwins": "Prozess-Datenzwillinge",
         "controls": "Steuerungen",
         "certification": "Certification",
@@ -76,6 +77,34 @@
     "profile": {
         "noProductsAvailable": "Keine Produkte verfügbar",
         "logout": "Abmeldung",
-        "products": "Produkte"
+        "products": "Produkte",
+        "loading": "Benutzerdaten werden geladen"
+    },
+    "adduser": {
+        "invite_ppl_IF": "Laden Sie Personen zu Industry Fusion ein",
+        "inivite_grp_IF": "Laden Sie Teammitglieder ein, um zusammenzuarbeiten und Produkte in Ihrer Organisation zu nutzen. Neue Benutzer werden beim Anmelden nach ihren persönlichen Daten gefragt.",
+        "name": "Name",
+        "email": "E-Mail-Adressen",
+        "password": "Passwort",
+        "grp_membership": "Gruppenmitgliedschaft",
+        "create_user": "Benutzer erstellen",
+        "grp_permission": "Verwenden Sie Gruppen, um Berechtigungen, Einschränkungen und den Produktzugang zu verwalten."
+    },
+    "login": {
+        "welcome": "Willkommen",
+        "ifx_platform": "IFX Plattform",
+        "user_name": "Benutzername",
+        "password": "Passwort"
+    },
+    "user_details": {
+        "full_name": "Vollständiger Name",
+        "email_add": "E-Mail-Adresse",
+        "public_name": "Öffentlicher Name",
+        "suggested_changes": "Änderungen vorschlagen",
+        "product_access": "Produktezugang",
+        "manage_role": "Verwalten Sie bestehende Produktrollen und den Produktezugang.",
+        "grp_membership": "Gruppenmitgliedschaft",
+        "upt_process": "Produktezugang aktualisieren",
+        "grp_permission": "Verwenden Sie Gruppen, um Berechtigungen, Einschränkungen und den Produktezugang zu verwalten."
     }
 }

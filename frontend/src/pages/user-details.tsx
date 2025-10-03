@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateUserAccessGroup, getUserDetails, getCompanyAccessGroup, getAccessGroupById, getUserProductAccess } from "@/utility/auth";
 import { getProductName } from "@/utility/setting";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from "next-i18next";
 
 interface Product {
   product: string;
@@ -32,6 +33,7 @@ const UserDetails = () => {
     user_email: ''
   });
   const toast = useRef<Toast>(null);
+  const { t } = useTranslation("navigation");
   const companyIfricId = useSelector((state: RootState) => state.auth.companyIfricId);
 
   const handleProductAccessUpdate = async() => {
@@ -127,29 +129,29 @@ const UserDetails = () => {
                     <span className="user-name">L</span>
                   </div>
                   <div>
-                  <p className="m-0 user-info-label">Full Name</p>
+                  <p className="m-0 user-info-label">{t("user_details.full_name")}</p>
                   <p className=" user-info-text">{userCredentails?.user_name}</p>
                 </div>
                 <div>
-                  <p className="m-0 user-info-label">Email address</p>
+                  <p className="m-0 user-info-label">{t("user_details.email_add")}</p>
                   <p className=" user-info-text">{userCredentails.user_email}</p>
                 </div>
                 <div>
-                  <p className="m-0 user-info-label">Public name</p>
+                  <p className="m-0 user-info-label">{t("user_details.public_name")}</p>
                   <p className=" user-info-text">{userCredentails.user_name}</p>
                 </div>
-                <button className="add-group-btn">Suggest Changes</button>
+                <button className="add-group-btn">{t("user_details.suggested_changes")}</button>
               </div>
               </div>
               <div className="product-access-container">
                 <div>
                 <div className="flex justify-content-between add-group-header">
-                    <p className=" m-0 add-user-subheading">Product access</p>
+                    <p className=" m-0 add-user-subheading">{t("user_details.product_access")}</p>
                     {/* <div>
                       <button className="add-group-btn">Grant access</button>
                     </div> */}
                   </div>
-                  <p className="add-user-para">Manage existing product roles and product access.</p>
+                  <p className="add-user-para">{t("user_details.manage_role")}</p>
                   <AddUserTable 
                   hideColumn={false}
                   userData={userData}
@@ -157,14 +159,13 @@ const UserDetails = () => {
                   tableWidth="60%"
                   />
                   <div className="flex justify-content-between add-group-header">
-                    <p className=" m-0 add-user-subheading">Group membership</p>
+                    <p className=" m-0 add-user-subheading">{t("user_details.grp_membership")}</p>
                     <div>
-                      <button className="add-group-btn" onClick={() => handleProductAccessUpdate()}>Update Product Access</button>
+                      <button className="add-group-btn" onClick={() => handleProductAccessUpdate()}>{t("user_details.upt_process")}</button>
                     </div>
                   </div>
                   <p className="add-user-para">
-                    Use groups to manage permissions, restrictions, and product
-                    access
+                  {t("user_details.grp_permission")}
                   </p>
                   <GroupManagementTable userData={userData}/>
                 </div>

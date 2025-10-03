@@ -19,6 +19,8 @@ import { ProductInfoSection } from './product-info';
 import "@/styles/render-field/render-field.css";
 import ProductViewLiveDataSection from './view-live-data-section';
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import { useTranslation } from 'next-i18next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const ViewPDTMainForm: React.FC<SectionProps> = ({
   toast,
@@ -52,6 +54,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useTranslation(['button']);
 
 
   const jumpToTemplateDropdown = React.useCallback(() => {
@@ -155,7 +158,7 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
           </Button> */}
 
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>{t("button:back")}</div>
           </Button>
 
           {activeIndex < steps.length - 1 && (
@@ -170,12 +173,20 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
                   height={18}
                   alt="Next icon"
                 />
-                <div>Next</div>
+                <div>{t("button:next")}</div>
               </Button>
             )}
         </div>
     </>
   );
 };
+
+export async function getServerSideProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, ['header', 'button', 'placeholder', 'asset', 'navigation'])),
+    },
+  };
+}
 
 export default ViewPDTMainForm;
