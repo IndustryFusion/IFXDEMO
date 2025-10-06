@@ -71,7 +71,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                             label={t("overview:start_import")}
                             icon={()=>(<Image src="/button_icons/save_icon.svg" width={16} height={16} alt="Cancel" />)}
                             onClick={() => {handleSaveClick(); setStep(2)}}
-                            disabled={isImportClicked}
+                            disabled={isImportClicked || (ModelCount === 0 && productCount === 0)}
                             autoFocus
                         />
                     </div>
