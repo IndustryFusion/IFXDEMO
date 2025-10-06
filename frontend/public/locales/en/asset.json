@@ -116,6 +116,19 @@
     "laoding":"Loading...",
     "all":"All",
     "asset_templates":"Asset Templates",
+    "connectivitySettings": "Does this Product use different Connectivity Settings?",
+    "live_data_section":"IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section",
+    "function_topic": "Function Topic:",
+    "state": "State:",
+    "path": "Path:",
+    "map": "Map:",
+    "data_pts": "Data Points",
+    "data_type": "Data Type",
+    "node_id": " Node ID",
+    "accuracy": "Accuracy",
+    "unit": "Unit",
+    "live_dta": "Live Data",
+    "data_config": "Data Point Configuration",
     "auto_certify_product": {
         "model_title": "Automated Product Certification",
         "model_description": "With Auto Certification enabled, all new products under this Model will automatically receive a blockchain-backed Certificate of Authenticity.",
@@ -145,19 +158,6 @@
     "create_asset":{
         "create_asset_select":"Please select a template or model object from the sidebar."
     },
-    "live_data":{
-         "function_topic" :"Function Topic:",
-         "state":"State:",
-         "path":"Path:",
-         "map":"Map:",
-         "data_pts":"Data Points",
-         "data_type":"Data Type",
-         "node_id":" Node ID",
-         "accuracy":"Accuracy",
-         "unit":"Unit",
-         "live_dta":"Live Data",
-         "data_config":"Data Point Configuration"
-    },  
     "password":{
        "suggestion":"Suggestions",
        "min_char":"Minimum 8 characters",
@@ -172,13 +172,64 @@
        "submit":"Submit",
        "go_back_login":"Go back to login"
     },
+    "dashboard":{
+        "welcome_msg":"Build the digital backbone of your product: semantic, structured, and interoperable for Industry 4.0",
+        "quick_actions":"Quick Actions",
+        "create_process_data_twin":"Create Process Data Twin",
+        "create_digital_product_passports_description":"Do you want to create Digital Product Passports for your products?",
+        "create":"Create",  
+        "take_tour":"Take a Tour Guide",
+        "create_DPP":"Create Digital Product Passports",
+        "create_DPP_description":"Do you want to create Digital Product Passports for your products?",
+        "go_to_fusion_pass":"Go to FusionPass",
+        "fusion_gateways":"Fusion Gateways",
+        "fusion_gateways_description":"The core component for running IndustryFusion-X on your machines. Includes essential services for robust operation and data management.",
+        "buy_pdt_gateway":"Buy PDT Gateway",
+        "recently_added_product_models":"Recently added Product Models",
+        "view_all_process_data_twin":"View all Process Data Twin"
+    },
+    "tour": {
+        "asset_series_details": {
+            "welcome": "Welcome to Asset Series Details! 👋\n\nLet's explore all the features available for managing your assets.",
+            "header": "Here you can view and manage your product details.",
+            "creation_details": "Track creation and modification details of your assets.",
+            "description": "View detailed statistics about your assets, product passes, and digital twins.",
+            "create_asset": "Quickly create new assets and manage resources.",
+            "table": "View and manage all your assets in this table.",
+            "search": "Search through your assets using names, serial numbers, or other details.",
+            "columns": "Manage table columns and customize your view.",
+            "done": "You're all set to manage your Asset Series in detail! 🎉\n\nRemember, you can access these features anytime."
+        },
+        "asset_series": {
+            "welcome": "Welcome to Asset Series! 👋\n\nYour central dashboard for managing product groups and series. Let's explore how to efficiently organize and manage your digital assets.",
+            "dashboard": "This is your Asset Series dashboard. Track the total number of series, switch between active and draft modes, and get a quick overview of your product organization.",
+            "create_series": "Start creating new Asset Series here. Group similar products, define common properties, and streamline your asset management workflow.",
+            "card_info": "Each card represents an Asset Series containing:\n• Product details and manufacturer information\n• Progress tracking for Digital Product Passports\n• Digital Twin implementation status\n• Total number of assets and statistics",
+            "search": "Search all your Asset Series by name, type, manufacturer, or other properties to quickly find what you need.",
+            "filter_sort": "Customize your view with powerful filtering and sorting tools:\n• Group by product type or manufacturer\n• Sort by creation date or name\n• Filter by completion status",
+            "context_menu": "Manage your Asset Series with quick actions:\n• Edit series properties\n• Clone for similar products\n• Delete outdated series\n• Access detailed settings",
+            "create_card": "Create a new Asset Series in two ways:\n• Start from scratch with a blank template\n• Clone an existing series for similar products",
+            "done": "You’re all set to manage your Asset Series! 🎉\n\nPro Tips:\n• Use groups for better organization\n• Keep your series up to date\n• Monitor progress with statistics\n\nNeed help? Access the Help Center anytime!"
+        },
+        "asset_overview": {
+            "welcome": "Willkommen in der Asset-Übersicht! 👋\n\nHier können Sie alle Ihre Assets und Modelle anzeigen, verwalten und damit interagieren.\nLassen Sie uns eine kurze Tour machen, um die wichtigsten Funktionen zu entdecken.",
+            "asset_list": "Die Asset-Liste zeigt:\n- Eine Zusammenfassung aller vorhandenen Assets.\n- Wichtige Informationen wie Asset-Name, Status, Erstellungsdatum und mehr.",
+            "import_modes": "**ERP-Modus**: Verbinden Sie sich direkt mit Ihrem ERP-System und importieren Sie Assets.\n**Datei-Modus**: Importieren Sie Assets mit Excel- oder CSV-Dateien.\n**Scanner-Modus**: (Demnächst verfügbar) Fügen Sie Assets direkt mit einem Scanner hinzu.",
+            "create_asset": "Hier können Sie ein Formular öffnen, um ein neues Asset zu erstellen.",
+            "bulk_operations": "Jetzt, da Sie Assets haben, können Sie Massenaktionen durchführen. Zum Beispiel können Sie mehrere Assets gleichzeitig löschen.",
+            "export_assets": "Sie können Ihre Assets (DPPs) exportieren oder QR-Codes in großen Mengen zur Beschriftung generieren.",
+            "context_menu": "Bearbeiten, Löschen oder Klonen von Assets sowie Anzeigen des Zertifikats des Assets.",
+            "done": "Alles erledigt! 🎉\n\nSie können jetzt Ihre Assets in der Liste anzeigen und verwalten.\nVerwenden Sie die Importmodi oder die Schaltfläche „Asset erstellen“, um neue Assets hinzuzufügen.\nErkunden Sie das System und holen Sie das Beste aus Ihrer Asset-Verwaltung heraus!"
+        }
+    },
     "preview": "Preview",
     "clear_template": "Clear Template",
     "save_close_draft": "Save & Close Draft",
     "create_product_model": "Create Product Model",
     "create_batch": "Create Batch",
     "product_model_card": {
-        "change_model": "Change Product Model"
+        "change_model": "Change Product Model",
+        "seeModelDetails": "See Model Details"
     },
     "productModel": "Product Model",
     "productModelDraft": "Model Draft",

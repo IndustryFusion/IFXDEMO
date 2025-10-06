@@ -1199,6 +1199,7 @@ export async function getServerSideProps({ locale }: { locale: string }) {
       ...(await serverSideTranslations(locale, [
         "header",
         "overview",
+        "asset",
         "placeholder",
         "navigation",
         "settings",

@@ -10,7 +10,9 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { showToast } from "@/utility/toast";
 import axios from "axios";
 import { Toast } from "primereact/toast";
-import {  useRouter } from "next/router";
+import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 type QuickActionCardProps = {
     title: string;
@@ -56,21 +58,23 @@ const QuickActionCard = ({
     </div>
 );
 
-const FeatureBanner = () => (
-    <div className="dashboard-feature-banner flex align-items-center justify-content-between mt-4">
-        <div className="flex align-items-center gap-4">
-            <img src="/tour-page.svg" alt="Fusion Gateway Icon" className="dashboard-banner-img" />
-            <div className="flex flex-column justify-content-center">
-                <div className="dashboard-banner-title">Fusion Gateways</div>
-                <p className="dashboard-banner-desc">
-                    The core component for running IndustryFusion-X on your machines. Includes
-                    essential services for robust operation and data management.
-                </p>
+const FeatureBanner = () => {
+    const { t } = useTranslation("asset");
+    return (
+        <div className="dashboard-feature-banner flex align-items-center justify-content-between mt-4">
+            <div className="flex align-items-center gap-4">
+                <img src="/tour-page.svg" alt="Fusion Gateway Icon" className="dashboard-banner-img" />
+                <div className="flex flex-column justify-content-center">
+                    <div className="dashboard-banner-title">{t("dashboard.fusion_gateways")}</div>
+                    <p className="dashboard-banner-desc">
+                        {t("dashboard.fusion_gateways_description")}
+                    </p>
+                </div>
             </div>
+            <button className="global-button is-blue" disabled>{t("dashboard.buy_pdt_gateway")}</button>
         </div>
-        <button className="global-button is-blue" disabled>Buy PDT Gateway</button>
-    </div>
-);
+    );
+};
 
 const getGreetings = () => {
     const hour = new Date().getHours();
@@ -84,6 +88,8 @@ const DashboardPage = () => {
     const [mounted, setMounted] = useState(false);
     const toast = useRef<Toast>(null);
     const router = useRouter()
+    const { t } = useTranslation("asset");
+
     useEffect(() => {
         const fetchUserData = async () => {
             try {
@@ -121,41 +127,41 @@ const DashboardPage = () => {
                             {getGreetings()}, {userName} 👋
                         </h2>
                         <p className="dashboard-subheading">
-                            Build the digital backbone of your product: semantic, structured, and interoperable for Industry 4.0
+                            {t("dashboard.welcome_msg")}
                         </p>
                     </div>
                     <img src="/tourstatic-page.svg" alt="Tour Guide Illustration" className="dashboard-hero-img" />
                 </div>
 
                 <div>
-                    <div className="dashboard-section-title">Quick Actions</div>
+                    <div className="dashboard-section-title">{t("dashboard.quick_actions")}</div>
                     <div className="flex flex-row mt-3 gap-4 flex-wrap">
                         <QuickActionCard
-                            title="Create Process Data Twin"
-                            description="Do you want to create Digital Product Passports for your products?"
+                            title={t("dashboard.create_process_data_twin")}
+                            description={t("dashboard.create_digital_product_passports_description")}
                             icon="/grouphead-icon.svg"
                             buttonIcon="/add_on_plus.svg"
-                            primaryAction="Create"
+                            primaryAction={t("dashboard.create")}
                             buttonIconSec="/mentoring (2).svg"
-                            secondaryAction="Take a Tour Guide"
+                            secondaryAction={t("dashboard.take_tour")}
                             backgroundColor="#E9F6FE"
                             onPrimaryClick={() => router.push("/model-object/pdt-model")}
                             onSecondaryClick={() => alert("Tour Guide for PDT")}
                         />
 
                         <QuickActionCard
-                            title="Create Digital Product Passports"
-                            description="Do you want to create Digital Product Passports for your products?"
+                            title={t("dashboard.create_DPP")}
+                            description={t("dashboard.create_DPP_description")}
                             icon="/hive.svg"
-                            primaryAction="Go to FusionPass"
+                            primaryAction={t("dashboard.go_to_fusion_pass")}
                             buttonIcon="/link-square.svg"
-                            secondaryAction="Take a Tour Guide"
+                            secondaryAction={t("dashboard.take_tour")}
                             buttonIconSec="/mentoring (2).svg"
                             onPrimaryClick={() =>
                                 router.push(
                                     process.env.NEXT_PUBLIC_ENVIRONMENT === 'dev'
-                                    ? 'https://dev-platform.industry-fusion.com/dashboard'
-                                    : 'https://platform.industry-fusion.com/dashboard'
+                                        ? 'https://dev-platform.industry-fusion.com/dashboard'
+                                        : 'https://platform.industry-fusion.com/dashboard'
                                 )
                             }
 
@@ -164,11 +170,23 @@ const DashboardPage = () => {
                     </div>
 
                     <FeatureBanner />
-                    <Datatable toggleColor={() => {}} isBlue={false} />
+                    <Datatable toggleColor={() => { }} isBlue={false} />
                 </div>
             </div>
         </div>
     );
 };
-
+export async function getStaticProps({ locale }: { locale: string }) {
+    return {
+        props: {
+            ...(await serverSideTranslations(locale, [
+                "header",
+                "overview",
+                "placeholder",
+                "navigation",
+                "asset"
+            ])),
+        },
+    };
+}
 export default DashboardPage;

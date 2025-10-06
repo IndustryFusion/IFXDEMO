@@ -9,6 +9,7 @@ import Image from 'next/image';
 import ViewRenderCard from '../render-field/view-render-card';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
+import { useTranslation } from "next-i18next";
 import { formatProductType } from '@/utility/pdt-form/utils';
 interface Props {
   imageUrl?: string;
@@ -38,6 +39,7 @@ const ProductModelSection: React.FC<Props> = ({
   const allKeys = Object.keys(props);
   const protoRaw = formData['asset_communication_protocol'];
   const protoArray = Array.isArray(protoRaw) ? protoRaw : protoRaw ? [protoRaw] : [];
+  const { t } = useTranslation(['asset']);
   
   
   const goToEditPage = () => {
@@ -65,11 +67,11 @@ const ProductModelSection: React.FC<Props> = ({
         <div className="flex flex-column gap-2 justify-content-between align-items-end" style={{alignSelf: 'stretch'}}>
         <button className="global-button is-link" onClick={() => goToEditPage()}>
         <Image src="/button_icons/change_icon.svg" width={16} height={16} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`}}></Image>
-          <div>Change Product Model</div>
+          <div>{t("product_model_card.change_model")}</div>
         </button>
         <button className="global-button is-grey" onClick={() => setIsOpen(!isOpen)}>
         <Image src="/button_icons/arrow_down.svg" width={18} height={18} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`, transition: 'transform 200ms ease'}}></Image>
-          <div>See Model Details</div>
+          <div>{t("product_model_card.seeModelDetails")}</div>
         </button>
         </div>
       </div>

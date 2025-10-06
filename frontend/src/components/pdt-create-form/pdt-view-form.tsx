@@ -20,7 +20,6 @@ import "@/styles/render-field/render-field.css";
 import ProductViewLiveDataSection from './view-live-data-section';
 import LoadingScreen from "@/components/loader/block-ui-loader";
 import { useTranslation } from 'next-i18next';
-import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const ViewPDTMainForm: React.FC<SectionProps> = ({
   toast,
@@ -180,13 +179,5 @@ const ViewPDTMainForm: React.FC<SectionProps> = ({
     </>
   );
 };
-
-export async function getServerSideProps({ locale }: { locale: string }) {
-  return {
-    props: {
-      ...(await serverSideTranslations(locale, ['header', 'button', 'placeholder', 'asset', 'navigation'])),
-    },
-  };
-}
 
 export default ViewPDTMainForm;

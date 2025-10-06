@@ -221,7 +221,7 @@ export  const fetchBatches = async () => {
   export const batchTypeHeader =( t: (key: string) => string): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Batch Type</p>
+        <p>{t("overview:batchType")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -232,7 +232,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Product Model</p>
+        <p>{t("overview:model")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -243,7 +243,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Product Type</p>
+        <p>{t("overview:productType")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -254,7 +254,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Brand</p>
+        <p>{t("overview:brand")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -265,7 +265,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Group Id</p>
+        <p>{t("overview:groupId")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -276,7 +276,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Products</p>
+        <p>{t("overview:productCount")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );
@@ -287,7 +287,7 @@ export  const fetchBatches = async () => {
   ): React.ReactNode => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p>Production Date</p>
+        <p>{t("overview:productionDate")}</p>
         <img src="/sort-arrow.svg" alt="sort-arrow-icon" />
       </div>
     );

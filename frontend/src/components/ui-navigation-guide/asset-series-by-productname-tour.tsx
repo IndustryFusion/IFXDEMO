@@ -1,6 +1,7 @@
 import React, { createContext } from 'react';
 import { BaseTour, createUseTourHook } from './ui-guide-base-design';
 import { Step } from 'react-joyride';
+import { useTranslation } from "next-i18next";
 type TourContextType = {
   startTour: () => void;
   isRunning: boolean;
@@ -11,11 +12,13 @@ const TourContext = createContext<TourContextType>({
   isRunning: false
 });
 
-const steps: Step[] = [
+export const AssetSeriesDetailsNavigationTour: React.FC<{ children: React.ReactNode }> = React.memo(({ children }) => {
+  const { t } = useTranslation("asset");
 
+const steps: Step[] = [
   {
     target: 'body',
-    content: "Welcome to Asset Series Details! 👋\n\nLet's explore all the features available for managing your assets.",
+    content: t("tour.asset_series_details.welcome"),
     placement: 'center',
     disableBeacon: true,
     styles: {
@@ -24,48 +27,43 @@ const steps: Step[] = [
       }
     }
   },
-
   {
     target: '.second_header',
-    content: 'Here you can view and manage your product details.',
+    content: t("tour.asset_series_details.header"),
     placement: 'bottom'
   },
   {
     target: '.product_creation_details',
-    content: 'Track creation and modification details of your assets.',
+    content: t("tour.asset_series_details.creation_details"),
     placement: 'bottom'
   },
-
   {
     target: '.product_description',
-    content: 'View detailed statistics about your assets, product passes, and digital twins.',
+    content: t("tour.asset_series_details.description"),
     placement: 'bottom'
   },
-  // Quick Create Section
   {
     target: '.create_asset',
-    content: 'Quickly create new assets and manage resources.',
-    placement: 'right'
+    content: t("tour.asset_series_details.create_asset"),
+    placement: 'right',
   },
-  // Asset Table Section
   {
     target: '.asset_table',
-    content: 'View and manage all your assets in this table.',
+    content: t("tour.asset_series_details.table"),
   },
   {
     target: '.search-container',
-    content: 'Search through your assets using names, serial numbers, or other details.',
+    content: t("tour.asset_series_details.search"),
     placement: 'bottom'
   },
   {
     target: '.hover_state_group',
-    content: 'Manage table columns and customize your view.',
+    content: t("tour.asset_series_details.columns"),
     placement: 'left'
   },
- 
   {
     target: 'body',
-    content: "You're all set to manage your Asset Series in detail! 🎉\n\nRemember, you can access these features anytime.",
+    content: t("tour.asset_series_details.done"),
     placement: 'center',
     styles: {
       options: {
@@ -75,10 +73,11 @@ const steps: Step[] = [
   }
 ];
 
-export const AssetSeriesDetailsNavigationTour: React.FC<{ children: React.ReactNode }> = React.memo(({ children }) => (
+  return (
   <BaseTour steps={steps} cookieName={TOUR_COOKIE_NAME}>
     {children}
   </BaseTour>
-));
+ );
+});
 
 export const useAssetSeriesDetailsTour = createUseTourHook(TourContext);
