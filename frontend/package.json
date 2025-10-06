@@ -12,14 +12,6 @@
     "test:bdd:headed": "HEADLESS=false cucumber-js -r ts-node/register -r tests/steps/**/*.ts tests/features/**/*.feature"
   },
   "dependencies": {
-    "@atlaskit/editor-core": "^198.6.5",
-    "@atlaskit/editor-json-transformer": "^8.20.0",
-    "@atlaskit/link-provider": "^1.16.2",
-    "@atlaskit/media-core": "^34.3.0",
-    "@atlaskit/media-state": "^1.1.0",
-    "@atlaskit/util-data-test": "^17.9.73",
-    "@emotion/css": "^11.13.4",
-    "@fortawesome/free-solid-svg-icons": "^6.5.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
     "@reduxjs/toolkit": "^2.2.4",
     "@types/lodash": "^4.17.15",
