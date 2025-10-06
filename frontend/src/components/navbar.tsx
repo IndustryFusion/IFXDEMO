@@ -19,7 +19,7 @@ import axios from "axios";
 import { showToast } from "@/utility/toast";
 import SettingsDialog from "./settings/settings-dialog";
 import { IoHelpBuoySharp } from "react-icons/io5";
-import { isArray, isTypedArray } from "lodash";
+import isArray from 'lodash.isarray';
 import { useRefreshContext } from "@/utility/refresh-provider";
 import Cookies from "js-cookie";
 import { Dialog } from "primereact/dialog";

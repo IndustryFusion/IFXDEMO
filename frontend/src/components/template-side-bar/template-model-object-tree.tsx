@@ -27,7 +27,6 @@ import LoadingCircle from "../loading-circle";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { useTranslation } from "next-i18next";
-import debounce from 'lodash.debounce';
 import { filterMongoTemplate, getChildrenTemplates } from "@/utility/templates";
 import { getAllTemplatesByLeafType } from "@/utility/templates";
 import { updateProductCreateTree } from '@/redux/treeData/treeDataSlice';

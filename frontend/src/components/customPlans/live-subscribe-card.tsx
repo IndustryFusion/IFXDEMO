@@ -9,7 +9,8 @@ import {
   formatDate,
   reactivateZohoSubscriptionBySubscriptionID,
 } from "@/utility/setting";
-import { debounce, throttle } from "lodash";
+import debounce from 'lodash.debounce';
+import throttle from 'lodash.throttle';
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import PlanLimits from "../dashboard/plan-limits";

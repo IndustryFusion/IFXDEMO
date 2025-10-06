@@ -4,17 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { Toast } from "primereact/toast";
 import { showToast } from "@/utility/toast";
 import { Button } from "primereact/button";
-import Image from "next/image";
 import { getAccessGroup } from "@/utility/indexed-db";
 import { getCompanyDetailsById, getCompanySubscriptionAndDppAccess } from "@/utility/auth";
 import Link from "next/link";
 import { Tooltip } from "primereact/tooltip";
 import { useDispatch, useSelector } from "react-redux";
-import { getCustomerInvoices, getCustomerSubscription, setCurrentInvoice, resetBillingState } from '@/redux/billing-zoho/getCustomerData'
+import { getCustomerInvoices } from '@/redux/billing-zoho/getCustomerData'
 import { AppDispatch, RootState } from "@/redux/store";
 import { cancelZohoSubscriptionBySubscriptionID, reactivateZohoSubscriptionBySubscriptionID } from '@/utility/setting';
-import debounce from 'lodash/debounce';
-import throttle from 'lodash/throttle';
+import debounce from 'lodash.debounce';
+import throttle from 'lodash.throttle';
 import router from "next/router";
 import { Message } from "primereact/message";
 import "@/styles/settings/settings.css";
