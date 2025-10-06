@@ -942,6 +942,7 @@ export async function getStaticProps({ locale }: { locale: string }) {
         "header",
         "overview",
         "placeholder",
+        "asset",
         "navigation",
         "settings",
         "ui-guide-custom-tooltip",

@@ -5,6 +5,7 @@ import "@/styles/pdt-form/connectivity-section.css"
 import { Checkbox } from 'primereact/checkbox';
 import { Tooltip } from 'primereact/tooltip';
 import { useRouter } from 'next/router';
+import { useTranslation } from "next-i18next";
 
 type Props = MachineModelSectionProps & { source ?:string,setSchema?: any };
 export const ConnectivitySection: React.FC<Props> = ({
@@ -30,6 +31,7 @@ export const ConnectivitySection: React.FC<Props> = ({
   const allKeys = Object.keys(props);
   const editable =source === 'fromPDT'? !!formData.isConnectivityEditSelected : true;
   const router = useRouter();
+  const { t } = useTranslation(['asset']);
   const shared = {
     formData,
     setFormData,
@@ -140,7 +142,7 @@ export const ConnectivitySection: React.FC<Props> = ({
         <div className="connectivity-toggle-box">
           <div className="toggle-left">
             <span className="toggle-question">
-              Does this Product use different Connectivity Settings?
+              {t("asset:connectivitySettings")}
               <span className='global-required-asterisk'>*</span>
             </span>
             <img
@@ -167,7 +169,7 @@ export const ConnectivitySection: React.FC<Props> = ({
               }}
             />
             <label htmlFor="toggle-connectivity-edit" className="toggle-help-text">
-               IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
+               {t("asset:live_data_section")}
             </label>
           </div>
         </div>
@@ -176,7 +178,7 @@ export const ConnectivitySection: React.FC<Props> = ({
           <div className="info-text">
   
           <label htmlFor="info-text-edit" className="info-text-edit">
-              IF Yes choose the new connectivity settings and provide the new datapoints in Live Data section
+             {t("asset:live_data_section")}
           </label>
         
         </div>

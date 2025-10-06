@@ -67,8 +67,8 @@
     "pleaseHangOn": "Bitte haben Sie einen Moment Geduld.",
     "assetsFailedToCreate_de": "Asset konnte nicht erstellt werden",
     "assetsCreatedSuccessfully_de": "Asset wurde erfolgreich erstellt",
-    "viewLogs":"Anzeigen von Protokollen",
-    "back":"Zurück",
+    "viewLogs": "Anzeigen von Protokollen",
+    "back": "Zurück",
     "failedTemplateFormat": "Vorlagenformat konnte nicht abgerufen werden",
     "draftMissingType": "Dem Entwurf fehlen Typinformationen",
     "noDraftFound": "Kein Entwurf mit diesem Namen gefunden",
@@ -79,7 +79,7 @@
     "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
     "modelDraftUpdated": "Modellentwurf erfolgreich aktualisiert",
     "failUpdateModelDraft": "Aktualisierung des Modellentwurfs fehlgeschlagen",
-    "error":"Fehler: ",
+    "error": "Fehler: ",
     "batchMissingType": "Batch-Daten fehlt der Asset-Typ",
     "noBatchFound": "Keine Batch-Daten gefunden",
     "errorFetchBatch": "Fehler beim Abrufen der Batch-Daten",
@@ -102,7 +102,7 @@
     "ingredients": "INCI-Inhaltsstoffe",
     "contained_alg": "Enthaltene Allergene",
     "subtances": "SVHC-Substanzen",
-    "link":"Verweise",
+    "link": "Verweise",
     "PID": "Produktinformationsdatei (PID)",
     "add_files": "Zusätzliche Dateien",
     "certifications": "Zertifizierungen",
@@ -113,6 +113,19 @@
     "user_instruction": "Benutzeranweisungen",
     "instructions": "Anleitungen",
     "draft": "Entwurf",
+    "connectivitySettings": "Verwendet dieses Produkt andere Konnektivitätseinstellungen?",
+    "live_data_section": "Wenn ja, wählen Sie die neuen Konnektivitätseinstellungen und geben Sie die neuen Datenpunkte im Abschnitt Echtzeitdaten an",
+    "function_topic": "Funktionsthema:",
+    "state": "Status:",
+    "path": "Pfad:",
+    "map": "Karte:",
+    "data_pts": "Datenpunkte",
+    "data_type": "Datentyp",
+    "node_id": "Knoten-ID",
+    "accuracy": "Genauigkeit",
+    "unit": "Einheit",
+    "live_dta": "Echtzeitdaten",
+    "data_config": "Datenpunktkonfiguration",
     "auto_certify_product": {
         "model_title": "Automatisierte Produktzertifizierung",
         "model_description": "Mit aktivierter automatischer Zertifizierung erhalten alle neuen Produkte unter diesem Modell automatisch ein blockchain-gestütztes Echtheitszertifikat.",
@@ -142,19 +155,6 @@
     "create_asset": {
         "create_asset_select": "Bitte wählen Sie eine Vorlage oder ein Modellobjekt aus der Seitenleiste aus."
     },
-    "live_data": {
-        "function_topic": "Funktionsthema:",
-        "state": "Status:",
-        "path": "Pfad:",
-        "map": "Karte:",
-        "data_pts": "Datenpunkte",
-        "data_type": "Datentyp",
-        "node_id": "Knoten-ID",
-        "accuracy": "Genauigkeit",
-        "unit": "Einheit",
-        "live_dta": "Echtzeitdaten",
-        "data_config": "Datenpunktkonfiguration"
-    },
     "password": {
         "suggestion": "Vorschläge",
         "min_char": "Mindestens 8 Zeichen",
@@ -169,13 +169,64 @@
         "submit": "Absenden",
         "go_back_login": "Zurück zum Login"
     },
+    "dashboard": {
+        "welcome_msg": "Bauen Sie das digitale Rückgrat Ihres Produkts auf: semantisch, strukturiert und interoperabel für Industrie 4.0.",
+        "quick_actions": "Schnellaktionen",
+        "create_process_data_twin": "Prozess-Datenzwilling erstellen",
+        "create_digital_product_passports_description": "Möchten Sie digitale Produktpässe für Ihre Produkte erstellen?",
+        "create": "Erstellen",
+        "take_tour": "Tour starten",
+        "create_DPP": "Digitale Produktpässe erstellen",
+        "create_DPP_description": "Möchten Sie digitale Produktpässe für Ihre Produkte erstellen?",
+        "go_to_fusion_pass": "Zu FusionPass wechseln",
+        "fusion_gateways": "Fusion Gateways",
+        "fusion_gateways_description": "Die zentrale Komponente für den Betrieb von IndustryFusion-X auf Ihren Maschinen. Enthält essenzielle Dienste für einen stabilen Betrieb und ein effizientes Datenmanagement.",
+        "buy_pdt_gateway": "PDT-Gateway kaufen",
+        "recently_added_product_models": "Kürzlich hinzugefügte Produktmodelle",
+        "view_all_process_data_twin": "Alle Prozess-Datenzwillinge anzeigen"
+    },
+    "tour": {
+        "asset_series_details": {
+            "welcome": "Willkommen bei den Asset-Seriendetails! 👋\n\nLassen Sie uns alle Funktionen erkunden, die zur Verwaltung Ihrer Assets zur Verfügung stehen.",
+            "header": "Hier können Sie Ihre Produktdetails anzeigen und verwalten.",
+            "creation_details": "Verfolgen Sie die Erstellung und Änderungen Ihrer Assets.",
+            "description": "Sehen Sie sich detaillierte Statistiken zu Ihren Assets, Produktpässen und digitalen Zwillingen an.",
+            "create_asset": "Erstellen Sie schnell neue Assets und verwalten Sie Ressourcen.",
+            "table": "Zeigen und verwalten Sie alle Ihre Assets in dieser Tabelle.",
+            "search": "Durchsuchen Sie Ihre Assets nach Namen, Seriennummern oder anderen Details.",
+            "columns": "Verwalten Sie Tabellenspalten und passen Sie Ihre Ansicht an.",
+            "done": "Sie sind bereit, Ihre Asset-Serien im Detail zu verwalten! 🎉\n\nDenken Sie daran, dass Sie jederzeit auf diese Funktionen zugreifen können."
+        },
+        "asset_series": {
+            "welcome": "Willkommen bei Asset Series! 👋\n\nIhr zentrales Dashboard zur Verwaltung von Produktgruppen und Serien. Lassen Sie uns erkunden, wie Sie Ihre digitalen Assets effizient organisieren und verwalten können.",
+            "dashboard": "Dies ist Ihr Asset-Series-Dashboard. Verfolgen Sie die Gesamtzahl der Serien, wechseln Sie zwischen Aktiv- und Entwurfsmodus und erhalten Sie einen schnellen Überblick über Ihre Produktorganisation.",
+            "create_series": "Beginnen Sie hier mit der Erstellung neuer Asset-Serien. Gruppieren Sie ähnliche Produkte, definieren Sie gemeinsame Eigenschaften und optimieren Sie Ihren Workflow für die Asset-Verwaltung.",
+            "card_info": "Jede Karte steht für eine Asset-Serie mit folgenden Informationen:\n• Produktdetails und Herstellerinformationen\n• Fortschrittsverfolgung für digitale Produktpässe\n• Status der Digital-Twin-Implementierung\n• Gesamtanzahl und Statistiken der Assets",
+            "search": "Durchsuchen Sie alle Ihre Asset-Serien nach Name, Typ, Hersteller oder anderen Eigenschaften, um schnell zu finden, was Sie brauchen.",
+            "filter_sort": "Passen Sie Ihre Ansicht mit leistungsstarken Filter- und Sortierwerkzeugen an:\n• Gruppieren nach Produkttyp oder Hersteller\n• Sortieren nach Erstellungsdatum oder Name\n• Filtern nach Fortschrittsstatus",
+            "context_menu": "Verwalten Sie Ihre Asset-Serien mit Schnellaktionen:\n• Serien-Eigenschaften bearbeiten\n• Für ähnliche Produkte klonen\n• Veraltete Serien löschen\n• Auf detaillierte Einstellungen zugreifen",
+            "create_card": "Erstellen Sie eine neue Asset-Serie auf zwei Arten:\n• Von Grund auf mit einer leeren Vorlage\n• Eine bestehende Serie für ähnliche Produkte klonen",
+            "done": "Sie sind bereit, Ihre Asset-Serien zu verwalten! 🎉\n\nProfi-Tipps:\n• Nutzen Sie Gruppen für bessere Organisation\n• Halten Sie Ihre Serien aktuell\n• Überwachen Sie den Fortschritt mit Statistiken\n\nBrauchen Sie Hilfe? Besuchen Sie jederzeit das Hilfezentrum!"
+        },
+        "asset_overview": {
+            "welcome": "Willkommen in der Asset-Übersicht! 👋\n\nHier können Sie alle Ihre Assets und Modelle anzeigen, verwalten und damit interagieren.\nLassen Sie uns eine kurze Tour machen, um die wichtigsten Funktionen zu entdecken.",
+            "asset_list": "Die Asset-Liste zeigt:\n- Eine Zusammenfassung aller vorhandenen Assets.\n- Wichtige Informationen wie Asset-Name, Status, Erstellungsdatum und mehr.",
+            "import_modes": "**ERP-Modus**: Verbinden Sie sich direkt mit Ihrem ERP-System und importieren Sie Assets.\n**Datei-Modus**: Importieren Sie Assets mit Excel- oder CSV-Dateien.\n**Scanner-Modus**: (Demnächst verfügbar) Fügen Sie Assets direkt mit einem Scanner hinzu.",
+            "create_asset": "Hier können Sie ein Formular öffnen, um ein neues Asset zu erstellen.",
+            "bulk_operations": "Jetzt, da Sie Assets haben, können Sie Massenaktionen durchführen. Zum Beispiel können Sie mehrere Assets gleichzeitig löschen.",
+            "export_assets": "Sie können Ihre Assets (DPPs) exportieren oder QR-Codes in großen Mengen zur Beschriftung generieren.",
+            "context_menu": "Bearbeiten, Löschen oder Klonen von Assets sowie Anzeigen des Zertifikats des Assets.",
+            "done": "Alles erledigt! 🎉\n\nSie können jetzt Ihre Assets in der Liste anzeigen und verwalten.\nVerwenden Sie die Importmodi oder die Schaltfläche „Asset erstellen“, um neue Assets hinzuzufügen.\nErkunden Sie das System und holen Sie das Beste aus Ihrer Asset-Verwaltung heraus!"
+        }
+    },
     "preview": "Vorschau",
     "clear_template": "Template löschen",
     "save_close_draft": "Speichern & Entwurf schließen",
     "create_product_model": "Produktmodell erstellen",
     "create_batch": "Charge erstellen",
     "product_model_card": {
-        "change_model": "Produktmodell ändern"
+        "change_model": "Produktmodell ändern",
+        "seeModelDetails": "Modelldetails anzeigen"
     },
     "productModel": "Produktmodell",
     "productModelDraft": "Modellentwurf",
@@ -192,7 +243,6 @@
     "checkingExisting": "Überprüfe vorhandene Entwürfe…",
     "existingDraft": "Vorhandener Entwurf für {{name}} gefunden. Dieser wird aktualisiert.",
     "noExistingDraft": "Kein Entwurf für {{name}} gefunden. Es wird ein neuer Entwurf erstellt.",
-    "saveDraft":        "Entwurf speichern",
-    "saveAsDraft":      "Als Entwurf speichern"
-
+    "saveDraft": "Entwurf speichern",
+    "saveAsDraft": "Als Entwurf speichern"
 }

@@ -270,7 +270,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
         toast.current?.show({
           severity: 'error',
           summary: 'Error',
-          detail: "Company IFRIC ID is missing. Please log in again."
+          detail: "Company Industry Fusion ID is missing. Please log in again."
         });
         return;
       }

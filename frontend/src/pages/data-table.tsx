@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useTranslation } from "react-i18next";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { ContextMenu } from "primereact/contextmenu";
@@ -37,12 +36,11 @@ import { fetchAssetSeriesAsync, selectAssetSeries } from "@/redux/asset-series/a
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import axios from "axios";
-
+import { useTranslation } from "next-i18next";
 const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
   toggleColor,
   isBlue,
 }) => {
-  const { t } = useTranslation("asset");
   const router = useRouter();
 
   const toast = useRef<Toast>(null);
@@ -71,7 +69,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
 
 
 
-
+  const { t } = useTranslation("asset");
   const [cloneDialog, setCloneDialog] = useState(false);
   const [selectedClone, setSelectedClone] = useState<any | null>(null);
   const [deleteDialog, setDeleteDialog] = useState(false);
@@ -322,9 +320,9 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
       <Toast ref={toast} />
 
       <div className="flex justify-content-between align-items-center mb-3">
-        <h3 className="dashboard-section-title">Recently added Product Models</h3>
+        <h3 className="dashboard-section-title">{t("dashboard.recently_added_product_models")}</h3>
         <a href="/asset-series" className="dashboard-link">
-          View all Process Data Twin <span><img src="/arrow-left-01.svg" /></span>
+          {t("dashboard.view_all_process_data_twin")} <span><img src="/arrow-left-01.svg" /></span>
         </a>
       </div>
       <ContextMenu model={menuModel} ref={cm} className="global_context_menu" />
