@@ -16,6 +16,7 @@ import { getCompanySubscriptionAndDppAccess } from "@/utility/auth";
 import axios from "axios";
 import { ChangePlanProvider } from "@/components/ui-navigation-guide/update-plan";
 import InputSwitchCommon from "@/components/customPlans/monthly-yearly-toggle";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 interface CompanySubscription {
   _id: string;

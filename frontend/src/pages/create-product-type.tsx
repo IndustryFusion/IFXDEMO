@@ -24,6 +24,8 @@ import InputLinkElement from "@/components/form-fields/input-link";
 import RecycleCodeElement from "@/components/form-fields/recycle-code";
 import { ppid } from "process";
 import ButtonPrimary from "@/components/form-fields/ button-primary";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from 'next-i18next';
 
 function createProductType() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -38,6 +40,7 @@ function createProductType() {
     const [link, setLink] = useState<string>('');
     const [badges, setBadges] = useState<string[]>([]);
     const [date, setDate] = useState<Date | null>(null);
+    const { t } = useTranslation(['button','asset','navigation']);
     const [recycleCodes, setRecycleCodes] = useState<{code: string, weight: number}[]>()
     const [dimensions, setDimensions] = useState<{
         length: number | null;
@@ -90,27 +93,27 @@ function createProductType() {
             <div className="panel_content">
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Product Category</label>
+                        <label htmlFor="">{t("asset:product_category")}</label>
                         <InfoElement position="top" content="This is some text content." />
                     </div>
                     <DropdownElement options={options} id="custom-dropdown" value={selectedValue} onChange={(e) => setSelectedValue(e)} placeholder="Select a value" />
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Product Type Name</label>
+                        <label htmlFor="">{t("asset:product_type_name")}</label>
                         <InfoElement position="top" content="This is some text content." />
                     </div>
                     <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." showTranslation name="Product Name"/>
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">SKU</label>
+                        <label htmlFor="">{t("asset:sku")}</label>
                     </div>
                     <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="SKU"/>
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">GTIN</label>
+                        <label htmlFor="">{t("asset:gtin")}</label>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
                         <div style={{ flexGrow: "1" }}>
@@ -130,31 +133,31 @@ function createProductType() {
                 <div className="panel_content">
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Model Description</label>
+                            <label htmlFor="">{t("asset:model_description")}</label>
                         </div>
                         <TextArea id="text-area" value={textarea} placeholder="Enter product description" onChange={(e) => setTextarea(e)} name="Model Description" showTranslation/>
                     </div>
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Model Short Description</label>
+                            <label htmlFor="">{t("asset:model_short_des")}</label>
                         </div>
                         <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="Short Description" showTranslation/>
                     </div>
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Brand Name</label>
+                            <label htmlFor="">{t("asset:brand_name")}</label>
                         </div>
                         <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="Brand Name" showTranslation/>
                     </div>
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Brand Logo</label>
+                            <label htmlFor="">{t("asset:brand_logo")}</label>
                         </div>
                         <FileUploader onFileSelect={setBrandLogo} accept="image/*" />
                     </div>
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Brand Owner</label>
+                            <label htmlFor="">{t("asset:brand_owner")}</label>
                         </div>
                         <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="Brand Owner"/>
                     </div>
@@ -162,7 +165,7 @@ function createProductType() {
                 <div className="panel_content">
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">Country of Manufacturing</label>
+                            <label htmlFor="">{t("asset:country_manufacture")}</label>
                         </div>
                         <InputSearch
                 id="country-search"
@@ -174,7 +177,7 @@ function createProductType() {
                     </div>
                     <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">CPNP Registration Date</label>
+                            <label htmlFor="">{t("asset:cpnp_registration")}</label>
                         </div>
                         <DateElement placeholder="Choose a date" id="date_picker" value={date} onChange={(e) => setDate(e)} minDate={new Date} maxDate={new Date(new Date().setMonth(new Date().getMonth() + 1))}/>
                     </div>
@@ -188,31 +191,31 @@ function createProductType() {
             <div className="panel_content">
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Dimensions (W x H x D)</label>
+                        <label htmlFor="">{t("asset:dimension")} (W x H x D)</label>
                     </div>
                     <InputDimension dimensions={dimensions} onChange={handleDimensionChange}  />
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Net. Content</label>
+                        <label htmlFor="">{t("asset:net_content")}</label>
                     </div>
                     <InputNumberElement id="input" value={numberValue} onChange={(e) => setNumberValue(e)} placeholder="Start typing..." suffix=" ml"/>
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Net. Weight</label>
+                        <label htmlFor="">{t("asset:net_wgt")}</label>
                     </div>
                     <InputNumberElement id="input" value={numberValue} onChange={(e) => setNumberValue(e)} placeholder="Start typing..." suffix=" kg"/>
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Overall Weight</label>
+                        <label htmlFor="">{t("asset:overall_wgt")}</label>
                     </div>
                     <InputNumberElement id="input" value={numberValue} onChange={(e) => setNumberValue(e)} placeholder="Start typing..." suffix=" kg"/>
                 </div>
                 <div className="form_group_cell">
                     <div className="form_cell_label">
-                        <label htmlFor="">Recycling Codes of Packaging</label>
+                        <label htmlFor="">{t("asset:recycling_package")}</label>
                     </div>
                     <RecycleCodeElement initialCodes={recycleCodes} recycleCodeOptions={recycleCodeOptions} onChange={(e)=> setRecycleCodes(e)} />
                 </div>
@@ -222,19 +225,19 @@ function createProductType() {
         return (<div className="panel_content">
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">INCI Ingredients</label>
+                    <label htmlFor="">{t("asset:ingredients")}</label>
                 </div>
                 <InputChips value={ingeredients} onChange={(e) => SetIngredients(e)} placeholder="Add Items" />
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Contained Alergens</label>
+                    <label htmlFor="">{t("asset:contained_alg")}</label>
                 </div>
                 <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="Contained Allergens"/>
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">SVHC Substances</label>
+                    <label htmlFor="">{t("asset:subtances")}</label>
                 </div>
                 <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="AVHC Substances"/>
             </div>
@@ -243,34 +246,34 @@ function createProductType() {
     const fifthPanelContent = () => {
         return (<div className="panel_content"><div className="form_group_cell">
             <div className="form_cell_label">
-                <label htmlFor="link">Links</label>
+                <label htmlFor="link">{t("asset:limk")}</label>
                 <InfoElement position="top" content="Some text here" />
             </div>
             <InputLinkElement id="link" value={link} onChange={(e=> setLink(e))} placeholder="Enter product link" />
         </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Product Information File (PID)</label>
+                    <label htmlFor="">{t("asset:PID")}</label>
                     <InfoElement position="top" content="Some text here" />
                 </div>
                 <FileUploaderMultiple onFileSelect={setMultiUpload} accept="application/pdf" />
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Additional Files</label>
+                    <label htmlFor="">{t("asset:add_files")}</label>
                     <InfoElement position="top" content="Some text here" />
                 </div>
                 <FileUploaderTagged onFileSelect={setMultiUpload} accept="application/pdf" />
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Certifications</label>
+                    <label htmlFor="">{t("asset:certifications")}</label>
                 </div>
                 <FileUploaderMultiple onFileSelect={setMultiUpload} accept="application/pdf" />
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Badges</label>
+                    <label htmlFor="">{t("asset:badges")}</label>
                 </div>
                 <MultiSelectElement value={badges} options={multiSelectOptions} onChange={(e)=>setBadges(e)} placeholder="Add Items" />
             </div>
@@ -281,32 +284,32 @@ function createProductType() {
         return (<div className="panel_content">
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Best use before (PAO)</label>
+                    <label htmlFor="">{t("asset:best_use_before")}</label>
                 </div>
                 <DateElement placeholder="Choose a date" id="date_picker" value={date} onChange={(e) => setDate(e)} minDate={new Date} maxDate={new Date(new Date().setMonth(new Date().getMonth() + 1))}/>
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Warning Message</label>
+                    <label htmlFor="">{t("asset:warning_msg")}</label>
                 </div>
                 <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="Warning Message" showTranslation/>
             </div>
             <div className="form_group_cell">
                         <div className="form_cell_label">
-                            <label htmlFor="">User Manual</label>
+                            <label htmlFor="">{t("asset:user_manual")}</label>
                             <InfoElement position="top" content="Some text here" />
                         </div>
                         <FileUploader onFileSelect={setBrandLogo} accept="application/pdf" />
                     </div>
                     <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">User instructions</label>
+                    <label htmlFor="">{t("asset:user_instruction")}</label>
                 </div>
                 <InputElement id="input" value={value} onChange={(e) => setValue(e)} placeholder="Start typing..." name="User Instructions" showTranslation/>
             </div>
             <div className="form_group_cell">
                 <div className="form_cell_label">
-                    <label htmlFor="">Instructions</label>
+                    <label htmlFor="">{t("asset:instructions")}</label>
                     <InfoElement position="top" content="Some text here" />
                 </div>
                 <FileUploaderTagged onFileSelect={setMultiUpload} accept="application/pdf" />
@@ -337,7 +340,7 @@ function createProductType() {
                         <div className="product_actions_wrapper">
                             <div className="product_switch_group">
                                 <SwitchElement />
-                                <div>Draft</div>
+                                <div>{t("asset:draft")}</div>
                             </div>
                             <ContextMenuElement />
                         </div>
@@ -352,4 +355,22 @@ function createProductType() {
         </>
     )
 }
+export async function getServerSideProps({ locale }: { locale: string }) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, [
+        "header",
+        "button",
+        "placeholder",
+        "asset",
+        "navigation",
+        "settings",
+        "series",
+        "overview",
+        "product-model","ui-guide-custom-tooltip"
+      ])),
+    },
+  };
+}
+
 export default createProductType

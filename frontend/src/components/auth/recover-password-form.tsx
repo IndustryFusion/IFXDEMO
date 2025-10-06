@@ -29,6 +29,7 @@ import "../../app/globals.css";
 import { recoverPassword } from "@/services/auth/auth-service";
 import axios from "axios";
 import { Toast } from "primereact/toast";
+import { useTranslation } from "next-i18next";
 
 function RecoverPasswordForm() {
   const router = useRouter();
@@ -56,6 +57,7 @@ function RecoverPasswordForm() {
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const toast = useRef<Toast>(null);
+  const { t } = useTranslation(['button','asset']);
 
   useEffect(() => {
     const { email } = router.query;
@@ -97,11 +99,11 @@ function RecoverPasswordForm() {
   const footer = (
     <>
       <Divider />
-      <p className="mt-2">Suggestions</p>
+      <p className="mt-2">{t("password.suggestion")}</p>
       <ul className="pl-2 ml-2 mt-0 line-height-3">
-        <li>Minimum 8 characters</li>
-        <li>At least one number</li>
-        <li>At least one special character</li>
+        <li>{t("password.min_char")}s</li>
+        <li>{t("password.at_least_num")}</li>
+        <li>{t("password.at_least_char")}</li>
       </ul>
     </>
   );
@@ -182,11 +184,11 @@ function RecoverPasswordForm() {
             <div className="text-align-center">
               <div className="title_wrapper">
                 <MdLockReset className="reset_icon" />
-                <h1 className="recovery_title">Reset Your Password</h1>
+                <h1 className="recovery_title">{t("password.reset_pass")}</h1>
               </div>
               <div className="spacer-xsmall"></div>
               <div className="subtext">
-                Please check your email for the temporary password.
+                  {t("password.check_msg")}
               </div>
             </div>
             <div className="spacer-medium"></div>
@@ -209,7 +211,7 @@ function RecoverPasswordForm() {
                     onBlur={handleEmailBlur}
                     required
                   />
-                  <label htmlFor="email">Email Address*</label>
+                  <label htmlFor="email">{t("password.email")}</label>
                 </div>
                 {emailError && (
                   <label htmlFor="email" className="error_message">
@@ -229,7 +231,7 @@ function RecoverPasswordForm() {
                     onChange={handleChange}
                   />
                   <label htmlFor="current-password">
-                    Current / Temporary Password*
+                    {t("password.curr_temp_pass")}
                   </label>
                 </div>
               </div>
@@ -246,7 +248,7 @@ function RecoverPasswordForm() {
                     onChange={handleChange}
                     onBlur={handlePasswordBlur}
                   />
-                  <label htmlFor="new-password">New Password*</label>
+                  <label htmlFor="new-password">{t("password.new_pass")}</label>
                 </div>
                 {passwordError && (
                   <label htmlFor="email" className="error_message">
@@ -267,7 +269,7 @@ function RecoverPasswordForm() {
                     onBlur={validatePasswords}
                   />
                   <label htmlFor="confirm-password">
-                    Confirm New Password*
+                   {t("password.confirm_pass")}
                   </label>
                 </div>
                 {passwordMismatch && (
@@ -277,13 +279,13 @@ function RecoverPasswordForm() {
                 )}
               </div>
               <button className="action_button" type="submit">
-                Submit
+              {t("password.submit")}
               </button>
             </form>
             <div className="spacer-small"></div>
             <div className="flex_center">
               <Link href="/auth/login" className="text_link">
-                Go back to login
+                {t("password.go_back_login")}
               </Link>
             </div>
           </div>

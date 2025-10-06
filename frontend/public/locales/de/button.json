@@ -18,5 +18,8 @@
     "assets": "Vermögenswerte",
     "select": "Wählen",
     "relations":"Beziehungen",
-    "addRelation":"Beziehung hinzufügen"
+    "addRelation":"Beziehung hinzufügen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "change": "Ändern"
 }

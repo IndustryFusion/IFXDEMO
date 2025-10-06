@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import axios from "axios";
+import { useTranslation } from "next-i18next";
 import { createUser, fetchCompanyProduct, fetchCompanyAccessGroup, getProductName } from "@/utility/setting";
 
 interface Product {
@@ -29,6 +30,7 @@ const AddUser = () => {
   const [name, setName] = useState('');
   const companyIfricId = useSelector((state: RootState) => state.auth.companyIfricId);
   const toast = useRef<Toast>(null);
+  const { t } = useTranslation("navigation");
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const handleUserSave = async() => {
@@ -118,15 +120,13 @@ const AddUser = () => {
         <div className="sync-history-container" style={{ width: "100%" }}>
           <Navbar navHeader="Add User" />
           <div className="add-user-container">
-            <p className="m-0 add-user-heading">Invite people to ifric</p>
+            <p className="m-0 add-user-heading">{t("adduser.invite_ppl_IF")}</p>
             <p className="add-user-para">
-              Invite teammates to collaborate and use products in your
-              organization. We'll ask new users to enter their personal details
-              when they sign up
+             {t("adduser.inivite_grp_IF")}
             </p>
             <div className="flex flex-column">
               <label className="label-text" htmlFor="name">
-                Name <span className="star-icon">*</span>{" "}
+               {t("adduser.name")} <span className="star-icon">*</span>{" "}
               </label>
               <InputText
                 type="email"
@@ -137,7 +137,7 @@ const AddUser = () => {
             </div>
             <div className="flex flex-column">
               <label className="label-text" htmlFor="email">
-                Email addresses <span className="star-icon">*</span>{" "}
+               {t("adduser.email")} <span className="star-icon">*</span>{" "}
               </label>
               <InputText
                 type="email"
@@ -148,7 +148,7 @@ const AddUser = () => {
             </div>
             <div className="flex flex-column">
             <label className="label-text" htmlFor="password">
-                Password <span className="star-icon">*</span>{" "}
+                 {t("adduser.password")}<span className="star-icon">*</span>{" "}
               </label>
             <Password
              placeholder="password..."
@@ -164,14 +164,13 @@ const AddUser = () => {
             saveUserData={setNewUserData}
             />
             <div className="flex justify-content-between add-group-header">
-              <p className=" m-0 add-user-subheading">Group membership</p>
+              <p className=" m-0 add-user-subheading"> {t("adduser.grp_membership")}</p>
               <div>
-                <button className="add-group-btn" onClick={() => handleUserSave()}>Create User</button>
+                <button className="add-group-btn" onClick={() => handleUserSave()}> {t("adduser.create_user")}</button>
               </div>
             </div>
             <p className="add-user-para">
-              Use groups to manage permissions, restrictions, and product
-              access.
+              {t("adduser.grp_permission")}
             </p>
             <GroupManagementTable userData={newUserData}/>
           </div>

@@ -285,7 +285,7 @@ useEffect(() => {
             className={`link_group_title ${!sidebarOpen ? "sidebar_collapse_fade" : ""
               }`}
           >
-            IndustryFusion-X
+           {t("sidebar.ifx")}
           </div>
           <Button
             className="sidebar_navlink"
@@ -357,7 +357,7 @@ useEffect(() => {
               className={`sidebar_navlink_text ${!sidebarOpen ? "sidebar_collapse_fade" : ""
                 }`}
             >
-              IndustryFusion
+            {t("sidebar.if")}
             </div>
             <img
               src="/sidebar/back_arrow_icon.svg"

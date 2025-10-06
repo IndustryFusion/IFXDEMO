@@ -18,5 +18,8 @@
     "assets": "Assets",
     "select": "Select",
     "relations":"Relations",
-    "addRelation":"Add Relation"
+    "addRelation":"Add Relation",
+    "back":"Back",
+    "next":"Next",
+    "change":"Change"
 }

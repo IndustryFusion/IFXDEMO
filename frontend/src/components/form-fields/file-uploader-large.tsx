@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import "../../styles/form-fields/file-uploader-large.css"
 import Image from 'next/image';
+import { useTranslation } from 'next-i18next';
 
 type FileUploaderLargeProps = {
     onFileSelect: (file: File | null) => void;
@@ -9,6 +10,7 @@ type FileUploaderLargeProps = {
 export default function FileUploaderLarge ({ onFileSelect }: FileUploaderLargeProps) {
     const [file, setFile] = useState<File | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { t } = useTranslation(['button']);
   
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       const selectedFile = event.target.files ? event.target.files[0] : null;
@@ -49,8 +51,8 @@ export default function FileUploaderLarge ({ onFileSelect }: FileUploaderLargePr
       <div className="upload-actions">
         {file ? (
           <>
-            <div className="change_btn" onClick={handleUploadClick}>Change</div>
-            <div className="delete_btn" onClick={handleDelete}>Delete</div>
+            <div className="change_btn" onClick={handleUploadClick}>{t("button:change")}</div>
+            <div className="delete_btn" onClick={handleDelete}>{t("button:delete")}</div>
           </>
         ) : (
           <span></span>

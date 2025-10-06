@@ -559,7 +559,7 @@ const onDraftSelect = (draft: any) => {
                   </div>
                 </>
               ) : (
-                <div>Please select a template or model object from the sidebar.</div>
+                <div>{t("create_asset.create_asset_select")}</div>
               )}
             </div>
           </div>

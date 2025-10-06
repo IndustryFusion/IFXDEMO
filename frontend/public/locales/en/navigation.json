@@ -50,6 +50,7 @@
         "digitalTwinCreator": "Digital Twin Creator",
         "pdt": "Process Data Twin",
         "ifx": "IndustryFusion-X",
+        "if":"IndustryFusion",
         "processTwins": "Process Data Twins",
         "controls": "Controls",
         "certification": "Certification",
@@ -76,6 +77,34 @@
     "profile": {
         "noProductsAvailable": "No products available",
         "logout": "Logout",
-        "products": "Products"
-    }
+        "products": "Products",
+        "loading":"Loading user data"
+    },
+    "adduser":{
+        "invite_ppl_IF":"Invite people to industry fusion",
+        "inivite_grp_IF":"Invite teammates to collaborate and use products in your organization. We'll ask new users to enter their personal details when they sign up",
+        "name":"Name",
+        "email":"Email addresses",
+        "password":"Password",
+        "grp_membership":"Group membership",
+        "create_user":"Create User",
+        "grp_permission":"Use groups to manage permissions, restrictions, and product access."
+    },
+    "login":{
+        "welcome":"Welcome",
+        "ifx_platform":"IFX Platform",
+        "user_name":"Username",
+        "password":"Password"
+    },
+    "user_details":{
+        "full_name":"Full Name",
+        "email_add":"Email address",
+        "public_name":"Public name",
+        "suggested_changes":"Suggest Changes",
+        "product_access":"Product access",
+        "manage_role":"Manage existing product roles and product access.",
+        "grp_membership":"Group membership",
+        "upt_process":"Update Product Access",
+        "grp_permission":"Use groups to manage permissions, restrictions, and product access"   
+   }
 }

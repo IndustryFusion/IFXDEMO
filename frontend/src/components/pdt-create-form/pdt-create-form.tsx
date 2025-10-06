@@ -25,6 +25,7 @@ import { updateAssetData } from '@/redux/asset/assetsSlice';
 import { updateAssetSeries } from "@/redux/asset-series/assetSeriesSlice";
 import { useRouter } from 'next/navigation';
 import LoadingCircle from "@/components/loader/dialog-loader";
+import { useTranslation } from "next-i18next";
 
 type ExtraProps = {
   isDirty: boolean;
@@ -71,6 +72,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   const tplRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const { t } = useTranslation("asset");
 
   const jumpToTemplateDropdown = React.useCallback(() => {
     setActiveIndex(0);
@@ -385,7 +387,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
             onClick={handleSaveAndCloseDraft}
           >
             <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
-            <div>Save Draft</div>
+            <div>{t("create.save_draft")}</div>
           </Button>
           <Button
             className="global-button is-red"
@@ -393,10 +395,10 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
             onClick={() => (restProps as any).onCancel?.()}  
           >
             <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
-            <div>Cancel</div>
+            <div>{t("create.cancel")}</div>
           </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={(e) => { e.preventDefault();  e.stopPropagation();  goPrev(); }}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>{t("create.back")}</div>
           </Button>
 
           {activeIndex < steps.length - 1 ? (
@@ -412,7 +414,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                   height={18}
                   alt="Next icon"
                 />
-                <div>Next</div>
+                <div>{t("create.nextt")}</div>
               </Button>
             ) : (
               isSubmitting ? 
@@ -425,7 +427,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                     handlePDTProductSave()
                   }}
                 >
-                  <div>Create Process Data Twin</div>
+                  <div>{t("create.create_twin")}</div>
                 </Button>
             )}
         </div>

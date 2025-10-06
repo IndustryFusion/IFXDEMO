@@ -26,6 +26,7 @@ import { showToast } from "@/utility/toast";
 import router from "next/router";
 import { Toast } from "primereact/toast";
 import axios from "axios";
+import { useTranslation } from "next-i18next";
 
 interface ProfileDialogProps {
     profileDetailProp: boolean;
@@ -40,6 +41,7 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({
     const dispatch = useDispatch();
     const toast = useRef<Toast>(null);
     const [userData, setUserData] = useState<any>(null);
+    const { t } = useTranslation("navigation");
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -112,7 +114,7 @@ const ProfileDialog: React.FC<ProfileDialogProps> = ({
                         />
                     </>
                 ) : (
-                    <p>Loading user data...</p>
+                    <p>{t("profile.loading")}</p>
                 )}
             </Dialog>
         </div>
