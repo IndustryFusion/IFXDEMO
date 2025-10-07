@@ -414,7 +414,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                   height={18}
                   alt="Next icon"
                 />
-                <div>{t("create.nextt")}</div>
+                <div>{t("create.next")}</div>
               </Button>
             ) : (
               isSubmitting ? 

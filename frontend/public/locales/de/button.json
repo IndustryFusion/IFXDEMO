@@ -21,5 +21,9 @@
     "addRelation":"Beziehung hinzufügen",
     "back": "Zurück",
     "next": "Weiter",
-    "change": "Ändern"
+    "change": "Ändern",
+    "update_draft": "Entwurf aktualisieren",
+    "save_draft": "Entwurf speichern",
+    "create_process_data_twin": "Prozessdaten-Zwilling erstellen",
+    "create_PDT": "PDT-Modell erstellen"
 }

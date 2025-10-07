@@ -39,7 +39,7 @@ const ProductModelSection: React.FC<Props> = ({
   const allKeys = Object.keys(props);
   const protoRaw = formData['asset_communication_protocol'];
   const protoArray = Array.isArray(protoRaw) ? protoRaw : protoRaw ? [protoRaw] : [];
-  const { t } = useTranslation(['asset']);
+  const { t } = useTranslation(['asset','overview']);
   
   
   const goToEditPage = () => {
@@ -202,7 +202,7 @@ const ProductModelSection: React.FC<Props> = ({
     return (
       <div className="section-wrapper">
       <div className="relationships-header-wrapper -mb-2">
-        <p className="section-title-relationships">Relationships</p>
+        <p className="section-title-relationships">{t("overview:relationship")}</p>
         <img
           src="/button_icons/checkmark-circle-02.svg"
           alt="Verified"
@@ -230,7 +230,7 @@ const ProductModelSection: React.FC<Props> = ({
   return (
     <div className="pm-card-wrapper">
       <div className="pm-header">
-        <span className="pm-title">Product Model</span>
+        <span className="pm-title">{t("overview:model")}</span>
         <Tag
           value={isComplete ? 'Complete' : 'Incomplete'}
           className={`pm-status ${isComplete ? 'pm-status--complete' : 'pm-status--incomplete'}`}

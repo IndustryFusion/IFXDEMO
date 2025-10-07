@@ -125,6 +125,8 @@
     "accuracy": "Genauigkeit",
     "unit": "Einheit",
     "live_dta": "Echtzeitdaten",
+    "communication_protocol": "Verwendet dieses Produkt ein anderes Kommunikationsprotokoll?",
+    "different_comm_protocol": "Wenn Sie ein anderes Kommunikationsprotokoll ausgewählt haben, müssen Sie dies aktivieren, um die Live-Daten des Produktmodells anzuzeigen.",
     "data_config": "Datenpunktkonfiguration",
     "auto_certify_product": {
         "model_title": "Automatisierte Produktzertifizierung",

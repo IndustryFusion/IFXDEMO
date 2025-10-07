@@ -29,6 +29,7 @@ import type { MainFormHandle } from './create-model-pdt';
 import { getModelDraftByName } from '@/utility/model-drafts';
 import LoadingScreen from "@/components/loader/block-ui-loader";
 import LoadingCircle from "@/components/loader/dialog-loader";
+import { useTranslation } from 'next-i18next';
 
 type ExtraProps = {
   isDirty: boolean;              
@@ -65,6 +66,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const { formData,schema } = restProps;
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const { t } = useTranslation(['button', 'asset', 'navigation']);
   const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
   const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
   const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
@@ -347,7 +349,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
             onClick={handleSaveAndCloseDraft}
           >
           <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
-            <div>Save Draft</div>
+            <div>{t("button:save_draft")}</div>
           </Button>
           <Button
             className="global-button is-red mr-2"
@@ -355,10 +357,10 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
             onClick={() => (restProps as any).onCancel?.()}   
           >
             <img src="/button_icons/close_icon_white.svg" width={18} height={18} alt="cancel" />
-            <div>Cancel</div>
+            <div>{t("button:cancel")}</div>
           </Button>
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>{t("button:back")}</div>
           </Button>
 
           {activeIndex < steps.length - 1 ? (
@@ -374,7 +376,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                   height={18}
                   alt="Next icon"
                 />
-                <div>Next</div>
+                <div>{t("button:next")}</div>
               </Button>
             ) : (
               isSubmitting ? 
@@ -387,7 +389,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                     handlePDTModelSave()
                   }}
                 >
-                  <div>Create Process Data Twin</div>
+                  <div>{t("button:create_process_data_twin")}</div>
                 </Button>
             )}
         </div>

@@ -27,7 +27,7 @@ import ButtonPrimary from "@/components/form-fields/ button-primary";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from 'next-i18next';
 
-function createProductType() {
+function CreateProductType() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [selectedValue, setSelectedValue] = useState<string | null>(null);
     const [brandLogo, setBrandLogo] = useState<File | null>(null);
@@ -373,4 +373,4 @@ export async function getServerSideProps({ locale }: { locale: string }) {
   };
 }
 
-export default createProductType
+export default CreateProductType;

@@ -22,8 +22,8 @@
     "productCertCheckbox1": "Product certification checkbox is disabled due to limit exhaustion, buy more limit in Settings >> Plans.",
     "productCertCheckbox2": "Product certification checkbox is disabled due to the absence of a valid company certificate. Check Plans in Settings.",
     "templates": "Templates",
-    "productDrafts": "Product Drafts",
-    "modelObjectName": "Product Model Name",
+    "productDrafts":"Product Drafts",
+    "modelObjectName":"Product Model Name",
     "name": "Name",
     "on": "On",
     "off": "Off",
@@ -127,7 +127,9 @@
     "node_id": " Node ID",
     "accuracy": "Accuracy",
     "unit": "Unit",
-    "live_dta": "Live Data",
+    "live_data": "Live Data",
+    "communication_protocol":"Does this Product use different Communication Protocol?",
+    "different_comm_protocol":"If You have choose different comm.protocol then you need to select this to see Product model Live data Information",
     "data_config": "Data Point Configuration",
     "auto_certify_product": {
         "model_title": "Automated Product Certification",
@@ -212,14 +214,14 @@
             "done": "You’re all set to manage your Asset Series! 🎉\n\nPro Tips:\n• Use groups for better organization\n• Keep your series up to date\n• Monitor progress with statistics\n\nNeed help? Access the Help Center anytime!"
         },
         "asset_overview": {
-            "welcome": "Willkommen in der Asset-Übersicht! 👋\n\nHier können Sie alle Ihre Assets und Modelle anzeigen, verwalten und damit interagieren.\nLassen Sie uns eine kurze Tour machen, um die wichtigsten Funktionen zu entdecken.",
-            "asset_list": "Die Asset-Liste zeigt:\n- Eine Zusammenfassung aller vorhandenen Assets.\n- Wichtige Informationen wie Asset-Name, Status, Erstellungsdatum und mehr.",
-            "import_modes": "**ERP-Modus**: Verbinden Sie sich direkt mit Ihrem ERP-System und importieren Sie Assets.\n**Datei-Modus**: Importieren Sie Assets mit Excel- oder CSV-Dateien.\n**Scanner-Modus**: (Demnächst verfügbar) Fügen Sie Assets direkt mit einem Scanner hinzu.",
-            "create_asset": "Hier können Sie ein Formular öffnen, um ein neues Asset zu erstellen.",
-            "bulk_operations": "Jetzt, da Sie Assets haben, können Sie Massenaktionen durchführen. Zum Beispiel können Sie mehrere Assets gleichzeitig löschen.",
-            "export_assets": "Sie können Ihre Assets (DPPs) exportieren oder QR-Codes in großen Mengen zur Beschriftung generieren.",
-            "context_menu": "Bearbeiten, Löschen oder Klonen von Assets sowie Anzeigen des Zertifikats des Assets.",
-            "done": "Alles erledigt! 🎉\n\nSie können jetzt Ihre Assets in der Liste anzeigen und verwalten.\nVerwenden Sie die Importmodi oder die Schaltfläche „Asset erstellen“, um neue Assets hinzuzufügen.\nErkunden Sie das System und holen Sie das Beste aus Ihrer Asset-Verwaltung heraus!"
+            "welcome": "Welcome to the Asset Overview! 👋\n\nHere you can view, manage, and interact with all your assets and models.\nLet's take a quick tour to discover the key features.",
+            "asset_list": "The asset list shows:\n- A summary of all existing assets.\n- Important details such as asset name, status, creation date, and more.",
+            "import_modes": "**ERP Mode**: Connect directly to your ERP system and import assets.\n**File Mode**: Import assets using Excel or CSV files.\n**Scanner Mode**: (Coming soon) Add assets directly using a scanner.",
+            "create_asset": "Here you can open a form to create a new asset.",
+            "bulk_operations": "Now that you have assets, you can perform bulk actions. For example, you can delete multiple assets at once.",
+            "export_assets": "You can export your assets (DPPs) or generate QR codes in bulk for labeling.",
+            "context_menu": "Edit, delete, or clone assets, as well as view an asset’s certificate.",
+            "done": "All done! 🎉\n\nYou can now view and manage your assets in the list.\nUse the import modes or the 'Create Asset' button to add new assets.\nExplore the system and make the most of your asset management!"
         }
     },
     "preview": "Preview",
@@ -245,8 +247,7 @@
     "selectProductType": "Select Product Type",
     "checkingExisting": "Checking existing drafts…",
     "existingDraft": "Existing draft found for {{name}}. This will update it.",
-    "noExistingDraft": "No existing draft for {{name}}. This will create a new draft.",
-    
+    "noExistingDraft": "No existing draft for {{name}}. This will create a new draft.",   
     "saveDraft":        "Save Draft",
     "saveAsDraft":      "Save as draft"
 

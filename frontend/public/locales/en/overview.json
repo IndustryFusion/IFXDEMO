@@ -172,6 +172,7 @@
     "realtime": "Realtime",
     "import_products": "Import Products",
     "import_product_data": "Import Product Data",
+    "relationship":"Relationships",
     "ui-guide": {
         "welcome_title": "Welcome to the Product Overview!",
         "welcome_step_1": "View and manage all your products",
