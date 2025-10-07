@@ -68,7 +68,8 @@ const assetSeriesSlice = createSlice({
         if(state.assetSeriesData.length === 0){
           state.isDataPresent = false;
         }
-      });
+      })
+      .addCase('RESET_STORE', () => initialState);
   }
 });
 

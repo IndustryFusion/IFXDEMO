@@ -38,7 +38,7 @@ import { deleteModelDraftByName, deleteSelectedModelDrafts } from "@/utility/pro
 import { createRoot } from "react-dom/client";
 import ArchiveTable from "@/components/model-overview/archive-table";
 import PaginatorDropdown from "@/components/assetOverview/paginator-dropdown";
-
+import { updateAssetData } from "@/redux/asset/assetsSlice";
 
 interface AssetSeriesData {
   product_name: string;
@@ -482,6 +482,8 @@ const AssetSeries = () => {
       } else {
         showToast("error", "Error", "Failed to delete model object" );
       }
+    } finally {
+      dispatch(updateAssetData([]));
     }
   };
 

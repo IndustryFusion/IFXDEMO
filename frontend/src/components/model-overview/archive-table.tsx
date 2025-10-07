@@ -36,6 +36,7 @@ import { createRoot } from 'react-dom/client';
 import Image from 'next/image';
 import { customAccessTemplate } from "@/utility/restriction";
 import { Skeleton } from 'primereact/skeleton';
+import { updateAssetData } from "@/redux/asset/assetsSlice";
 
 const ArchiveTable:React.FC<any> = ({activeTab,archiveData, 
   paginatorDropdown, onPage, currentPage, selectedRowsPerPage, accessgroupIndexDb, handleDeleteModelObject, toast, archiveDataLength, fetchArchiveData, isLoading
@@ -312,7 +313,7 @@ useEffect(() => {
                 "product_name": selectedProduct.product_name,
                 "asset_manufacturer_name": selectedProduct.properties?.asset_manufacturer_name ? selectedProduct.properties.asset_manufacturer_name : '',
                 "product_image": selectedProduct.properties?.product_image ? selectedProduct.properties.product_image : null,
-                "total_assets": 0,
+                "total_assets": selectedProduct.asset_count,
                 "total_digital_twin": 0
               }, 
               ...seriesData
@@ -338,6 +339,7 @@ useEffect(() => {
       }
     } finally {
       await fetchArchiveData();
+      dispatch(updateAssetData([]));
     }
   };
 

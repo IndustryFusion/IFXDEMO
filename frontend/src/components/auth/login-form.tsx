@@ -29,6 +29,8 @@ import { useTranslation } from "next-i18next";
 import { Checkbox } from "primereact/checkbox";
 import EmailIcon from "../icons/email-icon";
 import PasswordIcon from "../icons/password-icon";
+import { updatePopupVisible } from '@/utility/update-popup';
+import { resetReduxState } from '@/redux/store';
 
 interface DecodedToken {
   exp: number;
@@ -84,6 +86,7 @@ function LoginForm() {
       setLoading(true);
       const response = await login(email, password);
       if (response.data && response.data.status === 200) {
+        updatePopupVisible(false);
         const loginData = response.data.data;
         await storeAccessGroup(loginData);
         // await storeInvoiceAndBilling(loginData);
@@ -91,6 +94,7 @@ function LoginForm() {
         setTimeout(() => {
           router.push(`/dashboard`);
         }, 1000);
+        await resetReduxState();
       } else {
         setLoading(false);
         showMessage("error", response.data.message);
