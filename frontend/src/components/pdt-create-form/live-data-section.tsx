@@ -19,6 +19,7 @@ import { Checkbox } from 'primereact/checkbox';   import { useRouter } from "nex
 import { flushSync } from 'react-dom';
 import { Panel } from 'primereact/panel';
 import Image from 'next/image';
+import { useTranslation } from 'next-i18next';
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow  = { label: string; value: string };
@@ -81,6 +82,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
   const [editorOpen, setEditorOpen] = useState(false);
+  const { t } = useTranslation(['button','asset','navigation']);
   const [editCustomRow, setEditCustomRow] = useState<{
     topic: string;
     key:   string;
@@ -1205,7 +1207,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     <>
       <section className="section-wrapper">
         <h2 className="global-header-with-icon -mb-4">
-          Live Data
+           {t("asset:live_dta")}
           {
             lastStatusRef.current === "complete" ?
             <img
@@ -1226,7 +1228,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           <div className="live-data-toggle-box">
 
             <div className="toggle-label">
-                Does this Product use different Communication Protokoll
+               {t("asset:communication_protocol")}
                 <span className='global-required-asterisk'>*</span>
                 <img
                   src="/button_icons/information-circle-grey.svg"
@@ -1252,8 +1254,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
             <div className="info-text">
               <label htmlFor="info-text-edit" className="info-text-edit">
-                  If You have choose different comm.protocol then
-                  you need to select this to see Product model Live data Information
+                  {t("asset:disclaimer_live_data")}
               </label>
             </div>
           </div>

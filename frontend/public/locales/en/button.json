@@ -21,5 +21,9 @@
     "addRelation":"Add Relation",
     "back":"Back",
     "next":"Next",
-    "change":"Change"
+    "change":"Change",
+    "update_draft":"Update Draft",
+    "save_draft":"Save Draft",
+    "create_process_data_twin":"Create Process Data Twin",
+    "create_PDT":"Create PDT Model"
 }

@@ -14,7 +14,7 @@ const TourContext = createContext<TourContextType>({
   isRunning: false,
 });
 export const AssetSeriesNavigationTour: React.FC<{ children: React.ReactNode }> = React.memo(({ children }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['asset']);
 
 const steps: Step[] = [
     {

@@ -28,6 +28,7 @@ import Image from "next/image";
 import LoadingScreen from "@/components/loader/block-ui-loader";
 import { updateAssetData } from "@/redux/asset/assetsSlice";
 import LoadingCircle from "@/components/loader/dialog-loader";
+import { useTranslation } from 'next-i18next';
 
 export type EditMainFormHandle = { saveDraft: () => Promise<void> };
 type ExtraProps = {
@@ -72,6 +73,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   const { formData,schema } = restProps;
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const { t } = useTranslation(['button', 'asset', 'navigation']);
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -607,7 +609,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                   onClick={handleSaveAndCloseDraft}
                 >
                   <img src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="" />
-                  <div>Save Draft</div>
+                  <div>{t("button:save_draft")}</div>
                 </Button>
 
               <Button
@@ -626,12 +628,12 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
               type="button"
               onClick={handleCreatePDTModelClick}  
             >
-              <div>Create PDT Model</div>
+              <div>{t("button:create_PDT")}</div>
             </Button>
           )}
         
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>{t("button:back")}</div>
           </Button>
 
           {activeIndex < steps.length - 1 ? (
@@ -646,7 +648,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                   height={18}
                   alt="Next icon"
                 />
-                <div>Next</div>
+                <div>{t("button:next")}</div>
               </Button>
             ) : (
               isDraftMode ? 
@@ -655,7 +657,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 className="global-button is-grey"
               >
                 <Image src="/button_icons/floppy-disk-black.svg" width={18} height={18} alt="Preview icon" />
-                <div>Update Draft</div>
+                <div>{t("button:update_draft")}</div>
               </Button>         
               : 
               (
