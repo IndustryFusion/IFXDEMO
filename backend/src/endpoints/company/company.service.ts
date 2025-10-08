@@ -6,6 +6,7 @@ import { Model } from 'mongoose';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Request } from 'express';
 import axios from 'axios';
+import { PurchasedPdtCache } from '../schemas/purchased-pdt-cache.schema';
 
 @Injectable()
 export class CompanyService {
@@ -14,6 +15,8 @@ export class CompanyService {
     private readonly pdtAssetCacheModel: Model<PdtAssetCache>,
     @InjectModel(PDTModel.name)
     private pdtModel: Model<PDTModel>,
+    @InjectModel(PurchasedPdtCache.name)
+    private purchasedPdtCache: Model<PurchasedPdtCache>,
   ){}
 
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
@@ -112,7 +115,7 @@ export class CompanyService {
       );
 
       if(option === "type") {
-        return await this.pdtAssetCacheModel.aggregate([
+        const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, type: atob(value), isPDT: true } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -129,8 +132,28 @@ export class CompanyService {
             }
           }
         ]);
+
+        const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
+          { $match: { company_ifric_id, type: atob(value) } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              product_type: "$type",
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
+
+        return [ ...assetCacheData, ...purchasedPdtCacheData ];
       } else if(option === "name") {
-        return await this.pdtAssetCacheModel.aggregate([
+        const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, product_name: value, isPDT: true } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -147,8 +170,27 @@ export class CompanyService {
             }
           }
         ]);
+
+        const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
+          { $match: { company_ifric_id, product_name: value } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              product_type: "$type",
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
+        return [ ...assetCacheData, ...purchasedPdtCacheData ];
       } else {
-        return await this.pdtAssetCacheModel.aggregate([
+        const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, isPDT: true } },
           { $skip: count - 20 },
           { $limit: 20 },
@@ -165,6 +207,156 @@ export class CompanyService {
             }
           }
         ]);
+        
+        const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
+          { $match: { company_ifric_id } },
+          { $skip: count - 20 },
+          { $limit: 20 },
+          {
+            $project: {
+              company_ifric_id: 1,
+              asset_serial_number: 1,
+              product_name: 1,
+              id: 1,
+              product_image: 1,
+              product_type: "$type",
+              asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+              company_name: { $literal: companyResponse.data?.[0]?.company_name ?? "" } 
+            }
+          }
+        ]);
+        
+        return [ ...assetCacheData, ...purchasedPdtCacheData ];
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async getProductsByManufacturer (current_company_ifric_id: string, manufacturer_company_ifric_id: string, manufacturer_company_name: string, option: string, value: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+
+      if(current_company_ifric_id === manufacturer_company_ifric_id) {
+        if(option === "type") {
+          return await this.pdtAssetCacheModel.aggregate([
+            { $match: { company_ifric_id: current_company_ifric_id, type: atob(value), isPDT: true } },
+            {
+              $project: {
+                company_ifric_id: 1,
+                asset_serial_number: 1,
+                product_name: 1,
+                id: 1,
+                product_image: 1,
+                product_type: "$type",
+                asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                company_name: { $literal: manufacturer_company_name } 
+              }
+            }
+          ]);
+        } else if(option === "model") {
+          return await this.pdtAssetCacheModel.aggregate([
+            { $match: { company_ifric_id: current_company_ifric_id, product_name: value, isPDT: true } },
+            {
+              $project: {
+                company_ifric_id: 1,
+                asset_serial_number: 1,
+                product_name: 1,
+                id: 1,
+                product_image: 1,
+                product_type: "$type",
+                asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                company_name: { $literal: manufacturer_company_name } 
+              }
+            }
+          ]);
+        } else {
+          return await this.pdtAssetCacheModel.aggregate([
+            { $match: { company_ifric_id: current_company_ifric_id, isPDT: true } },
+            {
+              $project: {
+                company_ifric_id: 1,
+                asset_serial_number: 1,
+                product_name: 1,
+                id: 1,
+                product_image: 1,
+                product_type: "$type",
+                asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                company_name: { $literal: manufacturer_company_name } 
+              }
+            }
+          ]);
+        }
+      } else {
+        const companyTwinResponse = await axios.get(
+          `${this.registryUrl}/auth/get-manufacturer-asset/${manufacturer_company_ifric_id}`,
+          { headers: registryHeaders }
+        );
+
+        if(companyTwinResponse.data.length) {
+          const assetIds = companyTwinResponse.data.map((twinData) => twinData.asset_ifric_id);
+          if(option === "type") {
+            return await this.purchasedPdtCache.aggregate([
+              { $match: { company_ifric_id: manufacturer_company_ifric_id, type: atob(value), id: { $in: assetIds } } },
+              {
+                $project: {
+                  company_ifric_id: 1,
+                  asset_serial_number: 1,
+                  product_name: 1,
+                  id: 1,
+                  product_image: 1,
+                  product_type: "$type",
+                  asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                  company_name: { $literal: manufacturer_company_name } 
+                }
+              }
+            ]);
+          } else if(option === "model") {
+            return await this.purchasedPdtCache.aggregate([
+              { $match: { company_ifric_id: manufacturer_company_ifric_id, product_name: value, id: { $in: assetIds } } },
+              {
+                $project: {
+                  company_ifric_id: 1,
+                  asset_serial_number: 1,
+                  product_name: 1,
+                  id: 1,
+                  product_image: 1,
+                  product_type: "$type",
+                  asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                  company_name: { $literal: manufacturer_company_name } 
+                }
+              }
+            ]);
+          } else {
+            return await this.purchasedPdtCache.aggregate([
+            { $match: { company_ifric_id: manufacturer_company_ifric_id, id: { $in: assetIds } } },
+            {
+              $project: {
+                company_ifric_id: 1,
+                asset_serial_number: 1,
+                product_name: 1,
+                id: 1,
+                product_image: 1,
+                product_type: "$type",
+                asset_category: { $ifNull: ["$asset_category", { $arrayElemAt: [ { $split: ["$type", "/"] }, -1 ] }] },
+                company_name: { $literal: manufacturer_company_name } 
+              }
+            }
+          ]);
+          }
+        } else {
+          return [];
+        }
       }
     } catch(err) {
       if (err instanceof HttpException) {
