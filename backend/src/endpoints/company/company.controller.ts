@@ -19,4 +19,9 @@ export class CompanyController {
     return this.companyService.companyFilteredProducts(company_ifric_id, option, value, +count, req);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('get-manufacturer-products/:current_company_ifric_id/:manufacturer_company_ifric_id/:manufacturer_company_name/:option/:value')
+  getProductsByManufacturer(@Param('current_company_ifric_id') current_company_ifric_id: string, @Param('manufacturer_company_ifric_id') manufacturer_company_ifric_id: string, @Param('manufacturer_company_name') manufacturer_company_name: string, @Param('option') option: string, @Param('value') value: string, @Req() req: Request) {
+    return this.companyService.getProductsByManufacturer(current_company_ifric_id, manufacturer_company_ifric_id, manufacturer_company_name, option, value, req);
+  }
 }
