@@ -24,4 +24,19 @@ export class CompanyController {
   getProductsByManufacturer(@Param('current_company_ifric_id') current_company_ifric_id: string, @Param('manufacturer_company_ifric_id') manufacturer_company_ifric_id: string, @Param('manufacturer_company_name') manufacturer_company_name: string, @Param('option') option: string, @Param('value') value: string, @Req() req: Request) {
     return this.companyService.getProductsByManufacturer(current_company_ifric_id, manufacturer_company_ifric_id, manufacturer_company_name, option, value, req);
   }
+
+  @Get('get-asset-and-purchaced-pdt-cache/:company_ifric_id')
+  getAssetAndPurchasedPdtCache(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.companyService.getAssetAndPurchasedPdtCache(company_ifric_id);
+  }
+
+  @Patch('update-is-scorpio-updated/:company_ifric_id')
+  updateIsScorpioUpdated(@Param('company_ifric_id') company_ifric_id: string, @Body() data: string[]) {
+    return this.companyService.updateIsScorpioUpdated(company_ifric_id, data);
+  }
+
+  @Patch('update-is-cache-updated/:company_ifric_id')
+  updateIsCacheUpdated(@Param('company_ifric_id') company_ifric_id: string, @Body() data: string[]) {
+    return this.companyService.updateIsCacheUpdated(company_ifric_id, data);
+  }
 }

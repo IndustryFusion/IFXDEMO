@@ -368,4 +368,65 @@ export class CompanyService {
       }
     }
   }
+
+  async getAssetAndPurchasedPdtCache(company_ifric_id: string) {
+    try {
+      const assetCacheData = await this.pdtAssetCacheModel.find({company_ifric_id});
+      const purchasedPdtCacheData = await this.purchasedPdtCache.find({company_ifric_id});
+      const combined = [...assetCacheData, ...purchasedPdtCacheData];
+
+      const result = combined.reduce((acc, obj) => {
+        acc[obj.id] = obj;
+        return acc;
+      }, {} as Record<string, any>);
+
+      return result;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async updateIsScorpioUpdated (company_ifric_id: string, assetIds: string[]) {
+    try {
+      await this.pdtAssetCacheModel.updateMany({ company_ifric_id, id: { $in: assetIds } }, {isScorpioUpdated: false});
+      await this.purchasedPdtCache.updateMany({ company_ifric_id, id: { $in: assetIds } }, {isScorpioUpdated: false});
+      return {
+        status: 204,
+        message: "Asset Cache and purchased cache isScorpioUpdated field updated successfully"
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
+  async updateIsCacheUpdated (company_ifric_id: string, assetIds: string[]) {
+    try {
+      await this.pdtAssetCacheModel.updateMany({ company_ifric_id, id: { $in: assetIds } }, {isCacheUpdated: false});
+      await this.purchasedPdtCache.updateMany({ company_ifric_id, id: { $in: assetIds } }, {isCacheUpdated: false});
+      return {
+        status: 204,
+        message: "Asset Cache and purchased cache isCacheUpdated field updated successfully"
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
 }

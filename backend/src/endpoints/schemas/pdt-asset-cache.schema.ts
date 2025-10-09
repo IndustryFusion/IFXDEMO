@@ -68,6 +68,12 @@ export class PdtAssetCache extends Document {
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
   meta_data: Record<string,any>;
+
+  @Prop({ type: Boolean, default: false })
+  isScorpioUpdated: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  isCacheUpdated: boolean;
 }
 
 export const PdtAssetCacheSchema = SchemaFactory.createForClass(PdtAssetCache);
