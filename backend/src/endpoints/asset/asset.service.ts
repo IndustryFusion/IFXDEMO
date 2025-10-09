@@ -73,19 +73,52 @@ export class AssetService {
       }
       
       const response = await axios.get(`${this.registryUrl}/auth/get-owner-asset/${companyData.data[0]['_id']}`,{headers: registryHeaders});
-      
-      const result = [];
-      for(let i = 0; i < response.data.length; i++) {
-        const assetId = response.data[i].asset_ifric_id;
-        try {
-          const scorpioResponse = await axios.get(`${this.scorpioUrl}/${assetId}`, {headers});
-          result.push(scorpioResponse.data);
-        } catch(err) {
-            console.log("Error fetching asset", i, err)
-            continue;
-        } 
-        }
-        return result;
+      const assetIds = response.data.map((asset) => asset.asset_ifric_id);
+      const batchSize = 50;
+      const batchPromises = [];
+
+      for (let i = 0; i < assetIds.length; i += batchSize) {
+        const batch = assetIds.slice(i, i + batchSize);
+        batchPromises.push(
+          (async () => {
+            try {
+              // Fetch asset details using Promise.allSettled
+              const assetResponses = await Promise.allSettled(
+                batch.map(async (assetId) => {
+                  try {
+                    const response = await axios.get(`${this.scorpioUrl}/${assetId}`, { headers });
+                    return response.data || null;
+                  } catch (err) {
+                    if (err.response?.status === 404) {
+                      return null;
+                    } else if (err.response) {
+                      throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+                    } else {
+                      throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+                    }
+                  }
+                })
+              );
+
+              // Filter successful asset fetch results
+              const validAssets = assetResponses
+                .map(res => res.status === "fulfilled" ? res.value : null)
+
+              return validAssets;
+            } catch (err) {
+              // In case of any errors, return an empty array for this batch
+              return [];
+            }
+          })()
+        );
+      }
+
+      // Wait for all batch operations to complete
+      const result = await Promise.allSettled(batchPromises);
+
+      // Flatten the successful results and return
+      return result
+        .flatMap(res => res.status === "fulfilled" ? res.value : []);
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
