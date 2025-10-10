@@ -157,6 +157,15 @@ const AssetSeries = () => {
       ),
       disabled: !accessgroupIndexDb?.access_group?.create || !isPdt,
     },
+    ...(!isPdt
+    ? [{ 
+        label: t("overview:menu_item_11"),
+        icon: <img src="/menu-model/edit-icon.svg" alt="generatepdt" width={16} height={16} />,
+        command: () => {
+          router.push(`/model-object/edit/${encodedProductName}?type=model-edit&source=generate-pdt`);
+        },
+      }]
+    : []),
     // {
     //   label: t("overview:menu_item_10"),
     //   icon: <Image src="/menu-model/batch.svg" width={18} height={18} alt="Create Product" />,
@@ -753,6 +762,19 @@ const AssetSeries = () => {
   }
 
   const menuModel = [
+    ...(!selectedProduct?.isPDT
+      ? [{ 
+          label: t("overview:menu_item_11"),
+          icon: <img src="/menu-model/edit-icon.svg" alt="Certificate" width={16} height={16} />,
+          command: () => {
+            if (selectedProduct && selectedProduct.id) {
+              router.push(`/asset/edit/${selectedProduct.id}?source=generate-pdt`);
+            } else {
+              showToast(toast, "error", "Error", "No product selected for editing");
+            }
+          },
+        }]
+      : []),
     {
       label: "Edit",
       icon: <FiEdit3 />,
