@@ -299,19 +299,12 @@ export class CompanyService {
         }
       } else {
         const companyTwinResponse = await axios.get(
-          `${this.registryUrl}/auth/get-manufacturer-asset/${manufacturer_company_ifric_id}`,
+          `${this.registryUrl}/auth/get-manufacturer-owner-asset/${manufacturer_company_ifric_id}/${current_company_ifric_id}`,
           { headers: registryHeaders }
         );
 
         if(companyTwinResponse.data.length) {
-          // fetch current company id to filter out twin assets.
-          const companyResponse = await axios.get(
-            `${this.registryUrl}/auth/get-company-details/${current_company_ifric_id}`,
-            { headers: registryHeaders }
-          );
-          
           const assetIds = companyTwinResponse.data
-            .filter(twinData => companyResponse.data?.[0]?._id === twinData.owner_company_id)
             .map(twinData => twinData.asset_ifric_id);
           
           if(option === "type") {
