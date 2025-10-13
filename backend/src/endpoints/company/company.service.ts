@@ -304,10 +304,19 @@ export class CompanyService {
         );
 
         if(companyTwinResponse.data.length) {
-          const assetIds = companyTwinResponse.data.map((twinData) => twinData.asset_ifric_id);
+          // fetch current company id to filter out twin assets.
+          const companyResponse = await axios.get(
+            `${this.registryUrl}/auth/get-company-details/${current_company_ifric_id}`,
+            { headers: registryHeaders }
+          );
+          
+          const assetIds = companyTwinResponse.data
+            .filter(twinData => companyResponse.data?.[0]?._id === twinData.owner_company_id)
+            .map(twinData => twinData.asset_ifric_id);
+          
           if(option === "type") {
             return await this.purchasedPdtCache.aggregate([
-              { $match: { company_ifric_id: manufacturer_company_ifric_id, type: atob(value), id: { $in: assetIds } } },
+              { $match: { company_ifric_id: current_company_ifric_id, type: atob(value), id: { $in: assetIds } } },
               {
                 $project: {
                   company_ifric_id: 1,
@@ -323,7 +332,7 @@ export class CompanyService {
             ]);
           } else if(option === "name") {
             return await this.purchasedPdtCache.aggregate([
-              { $match: { company_ifric_id: manufacturer_company_ifric_id, product_name: value, id: { $in: assetIds } } },
+              { $match: { company_ifric_id: current_company_ifric_id, product_name: value, id: { $in: assetIds } } },
               {
                 $project: {
                   company_ifric_id: 1,
@@ -339,7 +348,7 @@ export class CompanyService {
             ]);
           } else if(option === "all") {
             return await this.purchasedPdtCache.aggregate([
-            { $match: { company_ifric_id: manufacturer_company_ifric_id, id: { $in: assetIds } } },
+            { $match: { company_ifric_id: current_company_ifric_id, id: { $in: assetIds } } },
             {
               $project: {
                 company_ifric_id: 1,
