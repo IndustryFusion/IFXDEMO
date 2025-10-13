@@ -264,7 +264,7 @@ export class CompanyService {
               }
             }
           ]);
-        } else if(option === "model") {
+        } else if(option === "name") {
           return await this.pdtAssetCacheModel.aggregate([
             { $match: { company_ifric_id: current_company_ifric_id, product_name: value, isPDT: true } },
             {
@@ -321,7 +321,7 @@ export class CompanyService {
                 }
               }
             ]);
-          } else if(option === "model") {
+          } else if(option === "name") {
             return await this.purchasedPdtCache.aggregate([
               { $match: { company_ifric_id: manufacturer_company_ifric_id, product_name: value, id: { $in: assetIds } } },
               {
