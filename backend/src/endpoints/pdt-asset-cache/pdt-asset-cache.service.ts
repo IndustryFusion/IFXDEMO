@@ -12,6 +12,7 @@ import { Certificate } from '../schemas/certificate.schema';
 import * as moment from 'moment';
 import axios from 'axios';
 import { AuthService } from '../auth/auth.service';
+import { PurchasedPdtCache } from '../schemas/purchased-pdt-cache.schema';
 
 @Injectable()
 export class PdtAssetCacheService {
@@ -24,7 +25,9 @@ export class PdtAssetCacheService {
     private readonly logService: LogService,
     @InjectModel(Certificate.name)
     private certificateModel: Model<Certificate>,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    @InjectModel(PurchasedPdtCache.name)
+    private purchasedPdtCache: Model<PurchasedPdtCache>
   ){}
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
 
@@ -154,7 +157,7 @@ export class PdtAssetCacheService {
 
   async unArchivedCompanyAssets(company_ifric_id: string) {
     try {
-      return await this.pdtAssetCacheModel.aggregate([
+      const assetData = await this.pdtAssetCacheModel.aggregate([
         { 
           $match: { 
             company_ifric_id, 
@@ -162,7 +165,7 @@ export class PdtAssetCacheService {
           }
         },
         { 
-          $sort: { "_id": -1, "meta_data.created_at": -1 }
+          $sort: { "meta_data.updated_at": -1 }
         },
         {
           $addFields: {
@@ -183,6 +186,38 @@ export class PdtAssetCacheService {
           }
         }
       ]);
+
+      const purchasedPdtData = await this.purchasedPdtCache.aggregate([
+        { 
+          $match: { 
+            company_ifric_id, 
+            archived: false
+          }
+        },
+        { 
+          $sort: { "meta_data.updated_at": -1 }
+        },
+        {
+          $addFields: {
+            "meta_data.created_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.created_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.created_at" } },
+                { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.created_at" }} }
+              ]
+            },
+            "meta_data.updated_at": {
+              $cond: [
+                { $eq: [ { $type: "$meta_data.updated_at" }, "date" ] },
+                { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" } },
+                { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
+              ]
+            }
+          }
+        }
+      ])
+
+      return [ ...assetData, ...purchasedPdtData ];
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
