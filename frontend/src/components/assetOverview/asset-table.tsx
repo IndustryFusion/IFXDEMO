@@ -41,7 +41,7 @@ import axios from "axios";
 import { useRouter } from 'next/router';
 import { groupIdBodyTemplate, groupIdHeader } from "@/utility/batch";
 import { customAccessTemplate } from "@/utility/restriction";
-import { created1, flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, productsBodyTemplate1, ProductsHeader, skuBodyTemplate, skuBodyTemplate1, skuHeader } from "@/utility/model-table";
+import { created1, flagBodyTemplate, FlagHeader, pdtFlagBodyTemplate, PdtHeader, productsBodyTemplate, productsBodyTemplate1, ProductsHeader, skuBodyTemplate, skuBodyTemplate1, skuHeader, tagBodyTemplate } from "@/utility/model-table";
 import { Skeleton } from "primereact/skeleton";
 
 
@@ -294,6 +294,12 @@ const AssetTable: React.FC<any> = ({
       columnKey: 'flags',
       header: FlagHeader,
       body: isAssetLoading ? rowSkeleton() : flagBodyTemplate,
+      sortable: false
+    },
+    {
+      columnKey: 'tag',
+      header: "Tag",
+      body: isAssetLoading ? rowSkeleton() : tagBodyTemplate,
       sortable: false
     },
     {

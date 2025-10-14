@@ -243,6 +243,15 @@ export const productModelNameHeader = (
   
     return <div style={{ display: "flex", gap: 4 }}>{badges}</div>;
   };
+
+  export const tagBodyTemplate = (rowData: any) => {
+    const isPurchased   = rowData.isPurchased ?? false;
+    return <div style={{ display: "flex", gap: 4 }}>
+        <span key="pdt">
+          <span className="flag-text">{isPurchased ? "External" : "Internal"}</span>
+        </span>
+    </div>;
+  };
   
   export const created = (rowData: any): React.ReactNode => {
     const iso = rowData?.modelObject?.meta_data?.created_at as string | undefined;

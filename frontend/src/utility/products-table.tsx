@@ -347,6 +347,15 @@ export const typeBodyTemplate = (rowData: any):React.ReactNode =>{
   return <div style={{ display: "flex", gap: 4 }}>{badges}</div>;
 }
 
+export const tagBodyTemplate = (rowData: any) => {
+  const isPurchased   = rowData.isPurchased ?? false;
+  return <div style={{ display: "flex", gap: 4 }}>
+      <span key="pdt">
+        <span className="flag-text">{isPurchased ? "External" : "Internal"}</span>
+      </span>
+  </div>;
+};
+
 export const checkboxContainer = (
   t: any,
   assetsSelected: Asset[] & AssetDraft[],

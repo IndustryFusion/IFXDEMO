@@ -25,6 +25,7 @@ import {
   createdHeader,
   typeHeader,
   typeBodyTemplate,
+  tagBodyTemplate
 } from "@/utility/products-table";
 import { Column } from "primereact/column";
 
@@ -111,6 +112,13 @@ const AssetSeriesTable: React.FC<any> = ({
       field: "isPDT",
       header: typeHeader,
       body: loading ? rowSkeleton() : typeBodyTemplate,
+      sortable: true,
+    },
+    {
+      columnKey: "tag",
+      field: "Tag",
+      header: "Tag",
+      body: loading ? rowSkeleton() : tagBodyTemplate,
       sortable: true,
     },
     {
