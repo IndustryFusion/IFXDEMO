@@ -18,9 +18,11 @@
   --Grey-Box:#F3F3F5;
   --common-text-grey-600: #475467;
   --common-text-grey-200: #E4E7EC;
+  --common-text-grey-300: #D0D5DD;
   --common-text-grey-100: #F2F4F7;
   --common-text-grey-400: #98A2B3;
   --ifx-shades-900: #3CA0C9;
+  --ifx-tint-blue-100: #D8ECF4
 
 }
 
@@ -153,6 +155,9 @@ body {
 }
 
 /* button loading state */
+.global-button.is-loading{
+  opacity: 0.7;
+}
 .global-button.is-loading :is(svg, img){
   display: none;
 }
@@ -378,20 +383,20 @@ user-select: none;
 }
 
 .global-input-checkbox.p-checkbox.p-highlight .p-checkbox-box,.global-input-checkbox.p-checkbox-checked .p-checkbox-box {
-  background-color: var(--fusion-blue) !important;
-  border-color: var(--fusion-blue) !important;
+  background-color: var(--ifx-shades-900) !important;
+  border-color: var(--ifx-shades-900) !important;
 }
 
 .global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
   box-shadow: none !important;
-  border-color: var(--fusion-blue) !important;
+  border-color: var(--ifx-shades-900) !important;
 }
 .global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover) .p-checkbox-box{
   border-color: #ced4da;
 }
 .global-input-checkbox.p-checkbox:not(.p-disabled):has(.p-checkbox-input:hover).p-highlight .p-checkbox-box{
-  background-color: var(--fusion-blue) !important;
-  border-color: var(--fusion-blue) !important;
+  background-color: var(--ifx-shades-900) !important;
+  border-color: var(--ifx-shades-900) !important;
 }
 
 .global-required-asterisk{

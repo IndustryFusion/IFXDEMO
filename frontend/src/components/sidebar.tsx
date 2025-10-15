@@ -288,8 +288,9 @@ useEffect(() => {
            {t("sidebar.ifx")}
           </div>
           <Button
-            className="sidebar_navlink"
-            tooltip={t("sidebar.comingSoon")}
+            className={`sidebar_navlink ${activeMenu === "buy-components" ? "is_active" : ""}`}
+            onClick={() => handleRoute("buy-components")}
+            tooltip={!sidebarOpen ? t("sidebar.buy_components") : undefined }
             tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
           >
             <img

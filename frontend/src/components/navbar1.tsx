@@ -61,6 +61,7 @@ export default function NavigationBar() {
         "/model-object/pdt-model": "Create Digital Twin",
         "/help-center": t("sidebar.helpCenter"),
         "/issue-tickets": "Issue Tickets",
+        "/buy-components": "Buy Components",
     };
  
     const home = {
