@@ -271,6 +271,68 @@ export class PdtAssetCacheService {
     return `This action returns all assetCache`;
   }
 
+  async getAssetsAndOwnerDetails(company_ifric_id: string, req: Request) {
+    try {
+      const registryHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': req.headers['authorization']
+      };
+      const assetCacheData = await this.pdtAssetCacheModel.find({company_ifric_id}).lean();
+      const result = [];
+
+      const batchSize = 50; 
+      const batchPromises = [];
+      for (let i = 0; i < assetCacheData.length; i += batchSize) {
+        const batch = assetCacheData.slice(i, i + batchSize);
+        batchPromises.push(
+          (async () => {
+            try {
+              await Promise.allSettled(
+                batch.map(async (asset) => {
+                  try {
+                    const companyTwinResponse = await axios.get(`${this.registryUrl}/auth/get-company-twin-by-asset/${asset.id}`, {headers: registryHeaders});
+                    if(companyTwinResponse.data.length) {
+                      const ownerCompanyResponse =  await axios.get(`${this.registryUrl}/auth/get-company-details-id/${companyTwinResponse.data[0].owner_company_id}`, {headers: registryHeaders});
+                      if(ownerCompanyResponse.data.length) {
+                        result.push({
+                          ...asset,
+                          company_ifric_id: ownerCompanyResponse.data[0].company_ifric_id,
+                          company_name: ownerCompanyResponse.data[0].company_name,
+                          company_address: ownerCompanyResponse.data[0].address_1,
+                          company_city: ownerCompanyResponse.data[0].city,
+                          company_country: ownerCompanyResponse.data[0].country
+                        });
+                      }
+                    } else {
+                      return [];
+                    }
+                  } catch(err) {
+                    return [];
+                  }
+                }) 
+              )
+            } catch(err) {
+              return [];
+            }
+          })()
+        )
+      }
+
+      // Wait for all batch operations to complete
+      await Promise.allSettled(batchPromises);
+      return result;
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
   async findOne(asset_ifric_id: string, req: Request) {
     try {
       const registryHeaders = {
