@@ -279,48 +279,39 @@ export class PdtAssetCacheService {
         'Authorization': req.headers['authorization']
       };
       const assetCacheData = await this.pdtAssetCacheModel.find({company_ifric_id}).lean();
-      const result = [];
+      const [getAllUniqueOwnerCompanies, getManufacturerTwinData ] = await Promise.all([
+        axios.get(`${this.registryUrl}/auth/get-all-owner-companies/${company_ifric_id}`, {headers: registryHeaders}),
+        axios.get(`${this.registryUrl}/auth/get-manufacturer-asset/${company_ifric_id}`, {headers: registryHeaders})
+      ])
 
-      const batchSize = 50; 
-      const batchPromises = [];
-      for (let i = 0; i < assetCacheData.length; i += batchSize) {
-        const batch = assetCacheData.slice(i, i + batchSize);
-        batchPromises.push(
-          (async () => {
-            try {
-              await Promise.allSettled(
-                batch.map(async (asset) => {
-                  try {
-                    const companyTwinResponse = await axios.get(`${this.registryUrl}/auth/get-company-twin-by-asset/${asset.id}`, {headers: registryHeaders});
-                    if(companyTwinResponse.data.length) {
-                      const ownerCompanyResponse =  await axios.get(`${this.registryUrl}/auth/get-company-details-id/${companyTwinResponse.data[0].owner_company_id}`, {headers: registryHeaders});
-                      if(ownerCompanyResponse.data.length) {
-                        result.push({
-                          ...asset,
-                          company_ifric_id: ownerCompanyResponse.data[0].company_ifric_id,
-                          company_name: ownerCompanyResponse.data[0].company_name,
-                          company_address: ownerCompanyResponse.data[0].address_1,
-                          company_city: ownerCompanyResponse.data[0].city,
-                          company_country: ownerCompanyResponse.data[0].country
-                        });
-                      }
-                    } else {
-                      return [];
-                    }
-                  } catch(err) {
-                    return [];
-                  }
-                }) 
-              )
-            } catch(err) {
-              return [];
-            }
-          })()
-        )
+      const companyMap = new Map<string, Record<string,any>>(
+        getAllUniqueOwnerCompanies.data.map((company) => [company._id, company])
+      );
+
+      const twinMap = new Map<string, Record<string,any>>(
+        getManufacturerTwinData.data.map((twin) => [twin.asset_ifric_id, twin])
+      );
+      
+      const result = [];
+      for (let i = 0; i < assetCacheData.length; i++) {
+        
+        let twinData = twinMap.get(assetCacheData[i].id);
+        if(twinData) {
+          let companyData = companyMap.get(twinData.owner_company_id);
+          if(companyData) {
+            result.push({ 
+              ...assetCacheData[i], 
+              company_ifric_id: companyData.company_ifric_id,
+              company_name: companyData.company_name,
+              company_category: companyData.company_category,
+              company_address: companyData.company_address,
+              company_city: companyData.company_city,
+              company_country: companyData.company_country
+            });
+          }
+        }
       }
 
-      // Wait for all batch operations to complete
-      await Promise.allSettled(batchPromises);
       return result;
     } catch(err) {
       if (err instanceof HttpException) {
