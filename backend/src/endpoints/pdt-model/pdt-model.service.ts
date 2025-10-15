@@ -738,7 +738,7 @@ export class PdtModelService {
           }
         },
         { 
-          $sort: { "_id": -1, "meta_data.created_at": -1 }
+          $sort: { "meta_data.updated_at": -1 }
         },
         {
           $addFields: {
