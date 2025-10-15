@@ -34,7 +34,6 @@ export class PdtAssetCacheController {
     return this.pdtAssetCacheService.getModelSpecificAssets(company_ifric_id, model);
   }
 
-  @UseGuards(AuthGuard)
   @Get('get-assets-and-owner-details/:company_ifric_id')
   getAssetsAndOwnerDetails(@Param('company_ifric_id') company_ifric_id: string, @Req() req: Request) {
     return this.pdtAssetCacheService.getAssetsAndOwnerDetails(company_ifric_id, req);
