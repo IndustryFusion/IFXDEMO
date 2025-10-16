@@ -115,13 +115,6 @@ const AssetSeriesTable: React.FC<any> = ({
       sortable: true,
     },
     {
-      columnKey: "tag",
-      field: "Tag",
-      header: "Tag",
-      body: loading ? rowSkeleton() : tagBodyTemplate,
-      sortable: true,
-    },
-    {
       columnKey: "brand",
       field: `brand`,
       header: brandHeader(t, toggleColor, isBlue),
