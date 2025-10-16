@@ -8,7 +8,7 @@ export class PurchasedPdtCacheController {
 
   @Post('/:company_ifric_id/:asset_ifric_id/:asset_cert_valid')
   create(@Param('company_ifric_id') company_ifric_id: string, @Param('asset_ifric_id') asset_ifric_id: string, @Param('asset_cert_valid') asset_cert_valid: string) {
-    return this.purchasedPdtCacheService.create(company_ifric_id, asset_ifric_id, Boolean(asset_cert_valid));
+    return this.purchasedPdtCacheService.create(company_ifric_id, asset_ifric_id, asset_cert_valid === "true" ? true : false);
   }
 
   @Get(":company_ifric_id")
