@@ -308,7 +308,8 @@ export class PdtAssetCacheService {
               company_category: companyData.company_category,
               company_address: companyData.company_address,
               company_city: companyData.company_city,
-              company_country: companyData.company_country
+              company_country: companyData.company_country,
+              company_image: companyData.company_image
             });
           }
         }
