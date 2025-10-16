@@ -67,7 +67,12 @@ export class PdtAssetCache extends Document {
   isServer: boolean;
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-  meta_data: Record<string,any>;
+  meta_data: {
+    created_at: Date;
+    created_by: string;
+    updated_at?: Date;
+    updated_by?: string;
+  };
 
   @Prop({ type: Boolean, default: false })
   isScorpioUpdated: boolean;

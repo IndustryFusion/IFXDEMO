@@ -53,6 +53,9 @@ export class ModelPdtDraftService {
         properties: data.properties,
         meta_data: {
           created_at: new Date(),
+          created_by: "",
+          updated_at: new Date(),
+          updated_by: ""
         }
       })
       const response = await modelDraftData.save();
@@ -142,7 +145,7 @@ export class ModelPdtDraftService {
       if(checkNameResponse.length) {
         return await this.modelPdtDraftModel.findOneAndUpdate(
           { draft_name },
-          { $set: { properties:data.properties , "meta_data.updated_at": new Date() } },
+          { $set: { properties:data.properties , "meta_data.updated_at": new Date(), "meta_data.updated_by": "" } },
           { new : true }
         );
       } else {
@@ -174,6 +177,7 @@ export class ModelPdtDraftService {
           { properties: data.properties,
             draft_name: newDraftname, 
             'meta_data.updated_at': new Date(),
+            'meta_data.updated_by': "",
            },
           { new : true }
         );

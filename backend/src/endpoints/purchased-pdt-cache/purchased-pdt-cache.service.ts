@@ -35,9 +35,12 @@ export class PurchasedPdtCacheService {
       filteredData.asset_category = rawAsset.asset_category ?? rawAsset.type.split("/").pop();
       filteredData.asset_cert_valid = asset_cert_valid;
       filteredData.isCacheUpdated = true;
+      const now = new Date();
       filteredData.meta_data = {
-        created_at: new Date(),
-        created_by: "purchased"
+        created_at: now,
+        created_by: "purchased",
+        updated_at: now,
+        updated_by: ""
       }
 
       // Save to MongoDB
