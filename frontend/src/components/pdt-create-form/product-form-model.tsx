@@ -33,6 +33,7 @@ const ProductModelSection: React.FC<Props> = ({
 }) => {
 
   const router = useRouter(); 
+  const { tag } = router.query;
   const [isOpen, setIsOpen]  = useState<boolean>(false);
   const segregatedFieldKeys: string[] = []; 
   const props = templateProperties || {};
@@ -65,10 +66,12 @@ const ProductModelSection: React.FC<Props> = ({
         </div>
         </div>
         <div className="flex flex-column gap-2 justify-content-between align-items-end" style={{alignSelf: 'stretch'}}>
-        <button className="global-button is-link" onClick={() => goToEditPage()}>
-        <Image src="/button_icons/change_icon.svg" width={16} height={16} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`}}></Image>
-          <div>{t("product_model_card.change_model")}</div>
-        </button>
+        {(tag && tag !== "External") && 
+          <button className="global-button is-link" onClick={() => goToEditPage()}> 
+          <Image src="/button_icons/change_icon.svg" width={16} height={16} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`}}></Image>
+            <div>{t("product_model_card.change_model")}</div>
+          </button>
+        }
         <button className="global-button is-grey" onClick={() => setIsOpen(!isOpen)}>
         <Image src="/button_icons/arrow_down.svg" width={18} height={18} alt="down arrow" style={{transform: `${isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)'}`, transition: 'transform 200ms ease'}}></Image>
           <div>{t("product_model_card.seeModelDetails")}</div>

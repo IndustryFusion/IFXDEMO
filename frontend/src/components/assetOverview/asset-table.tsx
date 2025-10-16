@@ -174,7 +174,7 @@ const AssetTable: React.FC<any> = ({
       command: () => {
         if (accessgroupIndexDb?.access_group?.update) {
           if (selectedProduct && selectedProduct.id) {
-            router.push(`/asset/edit/${selectedProduct.id}`);
+            router.push({pathname: `/asset/edit/${selectedProduct.id}`, query: { tag: selectedProduct?.tag }});
           } else {
             showToast(toast, "error", "Error", "No product selected for editing");
           }
@@ -193,29 +193,31 @@ const AssetTable: React.FC<any> = ({
       ),
       disabled: !accessgroupIndexDb?.access_group?.update || !selectedProduct?.isPDT,
     },
-    {
-      label: t("overview:menu_item_4"),
-      icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
-      command: () => {
-        if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
-          setSelectedClone(selectedProduct);
-          setIsAssetClone(true);
-          setCloneDialog(true);
-        } else {
-          showToast(
-            toast,
-            "error",
-            "Access Denied",
-            "You don't have permission to clone"
-          );
-        }
-      },
-      template: customAccessTemplate(t("overview:menu_item_4"),
-      <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
-      accessgroupIndexDb?.access_group?.create
-      ),
-      disabled: !accessgroupIndexDb?.access_group?.create || !selectedProduct?.isPDT,
-    },
+    ...(!selectedProduct?.tag === "External"
+    ? [{ 
+        label: t("overview:menu_item_4"),
+        icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
+        command: () => {
+          if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
+            setSelectedClone(selectedProduct);
+            setIsAssetClone(true);
+            setCloneDialog(true);
+          } else {
+            showToast(
+              toast,
+              "error",
+              "Access Denied",
+              "You don't have permission to clone"
+            );
+          }
+        },
+        template: customAccessTemplate(t("overview:menu_item_4"),
+        <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
+        accessgroupIndexDb?.access_group?.create
+        ),
+        disabled: !accessgroupIndexDb?.access_group?.create || !selectedProduct?.isPDT,
+      }]
+    : []),
     {
       label: t("overview:menu_item_5"),
       icon: <i className="pi pi-eye" />,

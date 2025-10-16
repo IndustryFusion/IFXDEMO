@@ -298,8 +298,13 @@ export default function NavigationBar() {
                 break;
             case pathWithoutQuery.startsWith("/asset/edit/"):
                 handleCrumb(routeMap["/asset-overview"] || "Products", "/asset-overview", true);
-                handleCrumb(routeMap["/asset/edit/generatePdt"] || "Edit Product", "/asset/edit");
-                title = routeMap["/asset/edit/generatePdt"] || "Edit Product";
+                if (query.source === "generate-pdt") {
+                    handleCrumb(routeMap["/asset/edit/generatePdt"] || "Generate PDT", "/asset/edit/generatePdt");
+                    title = routeMap["/asset/edit/generatePdt"] || "Generate PDT";
+                } else {
+                    handleCrumb(routeMap["/asset/edit"] || "Edit Product", "/asset/edit");
+                    title = routeMap["/asset/edit"] || "Edit Product";
+                }
                 break;
 
             case pathWithoutQuery.startsWith("/asset/view"): {
