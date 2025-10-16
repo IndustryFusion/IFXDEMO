@@ -284,7 +284,7 @@ export class PdtAssetCacheService {
         'Accept': 'application/json',
         'Authorization': req.headers['authorization']
       };
-      const assetCacheData = await this.pdtAssetCacheModel.find({company_ifric_id}).lean();
+      const assetCacheData = await this.pdtAssetCacheModel.find({company_ifric_id}).sort({ "_id": -1, "meta_data.created_at": -1 }).lean();
       const [getAllUniqueOwnerCompanies, getManufacturerTwinData ] = await Promise.all([
         axios.get(`${this.registryUrl}/auth/get-all-owner-companies/${company_ifric_id}`, {headers: registryHeaders}),
         axios.get(`${this.registryUrl}/auth/get-manufacturer-asset/${company_ifric_id}`, {headers: registryHeaders})
