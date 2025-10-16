@@ -41,8 +41,9 @@ export class ContractService {
         contract_ifric_id,
         meta_data:{
         created_at: new Date(data.meta_data.create_at),
-        created_user: data.meta_data.created_user,
-        last_updated_at: new Date(data.meta_data.last_updated_at)}
+        created_by: data.meta_data.created_user,
+        updated_at: new Date(data.meta_data.last_updated_at),
+        updated_by: ""}
       });
 
       await contractData.save();

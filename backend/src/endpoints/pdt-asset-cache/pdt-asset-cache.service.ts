@@ -57,8 +57,12 @@ export class PdtAssetCacheService {
         filteredData.asset_cert_valid = false;
       }
 
+      const now = new Date();
       filteredData.meta_data = {
-        created_at: new Date()
+        created_at: now,
+        created_by: "",
+        updated_at: now,
+        updated_by: ""
       }
       
       const companyCategoryResponse = await axios.get(`${this.registryUrl}/auth/get-company-category/${data.company_ifric_id}`,{headers: registryHeaders});
@@ -255,7 +259,7 @@ export class PdtAssetCacheService {
         filterQuery[filter_type] = { $in: filter_value };
       }
 
-      return await this.pdtAssetCacheModel.updateMany(filterQuery, { printed: true, "meta_data.updated_at": new Date() });
+      return await this.pdtAssetCacheModel.updateMany(filterQuery, { printed: true, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" });
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -376,7 +380,7 @@ export class PdtAssetCacheService {
         return obj;
       }, {} as Partial<CreatePdtAssetCacheDto>);
 
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, isPDT: true, "meta_data.updated_at": new Date() } , {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, { ...updatedData, isPDT: true, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" } , {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -390,7 +394,7 @@ export class PdtAssetCacheService {
 
   async updateCachedAssetCertficate(id: string, value: boolean) {
     try {
-      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, {asset_cert_valid: value, "meta_data.updated_at": new Date() }, {new: true});
+      return await this.pdtAssetCacheModel.findOneAndUpdate({id}, {asset_cert_valid: value, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" }, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -422,7 +426,7 @@ export class PdtAssetCacheService {
       const assetData = await this.pdtAssetCacheModel.find({id: asset_ifric_id});
       const updatedData = await this.pdtAssetCacheModel.findOneAndUpdate(
         { id: asset_ifric_id },
-        { archived: true, "meta_data.archived_at": new Date() },
+        { archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": "" },
         { new: true, upsert: true } 
       );
 
@@ -494,7 +498,7 @@ export class PdtAssetCacheService {
         log_details: failureCount > 0 ? [`${successCount} Products Deleted Successfully. ${failureCount} Products Deletion Failed.`, ...logDetails] : [`${successCount} Products Deleted Successfully.`]
       });
 
-      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, { archived: true, "meta_data.archived_at": new Date() }, {new: true});
+      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, { archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": "" }, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -514,7 +518,7 @@ export class PdtAssetCacheService {
           await this.pdtModelService.updatePdtAssetCount(assetData[0].product_name, 1, "add");
         }
       }
-      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, { archived: false, "meta_data.updated_at": new Date() }, {new: true});
+      return await this.pdtAssetCacheModel.updateMany({ id: { $in: assetIds } }, { archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" }, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -529,7 +533,7 @@ export class PdtAssetCacheService {
   async unArchive(asset_ifric_id: string) {
     try {
       const assetData = await this.pdtAssetCacheModel.find({id: asset_ifric_id});
-      await this.pdtAssetCacheModel.updateOne({ id: asset_ifric_id }, {archived: false, "meta_data.updated_at": new Date() }, {new: true});
+      await this.pdtAssetCacheModel.updateOne({ id: asset_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" }, {new: true});
 
       // update asset_count in model object
       const modelObjectData = await this.pdtModelService.fetchModelByProductName(assetData[0].company_ifric_id, assetData[0].product_name);

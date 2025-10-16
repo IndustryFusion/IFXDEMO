@@ -88,7 +88,12 @@ export class PurchasedPdtCache extends Document {
     report: [];
 
     @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-    meta_data: Record<string,any>;
+    meta_data: {
+      created_at: Date;
+      created_by: string;
+      updated_at?: Date;
+      updated_by?: string;
+    };
 }
 
 export const PurchasedPdtCacheSchema = SchemaFactory.createForClass(PurchasedPdtCache);

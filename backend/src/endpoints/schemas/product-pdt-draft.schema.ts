@@ -24,7 +24,12 @@ export class ProductPDTDraft extends Document {
   properties: Record<string, any>;
 
   @Prop({ required: true, type: MongooseSchema.Types.Mixed })
-  meta_data: Record<string,any>;
+  meta_data: {
+    created_at: Date;
+    created_by: string;
+    updated_at?: Date;
+    updated_by?: string;
+  };
 
   @Prop({type: Boolean, default: false})
   archived: boolean;
