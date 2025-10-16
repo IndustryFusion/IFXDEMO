@@ -1,0 +1,51 @@
+{
+  "xanaAI": {
+    "button": {
+      "autoCreateWithXanaAI": "Automatisch mit Xana AI erstellen"
+    },
+    "dialog": {
+      "header": "PDT automatisch mit Xana AI erstellen",
+      "infoBanner": {
+        "text": "Bitte beachten Sie: Xana AI überschreibt alle manuell eingegebenen Felder in Ihrem PDT mit extrahierten Daten aus den hochgeladenen Dokumenten."
+      },
+      "instructions": {
+        "title": "Laden Sie Ihre technische Dokumentation hoch",
+        "description": "Legen Sie hier alle verfügbaren Dateien ab — Benutzerhandbücher, Maschinendokumentationen, SPS-Spezifikationen, Schaltpläne oder andere technische Dokumente. Xana AI extrahiert automatisch die erforderlichen Daten, um Ihren Process Data Twin zu generieren."
+      },
+      "upload": {
+        "clickText": "Klicken",
+        "dragText": " oder hierher ziehen zum Hochladen",
+        "fileTypeRestriction": "(PDF oder Word bis zu 10 MB)",
+        "uploading": "Wird hochgeladen…",
+        "processed": "Verarbeitet",
+        "remove": "Entfernen"
+      },
+      "terms": {
+        "checkboxLabel": "Ich verstehe, dass genaue Ergebnisse davon abhängen, vollständige und zuverlässige technische Dokumentation bereitzustellen."
+      },
+      "buttons": {
+        "discard": "Verwerfen",
+        "processDocuments": "Dokumente verarbeiten"
+      }
+    },
+    "processingDialog": {
+      "header": "PDT automatisch mit Xana AI erstellen",
+      "title": "Verarbeitung",
+      "statusMessages": {
+        "processing": "Dokumente werden verarbeitet.",
+        "pleaseWait": "Bitte warten Sie.",
+        "completed": "Durch die Bestätigung wird Ihr PDT automatisch ausgefüllt."
+      },
+      "buttons": {
+        "discard": "Verwerfen",
+        "autoCreateWithXanaAI": "Automatisch mit Xana AI erstellen"
+      }
+    },
+    "accessibility": {
+      "xanaAILogo": "Xana AI",
+      "uploadIcon": "Hochladen",
+      "closeIcon": "Schließen",
+      "xanaAIProcessing": "Xana AI Verarbeitung"
+    }
+  }
+}

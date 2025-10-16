@@ -1,0 +1,51 @@
+{
+  "xanaAI": {
+    "button": {
+      "autoCreateWithXanaAI": "Auto Create with Xana AI"
+    },
+    "dialog": {
+      "header": "Auto-Create PDT with Xana AI",
+      "infoBanner": {
+        "text": "Please note: Xana AI will overwrite any manually entered fields in your PDT with extracted data from the uploaded documents."
+      },
+      "instructions": {
+        "title": "Upload your technical documentation",
+        "description": "Drop all available files here — user manuals, machine documentations, PLC specifications, wiring diagrams, or any other technical documents. Xana AI will automatically extract the required data to generate your Process Data Twin."
+      },
+      "upload": {
+        "clickText": "Click",
+        "dragText": " or drag to upload",
+        "fileTypeRestriction": "(PDF or Word up to 10 MB)",
+        "uploading": "Uploading…",
+        "processed": "Processed",
+        "remove": "Remove"
+      },
+      "terms": {
+        "checkboxLabel": "I understand that accurate results depend on providing complete and reliable technical documentation."
+      },
+      "buttons": {
+        "discard": "Discard",
+        "processDocuments": "Process Documents"
+      }
+    },
+    "processingDialog": {
+      "header": "Auto-Create PDT with Xana AI",
+      "title": "Processing",
+      "statusMessages": {
+        "processing": "Documents are being processed.",
+        "pleaseWait": "Please hang on.",
+        "completed": "By confirming, your PDT will be automatically populated."
+      },
+      "buttons": {
+        "discard": "Discard",
+        "autoCreateWithXanaAI": "Auto-Create with Xana AI"
+      }
+    },
+    "accessibility": {
+      "xanaAILogo": "Xana AI",
+      "uploadIcon": "Upload",
+      "closeIcon": "Close",
+      "xanaAIProcessing": "Xana AI processing"
+    }
+  }
+}

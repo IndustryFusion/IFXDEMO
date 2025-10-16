@@ -30,7 +30,8 @@ export async function getServerSideProps({ locale }: { locale: string }) {
         "settings",
         "series",
         "overview",
-        "product-model","ui-guide-custom-tooltip"
+        "product-model","ui-guide-custom-tooltip",
+        "xana-ai-translations"
       ])),
     },
   };
