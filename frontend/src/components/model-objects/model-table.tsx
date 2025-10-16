@@ -100,7 +100,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "productName",
       field: `product_name`,
       // header: productNameHeader(t, toggleColor, isBlue),
-      header:"Product Model Name",
+      header: t("overview:product_model_name"),
       body: loading ? rowSkeleton() : productNameBodyTemplate,
       // sortable: true,
       // headerStyle: { width: "25rem" },
@@ -117,7 +117,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "pdtFlag",
       field: "isPDT",
       // header: PdtHeader(t),
-      header: "Label Name",
+      header: t("overview:label_name"),
       body: loading ? rowSkeleton() : pdtFlagBodyTemplate,
       // sortable: true
     },
@@ -163,7 +163,7 @@ const ModelTable:React.FC<any> = ({
       columnKey: "created",
       field: "created_date",
       // header: PdtHeader(t),
-      header: "Created Date",
+      header: t("overview:created_date"),
       body: loading ? rowSkeleton() : created,
       // sortable: true
     },

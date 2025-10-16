@@ -874,7 +874,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           return (
             <div className='flex justify-content-between align-items-center cursor-pointer' tabIndex={0} onClick={options.onTogglerClick} >
               <h3 className="funtion-topic" id={`${topic.replaceAll(" ", "-").toLowerCase()}-binding`}>
-                {isFunctionalTopic && "Function Topic:"}
+                {isFunctionalTopic && t("asset:function_topic")}
                 <div className={`topic-name ${isFunctionalTopic ? "" : "no_function"}`}>{topic}</div>
                 <img
                   src="/button_icons/information-circle-grey.svg"
@@ -891,7 +891,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   
         <DataTable value={valueList} className="p-datatable-sm">
           <Column
-            header="Data Name"
+            header={t("asset:draft_name")}
             body={(d) => {
 
               const isCustom = !!props[d.key]?.isCustom;

@@ -1,6 +1,7 @@
 import TruncatedCell from "@/components/model-objects/truncated-cell";
 import { Asset } from "@/interfaces/assetTypes";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
 
 
@@ -105,7 +106,7 @@ export const productModelNameHeader = (
   ) => {
     return (
       <div className="flex gap-1 align-items-center">
-        <p className="m-0">Label Name</p>
+        <p className="m-0">{t("overview:label_name")}</p>
 
       </div>
     );
@@ -167,7 +168,16 @@ export const productModelNameHeader = (
       </div>
     );
   };
-  export const FlagHeader = () => <>Label Name</>
+  export const FlagHeader = () => {
+  const { t } = useTranslation("overview");
+
+  return (
+    <>
+      <div>{t("label_name")}</div>
+    </>
+  );
+};
+
   export const assetTypeBodyTemplate = (rowData: any): React.ReactNode => {
     const assetType = rowData?.modelObject?.type?.split("/").pop();
     const formattedType= formatString(assetType)

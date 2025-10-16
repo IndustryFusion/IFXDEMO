@@ -76,11 +76,11 @@ const FeatureBanner = () => {
     );
 };
 
-const getGreetings = () => {
+const getGreetings = (t: (key: string) => string) => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return t("overview:good_morning");
+    if (hour < 18) return t("overview:good_noon") ;
+    return t("overview:good_evening");
 };
 
 const DashboardPage = () => {
@@ -124,7 +124,7 @@ const DashboardPage = () => {
                 <div className="flex justify-content-between align-items-center">
                     <div className="flex flex-column">
                         <h2 className="dashboard-heading">
-                            {getGreetings()}, {userName} 👋
+                            {getGreetings(t)}, {userName} 👋
                         </h2>
                         <p className="dashboard-subheading">
                             {t("dashboard.welcome_msg")}
@@ -184,7 +184,8 @@ export async function getStaticProps({ locale }: { locale: string }) {
                 "overview",
                 "placeholder",
                 "navigation",
-                "asset"
+                "asset",
+                "settings"
             ])),
         },
     };

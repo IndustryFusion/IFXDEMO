@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/machine-model-section.css"
+import { useTranslation } from "next-i18next";
 export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
   schema,
   setSchema,
@@ -22,6 +23,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
   const segregatedFieldKeys: string[] = []; 
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
+  const { t } = useTranslation(["overview", "button"]);
 
 
   const iffKeys = useMemo(
@@ -96,12 +98,12 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
   return (
     <div className="section-wrapper">
       {iffKeys.length > 0 && (
-        <RenderCard title="Basic Info" keys={iffKeys} {...shared} />
+        <RenderCard  title={t("view-pdt-title.basic_info")} keys={iffKeys} {...shared} />
       )}
 
       {modelDescriptionFields.length > 0 && (
         <RenderCard
-          title="Model Description"
+          title={t("view-pdt-title.model_description_title")}
           keys={modelDescriptionFields}
           {...shared}
         />
@@ -109,7 +111,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
 
       {resourceFields.length > 0 && (
         <RenderCard
-          title="Resource and Documentation"
+          title={t("view-pdt-title.resource_docx")}
           keys={resourceFields}
           {...shared}
         />
@@ -117,7 +119,7 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
 
       {instructionFields.length > 0 && (
         <RenderCard
-          title="Safety and Usage Instruction"
+          title={t("view-pdt-title.safety_instruction")}
           keys={instructionFields}
           {...shared}
         />

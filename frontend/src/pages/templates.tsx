@@ -222,7 +222,8 @@ export async function getStaticProps({ locale }: { locale: string }) {
         'button',
         'placeholder',
         'navigation',
-        'asset'
+        'asset',
+        'settings'
       ])),
     },
   }

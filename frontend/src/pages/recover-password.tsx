@@ -25,7 +25,8 @@ export async function getServerSideProps({ locale }: { locale: string }) {
     props: {
       ...(await serverSideTranslations(locale, [
         "button",
-        "asset"
+        "asset",
+        "settings"
     ])),
     },
   };

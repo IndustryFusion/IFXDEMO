@@ -121,7 +121,7 @@ useEffect(() => {
       columnKey: "pdtFlag",
       field: "isPDT",
       // header: PdtHeader(t),
-      header: "Label Name",
+      header: t("overview:label_name"),
       body: isLoading ? rowSkeleton() : pdtModelDraftFlagTemplate,
       // sortable: true
     },

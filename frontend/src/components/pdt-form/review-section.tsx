@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/review-section.css"
+import { useTranslation } from "next-i18next";
 type RadioProps = {
   id: string;
   name: string;
@@ -52,6 +53,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
 }) => {
   const propsMap = schema.properties ?? {};
   const allKeys  = Object.keys(propsMap);
+  const { t } = useTranslation(["overview", "button"]);
 
 
   const summaryKeys = useMemo(
@@ -83,7 +85,7 @@ export const ReviewSection: React.FC<MachineModelSectionProps> = ({
   return (
     <div className="section-wrapper">
 
-      <RenderCard title="Summary" keys={summaryKeys} {...shared} />
+      <RenderCard title={t("overview:summary")} keys={summaryKeys} {...shared} />
     
     </div>
   );

@@ -10,7 +10,7 @@ import { Button } from "primereact/button";
 import { Message } from "primereact/message";
 import { useRefreshContext } from "@/utility/refresh-provider";
 import { usePaymentContext } from "@/utility/payment-context";
-
+import { useTranslation } from "next-i18next";
 import {
   createFreeSubscription,
   updateFreeSubscription,
@@ -90,8 +90,7 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
   isYearly,
 }) => {
   const toast = useRef<Toast>(null);
-
-
+  const { t } = useTranslation(["settings"]);
   const [messageInfo, setMessageInfo] = useState<{
     severity: "success" | "error" | undefined;
     text: string;
@@ -245,7 +244,7 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
           <p className="m-0">{rowData.item}</p>
           {rowData.item.includes("Plan") && (
             <p className="m-0 plan-subtext">
-              Charges for this duration (from {formatDate(today)} to{" "}
+              {t("charges_duration")} (from {formatDate(today)} to{" "}
               {rowData.planDuration === "yearly"
                 ? formatDate(oneYearFromToday)
                 : formatDate(oneMonthFromToday)}
@@ -463,7 +462,7 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
   return (
     <div className="plan-summary-container">
       <Toast ref={toast} />
-      <h2 className="plan-summary-heading">Your Plan Summary</h2>
+      <h2 className="plan-summary-heading">{t("your_plan_summary")}</h2>
       <div className="relative w-full">
         <DataTable
           value={planSummaryValues}
@@ -479,14 +478,14 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
        <div className="flex justify-content-end">
         <div className="summary-container1">
           <div className="flex justify-between items-center plan-total-text1">
-            <p>Total</p>
+            <p>{t("total")}</p>
             <p className="total-text1">{formattedValue(total)} €</p>
           </div>
           <div style={{ marginTop: "1rem" }}>
-            <p>Standard VAT Rate of 19% might be applicable.</p>
+            <p>{t("standard_vat_note")}</p>
           </div>
           <div className="flex justify-between items-center plan-total-text" style={{ marginTop: "1rem" }}>
-            <p>Balance Due</p>
+            <p>{t("balance_due")}</p>
             <p className="balnace-due-text1">{formattedValue(total)} €</p>
           </div>
         </div>
@@ -501,7 +500,7 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
           tooltip={groupName !== "admin" ? tooltipContent : undefined}
           tooltipOptions={{ position: "bottom", showOnDisabled: true }}
         >
-          Subscribe
+          {t("subscribe")}
         </Button>
       </div>
 
@@ -522,8 +521,7 @@ const PlanSummary: React.FC<PlanSummaryProps> = ({
    
       {isYearly && (
         <p style={{ marginTop: "2rem", marginRight: "390px", lineHeight: "20px" }}>
-          A yearly subscription includes a discount but is billed yearly. If canceled,
-          the subscription will remain active until the end of the 12-month period.
+         {t("yearly_subscription_note")}
         </p>
       )}
     </div>
