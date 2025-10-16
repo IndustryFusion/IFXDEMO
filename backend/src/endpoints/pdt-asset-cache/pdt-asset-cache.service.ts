@@ -182,7 +182,8 @@ export class PdtAssetCacheService {
                 { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" } },
                 { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
               ]
-            }
+            },
+            tag: "Internal"
           }
         }
       ]);
@@ -212,7 +213,8 @@ export class PdtAssetCacheService {
                 { $dateToString: { format: "%Y-%m-%d", date: "$meta_data.updated_at" } },
                 { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
               ]
-            }
+            },
+            tag: "External"
           }
         }
       ])

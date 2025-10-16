@@ -245,10 +245,9 @@ export const productModelNameHeader = (
   };
 
   export const tagBodyTemplate = (rowData: any) => {
-    const isPurchased   = rowData.isPurchased ?? false;
     return <div style={{ display: "flex", gap: 4 }}>
         <span key="pdt">
-          <span className="flag-text">{isPurchased ? "External" : "Internal"}</span>
+          <span className="flag-text">{rowData.tag}</span>
         </span>
     </div>;
   };
