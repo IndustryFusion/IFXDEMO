@@ -91,6 +91,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
   const [localKeys, setLocalKeys] = useState<string[]>(keys);   
   const [localSchema, setLocalSchema] = useState<any>(schema);  
   const router = useRouter(); 
+  const { tag } = router.query;
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
 
   useEffect(() => {
@@ -436,7 +437,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
               />
             }
           </div>
-          {!router.pathname.includes("view") &&
+          {!router.pathname.includes("view") && !(title === "Product Info" && tag && tag === "External") &&
             <div className='custom-card-title-wrapper'>
               <Button
                 className='global-button is-grey add-custom-field-button'
@@ -493,6 +494,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   toast={toast}
                   schema={localSchema}
                   assetCategory={assetCategory}
+                  isReadOnly={(title === "Product Info" && tag && tag === "External")}
                 />
               ))}
             </>

@@ -30,6 +30,7 @@ import { updateAssetData } from '@/redux/asset/assetsSlice';
 import { updateAssetSeries } from '@/redux/asset-series/assetSeriesSlice';
 import moment from 'moment';
 import { useTranslation } from 'next-i18next';
+import { RelationshipsSection } from '../pdt-form/relationship-section';
 
 type ExtraProps = {
   isDirty: boolean;
@@ -63,11 +64,13 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
+  const { tag }= router.query;
   const { assetId } = router.query;
   const [steps, setSteps] = useState ([
     { label: 'Product Info', status: 'Not Started' },
     { label: 'Connectivity', status: 'Not Started' },
     { label: 'Live data', status: 'Not Started' },
+    ...(tag === "External" ? [{ label: 'Relationships', status: 'Not Started' }] : []),
     { label: 'Summary', status: 'Not Started' },
   ]);
   const dispatch = useDispatch<AppDispatch>();
@@ -100,6 +103,8 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
       case 2:
         return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
       case 3:
+        return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
+      case 4:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
       default:
@@ -136,6 +141,12 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
             }
           } else if(step.label === "Live data" && allComponentStatus["Live Data"]) {
             if(allComponentStatus["Live Data"] === "complete") {
+              newStep.status = "complete"
+            } else {
+              newStep.status = "inComplete"
+            }
+          } else if(step.label === "Relationships" && allComponentStatus["Relationships"] && tag === "External") {
+            if(allComponentStatus["Relationships"] === "complete") {
               newStep.status = "complete"
             } else {
               newStep.status = "inComplete"
