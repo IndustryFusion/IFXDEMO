@@ -11,6 +11,8 @@ interface XanaAIProcessingDialogProps {
   onComplete: () => void;
 }
 
+type ProcessingState = "queued" | "validating" | "uploading" | "extracting" | "analyzing" | "completed" | "failed";
+
 const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
   visible,
   onHide,
@@ -19,38 +21,96 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
   const { t } = useTranslation(['xana-ai-translations']);
   const [progress, setProgress] = useState(0);
   const [isProcessing, setIsProcessing] = useState(true);
+  const [currentState, setCurrentState] = useState<ProcessingState>("queued");
+  const [hasFailed, setHasFailed] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!visible) {
       setProgress(0);
       setIsProcessing(true);
+      setCurrentState("queued");
+      setHasFailed(false);
+      setErrorMessage("");
       return;
     }
 
+    const states: ProcessingState[] = ["queued", "validating", "uploading", "extracting", "analyzing", "completed"];
+    let stateIndex = 0;
+    let currentProgress = 0;
+
     const id = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          clearInterval(id);
-          setIsProcessing(false);
-          return 100;
-        }
-        const next = Math.min(100, p + (Math.random() * 10 + 5));
-        if (next >= 100) setIsProcessing(false);
-        return next;
-      });
-    }, 500);
+      // Simulate random failure during validation (10% chance)
+      if (stateIndex === 1 && Math.random() < 0.1) {
+        setCurrentState("failed");
+        setHasFailed(true);
+        setErrorMessage(t('xanaAI.processingDialog.statusMessages.validationError'));
+        setIsProcessing(false);
+        clearInterval(id);
+        return;
+      }
+
+
+      if (stateIndex === 2 && Math.random() < 0.05) {
+        setCurrentState("failed");
+        setHasFailed(true);
+        setErrorMessage(t('xanaAI.processingDialog.statusMessages.uploadError'));
+        setIsProcessing(false);
+        clearInterval(id);
+        return;
+      }
+
+      if (stateIndex === 3 && Math.random() < 0.08) {
+        setCurrentState("failed");
+        setHasFailed(true);
+        setErrorMessage(t('xanaAI.processingDialog.statusMessages.extractionError'));
+        setIsProcessing(false);
+        clearInterval(id);
+        return;
+      }
+
+      if (stateIndex === 4 && Math.random() < 0.03) {
+        setCurrentState("failed");
+        setHasFailed(true);
+        setErrorMessage(t('xanaAI.processingDialog.statusMessages.analysisError'));
+        setIsProcessing(false);
+        clearInterval(id);
+        return;
+      }
+
+      setCurrentState(states[stateIndex]);
+      
+      if (stateIndex === 0) {
+        currentProgress = 10;
+      } else if (stateIndex === 1) {
+        currentProgress = 25;
+      } else if (stateIndex === 2) {
+        currentProgress = 50;
+      } else if (stateIndex === 3) {
+        currentProgress = 75;
+      } else if (stateIndex === 4) {
+        currentProgress = 90;
+      } else if (stateIndex === 5) {
+        currentProgress = 100;
+        setIsProcessing(false);
+        clearInterval(id);
+      }
+      
+      setProgress(currentProgress);
+      stateIndex++;
+    }, 2000);
 
     return () => clearInterval(id);
-  }, [visible]);
+  }, [visible, t]);
 
-  const completed = !isProcessing && progress >= 100;
+  const completed = !isProcessing && progress >= 100 && !hasFailed;
 
   return (
     <Dialog
       header={t('xanaAI.processingDialog.header')}
       visible={visible}
       onHide={onHide}
-      className={`xana-ai-processing-dialog ${completed ? "completed" : ""}`}
+      className={`xana-ai-processing-dialog ${completed ? "completed" : ""} ${hasFailed ? "failed" : ""}`}
       style={{ width: "850px" }}
       closable
       draggable={false}
@@ -70,12 +130,14 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
           <div className="xana-ai-processing-text">
             {completed ? (
               <h2>{t('xanaAI.processingDialog.title')} completed!</h2>
+            ) : hasFailed ? (
+              <h2 className="xana-ai-failed-title">{t('xanaAI.processingDialog.title')} failed</h2>
             ) : (
               <h2>{t('xanaAI.processingDialog.title')}</h2>
             )}
           </div>
 
-          {!completed && (
+          {!completed && !hasFailed && (
             <div className="xana-ai-progress-section">
               <ProgressBar value={progress} className="xana-ai-progress-bar" showValue={false} />
               <div className="xana-ai-progress-percentage">{Math.round(progress)}%</div>
@@ -85,9 +147,14 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
           <div className="xana-ai-status-messages">
             {completed ? (
               <p>{t('xanaAI.processingDialog.statusMessages.completed')}</p>
+            ) : hasFailed ? (
+              <>
+                <p className="xana-ai-error-message">{t('xanaAI.processingDialog.statusMessages.failed')}</p>
+                <p className="xana-ai-error-details">{errorMessage}</p>
+              </>
             ) : (
               <>
-                <p>{t('xanaAI.processingDialog.statusMessages.processing')}</p>
+                <p>{t(`xanaAI.processingDialog.statusMessages.${currentState}`)}</p>
                 <p>{t('xanaAI.processingDialog.statusMessages.pleaseWait')}</p>
               </>
             )}

@@ -15,10 +15,12 @@
       "upload": {
         "clickText": "Click",
         "dragText": " or drag to upload",
-        "fileTypeRestriction": "(PDF or Word up to 10 MB)",
+        "fileTypeRestriction": "Types: PDF",
         "uploading": "Uploading…",
         "processed": "Processed",
-        "remove": "Remove"
+        "remove": "Remove",
+        "cancelUpload": "Cancel upload",
+        "cancelUploadConfirm": "Are you sure you want to cancel the upload of {{fileName}}?"
       },
       "terms": {
         "checkboxLabel": "I understand that accurate results depend on providing complete and reliable technical documentation."
@@ -32,9 +34,19 @@
       "header": "Auto-Create PDT with Xana AI",
       "title": "Processing",
       "statusMessages": {
+        "queued": "Documents are queued for processing.",
+        "validating": "Validating document formats and content.",
+        "uploading": "Uploading documents to processing server.",
+        "extracting": "Extracting data from documents.",
+        "analyzing": "Analyzing extracted data with AI.",
         "processing": "Documents are being processed.",
         "pleaseWait": "Please hang on.",
-        "completed": "By confirming, your PDT will be automatically populated."
+        "completed": "By confirming, your PDT will be automatically populated.",
+        "failed": "Processing failed",
+        "validationError": "Document validation failed. Please check file format and try again.",
+        "uploadError": "Upload failed. Please check your connection and try again.",
+        "extractionError": "Data extraction failed. Document may be corrupted or unsupported.",
+        "analysisError": "AI analysis failed. Please try with different documents."
       },
       "buttons": {
         "discard": "Discard",

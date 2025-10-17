@@ -15,10 +15,12 @@
       "upload": {
         "clickText": "Klicken",
         "dragText": " oder hierher ziehen zum Hochladen",
-        "fileTypeRestriction": "(PDF oder Word bis zu 10 MB)",
+        "fileTypeRestriction": "Typen: PDF",
         "uploading": "Wird hochgeladen…",
         "processed": "Verarbeitet",
-        "remove": "Entfernen"
+        "remove": "Entfernen",
+        "cancelUpload": "Upload abbrechen",
+        "cancelUploadConfirm": "Sind Sie sicher, dass Sie den Upload von {{fileName}} abbrechen möchten?"
       },
       "terms": {
         "checkboxLabel": "Ich verstehe, dass genaue Ergebnisse davon abhängen, vollständige und zuverlässige technische Dokumentation bereitzustellen."
@@ -32,9 +34,19 @@
       "header": "PDT automatisch mit Xana AI erstellen",
       "title": "Verarbeitung",
       "statusMessages": {
+        "queued": "Dokumente sind in der Warteschlange zur Verarbeitung.",
+        "validating": "Dokumentformate und -inhalte werden validiert.",
+        "uploading": "Dokumente werden auf den Verarbeitungsserver hochgeladen.",
+        "extracting": "Daten werden aus den Dokumenten extrahiert.",
+        "analyzing": "Extrahierte Daten werden mit KI analysiert.",
         "processing": "Dokumente werden verarbeitet.",
         "pleaseWait": "Bitte warten Sie.",
-        "completed": "Durch die Bestätigung wird Ihr PDT automatisch ausgefüllt."
+        "completed": "Durch die Bestätigung wird Ihr PDT automatisch ausgefüllt.",
+        "failed": "Verarbeitung fehlgeschlagen",
+        "validationError": "Dokumentvalidierung fehlgeschlagen. Bitte überprüfen Sie das Dateiformat und versuchen Sie es erneut.",
+        "uploadError": "Upload fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "extractionError": "Datenextraktion fehlgeschlagen. Das Dokument könnte beschädigt oder nicht unterstützt sein.",
+        "analysisError": "KI-Analyse fehlgeschlagen. Bitte versuchen Sie es mit anderen Dokumenten."
       },
       "buttons": {
         "discard": "Verwerfen",
