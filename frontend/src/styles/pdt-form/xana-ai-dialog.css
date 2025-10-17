@@ -139,6 +139,7 @@
   border: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
   background: var(--White, #FFF);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.10);
+  margin-top: -20px;
 }
 .xana-ai-upload-icon img { width: 20px; height: 20px; display: block; }
 .xana-ai-upload-text { display: flex; flex-direction: column; gap: 4px; }
