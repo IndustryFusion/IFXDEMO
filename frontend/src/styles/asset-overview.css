@@ -730,9 +730,7 @@ color: var(--black-primary)
   line-height: normal;
   background: transparent;
 }
-svg.p-icon {
-  width: 12px;
-}
+
 
 .p-breadcrumb .p-breadcrumb-list li .p-menuitem-link .p-menuitem-text {
   color: var(--grey-primary);

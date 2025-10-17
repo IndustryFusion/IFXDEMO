@@ -5,7 +5,7 @@
 .xana-ai-dialog .p-dialog-header {
   background: #fff;
   border-bottom: 1px solid #e5e7eb;
-  padding: 10px 24px;
+  padding: 20px 24px;
   border-radius: 12px 12px 0 0;
 }
 .xana-ai-dialog .p-dialog-title {
@@ -23,10 +23,39 @@
   border-radius: 8px;
   background: rgba(60,160,201,.25);
   margin-bottom: 20px;
+  justify-content: flex-start;
+  display: flex;
+  align-items: flex-start;
+  border-radius: 8px;
+  background: rgba(60, 160, 201, 0.25);
+  color: var(--ifx-tint-blue-900-primary, #3CA0C9);
+  leading-trim: both;
+  text-edge: cap;
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
 }
 .xana-ai-info-banner .p-message { background: transparent; border: none; padding: 12px 14px; }
-.xana-ai-info-banner .p-message-icon { color: #3ca0c9; }
+.xana-ai-info-banner .p-message-icon { display: none; }
 .xana-ai-info-banner .p-message-text { color: #3ca0c9; font-family: "League Spartan", sans-serif; font-size: 14px; }
+.xana-info-bold { font-weight: 700; }
+
+
+.xana-ai-info-banner.p-inline-message.p-inline-message-info .p-inline-message-icon {
+  color: #3ca0c9 !important;
+
+  margin-top: -1px;
+}
+
+
+.xana-ai-info-banner svg.p-icon {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+
 
 .xana-ai-instructions { width: 100%; margin-bottom: 24px; }
 .xana-ai-instructions p {
@@ -101,14 +130,15 @@
   user-select: none;
 }
 .xana-ai-upload-icon {
-  width: 40px;
-  height: 40px;
-  background: #fff;
-  border: 1px solid #3ca0c9;
-  border-radius: 6px;
   display: flex;
-  align-items: center;
+  padding: 10px;
   justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--Common-Text-Grey-200-Stroke, #E4E7EC);
+  background: var(--White, #FFF);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.10);
 }
 .xana-ai-upload-icon img { width: 20px; height: 20px; display: block; }
 .xana-ai-upload-text { display: flex; flex-direction: column; gap: 4px; }
@@ -117,14 +147,46 @@
   font-size: 16px;
   font-weight: 500;
 }
-.xana-ai-upload-text .click-text { color: #3ca0c9; text-decoration: underline; }
-.xana-ai-upload-text .drag-text { color: #10182b; }
+.xana-ai-upload-text .click-text {color: var(--ifx-tint-blue-900-primary, #3CA0C9);
+leading-trim: both;
+text-edge: cap;
+font-family: "League Spartan";
+font-size: 18px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+text-decoration-line: underline;
+text-decoration-style: solid;
+text-decoration-skip-ink: auto;
+text-decoration-thickness: auto;
+text-underline-offset: auto;
+text-underline-position: from-font;}
+.xana-ai-upload-text .drag-text {
+
+  color: var(--Common-Text-Grey-900, #10182B);
+  leading-trim: both;
+  text-edge: cap;
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+
+
+ }
 .xana-ai-upload-text small {
   color: #475467;
   font-family: "League Spartan", sans-serif;
   font-size: 12px;
 }
-
+.types-xana-ai{
+  color: var(--Common-Text-Grey-600, #475467);
+font-family: "League Spartan";
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
+line-height: normal;
+}
 .xai-file-row {
   display: flex;
   align-items: center;
@@ -155,8 +217,8 @@
 .xai-status-check::after {
   content: "";
   position: absolute;
-  left:4.9px;
-  top: 2.9px;
+  left:5.9px;
+  top: 2.5px;
   width: 4px;
   height: 7px;
   border: 2px solid #fff;
@@ -167,16 +229,16 @@
 
 .xai-file-icon img { width: 28px; height: 28px; display: block; }
 
-.xai-file-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.xai-file-main {  min-width: 0; display: flex; flex-direction: column; }
 .xai-file-name {
-  color: #10182b;
-  font-family: "League Spartan", sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--Black, #2B2B2B);
+  leading-trim: both;
+  text-edge: cap;
+  font-family: "League Spartan";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
 }
 .xai-file-meta {
   display: flex;
@@ -186,9 +248,24 @@
   font-size: 12px;
   font-family: "League Spartan", sans-serif;
 }
-.xai-size { color: #6b7280; }
+.xai-size { 
+
+  color: var(--Grey-Primary, #5F5F5F);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+ }
 .xai-dot { color: #9ca3af; }
-.xai-status-text { color: #10182b; font-weight: 500; }
+.xai-status-text {
+  color: var(--Grey-Primary, #5F5F5F);
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal; 
+}
 
 .xai-remove {
   appearance: none;
@@ -205,7 +282,16 @@
 .xai-remove:hover { background: #eef2f7; }
 
 .xana-ai-file-upload .p-fileupload-files { margin-top: 12px; }
-
+.terms-checkbox{
+  color: var(--Common-Text-Grey-900, #10182B);
+  leading-trim: both;
+  text-edge: cap;
+  font-family: "League Spartan";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px; 
+}
 .xana-ai-terms {
   display: flex;
   width: 100%;
@@ -363,3 +449,86 @@
 }
 
 
+
+.xai-file-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.xai-file-name {
+  flex: 1 1 auto;     
+  min-width: 0;       
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.xai-remove-inline {
+  font-size: 25px;     
+  padding: 5px 6px 0px 6px;
+  line-height: 1;
+  border-radius: 6px;
+}
+.xai-remove-inline:hover { background: #eef2f7; }
+
+.xana-ai-terms .p-checkbox {
+  display: inline-flex;
+  align-items: center;
+}
+
+
+.xana-ai-terms .p-checkbox .p-checkbox-box {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 6px !important;      
+  border: 1px solid #98a2b3 !important;
+  background: #fff !important;
+
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+
+.xana-ai-terms .p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box:hover {
+  border-color: #3ca0c9 !important;
+}
+
+
+.xana-ai-terms .p-checkbox .p-checkbox-box.p-focus {
+  box-shadow: 0 0 0 3px rgba(60,160,201,.2) !important;
+  border-color: #3ca0c9 !important;
+}
+
+.xana-ai-terms .p-checkbox .p-checkbox-box.p-highlight,
+.xana-ai-terms .p-checkbox .p-checkbox-box.p-checkbox-checked,
+.xana-ai-terms .p-checkbox .p-checkbox-box[aria-checked="true"],
+.xana-ai-terms .p-checkbox input[type="checkbox"]:checked + .p-checkbox-box {
+  background-color: #3ca0c9 !important;
+  border-color: #3ca0c9 !important;
+  color: #fff !important;
+}
+
+.xana-ai-terms .p-checkbox .p-checkbox-box .p-checkbox-icon {
+  color: #fff !important;
+  font-size: 19px !important;
+  line-height: 1;
+  font-weight: bold;
+}
+
+
+.xana-ai-terms .p-checkbox .p-checkbox-box .p-checkbox-icon:before {
+  color: #fff !important;
+}
+
+
+@media (max-width: 640px) {
+  .xana-ai-terms {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .xana-ai-terms-label {
+    line-height: 1.35;
+  }
+}

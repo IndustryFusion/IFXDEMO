@@ -6,7 +6,8 @@
     "dialog": {
       "header": "PDT automatisch mit Xana AI erstellen",
       "infoBanner": {
-        "text": "Bitte beachten Sie: Xana AI überschreibt alle manuell eingegebenen Felder in Ihrem PDT mit extrahierten Daten aus den hochgeladenen Dokumenten."
+        "boldText": "Bitte beachten Sie:",
+        "regularText": " Xana AI überschreibt alle manuell eingegebenen Felder in Ihrem PDT mit extrahierten Daten aus den hochgeladenen Dokumenten."
       },
       "instructions": {
         "title": "Laden Sie Ihre technische Dokumentation hoch",

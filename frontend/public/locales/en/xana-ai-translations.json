@@ -6,7 +6,8 @@
     "dialog": {
       "header": "Auto-Create PDT with Xana AI",
       "infoBanner": {
-        "text": "Please note: Xana AI will overwrite any manually entered fields in your PDT with extracted data from the uploaded documents."
+        "boldText": "Please note:",
+        "regularText": " Xana AI will overwrite any manually entered fields in your PDT with extracted data from the uploaded documents."
       },
       "instructions": {
         "title": "Upload your technical documentation",

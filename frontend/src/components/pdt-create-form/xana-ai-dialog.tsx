@@ -207,7 +207,19 @@ const XanaAIDialog: React.FC<XanaAIDialogProps> = ({
         </div>
 
         <div className="xai-file-main">
-          <div className="xai-file-name">{file.name}</div>
+          <div className="xai-file-name-row">
+            <div className="xai-file-name">{file.name}</div>
+            <button
+              type="button"
+              className="xai-remove xai-remove-inline"
+              onClick={() => removeByName(file.name)}
+              aria-label={`Remove ${file.name}`}
+              title={uploading ? t("xanaAI.dialog.upload.cancelUpload") : t("xanaAI.dialog.upload.remove")}
+            >
+              ×
+            </button>
+          </div>
+
           <div className="xai-file-meta">
             <span className="xai-size">{formatBytes(file.size)}</span>
             {uploading && <span className="xai-dot">·</span>}
@@ -216,27 +228,12 @@ const XanaAIDialog: React.FC<XanaAIDialogProps> = ({
                 {t("xanaAI.dialog.upload.uploading")} {pct}%
               </span>
             )}
-            {processed && (
-              <span className="xai-status-text">{t("xanaAI.dialog.upload.processed")}</span>
-            )}
+            {processed && <span className="xai-status-text">{t("xanaAI.dialog.upload.processed")}</span>}
           </div>
         </div>
-
-        <button
-          type="button"
-          className="xai-remove"
-          onClick={() => removeByName(file.name)}
-          aria-label={`Remove ${file.name}`}
-          title={
-            uploading
-              ? t("xanaAI.dialog.upload.cancelUpload")
-              : t("xanaAI.dialog.upload.remove")
-          }
-        >
-          ×
-        </button>
       </div>
     );
+
   };
 
   return (
@@ -253,9 +250,11 @@ const XanaAIDialog: React.FC<XanaAIDialogProps> = ({
       <div className="xana-ai-dialog-content">
         <Message
           severity="info"
-          text={t("xanaAI.dialog.infoBanner.text")}
+          text={<> <span className="xana-info-bold">{t("xanaAI.dialog.infoBanner.boldText")}</span>
+          {t("xanaAI.dialog.infoBanner.regularText")}</>}
           className="xana-ai-info-banner"
-        />
+        >
+        </Message>
 
         <div className="xana-ai-instructions">
           <p>{t("xanaAI.dialog.instructions.description")}</p>
@@ -302,10 +301,10 @@ const XanaAIDialog: React.FC<XanaAIDialogProps> = ({
                         {t("xanaAI.dialog.upload.dragText")}
                       </span>
                     </div>
-                    <small>
+                    <p className="types-xana-ai">
                       {t("xanaAI.dialog.upload.fileTypeRestriction")} (Max {MAX_FILES} files, 100
                       MB / file)
-                    </small>
+                    </p>
                   </div>
                 </div>
 
