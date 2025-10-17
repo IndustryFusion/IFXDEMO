@@ -195,7 +195,7 @@ const AssetTable: React.FC<any> = ({
     },
     ...(!selectedProduct?.tag === "External"
     ? [{ 
-        label: t("overview:menu_item_4"),
+        label: selectedProduct?.tag === "External" ? t("overview:menu_item_13") : t("overview:menu_item_4"),
         icon: <img src="/menu-model/copy-icon.svg" alt="Copy" width={16} height={16} />,
         command: () => {
           if (selectedProduct && accessgroupIndexDb?.access_group?.create) {
