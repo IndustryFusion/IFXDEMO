@@ -11,7 +11,9 @@ import LiveDataSection from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
+import "@/styles/pdt-form/xana-ai-button.css"
 import { Button } from 'primereact/button';
+import XanaAIButton from '../pdt-create-form/xana-ai-button';
 import { getTranslationValue, handleModelDraftSave, normalizeTranslations, updateModelDraftById } from '@/utility/form-util';
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
@@ -218,6 +220,11 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
     return '';
   };
 
+  const handleXanaAIProcessDocuments = (files: File[]) => {
+    console.log('Xana AI processing documents:', files);
+
+  };
+
   const handlePDTModelSave = async () => {
     try {
       setIsSubmitting(true);
@@ -343,6 +350,14 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                 />
               </div>
             )}
+            
+            {activeIndex === 0 && (
+              <XanaAIButton 
+                onProcessDocuments={handleXanaAIProcessDocuments}
+                disabled={!selectedTemplateName}
+              />
+            )}
+            
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
