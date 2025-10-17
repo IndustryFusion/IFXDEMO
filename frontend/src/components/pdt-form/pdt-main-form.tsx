@@ -36,7 +36,8 @@ type ExtraProps = {
   setIsDirty: (v: boolean) => void; 
   openDraftDialog?: () => void;     
   onCancel?: () => void;                               
-  resetBaseline?: (fd: Record<string, any>) => void;     
+  resetBaseline?: (fd: Record<string, any>) => void;
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;     
 };
 
 
@@ -45,7 +46,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
     {
       toast, templates, modelObjects, selectedTemplateName, onNodeSelect, onDraftSelect,
       source, isDraftMode, selectedDraft, modelObjecType, setDraftCreated,
-      allComponentStatus, isDirty, setIsDirty, loading, ...restProps
+      allComponentStatus, isDirty, setIsDirty, loading, setIsSuccessfullyCreated, ...restProps
     },
     ref
   ) => {
@@ -200,7 +201,8 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   useImperativeHandle(ref, () => ({
     saveDraft: async () => {
       await handleSaveAndCloseDraft();
-    }
+    },
+    setSuccessfullyCreated: setIsSuccessfullyCreated || (() => {})
   }));
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -296,6 +298,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
+        setIsSuccessfullyCreated?.(true);
         await dispatch(fetchAssetSeriesAsync());
         await dispatch(fetchModelObjects());
         setTimeout(()=>{
@@ -335,7 +338,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                   onNodeSelect={onNodeSelect}
                   templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
-                  onDraftSelect={onDraftSelect}
+                  onDraftSelect={onDraftSelect || (() => {})}
                   source={source}
                 />
               </div>
