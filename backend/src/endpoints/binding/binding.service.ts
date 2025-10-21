@@ -52,9 +52,8 @@ export class BindingService {
         binding_mongo_database: data.binding_mongo_database,
         meta_data: {
           created_at: new Date(data.meta_data.create_at),
-          created_by: data.meta_data.created_user,
-          updated_at: new Date(data.meta_data.last_updated_at),
-          updated_by: ""
+          created_user: data.meta_data.created_user,
+          last_updated_at: new Date(data.meta_data.last_updated_at)
         }
       });
 
