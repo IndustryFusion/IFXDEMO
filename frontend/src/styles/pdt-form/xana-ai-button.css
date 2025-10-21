@@ -1,0 +1,65 @@
+.xana-ai-button-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+  padding: 0 20px;
+}
+
+.xana-ai-button {
+  display: flex;
+  height: 30px;
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background: #1a1a1a;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+}
+
+.xana-ai-button:hover {
+  background: #2a2a2a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.xana-ai-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.xana-ai-button:disabled {
+  background: #6b7280;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.xana-ai-logo {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.xana-ai-text {
+  color: #FFF;
+  font-family: "League Spartan", sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  leading-trim: both;
+  text-edge: cap;
+}
+
+.xana-ai-button:disabled .xana-ai-text {
+  color: #9ca3af;
+}
+
+.xana-ai-button:disabled .xana-ai-logo {
+  opacity: 0.6;
+}

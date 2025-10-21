@@ -218,7 +218,8 @@ export class PdtAssetCacheService {
                 { $dateToString: { format: "%Y-%m-%d", date: { $toDate: "$meta_data.updated_at" }} }
               ]
             },
-            tag: "External"
+            tag: "External",
+            isPDT: true
           }
         }
       ])

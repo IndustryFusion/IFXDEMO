@@ -11,7 +11,9 @@ import LiveDataSection from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
+import "@/styles/pdt-form/xana-ai-button.css"
 import { Button } from 'primereact/button';
+import XanaAIButton from '../pdt-create-form/xana-ai-button';
 import { getTranslationValue, handleModelDraftSave, normalizeTranslations, updateModelDraftById } from '@/utility/form-util';
 import { fetchModelDrafts } from '@/redux/draft/modelDraftByCompanyIfricId';
 import { useDispatch } from 'react-redux';
@@ -36,7 +38,8 @@ type ExtraProps = {
   setIsDirty: (v: boolean) => void; 
   openDraftDialog?: () => void;     
   onCancel?: () => void;                               
-  resetBaseline?: (fd: Record<string, any>) => void;     
+  resetBaseline?: (fd: Record<string, any>) => void;
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;     
 };
 
 
@@ -45,7 +48,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
     {
       toast, templates, modelObjects, selectedTemplateName, onNodeSelect, onDraftSelect,
       source, isDraftMode, selectedDraft, modelObjecType, setDraftCreated,
-      allComponentStatus, isDirty, setIsDirty, loading, ...restProps
+      allComponentStatus, isDirty, setIsDirty, loading, setIsSuccessfullyCreated, ...restProps
     },
     ref
   ) => {
@@ -200,7 +203,8 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   useImperativeHandle(ref, () => ({
     saveDraft: async () => {
       await handleSaveAndCloseDraft();
-    }
+    },
+    setSuccessfullyCreated: setIsSuccessfullyCreated || (() => {})
   }));
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -214,6 +218,11 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
     }
 
     return '';
+  };
+
+  const handleXanaAIProcessDocuments = (files: File[]) => {
+    console.log('Xana AI processing documents:', files);
+
   };
 
   const handlePDTModelSave = async () => {
@@ -296,6 +305,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
+        setIsSuccessfullyCreated?.(true);
         await dispatch(fetchAssetSeriesAsync());
         await dispatch(fetchModelObjects());
         setTimeout(()=>{
@@ -335,11 +345,19 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                   onNodeSelect={onNodeSelect}
                   templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
-                  onDraftSelect={onDraftSelect}
+                  onDraftSelect={onDraftSelect || (() => {})}
                   source={source}
                 />
               </div>
             )}
+            
+            {activeIndex === 0 && (
+              <XanaAIButton 
+                onProcessDocuments={handleXanaAIProcessDocuments}
+                disabled={!selectedTemplateName}
+              />
+            )}
+            
             {loading ? <LoadingScreen /> : renderSection()}
         </div>
         <div className="flex justify-content-end align-items-center sticky_button_wrapper-pdt " style={{ borderTop: '1px solid #f3f3f5' }}>
