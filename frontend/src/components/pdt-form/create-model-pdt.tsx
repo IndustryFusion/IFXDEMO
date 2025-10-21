@@ -59,6 +59,12 @@ const CreateModelPDT: React.FC = () => {
   const [pendingIsPop, setPendingIsPop]       = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
+  
+  useEffect(() => {
+    if (isSuccessfullyCreated) {
+      setDraftDialog(false);
+    }
+  }, [isSuccessfullyCreated]);
   const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   const continueNavRef = useRef(false); 
   const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
@@ -215,7 +221,7 @@ const CreateModelPDT: React.FC = () => {
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!hasChanges() || isSuccessfullyCreated) return;    
+      if (!hasChanges() || isSuccessfullyCreated) return; // Allow navigation if no changes or after success
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -226,7 +232,9 @@ const CreateModelPDT: React.FC = () => {
         .then(() => resolveDraftMode())
         .finally(() => {
           setIsResolvingMode(false);
-          setDraftDialog(true);
+          if (!isSuccessfullyCreated) {
+            setDraftDialog(true);
+          }
         });
 
       router.events.emit('routeChangeError');
@@ -259,7 +267,9 @@ const CreateModelPDT: React.FC = () => {
         .then(() => resolveDraftMode())
         .finally(() => {
           setIsResolvingMode(false);
-          setDraftDialog(true);
+          if (!isSuccessfullyCreated) {
+            setDraftDialog(true);
+          }
         });
       return false;              
     }
@@ -289,7 +299,7 @@ const CreateModelPDT: React.FC = () => {
   const handleCancel = useCallback(() => {
 
     if (isSuccessfullyCreated) { 
-      router.back(); 
+      setDraftDialog(false);
       return; 
     }
 
@@ -298,7 +308,9 @@ const CreateModelPDT: React.FC = () => {
       return; 
     }
 
-    setDraftDialog(true);
+    if (!isSuccessfullyCreated) {
+      setDraftDialog(true);
+    }
   }, [hasChanges, router, isSuccessfullyCreated]);
 
 
@@ -309,6 +321,19 @@ const CreateModelPDT: React.FC = () => {
 
 
   const handleDialogSave = useCallback(async () => {
+    if (!hasChanges()) {
+      setDraftDialog(false);
+      const target = pendingUrl;
+      setPendingIsPop(false);
+      setPendingUrl(null);
+      if (target) {
+        goToPending(target);
+      } else {
+        router.back();
+      }
+      return;
+    }
+
     try {
       await mainFormRef.current?.saveDraft();
       setBaseline(formData);
@@ -327,7 +352,7 @@ const CreateModelPDT: React.FC = () => {
     } catch {
 
     }
-  }, [pendingUrl]);
+  }, [pendingUrl, hasChanges]);
 
   const handleDialogCancel = useCallback(() => {
     setDraftDialog(false);

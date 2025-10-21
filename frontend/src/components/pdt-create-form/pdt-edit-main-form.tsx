@@ -61,6 +61,7 @@ export const EditPDTForm: React.FC = () => {
   const [resolvedDraftId, setResolvedDraftId] = useState<string | null>(null);
   const continueNavRef = useRef(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
   const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -394,7 +395,8 @@ export const EditPDTForm: React.FC = () => {
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!hasChanges()) return;      
+      if (isSuccessfullyCreated) return; 
+      if (!hasChanges()) return; 
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -412,7 +414,7 @@ export const EditPDTForm: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!hasChanges() || continueNavRef.current) return;
+      if (!hasChanges() || continueNavRef.current || isSuccessfullyCreated) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -422,7 +424,7 @@ export const EditPDTForm: React.FC = () => {
       if (continueNavRef.current) { continueNavRef.current = false; return true; }
       if (nextAs === router.asPath) return true;
 
-      if (hasChanges()) {      
+      if (hasChanges() && !isSuccessfullyCreated) {      
         setPendingUrl(nextAs);
         setPendingIsPop(true);
         setIsResolvingMode(true);
@@ -446,7 +448,7 @@ export const EditPDTForm: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [hasChanges, router, resolveDraftMode]);
+  }, [hasChanges, router, resolveDraftMode, isSuccessfullyCreated]);
 
   const goToPending = (as?: string | null) => {
     if (!as) return;
@@ -464,6 +466,19 @@ export const EditPDTForm: React.FC = () => {
   }, [hasChanges, router]);
 
   const handleDialogSave = useCallback(async () => {
+    if (!hasChanges()) {
+      setDraftDialog(false);
+      const target = pendingUrl;
+      setPendingIsPop(false);
+      setPendingUrl(null);
+      if (target) {
+        goToPending(target);
+      } else {
+        router.back();
+      }
+      return;
+    }
+
     const name = getDefaultProductName(formData?.product_name ?? '').trim();
     if (!name) {
       showToast(toastRef, 'warn', 'Missing Product Name', 'Please enter a Product Name to save a draft.');
@@ -496,6 +511,7 @@ export const EditPDTForm: React.FC = () => {
       }
 
       setBaseline(formData);  
+      setIsDirty(false);
       setDraftDialog(false);
   
 
@@ -519,6 +535,7 @@ export const EditPDTForm: React.FC = () => {
     pendingIsPop,
     pendingUrl,
     router,
+    hasChanges,
   ]);
 
   const resetBaseline = useCallback((fd: Record<string, any>) => {
@@ -573,7 +590,8 @@ export const EditPDTForm: React.FC = () => {
           loading={loading}
           openDraftDialog={() => setDraftDialog(true)}
           onCancel={handleCancel}             
-          resetBaseline={resetBaseline}     
+          resetBaseline={resetBaseline}
+          setIsSuccessfullyCreated={setIsSuccessfullyCreated}
         />
          <DraftDialog
           draftDialog={draftDialog}

@@ -93,3 +93,32 @@
   font-weight: 500;
   line-height: normal;
 }
+
+
+
+
+.ifx-checkbox .p-checkbox-box[data-p-highlight="true"] .p-checkbox-icon,
+.ifx-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon {
+  color: #fff !important;
+}
+
+
+.ifx-checkbox [data-pc-section="input"]:checked ~ [data-pc-section="box"],
+#toggle-connectivity-edit:checked + .p-checkbox-box {
+  background-color: #3CA0C9 !important;
+  border-color: #3CA0C9 !important;
+}
+
+
+.ifx-checkbox .p-checkbox-box::after {
+  content:"✓";
+  color: white;
+  margin-top: -1px;
+}
+
+.ifx-checkbox [data-pc-section="input"]:checked ~ [data-pc-section="box"],
+#toggle-connectivity-edit:checked + .p-checkbox-box {
+  background-color: #3CA0C9 !important;
+  border-color: #3CA0C9 !important;
+}
+

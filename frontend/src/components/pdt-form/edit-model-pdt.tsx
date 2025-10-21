@@ -54,6 +54,7 @@ const EditModelPDT: React.FC = () => {
   const [isResolvingMode, setIsResolvingMode] = useState(false);
   const [isUpdateMode, setIsUpdateMode]       = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
   const continueNavRef = useRef(false);
   const mainFormRef = useRef<MainFormHandle>(null);
   const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
@@ -193,7 +194,8 @@ const EditModelPDT: React.FC = () => {
    useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!isDirty) return;
+      if (isSuccessfullyCreated) return; 
+      if (!isDirty) return; 
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -213,7 +215,7 @@ const EditModelPDT: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirty || continueNavRef.current) return;
+      if (!isDirty || continueNavRef.current || isSuccessfullyCreated) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -222,7 +224,7 @@ const EditModelPDT: React.FC = () => {
       if (continueNavRef.current) { continueNavRef.current = false; return true; }
       if (as === router.asPath) return true;
 
-      if (isDirty) {
+      if (isDirty && !isSuccessfullyCreated) {
         setPendingUrl(as);
         setPendingIsPop(true);
         setIsResolvingMode(true);
@@ -246,7 +248,7 @@ const EditModelPDT: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [hasChanges, router, resolveDraftMode]);
+  }, [hasChanges, router, resolveDraftMode, isSuccessfullyCreated]);
 
   const goToPending = (as?: string | null) => {
     if (!as) return;
@@ -254,6 +256,19 @@ const EditModelPDT: React.FC = () => {
     Promise.resolve().then(() => router.push(as));
   };
   const handleDialogSave = useCallback(async () => {
+      if (!hasChanges()) {
+        setDraftDialog(false);
+        const target = pendingUrl;
+        setPendingIsPop(false);
+        setPendingUrl(null);
+        if (target) {
+          goToPending(target);
+        } else {
+          router.back();
+        }
+        return;
+      }
+
       try {
         await mainFormRef.current?.saveDraft();
         setBaseline(formData);
@@ -267,12 +282,12 @@ const EditModelPDT: React.FC = () => {
         if (target) {
           goToPending(target);
         } else {
-          router.back();           
+          router.back();
         }
       } catch {
         
       }
-    }, [pendingUrl]);
+    }, [pendingUrl, hasChanges]);
 
     const handleDialogCancel = useCallback(() => {
       setDraftDialog(false);
@@ -429,6 +444,7 @@ const EditModelPDT: React.FC = () => {
           openDraftDialog={() => setDraftDialog(true)} 
           onCancel={handleCancel}
           resetBaseline={resetBaseline}
+          setIsSuccessfullyCreated={setIsSuccessfullyCreated}
         />
 
 
@@ -442,8 +458,11 @@ const EditModelPDT: React.FC = () => {
             productName={
               typeof formData?.product_name === 'string'
                 ? formData.product_name
-                : Object.values(formData?.product_name ?? {}).find((x: any) => x?.default)?.value || ''
+                : (Object.values(formData?.product_name ?? {}).find((x: any) => x?.default) as any)?.value || ''
             }
+            formValues={formData}
+            setDraftCreated={setDraftCreated}
+            currentTemplateType={modelObjecType}
           />
     </div>
   );

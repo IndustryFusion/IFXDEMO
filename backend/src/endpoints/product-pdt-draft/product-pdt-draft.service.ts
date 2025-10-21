@@ -58,9 +58,9 @@ export class ProductPdtDraftService {
         properties: data.properties,
         meta_data: {
           created_at: new Date(),
-          created_by: "",
+          created_by: data.user_email,
           updated_at: new Date(),
-          updated_by: ""
+          updated_by: data.user_email
         }
       })
 
@@ -151,7 +151,7 @@ export class ProductPdtDraftService {
       if(checkNameResponse.length) {
         return await this.productPdtModel.findOneAndUpdate(
           { draft_name, company_ifric_id: data.company_ifric_id },
-          { $set: { properties:data.properties, "meta_data.updated_at": new Date(), "meta_data.updated_by": "" } },
+          { $set: { properties:data.properties, "meta_data.updated_at": new Date(), "meta_data.updated_by": data.user_email } },
           { new : true }
         );
       } else {
@@ -175,7 +175,7 @@ export class ProductPdtDraftService {
           { properties: data.properties,
             draft_name: data.draft_name, // added to update draft name from frontend
             'meta_data.updated_at': new Date(),
-            'meta_data.updated_by': "",
+            'meta_data.updated_by': data.user_email,
            },
           { new : true }
         );

@@ -398,9 +398,9 @@ export class PdtModelService {
       data.isPDT = true;
       data.meta_data = {
         created_at: new Date(),
-        created_by: "",
+        created_by: data.user_email,
         updated_at: new Date(),
-        updated_by: ""
+        updated_by: data.user_email
       }
       console.log("data",data)
       const createdModelObject = new this.pdtModel(data);
@@ -918,7 +918,7 @@ export class PdtModelService {
       updateData.isPDT = true;
       const updatedModelObject = await this.pdtModel.findOneAndUpdate(
         { product_name },
-        { $set: { ...updateData, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""} },
+        { $set: { ...updateData, "meta_data.updated_at": new Date(), "meta_data.updated_by": updateData.user_email} },
         { new: true },
       );
 
@@ -1006,11 +1006,11 @@ export class PdtModelService {
     try {
       await this.pdtModel.updateOne(
         { product_name, company_id: company_ifric_id },
-        { archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": "" },
+        { archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": user_email },
         { new: true } 
       );
 
-      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": "" }, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": user_email }, {new: true});
 
       await this.logService.create({
         company_ifric_id,
@@ -1052,9 +1052,9 @@ export class PdtModelService {
     }
   }
 
-  async unArchive(product_name: string, company_ifric_id: string) {
+  async unArchive(product_name: string, company_ifric_id: string, user_email: string) {
     try {
-      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""}, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
       return await this.pdtModel.updateOne(
         { product_name, company_id: company_ifric_id },
         { archived: false },
@@ -1074,8 +1074,8 @@ export class PdtModelService {
   async archiveSelectedModels(modelNames: string[], company_ifric_id: string, user_email: string) {
     try {
       const startTime = new Date();
-      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": ""}, {new: true});
-      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": ""}, {new: true});
+      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: true, "meta_data.archived_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
 
       await this.logService.create({
         company_ifric_id: company_ifric_id,
@@ -1103,8 +1103,8 @@ export class PdtModelService {
 
   async unarchiveSelectedModels(modelNames: string[], company_ifric_id: string, user_email: string) {
     try {
-      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""}, {new: true});
-      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""}, {new: true});
+      await this.pdtModel.updateMany({ product_name: { $in: modelNames }, company_id: company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
+      await this.pdtAssetCacheModel.updateMany({ product_name: { $in: modelNames }, company_ifric_id }, {archived: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
       return { status: 204, message: "Selected Models unarchived successfully"};
     } catch(err) {
       if (err instanceof HttpException) {
@@ -1117,9 +1117,9 @@ export class PdtModelService {
     }
   }
 
-  async setAutoCertModel(company_ifric_id: string, product_name: string) {
+  async setAutoCertModel(company_ifric_id: string, product_name: string, user_email: string) {
     try {
-      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: true, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""}, {new: true});
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: true, "meta_data.updated_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;
@@ -1131,9 +1131,9 @@ export class PdtModelService {
     }
   }
 
-  async unSetAutoCertModel(company_ifric_id: string, product_name: string) {
+  async unSetAutoCertModel(company_ifric_id: string, product_name: string, user_email: string) {
     try {
-      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": ""}, {new: true});
+      return await this.pdtModel.updateOne({ company_id: company_ifric_id, product_name }, {auto_cert: false, "meta_data.updated_at": new Date(), "meta_data.updated_by": user_email}, {new: true});
     } catch(err) {
       if (err instanceof HttpException) {
         throw err;

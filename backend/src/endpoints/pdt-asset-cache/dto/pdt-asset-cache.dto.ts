@@ -18,6 +18,7 @@ export class CreatePdtAssetCacheDto {
     _id?: string; 
     asset_category: string;
     asset_serial_number: string;
+    user_email: string;
 }
 
 export class UpdatePdtAssetCacheDto {   
@@ -33,4 +34,5 @@ export class UpdatePdtAssetCacheDto {
     isGateway?: boolean;
     isServer?: boolean;
     meta_data?: Record<string,any>;
+    user_email: string;
 }

@@ -32,6 +32,23 @@ export const CreatePDTForm: React.FC = () => {
   const [draftDialog, setDraftDialog] = useState(false);
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
   const [pendingIsPop, setPendingIsPop] = useState(false);
+  const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
+  const [preselectedProductName, setPreselectedProductName] = useState<string | null>(null);
+  
+
+  useEffect(() => {
+    if (isSuccessfullyCreated) {
+      setDraftDialog(false);
+    }
+  }, [isSuccessfullyCreated]);
+
+
+  useEffect(() => {
+    if (router.isReady && router.query.product_name) {
+      const productName = router.query.product_name as string;
+      setPreselectedProductName(productName);
+    }
+  }, [router.isReady, router.query.product_name]);
  
   const mainFormRef = useRef<CreatePDTMainFormHandle>(null);
   const continueNavRef = useRef(false);
@@ -105,6 +122,9 @@ export const CreatePDTForm: React.FC = () => {
           if(response && response.data) {
             let template = response.data;
             const getAccessData = await getAccessGroup();
+            if (!getAccessData) {
+              throw new Error('User data not found');
+            }
             const customProperties = await getAssetCreationCustomProperties(getAccessData.company_ifric_id, template.$id, data.product_name);
             if(customProperties?.data.length) {
               const customPropsObj = JSON.parse(customProperties.data[0].properties);
@@ -224,7 +244,8 @@ export const CreatePDTForm: React.FC = () => {
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
-      if (!hasChanges()) return;      
+      if (isSuccessfullyCreated) return; // Allow navigation after successful creation
+      if (!hasChanges()) return; // Allow navigation if no changes
       if (url === router.asPath) return;
 
       setPendingUrl(url);
@@ -235,7 +256,9 @@ export const CreatePDTForm: React.FC = () => {
         .then(() => resolveDraftMode())
         .finally(() => {
           setIsResolvingMode(false);
-          setDraftDialog(true);
+          if (!isSuccessfullyCreated) {
+            setDraftDialog(true);
+          }
         });
 
       router.events.emit('routeChangeError');
@@ -243,7 +266,7 @@ export const CreatePDTForm: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!hasChanges()  || continueNavRef.current) return;
+      if (!hasChanges() || continueNavRef.current || isSuccessfullyCreated) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -256,7 +279,7 @@ export const CreatePDTForm: React.FC = () => {
       }
       if (as === router.asPath) return true;
 
-      if (hasChanges()) {     
+      if (hasChanges() && !isSuccessfullyCreated) {     
         setPendingUrl(as);     
         setPendingIsPop(true);
 
@@ -265,7 +288,9 @@ export const CreatePDTForm: React.FC = () => {
           .then(() => resolveDraftMode())
           .finally(() => {
             setIsResolvingMode(false);
-            setDraftDialog(true);
+            if (!isSuccessfullyCreated) {
+              setDraftDialog(true);
+            }
           });
 
         return false;         
@@ -281,15 +306,23 @@ export const CreatePDTForm: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       router.beforePopState(() => true);
     };
-  }, [hasChanges, router]);
+  }, [hasChanges, router, isSuccessfullyCreated]);
 
   const handleCancel = useCallback(() => {
+    if (isSuccessfullyCreated) {
+      setDraftDialog(false);
+      return;
+    }
+    
     if (!hasChanges()) {
       router.back();
       return;
     }
-    setDraftDialog(true);
-  }, [hasChanges, router]);
+    
+    if (!isSuccessfullyCreated) {
+      setDraftDialog(true);
+    }
+  }, [hasChanges, router, isSuccessfullyCreated]);
 
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
     if (typeof productName === 'string') return productName;
@@ -308,6 +341,19 @@ export const CreatePDTForm: React.FC = () => {
   };
 
   const handleDialogSave = useCallback(async () => {
+    if (!hasChanges()) {
+      setDraftDialog(false);
+      const target = pendingUrl;
+      setPendingIsPop(false);
+      setPendingUrl(null);
+      if (target) {
+        goToPending(target);
+      } else {
+        router.back();
+      }
+      return;
+    }
+
     const name = getDefaultProductName(formData?.product_name ?? '').trim();
     if (!name) {
       showToast(toastRef, 'warn', 'Missing Product Name', 'Please enter a Product Name to save a draft.');
@@ -365,6 +411,7 @@ export const CreatePDTForm: React.FC = () => {
     pendingIsPop,
     pendingUrl,
     router,
+    hasChanges,
   ]);
 
 
@@ -424,7 +471,9 @@ export const CreatePDTForm: React.FC = () => {
           loading={loading}
           openDraftDialog={() => setDraftDialog(true)}
           onCancel={handleCancel}                 
-          resetBaseline={resetBaseline}          
+          resetBaseline={resetBaseline}
+          setIsSuccessfullyCreated={setIsSuccessfullyCreated}
+          preselectedProductName={preselectedProductName}
         />
 
         <DraftDialog

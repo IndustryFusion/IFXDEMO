@@ -4,4 +4,5 @@ export class CreateProductPDTDraftDto {
     company_ifric_id? : string;
     properties: Record<string, any>;
     draft_name: string;
+    user_email: string;
 }
