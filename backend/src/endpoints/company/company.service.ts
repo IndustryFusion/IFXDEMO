@@ -117,6 +117,9 @@ export class CompanyService {
       if(option === "type") {
         const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, type: atob(value), isPDT: true } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -135,6 +138,9 @@ export class CompanyService {
 
         const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
           { $match: { company_ifric_id, type: atob(value) } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -155,6 +161,9 @@ export class CompanyService {
       } else if(option === "name") {
         const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, product_name: value, isPDT: true } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -173,6 +182,9 @@ export class CompanyService {
 
         const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
           { $match: { company_ifric_id, product_name: value } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -192,6 +204,9 @@ export class CompanyService {
       } else {
         const assetCacheData = await this.pdtAssetCacheModel.aggregate([
           { $match: { company_ifric_id, isPDT: true } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -210,6 +225,9 @@ export class CompanyService {
         
         const purchasedPdtCacheData = await this.purchasedPdtCache.aggregate([
           { $match: { company_ifric_id } },
+          { 
+            $sort: { "_id": -1, "meta_data.created_at": -1 }
+          },
           { $skip: count - 20 },
           { $limit: 20 },
           {
@@ -239,7 +257,7 @@ export class CompanyService {
     }
   }
 
-  async getProductsByManufacturer (current_company_ifric_id: string, manufacturer_company_ifric_id: string, manufacturer_company_name: string, option: string, value: string, req: Request) {
+  async getProductsByManufacturer (current_company_ifric_id: string, manufacturer_company_ifric_id: string, manufacturer_company_name: string, option: string, value: string, count: number, req: Request) {
     try {
       const registryHeaders = {
         'Content-Type': 'application/json',
@@ -251,6 +269,11 @@ export class CompanyService {
         if(option === "type") {
           return await this.pdtAssetCacheModel.aggregate([
             { $match: { company_ifric_id: current_company_ifric_id, type: atob(value), isPDT: true } },
+            { 
+              $sort: { "_id": -1, "meta_data.created_at": -1 }
+            },
+            { $skip: count - 20 },
+            { $limit: 20 },
             {
               $project: {
                 company_ifric_id: 1,
@@ -267,6 +290,11 @@ export class CompanyService {
         } else if(option === "name") {
           return await this.pdtAssetCacheModel.aggregate([
             { $match: { company_ifric_id: current_company_ifric_id, product_name: value, isPDT: true } },
+            { 
+              $sort: { "_id": -1, "meta_data.created_at": -1 }
+            },
+            { $skip: count - 20 },
+            { $limit: 20 },
             {
               $project: {
                 company_ifric_id: 1,
@@ -283,6 +311,11 @@ export class CompanyService {
         } else if(option === "all") {
           return await this.pdtAssetCacheModel.aggregate([
             { $match: { company_ifric_id: current_company_ifric_id, isPDT: true } },
+            { 
+              $sort: { "_id": -1, "meta_data.created_at": -1 }
+            },
+            { $skip: count - 20 },
+            { $limit: 20 },
             {
               $project: {
                 company_ifric_id: 1,
@@ -310,6 +343,11 @@ export class CompanyService {
           if(option === "type") {
             return await this.purchasedPdtCache.aggregate([
               { $match: { company_ifric_id: current_company_ifric_id, type: atob(value), id: { $in: assetIds } } },
+              { 
+                $sort: { "_id": -1, "meta_data.created_at": -1 }
+              },
+              { $skip: count - 20 },
+              { $limit: 20 },
               {
                 $project: {
                   company_ifric_id: 1,
@@ -326,6 +364,11 @@ export class CompanyService {
           } else if(option === "name") {
             return await this.purchasedPdtCache.aggregate([
               { $match: { company_ifric_id: current_company_ifric_id, product_name: value, id: { $in: assetIds } } },
+              { 
+                $sort: { "_id": -1, "meta_data.created_at": -1 }
+              },
+              { $skip: count - 20 },
+              { $limit: 20 },
               {
                 $project: {
                   company_ifric_id: 1,
@@ -342,6 +385,11 @@ export class CompanyService {
           } else if(option === "all") {
             return await this.purchasedPdtCache.aggregate([
             { $match: { company_ifric_id: current_company_ifric_id, id: { $in: assetIds } } },
+            { 
+              $sort: { "_id": -1, "meta_data.created_at": -1 }
+            },
+            { $skip: count - 20 },
+            { $limit: 20 }, 
             {
               $project: {
                 company_ifric_id: 1,

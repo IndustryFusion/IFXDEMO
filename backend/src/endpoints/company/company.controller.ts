@@ -20,9 +20,9 @@ export class CompanyController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('get-manufacturer-products/:current_company_ifric_id/:manufacturer_company_ifric_id/:manufacturer_company_name/:option/:value')
-  getProductsByManufacturer(@Param('current_company_ifric_id') current_company_ifric_id: string, @Param('manufacturer_company_ifric_id') manufacturer_company_ifric_id: string, @Param('manufacturer_company_name') manufacturer_company_name: string, @Param('option') option: string, @Param('value') value: string, @Req() req: Request) {
-    return this.companyService.getProductsByManufacturer(current_company_ifric_id, manufacturer_company_ifric_id, manufacturer_company_name, option, value, req);
+  @Get('get-manufacturer-products/:current_company_ifric_id/:manufacturer_company_ifric_id/:manufacturer_company_name/:option/:value/:count')
+  getProductsByManufacturer(@Param('current_company_ifric_id') current_company_ifric_id: string, @Param('manufacturer_company_ifric_id') manufacturer_company_ifric_id: string, @Param('manufacturer_company_name') manufacturer_company_name: string, @Param('option') option: string, @Param('value') value: string, @Param('count') count: string, @Req() req: Request) {
+    return this.companyService.getProductsByManufacturer(current_company_ifric_id, manufacturer_company_ifric_id, manufacturer_company_name, option, value, +count, req);
   }
 
   @Get('get-asset-and-purchaced-pdt-cache/:company_ifric_id')
