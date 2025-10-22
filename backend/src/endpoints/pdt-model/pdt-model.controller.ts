@@ -159,8 +159,8 @@ export class PdtModelController {
 
   @UseGuards(AuthGuard)
   @Patch('unarchive')
-  unArchive(@Body() data: { product_name: string, company_ifric_id: string}) {
-    return this.pdtModelService.unArchive(data.product_name, data.company_ifric_id);
+  unArchive(@Body() data: { product_name: string, company_ifric_id: string,user_email:string}) {
+    return this.pdtModelService.unArchive(data.product_name, data.company_ifric_id, data.user_email);
   }
 
   @UseGuards(AuthGuard)
@@ -188,8 +188,8 @@ export class PdtModelController {
       }
     }
   })
-  setAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string}) {
-    return this.pdtModelService.setAutoCertModel(data.company_ifric_id, data.product_name);
+  setAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string, user_email: string}) {
+    return this.pdtModelService.setAutoCertModel(data.company_ifric_id, data.product_name, data.user_email);
   }
 
   @UseGuards(AuthGuard)
@@ -205,8 +205,8 @@ export class PdtModelController {
       }
     }
   })
-  unSetAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string}) {
-    return this.pdtModelService.unSetAutoCertModel(data.company_ifric_id, data.product_name);
+  unSetAutoCertModel(@Body() data: { product_name: string, company_ifric_id: string, user_email: string}) {
+    return this.pdtModelService.unSetAutoCertModel(data.company_ifric_id, data.product_name, data.user_email);
   }
 
   @UseGuards(AuthGuard)

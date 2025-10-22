@@ -56,7 +56,8 @@ interface TemplateSidebarProps {
     templateData?: any
   ) => void;
   disableTemplateSelection?: boolean;
-  source?: string
+  source?: string;
+  preselectedProductName?: string | null;
 }
 
 interface TreeNodeWithHighlight {
@@ -143,7 +144,8 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   onNodeSelect,
   templateName,
   disableTemplateSelection,
-  source
+  source,
+  preselectedProductName
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [treeData, setTreeData] = useState<TreeNodeWithHighlight[]>([]);
@@ -157,12 +159,50 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   const { status } = useSelector((state: RootState) => state.templates);
   const isLoading = status === 'loading';
   const { t } = useTranslation(["overview"]);
-  const didSelectInitial = useRef(false);
+  const [autoSelectedProduct, setAutoSelectedProduct] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [expandLoading, setExpandLoading] = useState<boolean>(false);
   const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>([]);
   const productCreateTreeData = useSelector((state: RootState) => state.treeData.productCreateTree);
   const dispatch = useDispatch();
+
+  const findAndSelectProduct = useCallback((productName: string, treeData: TreeNode[]) => {
+    const findProductInTree = (nodes: TreeNode[]): TreeNode | null => {
+      for (const node of nodes) {
+        if (node.children) {
+          for (const child of node.children) {
+            if (child.data?.product_name === productName && child.selectable) {
+              return child;
+            }
+          }
+          const found = findProductInTree(node.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const productNode = findProductInTree(treeData);
+    if (productNode) {
+      onNodeSelect("modelObject", productNode.data, productNode.data.templateData);
+      setSelectedKey(productNode.key || null);
+      setAutoSelectedProduct(productName);
+      
+      const expandKeys: Record<string, boolean> = {};
+      const expandPath = (nodes: TreeNode[], targetKey: string): boolean => {
+        for (const node of nodes) {
+          if (node.key === targetKey) return true;
+          if (node.children) {
+            expandKeys[node.key || ''] = true;
+            if (expandPath(node.children, targetKey)) return true;
+          }
+        }
+        return false;
+      };
+      expandPath(treeData, productNode.key || '');
+      setExpandedKeys(expandKeys);
+    }
+  }, [onNodeSelect]);
 
   const createIFXReadyAndTemplateNameLabel = (template: any) => {
     const parsedData = template.parsedData || template;
@@ -171,7 +211,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
 
     //  if template has ifx_ready property and its default value is "true"
     const isIFXReady = parsedData.properties?.ifx_ready?.default === "true";
-
+    console.log("modelObjects",modelObjects)
     return (
       <div className="flex items-center gap-2 template-name-text">
         <span>{formattedLabelText}</span>
@@ -328,6 +368,13 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
       setDupTreeData(initialTreeData);
     }
   }, [createTreeData, templateName]);
+
+  useEffect(() => {
+    if (preselectedProductName && treeData.length > 0 && autoSelectedProduct !== preselectedProductName) {
+      findAndSelectProduct(preselectedProductName, treeData);
+    }
+  }, [preselectedProductName, treeData, findAndSelectProduct, autoSelectedProduct]);
+
 
   useEffect(() => {
     const fetchTemplates = async () => {

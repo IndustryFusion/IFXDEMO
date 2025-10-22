@@ -732,7 +732,8 @@ export const unarchiveModelObject = async (product_name:string) => {
     const indexedDbData = await getAccessGroup();
     return await api.patch(BACKEND_API_URL + '/pdt-model/unarchive', {
       product_name,
-      company_ifric_id: indexedDbData.company_ifric_id
+      company_ifric_id: indexedDbData.company_ifric_id,
+      user_email: indexedDbData.user_email
     },{
       headers: {
         "Content-Type": "application/json",
@@ -837,10 +838,20 @@ export const fetchAssetsByProduct = async (productName: string) => {
 export const updateModelDraftByName = async (draftName:string, updateData:{}) => {
   try {
     const encodedDraftName = encodeURIComponent(draftName);
+    
+
+    const userData = await getAccessGroup();
+    const userEmail = userData?.user_email;
+    
+
+    const updatedDataWithEmail = {
+      ...updateData,
+      user_email: userEmail
+    };
 
     const response = await axios.patch(
       `${BACKEND_API_URL}/model-pdt-draft/update-draft-by-name/${encodedDraftName}`,
-      updateData
+      updatedDataWithEmail
     );
 
     if (response?.status === 200) {

@@ -37,7 +37,8 @@ type ExtraProps = {
   setIsDirty: (v: boolean) => void;
   openDraftDialog?: () => void;
   onCancel?: () => void;                                
-  resetBaseline?: (fd: Record<string, any>) => void;   
+  resetBaseline?: (fd: Record<string, any>) => void;
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export type EditPDTMainFormHandle = { saveDraft: () => Promise<void> };
@@ -60,6 +61,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
     isDirty,
     setIsDirty,
     loading,
+    setIsSuccessfullyCreated,
     ...restProps
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -344,6 +346,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
             summary: 'Success',
             detail: 'Product Updated Successfully'
           });
+          setIsSuccessfullyCreated?.(true);
         }
       }
     } catch(error: any) {
@@ -536,6 +539,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
       const response = await postAsset(template_mongo_id, dataToSubmit);
       if (response?.data.status === 201) {
         toast.current?.show({ severity: 'success', summary: 'Success', detail: 'PDT Product created successfully' });
+        setIsSuccessfullyCreated?.(true);
         dispatch(updateAssetData([]));
         dispatch(updateAssetSeries([]));
         setTimeout(() => { router.push("/asset-overview"); }, 1000);

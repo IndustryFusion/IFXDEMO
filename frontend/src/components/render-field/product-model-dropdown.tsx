@@ -21,6 +21,7 @@ interface TemplateDropdownProps {
   disableTemplateSelection?: boolean;
   onDraftSelect: (draft: any) => void;
   source?: string;
+  preselectedProductName?: string | null;
 }
 
 const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
@@ -30,7 +31,8 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   templateName = "",
   disableTemplateSelection = false,
   onDraftSelect,
-  source
+  source,
+  preselectedProductName
 }) => {
   const { t } = useTranslation(["asset"]);
   const overlayPanelRef = useRef<OverlayPanel>(null);
@@ -40,6 +42,12 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   const [appendTarget, setAppendTarget] = useState<HTMLElement | null>(null);
   const [filteredTemplates, setFilteredTemplates] = useState<Record<string,any>[]>(templates);
   const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    if (preselectedProductName && !selectedLabel) {
+      setSelectedLabel(preselectedProductName);
+    }
+  }, [preselectedProductName, selectedLabel]);
   useEffect(() => {
     if (typeSwitchContainerRef.current) {
       setAppendTarget(typeSwitchContainerRef.current);
@@ -159,6 +167,7 @@ const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
             templateName={templateName}
             disableTemplateSelection={disableTemplateSelection}
             source={source}
+            preselectedProductName={preselectedProductName}
           />
         )}
       

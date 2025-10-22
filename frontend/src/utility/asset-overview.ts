@@ -314,7 +314,8 @@ export const setAutoCertModel = async (product_name: string) => {
     return await api.patch(
       BACKEND_API_URL + '/model-object/set-auto-cert-model', {
         company_ifric_id: indexedDbData.company_ifric_id,
-        product_name
+        product_name,
+        user_email: indexedDbData.user_email
       },
       {
         headers: {
@@ -339,7 +340,8 @@ export const unSetAutoCertModel = async (product_name: string) => {
     return await api.patch(
       BACKEND_API_URL + '/model-object/unset-auto-cert-model', {
         company_ifric_id: indexedDbData.company_ifric_id,
-        product_name
+        product_name,
+        user_email: indexedDbData.user_email
       },
       {
         headers: {

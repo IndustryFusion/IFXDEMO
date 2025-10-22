@@ -14,7 +14,7 @@ export class PurchasedPdtCacheService {
     @InjectModel(PdtAssetCache.name)
     private readonly pdtAssetCacheModel: Model<PdtAssetCache>,
   ){}
-  async create(company_ifric_id: string, asset_ifric_id: string, asset_cert_valid: boolean) {
+  async create(company_ifric_id: string, asset_ifric_id: string, asset_cert_valid: boolean, user_email: string) {
     try {
       const schemaKeys = Object.keys(this.purchasedPdtCacheModel.schema.obj);
       const assetCacheData = await this.pdtAssetCacheModel.find({id: asset_ifric_id});
@@ -40,7 +40,7 @@ export class PurchasedPdtCacheService {
         created_at: now,
         created_by: "purchased",
         updated_at: now,
-        updated_by: ""
+        updated_by: user_email
       }
 
       // Save to MongoDB

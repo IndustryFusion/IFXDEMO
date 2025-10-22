@@ -60,12 +60,7 @@ export class Contract {
   consumer_company_certificate_data: string;
 
   @Prop({ type: Object })
-  meta_data: {
-    created_at: Date;
-    created_by: string;
-    updated_at?: Date;
-    updated_by?: string;
-  };
+  meta_data: Record<string, any>;
 }
 
 export const ContractSchema = SchemaFactory.createForClass(Contract);

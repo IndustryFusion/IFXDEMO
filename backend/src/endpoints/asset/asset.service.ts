@@ -31,7 +31,6 @@ import { Model } from 'mongoose';
 import { PdtAssetCache } from '../schemas/pdt-asset-cache.schema';
 import { CertificateService } from '../certificate/certificate.service';
 import { Log } from '../schemas/log.schema';
-
 @Injectable()
 export class AssetService {
   constructor(
@@ -805,7 +804,7 @@ export class AssetService {
 
             // add newly created asset in asset cache
             result.isPDT = true;
-            await this.pdtAssetCacheService.create({ ...result, company_ifric_id: data.company_ifric_id }, req);
+            await this.pdtAssetCacheService.create({ ...result, company_ifric_id: data.company_ifric_id, user_email: data.user_email }, req);
           }
 
           if(data.import_mode !== 'File') {
@@ -1469,7 +1468,7 @@ export class AssetService {
         const response = await axios.post(url, updatedData, { headers });
 
         // update asset cache data after asset update
-        await this.pdtAssetCacheService.update(id, updatedData);
+        await this.pdtAssetCacheService.update(id, { ...updatedData, user_email: data.user_email });
 
         if(!data.isModelUpdate) {
           const serialNumberKey = Object.keys(assetData).find(key => key.includes('asset_serial_number'));
@@ -1658,7 +1657,7 @@ export class AssetService {
                       const response = await axios.post(url, updatedData, { headers });
 
                       // update asset cache data after asset update
-                      await this.pdtAssetCacheService.update(asset.id, updatedData);
+                      await this.pdtAssetCacheService.update(asset.id, { ...updatedData, user_email: data.user_email });
                       return { status: "success", message: `${asset.asset_serial_number} - ${response.statusText}`};
                     } catch (err) {
                       if (err instanceof HttpException) {
@@ -1915,7 +1914,7 @@ export class AssetService {
         // update asset cache data after asset update
         // set pdt to true when updated.
         updatedData.isPDT = true;
-        await this.pdtAssetCacheService.update(id, updatedData);
+        await this.pdtAssetCacheService.update(id, { ...updatedData, user_email: data.user_email } );
 
         // create company twin twin for dpp product
         await axios.post(`${this.registryUrl}/auth/create-company-twin`,
@@ -2010,7 +2009,7 @@ export class AssetService {
                       // update asset cache data after asset update
                       // set pdt to true when updated.
                       updatedData.isPDT = true;
-                      await this.pdtAssetCacheService.update(asset.id, updatedData);
+                      await this.pdtAssetCacheService.update(asset.id, { ...updatedData, user_email: data.user_email });
 
                       // create company twin twin for dpp product
                       await axios.post(`${this.registryUrl}/auth/create-company-twin`,
