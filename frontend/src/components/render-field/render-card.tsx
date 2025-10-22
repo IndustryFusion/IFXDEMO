@@ -454,7 +454,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   alt="Add"
                   className="button-icon"
                 />
-                <span>Add Custom Field</span>
+                <span>{t("overview:add_custom_field")}</span>
               </Button>
             </div>
           }

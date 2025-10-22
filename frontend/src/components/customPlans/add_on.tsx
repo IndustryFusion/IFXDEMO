@@ -10,6 +10,7 @@ import {
   productCertificateOptions,
   storageOptions,
 } from "../../utility/pricing-util";
+import { useTranslation } from "next-i18next";
 
 interface CompanySubscription {
   current_term_ends_at?: string;
@@ -103,7 +104,7 @@ const AddOn: React.FC<AddOnProps> = ({
   const router = useRouter();
   const isPricingPlans = router.pathname === "/pricing-plans";
   const [activeTab, setActiveTab] = useState<number>(0);
-
+  const { t } = useTranslation("settings");
   const {
     selectedProductCertificates,
     selectedStorage,
@@ -293,7 +294,7 @@ const AddOn: React.FC<AddOnProps> = ({
     <>
       <div className="add-on-container">
         <h3 className={isPricingPlans ? "add-on-pricing-title" : "add-on-title"}>
-          Manage Addons
+           {t("manage_addons")}
         </h3>
         <div className="add-on-cards">
           {/* Storage Addon Card */}
@@ -313,10 +314,10 @@ const AddOn: React.FC<AddOnProps> = ({
               alt="cloud-saving-done"
               className="add-on-img mb-3"
             />
-            <p className="add-on-text m-0">Addon</p>
-            <h5 className="add-on-card-title">Storage</h5>
+            <p className="add-on-text m-0">{t("add_on")}</p>
+            <h5 className="add-on-card-title">{t("storage")}</h5>
             <p className="add-on-card-para">
-              Expand your storage for digital product passports, documents, and media to support your growing data needs.
+               {t("storage_dpp_msg")}
             </p>
             <div>
               <div className="add-on-dropdown">
@@ -340,7 +341,7 @@ const AddOn: React.FC<AddOnProps> = ({
                 </div>
               </div>
               <p className="add-on-subtext">
-               {isYearly ? "The overall available storage is billed yearly." : "The overall available storage is billed monthly."}
+               {isYearly ? t("storage_billed_yearly") : t("storage_billed_monthly")}
               </p>
             </div>
             <div className="flex align-items-center justify-content-end my-5">
@@ -358,7 +359,7 @@ const AddOn: React.FC<AddOnProps> = ({
                 resetStorage(e);
               }}
             >
-              Reset Selection
+             {t("rst_selection")}
             </div>
           </div>
 
@@ -379,10 +380,10 @@ const AddOn: React.FC<AddOnProps> = ({
               alt="document-validation"
               className="add-on-img mb-3"
             />
-            <p className="add-on-text m-0">Addon</p>
-            <h5 className="add-on-card-title">Product Certificates</h5>
-            <p className="add-on-card-para">
-              Provide your customers with verified, trustworthy product certificates that ensure authenticity, compliance, and traceability for every product.
+            <p className="add-on-text m-0">{t("add_on")}</p>
+            <h5 className="add-on-card-title">{t("product_certificate")}</h5>
+             <p className="add-on-card-para">
+             {t("certificate_description")}
             </p>
             <div>
               <div className="add-on-dropdown">
@@ -406,7 +407,7 @@ const AddOn: React.FC<AddOnProps> = ({
                 </div>
               </div>
               <p className="add-on-subtext">
-                Calculated monthly and roll over to the new month.
+                 {t("calculated_monthly")}
               </p>
             </div>
             <div className="flex align-items-center justify-content-end my-5">
@@ -424,7 +425,7 @@ const AddOn: React.FC<AddOnProps> = ({
                 resetProductCertificate(e);
               }}
             >
-              Reset Selection
+            {t("rst_selection")}
             </div>
           </div>
 
@@ -444,18 +445,18 @@ const AddOn: React.FC<AddOnProps> = ({
               alt="permanent-job"
               className="add-on-img mb-3"
             />
-            <p className="add-on-text m-0">Addon</p>
-            <h5 className="add-on-card-title">Company Certificate</h5>
+            <p className="add-on-text m-0">{t("add_on")}</p>
+            <h5 className="add-on-card-title">{t("company_certificate")}</h5>
             <p className="add-on-card-para">
-              A trusted digital identity boosts customer confidence, enables secure collaborations and seamless data exchange in digital ecosystems.
+                 <p>{t("digital_identity_description")}</p>
             </p>
             <div>
               <div className="flex gap-2">
                 <img src="/checkmark-circle-1.svg" alt="checkmark-circle-1" />
-                <p>Issue Certificate</p>
+                <p>{t("issue_certificate")}</p>
               </div>
               <p className="add-on-subtext">
-                Your Company Certificate renews yearly.
+               {t("company_certificate_renewal")}
               </p>
             </div>
             <div className="flex align-items-center justify-content-end my-5">
@@ -471,9 +472,7 @@ const AddOn: React.FC<AddOnProps> = ({
         <div className={`flex gap-3 mt-4 ${isPricingPlans ? "ml-10 add-on-pricing-card-content" : "ml-8 add-on-card-content"}`}>
           <img src="/hedera_img.svg" alt="hedera-img" />
           <p className="add-on-card-para">
-            Our certificates are designed to provide maximum trust and security.
-            All certificates are stored immutably on the Hedera Hashgraph,
-            ensuring data integrity and transparency for all stakeholders.
+           {t("certificate_trust_security")}
           </p>
         </div>
       </div>

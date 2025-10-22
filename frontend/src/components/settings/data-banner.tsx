@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslation } from "next-i18next";
 
 const handleRoute = () => {
     window.open('https://platform.ifric.org/', '_blank');
@@ -6,11 +7,12 @@ const handleRoute = () => {
 
 
 export default function DataBanner() {
+ const { t } = useTranslation(["settings"]);
     return (
         <div className="edit_profile_banner">
-            <div>Your data are being fetched from IFRIC</div>
+            <div>{t("settings:data_fetch")}</div>
             <button className="edit_profile_button" onClick={handleRoute}>
-                <div>Manage IFRIC Account</div>
+                <div>{t("settings:manage_acc")}</div>
                 <Image src="/settings/open_new_window.svg" alt="Open new window" width={16} height={16} />
             </button>
         </div>

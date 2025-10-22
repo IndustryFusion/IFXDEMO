@@ -9,6 +9,7 @@ import ExpandableEditor from "./expandable-editor";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
 import ExpandableTextarea from "./expandable-textarea";
+import { useTranslation } from "next-i18next";
 type Translation = {
   language: string;
   text: string;
@@ -50,6 +51,7 @@ export default function TranslationDialog({
   const [visible, setVisible] = useState(false);
   const router = useRouter();
   const currentPath = router.pathname;
+  const { t } = useTranslation(["overview", "placeholder"]);
 
   const [editorIndex, setEditorIndex] = useState<number | null>(null);
   const handleTextareaSave = (index: number, newVal: string) => {
@@ -184,20 +186,20 @@ export default function TranslationDialog({
           data-pr-position="right"
         />
         <span>
-          If no specific translation is provided, default is shown in all languages.
+          {t("default_note")}
         </span>
       </div>
       <div className="footer_buttons">
         <ButtonPrimaryBlack
           onClick={handleClose}
-          value="Discard"
+          value={t("discard")}
           textColor="#2b2b2b"
           backgroundColor="#e6e6e6"
           iconUrl="/button_icons/close_icon.svg"
         />
         <ButtonPrimaryBlack
           onClick={handleSave}
-          value="Save"
+          value={t("save")}
           iconUrl="/button_icons/floppy-disk.svg"
         />
       </div>
@@ -258,7 +260,7 @@ export default function TranslationDialog({
                     />
                     {translation.default ? (
                       <>
-                        Default
+                         {t("default")}
                         <img
                           src="/button_icons/language-skill.svg"
                           width={16}
@@ -268,7 +270,7 @@ export default function TranslationDialog({
                         />
                       </>
                     ) : (
-                      "Set Default"
+                        t("set_default")
                     )}
                   </label>
                 </div>
@@ -280,7 +282,7 @@ export default function TranslationDialog({
                         value={stripHtmlTags(translation.text)}
                         onClick={() => setEditorIndex(index)}
                         readOnly
-                        placeholder="Translated text"
+                        placeholder={t("translated_text")}
                         className={`translation_text_area ${
                           translation.isModified ? "modified" : ""
                         } ${translation.default ? "default" : ""}`}
@@ -295,7 +297,7 @@ export default function TranslationDialog({
                           value={translation.text}
                           onClick={() => setTextareaIndex(index)}
                           readOnly
-                          placeholder="Translated text"
+                          placeholder={t("translated_text")}
                           className={`translation_text_area ${
                             translation.isModified ? "modified" : ""
                           } ${translation.default ? "default" : ""}`}
@@ -318,7 +320,7 @@ export default function TranslationDialog({
                             e.target.value.trim()
                           )
                         }
-                        placeholder="Translated text"
+                        placeholder={t("translated_text")}
                         disabled={isFieldReadOnly}
                         className="translation_text_area"
                       />
@@ -368,7 +370,7 @@ export default function TranslationDialog({
                     }
                     onSave={(val) => handleTextareaSave(index, val)}
                     onClose={() => setTextareaIndex(null)}
-                    placeholder="Translated text"
+                    placeholder={t("translated_text")}
                     readOnly={isFieldReadOnly}
                     isDefaultLanguage={translation.default}
                   />
@@ -385,7 +387,7 @@ export default function TranslationDialog({
                 height={12}
                 alt="Add"
               />
-              <div>Add Translation</div>
+              <div>{t("add_translation")}</div>
             </button>
           )}
         </div>

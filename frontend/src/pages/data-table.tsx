@@ -382,7 +382,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <Column
           columnKey="productName"
           field="product_name"
-          header="Product Model Name"
+          header={t("overview:product_model_name")}
           body={productNameBodyTemplate}
         />
         <Column
@@ -394,7 +394,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
         <Column
           columnKey="pdtFlag"
           field="isPDT"
-          header="Label Name"
+          header={t("overview:label_name")}
           body={pdtFlagBodyTemplate}
         />
         <Column
@@ -428,7 +428,7 @@ const Datatable: React.FC<{ toggleColor: () => void; isBlue: boolean }> = ({
             return sorted;
           }}
         />
-        <Column columnKey="created" field="created_date" header="Created Date" body={created} />
+        <Column columnKey="created" field="created_date" header={t("overview:created_date")} body={created} />
         <Column
           columnKey="Products"
           field="products"

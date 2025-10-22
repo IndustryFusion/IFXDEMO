@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
+import { useTranslation } from "next-i18next";
 
 
 export const OperationalSection: React.FC<MachineModelSectionProps> = ({
@@ -22,6 +23,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
   const segregatedFieldKeys: string[] = [];
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
+  const { t } = useTranslation(["overview", "button"]);
 
   const operationParameter = useMemo(
     () =>
@@ -66,7 +68,7 @@ export const OperationalSection: React.FC<MachineModelSectionProps> = ({
               className="checkmark-icon"
             />
           </div> */}
-          <RenderCard title="Operational Parameter" keys={operationParameter} {...shared} />
+          <RenderCard title={t("view-pdt-title.operational_parameter")} keys={operationParameter} {...shared} />
         </>
       )}
     </div>

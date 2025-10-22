@@ -268,7 +268,7 @@ const archiveColumnConfig = [
   {
     columnKey: "created",
     field: `created`,
-    header: "Created",
+    header:  t("overview:created"),
     body: loading ? rowSkeleton() : createdAtBodyTemplate,
     sortable: true,
     sortFunction: (e) => {

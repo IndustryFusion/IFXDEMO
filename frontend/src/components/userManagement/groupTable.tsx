@@ -12,6 +12,7 @@ import "../../styles/asset-overview.css";
 import { getCompanyIfricId } from "@/utility/asset";
 import { updateAccessGroup, createAccessGroup, deleteAccessGroup, fetchCompanyAccessGroup } from "@/utility/setting";
 import axios from "axios";
+import { useTranslation } from "next-i18next";
 
 const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,accessgroupIndexDb }) => {
   const toast = useRef<Toast>(null);
@@ -24,7 +25,7 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
       disableValue = true;
     }
      
-  
+    const { t } = useTranslation(["overview", "asset"])
     const handleTriStateChange = () => {
       const newValue = value === true ? false : true;
       editorCallback(newValue);
@@ -118,14 +119,14 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
   const groupsColumnConfig = [
     {
       field: "group_name",
-      header: "Name",
+      header: t("asset:name"),
       body: (rowData: any) => <span className="group-name-text">{rowData.group_name}</span>,
       columnKey: "groupName",
       editor: (options:any) => textEditor(options),
     },
     {
       field: "create",
-      header: "Create",
+      header: t("asset:create"),
       body: (rowData: any) => (
         <span>
           {rowData.create ? (
@@ -142,7 +143,7 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     },
     {
       field: "read",
-      header: "Read",
+      header: t("asset:read"),
       body: (rowData: any) => (
         <span >
           {rowData.read ? (
@@ -159,7 +160,7 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     },
     {
       field: "update",
-      header: "Update",
+      header: t("asset:update"),
       body: (rowData: any) => (
         <span>
           {rowData.update ? (
@@ -176,7 +177,7 @@ const GroupTable: React.FC<any> = ({ groups, setGroups, filters,setGroupsCount,a
     },
     {
       field: "delete",
-      header: "Delete",
+      header: t("asset:delete"),
       body: (rowData: any) => (
         <span>
           {rowData.delete ? (

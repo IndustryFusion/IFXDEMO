@@ -300,7 +300,7 @@ const AssetTable: React.FC<any> = ({
     },
     {
       columnKey: 'tag',
-      header: "Tag",
+      header: t("overview:tag"),
       body: isAssetLoading ? rowSkeleton() : tagBodyTemplate,
       sortable: false
     },
@@ -371,7 +371,7 @@ const AssetTable: React.FC<any> = ({
         {
           columnKey: "created",
           field: "created",
-          header: "Created",
+          header: t("overview:created"),
           body: isAssetLoading ? rowSkeleton() : created1,
           // sortable: true,
         },

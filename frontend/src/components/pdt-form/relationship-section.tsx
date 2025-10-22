@@ -15,6 +15,8 @@ import { getAccessGroup } from "@/utility/indexed-db";
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
+import { useTranslation } from "next-i18next";
+
 
 export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   schema,
@@ -32,6 +34,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   const [componentCode,     setComponentCode]     = useState('');
   const router = useRouter(); 
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
+  const { t } = useTranslation(["overview", "button","asset"]);
 
   const [rows, setRows] = useState(() => {
     const props = schema.properties ?? {};
@@ -199,7 +202,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
   return (
     <div className="section-wrapper">
       <div className="relationships-header-wrapper -mb-2">
-        <p className="section-title-relationships">Relationships</p>
+        <p className="section-title-relationships">{t("overview:relationship")}</p>
         <span className="global-required-asterisk">*</span>
         {
           lastStatusRef.current === "complete" ?
@@ -218,11 +221,11 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
       </div>
 
       <DataTable value={rows} dataKey="id" stripedRows className="relationships-datatable">
-        <Column field="productType"   header="Product Type"   sortable />
-        <Column body={componentNameBody} header="Component Name" sortable />
-        <Column field="className"     header="Class"          sortable />
-        <Column field="relationType"  header="Relationship"   sortable />
-        <Column body={componentBody}  header="Component" />
+        <Column field="productType"   header={t("overview:assetType")}  sortable />
+        <Column body={componentNameBody} header={t("overview:component_name")} sortable />
+        <Column field="className"     header={t("overview:class")}         sortable />
+        <Column field="relationType"  header={t("overview:relationship")}  sortable />
+        <Column body={componentBody}  header={t("overview:component")} />
         <Column body={TagSection}     header="" bodyClassName="tag-column-narrow" />
       </DataTable>
 
@@ -233,7 +236,7 @@ export const RelationshipsSection: React.FC<RelationshipSectionProps> = ({
           onClick={() => setShowDialog(true)}
         >
           <img src="/button_icons/add-01.svg" width={12} height={12} alt="Add" />
-          <span>Add Relationships</span>
+          <span>{t("overview:add_relationship")}</span>
         </Button>
       </div>}
 

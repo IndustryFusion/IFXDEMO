@@ -20,6 +20,7 @@ import "../../styles/model-object.css";
 import { Schema } from '@/interfaces/assetTypes';
 import ViewLiveDataSection from './view-live-data-section';
 import LoadingScreen from "@/components/loader/block-ui-loader";
+import { useTranslation } from "next-i18next";
 interface ViewMainFormProps{
     source: string;
     templates: any[];
@@ -55,6 +56,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
   
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const { t } = useTranslation(["overview", "button"]);
 
   const steps = [
     { label: 'Model Info' },
@@ -161,7 +163,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
           </Button> */}
 
           <Button type="button" disabled={activeIndex === 0} onClick={goPrev}  className="global-button is-grey">
-            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>Back</div>
+            <img src="/button_icons/arrow-left-03.svg" width={18} height={18} alt="Preview icon" /><div>{t("button:back")}</div>
           </Button>
 
           {activeIndex < steps.length - 1 ? (
@@ -176,7 +178,7 @@ export const ViewMainForm: React.FC<ViewMainFormProps> = ({
                   height={18}
                   alt="Next icon"
                 />
-                <div>Next</div>
+                <div>{t("button:next")}</div>
               </Button>
             ) : (
               null
