@@ -1,0 +1,191 @@
+.global-button.is-grey.tree_filter_dropdown {
+    box-shadow: none;
+    border: none;
+    padding: 10px 14px;
+    background-color: white;
+    color: #95989A;
+    font-weight: 400;
+}
+
+.global-button.is-grey.tree_filter_dropdown:is(:hover, :focus-visible) {
+    background-color: #f3f3f5;
+    box-shadow: none;
+}
+
+.tree_filter_dropdown_trigger{
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    padding: 8.5px 18px 8.5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--grey-secondary);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    cursor: pointer;
+}
+.tree_filter_dropdown_trigger:hover{
+    color: var(--grey-primary);
+}
+.global-button.has_filters .tree_filter_dropdown_trigger{
+    color: var(--black)
+}
+.tree_filter_dropdown_trigger img{
+position: static !important;
+}
+.tree_filter_dropdown_trigger div{
+margin-top: 3px;
+}
+
+.tree_filter_dropdown_panel {
+    border-radius: 8px;
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25) !important;
+    border: none;
+    overflow: hidden;
+    margin-top: 6px;
+    max-width: 300px;
+    max-height: 300px;
+    padding: 0px;
+    overflow-y: auto;
+    overflow-x: hidden
+}
+
+.tree_filter_dropdown_panel .p-overlaypanel-content {
+    padding: 9px;
+    min-width: 200px
+}
+
+.tree_filter_dropdown_panel::before,
+.tree_filter_dropdown_panel::after {
+    display: none;
+}
+
+.filter_dropdown_tree {
+    padding: 0px;
+    border: none;
+}
+
+.filter_dropdown_tree .p-treenode {
+    padding: 0px;
+}
+
+.filter_dropdown_tree .p-treenode>.p-treenode-content {
+    padding: 8px 5px;
+    font-size: 16px;
+    color: var(--black);
+    background-color: white;
+    border-radius: 8px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    box-shadow: none;
+
+}
+
+.filter_dropdown_tree .p-tree-toggler {
+    padding: 0px;
+    width: auto;
+    height: auto;
+    border-radius: 0px;
+}
+
+.filter_dropdown_tree .p-tree-toggler:hover {
+    background-color: unset;
+}
+
+.filter_dropdown_tree .p-checkbox.p-component .p-checkbox-box {
+    border: 2px solid #E6E6E6;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.filter_dropdown_tree .p-treenode-children .p-checkbox .p-checkbox-box {
+    display: none;
+}
+
+.filter_dropdown_tree .p-treenode-children .p-checkbox:has(input)::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    border: 2px solid #E6E6E6;
+    background-color: white;
+    background-image: url(/button_icons/checkbox_check_white.svg);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 11px;
+}
+
+.filter_dropdown_tree .p-treenode-children .p-checkbox:has(input:checked)::before {
+    background-color: #2b2b2b;
+    border-color: #2B2B2B;
+}
+
+.filter_dropdown_tree .p-treenode.p-treenode-leaf .p-treenode-selectable{
+padding-inline: 0px;
+}
+
+
+
+.global-button.is-grey.dropdown.table_filter_dropdown .p-dropdown .p-dropdown-label:hover{
+color: var(--grey-primary);
+}
+.global-button.is-grey.dropdown.table_filter_dropdown.has_filters .p-dropdown .p-dropdown-label{
+  color: var(--black)
+}
+.global-button.is-grey.dropdown.table_filter_dropdown:hover .table_filter_icon{
+filter: brightness(0.7)
+}
+.global-button.is-grey.dropdown.table_filter_dropdown.has_filters .table_filter_icon{
+filter: brightness(0.4)
+}
+.global-button.is-grey.dropdown.table_filter_dropdown:hover, .global-button.is-grey.dropdown.table_filter_dropdown.has_filters{
+  background-color: var(--grey-box);
+}
+.global-button.is-grey.dropdown.table_filter_dropdown .has_filters_count{
+  display: none;
+}
+.global-button.is-grey.dropdown.table_filter_dropdown .table_reset_filters_button{
+  display: none;
+  padding: 0px;
+  width: 16px;
+  height: 16px;
+  place-content: center;
+  margin-left: 5px;
+  margin-right: 5px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+}
+.global-button.is-grey.dropdown.table_filter_dropdown.has_filters .table_reset_filters_button{
+  display: grid;
+}
+.global-button.is-grey.dropdown.table_filter_dropdown .table_filter_icon{
+left: 10px;
+}
+
+.global-button.is-grey.dropdown.table_filter_dropdown .table_reset_filters_button>img{
+position: static;
+}
+
+
+.global-button.is-grey.dropdown.table_filter_dropdown.has_filters .has_filters_count{
+  padding: 3px 8px;
+  margin-left: -12px;
+  padding-top: 4px;
+  background-color: var(--ifx-shades-900);
+  color: white;
+  display: grid;
+  place-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  pointer-events: none;
+}

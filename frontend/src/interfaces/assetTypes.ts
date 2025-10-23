@@ -49,6 +49,9 @@ export interface Asset {
     ce_marking: string;
     hasObject: string;
     templateId: string;
+    isPDT?: boolean;
+    isDPP?: boolean;
+    tag?: "Internal" | "External"
     // Include any other properties that are common across both uses
   }
 

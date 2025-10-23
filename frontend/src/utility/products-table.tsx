@@ -568,6 +568,17 @@ export const filterAssets = (
       return Object.keys(filters).some((filterKey) => {
         const isFilterEnabled = filters[filterKey];
         if (isFilterEnabled) {
+          if (filterCategory === "label") {
+          if (filterKey === "PDT") {
+              return asset.isPDT === true && asset.isDPP === false;
+          }
+          if (filterKey === "DPP") {
+              return asset.isDPP === true && asset.isPDT === false;
+          }
+          if (filterKey === "BOTH") {
+              return asset.isPDT === true && asset.isDPP === true;
+          }
+      }
           if (
             (filterCategory === "type" && asset.type?.split("/").pop() === filterKey) ||
             String(asset[filterCategory]) === String(filterKey) || (asset.properties && String(asset.properties[filterCategory]) === String(filterKey))
