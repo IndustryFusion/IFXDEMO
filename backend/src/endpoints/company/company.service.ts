@@ -442,6 +442,26 @@ export class CompanyService {
     }
   }
 
+  async getCompanyTotalModelAsset(company_ifric_id: string) {
+    try {
+      const pdtModelCount = await this.pdtModel.countDocuments({company_id: company_ifric_id});
+      const pdtAssetCacheCount = await this.pdtAssetCacheModel.countDocuments({company_ifric_id});
+      const purchasedPdtCacheCount = await this.purchasedPdtCache.countDocuments({company_ifric_id});
+      return {
+        pdt_manager: { models: pdtModelCount, pdt: pdtAssetCacheCount + purchasedPdtCacheCount },
+        factory_manager: { internal_pdt: pdtModelCount, external_pdt : pdtAssetCacheCount + purchasedPdtCacheCount }
+      }
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err.response) {
+        throw new HttpException(err.response.data.title || err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.NOT_FOUND);
+      }
+    }
+  }
+
   async updateIsScorpioUpdated (company_ifric_id: string, assetIds: string[]) {
     try {
       await this.pdtAssetCacheModel.updateMany({ company_ifric_id, id: { $in: assetIds } }, {isScorpioUpdated: false});
