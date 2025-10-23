@@ -42,6 +42,7 @@ type ExtraProps = {
   setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;     
 };
 
+const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
 
 export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   (
@@ -351,7 +352,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
               </div>
             )}
             
-            {activeIndex === 0 && (
+            {activeIndex === 0 && environment !== "production" && (
               <XanaAIButton 
                 onProcessDocuments={handleXanaAIProcessDocuments}
                 disabled={!selectedTemplateName}
