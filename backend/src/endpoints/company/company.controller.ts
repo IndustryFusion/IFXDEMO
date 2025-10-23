@@ -30,6 +30,11 @@ export class CompanyController {
     return this.companyService.getAssetAndPurchasedPdtCache(company_ifric_id);
   }
 
+  @Get('get-total-model-product/:company_ifric_id')
+  getCompanyTotalModelProduct(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.companyService.getCompanyTotalModelProduct(company_ifric_id)
+  }
+
   @Patch('update-is-scorpio-updated/:company_ifric_id')
   updateIsScorpioUpdated(@Param('company_ifric_id') company_ifric_id: string, @Body() data: string[]) {
     return this.companyService.updateIsScorpioUpdated(company_ifric_id, data);
