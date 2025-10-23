@@ -57,21 +57,27 @@ const BuyComponents = () => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
 
+    const handlePersistence = () => {
+        try {
+            const purchaseData = { selectedOption, hardwareQuantity, currentStep };
+            localStorage.setItem("purchaseData", JSON.stringify(purchaseData));
+        } catch (err) {
+            console.error("Unable to save purchase data", err);
+        }
+    };
+
     const handlePurchase = () => {
         setLoading(true);
         setTimeout(() => {
             try {
-                const purchaseData = {
-                    selectedOption,
-                    hardwareQuantity
-                }
-                localStorage.setItem("purchaseData", JSON.stringify(purchaseData));
                 setVisible(true);
-            } catch (err) {
-                console.log("Unable to process the purchase", err)
+                handlePersistence();
+            }
+            catch (err) {
+                console.error("Unable to save purchase data", err);
             }
             finally {
-                setLoading(false);
+                setLoading(false)
             }
         }, 1000);
 
@@ -84,6 +90,7 @@ const BuyComponents = () => {
                 try {
                     const parsed = JSON.parse(storedData);
                     if (parsed.selectedOption !== undefined) setSelectedOption(parsed.selectedOption);
+                    if (parsed.currentStep !== undefined) setCurrentStep(parsed.currentStep);
                     if (parsed.hardwareQuantity !== undefined) setHardwareQuantity(parsed.hardwareQuantity);
                 } catch (err) {
                     console.error("Error parsing purchaseData:", err);
@@ -91,7 +98,15 @@ const BuyComponents = () => {
             }
             setDataLoaded(true)
         }
-    }, [dataLoaded])
+    }, [dataLoaded]);
+
+
+    useEffect(() => {
+        if (dataLoaded) {
+            console.log("persistence")
+            handlePersistence();
+        }
+    }, [currentStep, selectedOption, hardwareQuantity])
 
     return (
         <div className="buy_components_content">
