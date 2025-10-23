@@ -442,7 +442,7 @@ export class CompanyService {
     }
   }
 
-  async getCompanyTotalModelAsset(company_ifric_id: string) {
+  async getCompanyTotalModelProduct(company_ifric_id: string) {
     try {
       const pdtModelCount = await this.pdtModel.countDocuments({company_id: company_ifric_id});
       const pdtAssetCacheCount = await this.pdtAssetCacheModel.countDocuments({company_ifric_id});

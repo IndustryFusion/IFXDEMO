@@ -31,8 +31,8 @@ export class CompanyController {
   }
 
   @Get('get-total-model-product/:company_ifric_id')
-  getCompanyTotalModelAsset(@Param('company_ifric_id') company_ifric_id: string) {
-    return this.companyService.getCompanyTotalModelAsset(company_ifric_id)
+  getCompanyTotalModelProduct(@Param('company_ifric_id') company_ifric_id: string) {
+    return this.companyService.getCompanyTotalModelProduct(company_ifric_id)
   }
 
   @Patch('update-is-scorpio-updated/:company_ifric_id')
