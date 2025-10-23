@@ -32,7 +32,9 @@ type ExtraProps = {
   setIsDirty: (v: boolean) => void;
   openDraftDialog?: () => void;
   onCancel?: () => void;                                
-  resetBaseline?: (fd: Record<string, any>) => void;    
+  resetBaseline?: (fd: Record<string, any>) => void;
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;
+  preselectedProductName?: string | null;
  };
 
 export type CreatePDTMainFormHandle = { saveDraft: () => Promise<void> };
@@ -52,6 +54,8 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   selectedModelObject,
   allComponentStatus,
   loading,
+  setIsSuccessfullyCreated,
+  preselectedProductName,
   ...restProps
   
 }, ref) => {
@@ -255,7 +259,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
     try {
       setIsSubmitting(true);
       const accessGroupData = await getAccessGroup();
-      if (!accessGroupData?.access_group?.create) {
+      if (!accessGroupData?.access_group || !accessGroupData.access_group.includes('create')) {
         toast.current?.show({
           severity: 'error',
           summary: 'Error',
@@ -336,6 +340,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
           summary: 'Success',
           detail: 'PDT Product created successfully'
         });
+        setIsSuccessfullyCreated?.(true);
         dispatch(updateAssetData([]));
         dispatch(updateAssetSeries([]));
         setTimeout(()=>{
@@ -373,8 +378,9 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
                   onNodeSelect={onNodeSelect}
                   templateName={selectedTemplateName}  
                   disableTemplateSelection={false}
-                  onDraftSelect={onDraftSelect}
+                  onDraftSelect={onDraftSelect || (() => {})}
                   source="fromCreateProductPage"
+                  preselectedProductName={preselectedProductName}
                 />
               </div>
             )}

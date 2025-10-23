@@ -118,14 +118,14 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                         <div>
                             {step === 1 ? (
                                 <div className="flex flex-column gap-3">
-                                    <div>You’re about to import <span className="blue_text_highlight">{ModelCount} product models</span> and <span className="blue_text_highlight">{importProductCount} products</span> from FusionPass.
+                                    <div>{t("overview:import_prompt_line")} <span className="blue_text_highlight">{ModelCount} {t("overview:import_product_models")}</span> {t("overview:import_and")} <span className="blue_text_highlight">{importProductCount} {t("overview:products")}</span> {t("overview:import_from")}
                                     </div>
                                     <div className="flex align-items-stretch gap-4">
                                         <div className="import_fp_badge flex align-items-center">
                                             <Image src="/fp_circular_logo.svg" width={48} height={48} alt="fp_logo" draggable={false}/>
                                             <div className="flex align-items-center">
                                                 <Image src="/import_model_icon.svg" draggable={false} width={24} height={24} alt="product model" />
-                                                <div>{ModelCount} Product Models</div>
+                                                <div>{ModelCount} {t("overview:model")}</div>
                                             </div>
                                         </div>
                                         <Image style={{alignSelf: "center"}} src="/import_grey_arrow.svg" width={24} height={24} alt="arrow right" draggable={false} />
@@ -134,7 +134,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                         </div>
                                     </div>
                                     <ExpandableSerialNumbers products={selectedModels} activeTab="Active"/>
-                                    <div>Once your Product Data are imported, you can start using them to create Process Data Twins. Do you want to continue?</div>
+                                    <div>{t("overview:import_description")}</div>
                                 </div>
                             ) : (
                                 <div className="flex flex-column gap-2">
@@ -152,20 +152,20 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                     <div>{(productCount > 0 ? ((processedCount / productCount) * 100) : 0 ).toFixed(0)}{" "}%</div>
                                 </div>
 
-                                <div className="blue_text_highlight text-center mt-2">Your Product Models are being imported.<br></br>Please hang on.</div>
+                                <div className="blue_text_highlight text-center mt-2">{t("overview:import_in_progress")}<br></br>{t("overview:import_please_wait")}</div>
                                 
                             </div>
                             {!startProgress && (
                                 <div className="import_summary_block">
                                     <div className="flex align-items-center gap-4 import_summary_header">
-                                        <div><strong>{importResponseData.modelpassedCount}</strong>{" "}Product Model</div>
-                                        <div><strong>{importResponseData.productPassedCount}</strong>{" "}Products</div>
-                                        <div><strong>{(importResponseData.modelFailedCount ?? 0) + (importResponseData.productFailedCount ?? 0)}</strong>{" "}Errors</div>
+                                        <div><strong>{importResponseData.modelpassedCount}</strong>{" "}{t("overview:model")}</div>
+                                        <div><strong>{importResponseData.productPassedCount}</strong>{" "}{t("overview:productCount")}</div>
+                                        <div><strong>{(importResponseData.modelFailedCount ?? 0) + (importResponseData.productFailedCount ?? 0)}</strong>{" "}{t("overview:errors")}</div>
                                     </div>
                                     <div className={`import_log_wrapper ${showLog ? "log_active" : ""}`}>
                                         <div>
                                             <div className="flex flex-column gap-2">
-                                                <div className="log_details_title"><strong>{importResponseData.modelFailedCount ?? 0}</strong> Product Model Errors</div>
+                                                <div className="log_details_title"><strong>{importResponseData.modelFailedCount ?? 0}</strong> {t("overview:product_model_errors")}</div>
                                                 {
                                                     Object.keys(importResponseData.modelFailedLogs).length > 0 && (
                                                         Object.entries(importResponseData.modelFailedLogs as Record<string, string>).map(([key, value]) => (
@@ -186,13 +186,13 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                                 }
                                             </div>
                                             <div className="flex flex-column gap-2">
-                                                <div className="log_details_title"><strong>{importResponseData.productFailedCount}</strong> Product Errors</div>   
+                                                <div className="log_details_title"><strong>{importResponseData.productFailedCount}</strong>{t("overview:product_errors")}</div>   
                                                 {
                                                     Object.keys(importResponseData.productFailedLogs).length > 0 && (
                                                         Object.entries(importResponseData.productFailedLogs as Record<string, Record<string, string>>).map(([productName, productLogs]) => (
                                                             (   
                                                                 <div key={productName}>
-                                                                    <div className="log_details_title"><strong>{productName}</strong> - {Object.keys(productLogs).length} Products Failed</div>
+                                                                    <div className="log_details_title"><strong>{productName}</strong> - {Object.keys(productLogs).length}{("overview:products_failed")}</div>
                                                                     {Object.entries(productLogs).map(([key,value]) => (
                                                                         <div key={key} className="log_details_cell flex align-items-center justify-content-between gap-4">
                                                                             <div className="log_details_cell flex align-items-center gap-2">

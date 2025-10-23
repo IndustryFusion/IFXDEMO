@@ -3,8 +3,10 @@ import { InputText } from "primereact/inputtext";
 import SyncHistoryTable from "../sync-history/sync-history-table";
 import { useState } from "react";
 import DataBanner from "./data-banner";
+import { useTranslation } from "next-i18next";
 
 export default function SyncHistory() {
+  const { t } = useTranslation(["overview", "placeholder"]);
   const [filterOptions, setFilterOptions] = useState([
     { label: "User name", value: "user_name" },
     { label: "Action", value: "action" },
@@ -39,7 +41,7 @@ export default function SyncHistory() {
               />
               <Dropdown
                 optionLabel="label"
-                placeholder="Filter"
+                placeholder={t("overview:filter")}
                 options={filterOptions}
                 itemTemplate={(option) => CustomOptions(option)}
               />

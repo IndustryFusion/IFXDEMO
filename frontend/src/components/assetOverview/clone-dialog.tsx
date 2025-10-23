@@ -24,6 +24,7 @@ import { fetchDrafts } from "@/redux/draft/assetDraftByCompanyIfricId";
 import { fetchModelDrafts } from "@/redux/draft/modelDraftByCompanyIfricId";
 import { useRouter } from "next/router";
 import { getAccessGroup } from "@/utility/indexed-db";
+import { useTranslation } from "next-i18next";
 interface cloneDialogProps{
   cloneDialog: boolean,
   setCloneDialog: React.Dispatch<React.SetStateAction<boolean>> ,
@@ -64,6 +65,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [draftName, setDraftName] = useState("");
+  const { t } = useTranslation(["overview", "button"]);
 
   const handleCloneSaveClick = async () => {
     try {
@@ -248,12 +250,12 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
         <span className="mt-2">{isLoading && <LoadingCircle />}</span>
       <Button
         className="cancel-btn"
-        label="Cancel"
+        label={t("overview:cancel")}
         onClick={() => handleCloneCancelClick()}
       />
       <Button
       className="action-btn-save"
-      label="Save" onClick={() => handleCloneSaveClick()} autoFocus />
+      label={t("overview:save")} onClick={() => handleCloneSaveClick()} autoFocus />
       </span>
     </div>
   );
@@ -261,7 +263,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
     <>
       <Toast ref={toast} />
       <Dialog
-        header="Clone"
+        header={t("overview:menu_item_4")}
         footer={footerContent}
         visible={cloneDialog}
         style={{ width: "30vw" }}
@@ -275,10 +277,10 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           <div>
             <div className="flex  align-items-center gap-4 mb-14">
               <label className="clone-label" htmlFor="asset">
-                Asset
+                {t("overview:asset")}
               </label>
               <InputText className="m-0 email-input"
-                placeholder="Machine Serial Number"
+                placeholder={t("overview:machine_serial_num")}
                 onChange={(e) => selectedProduct.asset_serial_number = e.target.value}
               />
             </div>          
@@ -288,7 +290,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           <div>
             <div className="flex align-items-center gap-4 mb-14">
               <label className="clone-label" htmlFor="product name">
-                Product Name
+                  {t("overview:productName")}
               </label>
               <InputText 
                 className="m-0 email-input" 
@@ -302,7 +304,7 @@ const CloneDialog: React.FC<cloneDialogProps> = ({
           <div>
             <div className="flex align-items-center gap-4 mb-14">
               <label className="clone-label" htmlFor="product name">
-                Draft Name
+                {t("overview:draftName")}
               </label>
               <InputText 
                 className="m-0 email-input" 

@@ -71,8 +71,8 @@ export class PdtAssetCacheController {
   }
 
   @Patch('update-print-for-assets/:company_ifric_id')
-  updatePrintForAssets(@Param('company_ifric_id') company_ifric_id: string, @Body() data: { filter_type: string, filter_value: string[] }) {
-    return this.pdtAssetCacheService.updatePrintForAssets(company_ifric_id, data.filter_type, data.filter_value);
+  updatePrintForAssets(@Param('company_ifric_id') company_ifric_id: string, @Body() data: { filter_type: string, filter_value: string[],user_email: string }) {
+    return this.pdtAssetCacheService.updatePrintForAssets(company_ifric_id, data.filter_type, data.filter_value, data.user_email);
   }
 
   @Patch(':id')

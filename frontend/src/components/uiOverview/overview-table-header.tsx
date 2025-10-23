@@ -72,7 +72,7 @@ const OverviewTableHeader:React.FC<any> =({
                   tableData={tableData}
                   activeTab={activeTab}
                 /> */}
-                <Dropdown placeholder="Filter" />
+                <Dropdown placeholder={t("overview:filter")}/>
               </div>
               <div className="hover_state_group flex_align_center">
                 <img
@@ -81,7 +81,7 @@ const OverviewTableHeader:React.FC<any> =({
                   style={{ marginRight: "8px" }}
                 />
 
-                <Dropdown optionLabel="label" placeholder="Group" />
+                <Dropdown optionLabel="label" placeholder={t("overview:group")}/>
               </div>
               <li
                 onClick={() => setEnableReordering(!enableReordering)}
@@ -117,7 +117,7 @@ const OverviewTableHeader:React.FC<any> =({
                     strokeWidth="1.2"
                   />
                 </svg>
-                Manage Columns
+              {t("overview:manage_col")}
               </li>
             </ul>
           </div>

@@ -207,7 +207,7 @@ export async function getServerSideProps({ locale }: { locale: string }) {
   return {
     props: {
       ...(await serverSideTranslations(locale, [
-        "navigation", "settings","update-plan","ui-guide-custom-tooltip"
+        "navigation", "settings","update-plan","ui-guide-custom-tooltip","settings"
     ])),
     },
   };

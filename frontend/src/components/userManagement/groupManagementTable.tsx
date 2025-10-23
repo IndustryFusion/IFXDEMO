@@ -1,3 +1,4 @@
+import { useTranslation } from "next-i18next";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { useEffect, useState } from "react";
@@ -8,23 +9,24 @@ interface Group {
 }
 
 const GroupManagementTable = ({ userData }) => {
+  const { t } = useTranslation(["overview", "placeholder"]);
   const [groupData, setGroupData] = useState<Record<string, any>[]>([]);
   const productColumnsConfigs = [
     {
-      header: "Group",
+      header: t("overview:group"),
       columnKey: "group_name",
       field: "group_name",
       body:(rowData:any) => <p className={rowData?.access > 0 ? "text-black" : "text-gray"}>
       {rowData?.group_name} </p>
     },
     {
-      header: "Access to",
+      header: t("overview:access_to"),
       columnKey: "access",
       field: "access",
       body:(rowData:any) => <p className={rowData?.access > 0 ? "text-black" : "text-gray"}>{rowData?.access} product</p>
     },
     {
-      header: "Actions",
+      header: t("overview:actions"),
       columnKey: "actions", 
       body: (rowData: any) => (
         <i

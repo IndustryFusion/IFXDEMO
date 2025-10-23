@@ -174,10 +174,10 @@ const AssetOverView: React.FC = () => {
   const tabNames = ["Assets", "Draft", "Archive"];
   const activeTabIndex = tabNames.indexOf(activeTab);
   const dropdownOptions =[
-    {label: "All Products", value: "All Products"},
-    {label: "Unique Serial Number Products", value: "Batch with Serial Number"},
-    {label: "Unique Batch Group Products", value: "Batch with Group"},
-    {label: "Unique Batch number Products ", value: "Batch without Serial Number"}
+    {label: t("overview:all_products"), value: "All Products"},
+    {label: t("overview:unique_serial_number_products"), value: "Batch with Serial Number"},
+    {label: t("overview:unique_batch_group_products"), value: "Batch with Group"},
+    {label: t("overview:unique_batch_number_products"), value: "Batch without Serial Number"}
   ]
   const [filterBatches, setFilterBatches] = useState(dropdownOptions[0].label);
   const [expandedKeysByTab, setExpandedKeysByTab] = useState<Record<string, { [key: string]: boolean }>>({});

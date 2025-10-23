@@ -62,6 +62,7 @@ export default function NavigationBar() {
         "/help-center": t("sidebar.helpCenter"),
         "/issue-tickets": "Issue Tickets",
         "/buy-components": "Buy Components",
+        "/integration-guide": "Integration Guide",
     };
  
     const home = {

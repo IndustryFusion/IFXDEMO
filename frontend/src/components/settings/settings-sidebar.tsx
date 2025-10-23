@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-
+import { useTranslation } from "next-i18next";
 
 const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs,  showContent, setShowContent }) => {
   const [currentTab, setCurrentTab] = useState("Profile");
-
+  const { t } = useTranslation("settings");
   const handleTabChange = (tab: string) => {
     setCurrentTab(tab);
     setShowContent(tab);
@@ -22,116 +22,116 @@ const SettingsSidebar: React.FC<any> = ({ setSettingsBreadCrumbs,  showContent, 
     <>
       <div className="settings_nav_wrapper">
         <div className="settings_nav_header">
-          <h3 className="settings_title">Settings</h3>
+          <h3 className="settings_title">{t("settings")}</h3>
         </div>
         <div className="settings_nav_content">
           <div className="second-item">
-            <h4 className="settings_nav_title no_margin">Personal settings</h4>
+            <h4 className="settings_nav_title no_margin">{t("personal_settings")}</h4>
             <ul className="nav-list">
               <button className={`settings_sidebar_button ${currentTab === "Profile" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("Profile");
                   setSettingsBreadCrumbs({
-                    home: { label: "Personal Settings" },
-                    items: [{ label: "Profile" }]
+                    home: { label: t("personal_settings")},
+                    items: [{ label: t("profile")}]
                   })
                 }}
               >
                 <img src="/settings/profile-icon.svg" alt="docs-icon" className="mr-2" />
-                <div>Profile</div>
+                <div>{t("profile")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Account" ? 'active' : ''}`} disabled>
                 <img src="/settings/account.svg" alt="docs-icon" className="mr-2" />
-                <div>Account</div>
+                <div>{t("account")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Notifications" ? 'active' : ''}`} disabled>
                 <img src="/settings/notification.svg" alt="docs-icon" className="mr-2" />
-                <div>Notifications</div>
+                <div>{t("notification")}</div>
               </button>
             </ul>
           </div>
           <div className="second-item">
-            <h4 className="settings_nav_title">Company settings</h4>
+            <h4 className="settings_nav_title">{t("company_settings")}</h4>
             <ul className="nav-list">
               <button className={`settings_sidebar_button ${currentTab === "Plans" ? 'active' : ''}`} onClick={() => {
                 handleTabChange("Plans");
                 setSettingsBreadCrumbs({
-                  home: { label: "Company Settings" },
-                  items: [{ label: "Plans" }]
+                  home: { label: t("company_settings") },
+                  items: [{ label: t("plans") }]
                 })
               }}>
                 <img src="/settings/plans.svg" alt="docs-icon" className="mr-2" />
-                <div>Plans</div>
+                <div>{t("plans")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Billing" ? 'active' : ''}`} onClick={() => {
                 handleTabChange("Billing");
                 setSettingsBreadCrumbs({
-                  home: { label: "Company Settings" },
-                  items: [{ label: "Billing" }]
+                  home: { label: t("company_settings") },
+                  items: [{ label: t("billing") }]
                 })
               }}>
                 <img src="/settings/billing.svg" alt="docs-icon" className="mr-2" />
-                <div>Billing</div>
+                <div>{t("billing")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Certificates" ? 'active' : ''}`} onClick={() => {
                 handleTabChange("Certificates");
                 setSettingsBreadCrumbs({
-                  home: { label: "Company Settings" },
-                  items: [{ label: "Certificates" }]
+                  home: { label:  t("company_settings")},
+                  items: [{ label:  t("certificates") }]
                 })
               }}>
                 <img src="/settings/certificate_icon.svg" alt="docs-icon" className="mr-2" />
-                <div>Certificates</div>
+                <div>{t("certificates")}</div>
               </button>
             </ul>
           </div>
           <div className="second-item">
-            <h4 className="settings_nav_title">Admin settings</h4>
+            <h4 className="settings_nav_title">{t("admin_settings")}</h4>
             <ul className="nav-list">
               <button className={`settings_sidebar_button ${currentTab === "User Management" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("User Management");
                   setSettingsBreadCrumbs({
-                    home: { label: "Admin Settings" },
-                    items: [{ label: "User Management" }]
+                    home: { label: t("admin_settings") },
+                    items: [{ label:t("user_mngt") }]
                   })
                 }}
               >
                 <img src="/settings/user-multiple.svg" alt="docs-icon" className="mr-2" />
-                <div>User Management</div>
+                <div>{t("user_mngt")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Access Groups" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("Access Groups");
                   setSettingsBreadCrumbs({
-                    home: { label: "Admin Settings" },
-                    items: [{ label: "Access Groups" }]
+                    home: { label:  t("admin_settings") },
+                    items: [{ label:  t("access_grp") }]
                   })
                 }}
               >
                 <img src="/settings/user-group.svg" alt="docs-icon" className="mr-2" />
-                <div>Access Groups</div>
+                <div>{t("access_grp")}</div>
               </button>
               <button className={`settings_sidebar_button ${currentTab === "Integrations" ? 'active' : ''}`}
                 disabled>
                 <img src="/settings/integration.svg" alt="docs-icon" className="mr-2" />
-                <div>Integrations</div>
+                <div>{t("integrations")}</div>
               </button>
             </ul>
           </div>
           <div className="second-item">
-            <h4 className="settings_nav_title">PDT Creator settings</h4>
+            <h4 className="settings_nav_title">{t("pdt_crt_settings")}</h4>
             <ul className="nav-list">
               <button className={`settings_sidebar_button ${currentTab === "Event Logs" ? 'active' : ''}`}
                 onClick={() => {
                   handleTabChange("Event Logs");
                   setSettingsBreadCrumbs({
-                    home: { label: "PDT Creator Settings" },
-                    items: [{ label: "Event Logs" }]
+                    home: { label: t("pdt_crt_settings") },
+                    items: [{ label: t("event_log")}]
                   })
                 }}
               >
-                <div>Event Logs</div>
+                <div>{t("event_log")}</div>
               </button>
             </ul>
           </div>

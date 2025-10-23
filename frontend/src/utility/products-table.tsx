@@ -11,6 +11,7 @@ import axios from "axios";
 import { useTranslation } from "next-i18next";
 import ImportAssetDropdown from "@/components/assetOverview/download-asset";
 import TruncatedCell from "@/components/model-objects/truncated-cell";
+import { t } from "i18next";
 
 export const formatString = (str?: string): string => {
   if (!str) return ''; // Return an empty string if str is undefined or falsy
@@ -123,7 +124,7 @@ export const draftProductNameHeader = (
 export const typeHeader =()=>{
   return(
     <div className="flex gap-1 align-items-center">
-      <p>Label Name</p>
+      <p>{t("overview:label_name")}</p>
 
     </div>
   )
@@ -147,7 +148,7 @@ export const modelTypeHeader = (
 ): React.ReactNode => {
   return (
     <div className="flex gap-1 align-items-center">
-      <p>Template Type </p>
+      <p>{t("overview:template_name")}</p>
 
     </div>
   );
@@ -158,7 +159,7 @@ export const groupIdHeader = (
 ): React.ReactNode => {
   return (
     <div className="flex gap-1 align-items-center">
-      <p>Group Id</p>
+      <p>{t("overview:grp_id")}</p>
 
     </div>
   );

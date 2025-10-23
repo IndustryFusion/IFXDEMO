@@ -11,6 +11,7 @@ import { useRouter } from "next/router";
 import { Panel } from 'primereact/panel';
 import InfoElement from '../form-fields/info';
 import Image from 'next/image';
+import { useTranslation } from "next-i18next";
 
 type SingleRow = { spType: string; spIndex: string; spText: string };
 type MultiRow = { label: string; value: string };
@@ -72,6 +73,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
     const [props, setProps] = useState<Record<string, any>>({});
     const allKeys = Object.keys(props);
     const [editorOpen, setEditorOpen] = useState(false);
+    const { t } = useTranslation(["overview", "button","asset"]);
     const [editCustomRow, setEditCustomRow] = useState<{
         topic: string;
         key: string;
@@ -143,7 +145,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
     
         if (lastStatusRef.current !== newComponentStatus && setAllComponentStatus) {
         lastStatusRef.current = newComponentStatus;         
-        setAllComponentStatus((p) => ({ ...p, "Live Data": newComponentStatus }));
+        setAllComponentStatus((p) => ({ ...p, [t("asset:live_data")]: newComponentStatus }));
         }
     }
     
@@ -246,7 +248,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
 
     const dpcHeader = (
         <div className="dpc-header">
-            <span>Data Point Configuration</span>
+            <span>{t("view-pdt-title.data_pt_config")}</span>
             <img
                 src="/button_icons/checkmark-circle-02.svg"
                 alt="Verified"
@@ -315,7 +317,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
             <div className="flex align-items-center justify-content-between my-3 cursor-pointer" onClick={() => handleToggle(topic)}>
                 <div className='flex align-items-center gap-2'>
                     {isFunctionalTopic && <h3 className="funtion-topic m-0">
-                        Function Topic:
+                       {t("asset:function_topic")}
                     </h3>}
                     <div className={`topic-name ${isFunctionalTopic ? "" : "no_function"}`}>{topic}</div>
                     <InfoElement position='top' content={bindingTip} />
@@ -342,9 +344,9 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
 
                 return (
                     <div key={idx} className="livedata_panel_value_cell_row">
-                        <div className='flex align-items-center gap-2'><span>State:</span> <span className='livedata_panel_value_cell_data'>{state}</span></div>
-                        <div className='flex align-items-center gap-2'><span>Path:</span> <span className='livedata_panel_value_cell_data'>{path}</span></div>
-                        <div className='flex align-items-center gap-2'><span>Map:</span> <span className='livedata_panel_value_cell_data'>{map}</span></div>
+                        <div className='flex align-items-center gap-2'><span>{t("asset:state")}</span> <span className='livedata_panel_value_cell_data'>{state}</span></div>
+                        <div className='flex align-items-center gap-2'><span>{t("asset:path")}</span> <span className='livedata_panel_value_cell_data'>{path}</span></div>
+                        <div className='flex align-items-center gap-2'><span>{t("asset:map")}</span> <span className='livedata_panel_value_cell_data'>{map}</span></div>
                     </div>
                 );
             };
@@ -355,7 +357,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                     <div className='live_data_value_array'>
                         {isAccordionOpen && value.map((v, idx) => renderItem(v, idx))}
                         <button className='global-button is-link accordion_open_button' style={{paddingBlock: "1.5px"}} onClick={() => toggleAccordion(`${topic}-binding`)}>
-                            <div>{isAccordionOpen ? "Hide" : `Show ${value?.length}`} Data Points</div>
+                            <div>{isAccordionOpen ? "Hide" : `Show ${value?.length}`}    {t("asset:data_pts")}</div>
                             <Image src="/dropdown-icon-blue.svg" className={isAccordionOpen ? "rotate-180" : ""} width={18} height={18} alt='dropdown icon' />
                         </button>
                     </div>
@@ -410,7 +412,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                                 <div className="view_livedata_panel_value_grid">
                                     <div className='view_livedata_panel_value_cell'>
                                         <div className='livedata_panel_value_title'>
-                                            Data Type
+                                              {t("asset:data_type")}
                                         </div>
                                         <div className="livedata_panel_value_cell_data">
                                             {d.row.dataType ?? 'literal'}
@@ -418,7 +420,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                                     </div>
                                     <div className='view_livedata_panel_value_cell'>
                                         <div className='livedata_panel_value_title'>
-                                            Node ID
+                                             {t("asset:node_id")}
                                         </div>
                                         <div className="live_data_value_array">
                                             {renderBindingPointValue(bpTemplate)}
@@ -426,7 +428,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                                     </div>
                                     <div className='view_livedata_panel_value_cell'>
                                         <div className='livedata_panel_value_title'>
-                                            Accuracy
+                                            {t("asset:accuracy")}
                                         </div>
                                         <div className="livedata_panel_value_cell_data">
                                             {d.row.accuracy ?? props[d.key]?.accuracy ?? 0}
@@ -434,7 +436,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
                                     </div>
                                     <div className='view_livedata_panel_value_cell'>
                                         <div className='livedata_panel_value_title'>
-                                            Unit
+                                         {t("asset:unit")}
                                         </div>
                                         <div className="livedata_panel_value_cell_data">
                                             {d.row.unit && d.row.unit !== 'null'
@@ -470,7 +472,7 @@ const ViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, formData,
         <>
             <section className="section-wrapper">
                 <h2 className="global-header-with-icon -mb-4">
-                    Live Data
+                      {t("asset:live_data")}
                     {
                         lastStatusRef.current === "complete" ?
                             <img

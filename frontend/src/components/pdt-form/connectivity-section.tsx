@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import RenderCard from '@/components/render-field/render-card';
 import type { MachineModelSectionProps } from './types';
 import "@/styles/pdt-form/connectivity-section.css"
+import { useTranslation } from "next-i18next";
 
 export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   schema,
@@ -21,6 +22,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
+  const { t } = useTranslation(["overview", "button"]);
 
   const shared = {
     formData,
@@ -98,7 +100,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
         {/* Base + auth method fields */}
         <RenderCard
           key={combinedKeys.join(',')}
-          title="Connectivity Setting"
+          title={t("view-pdt-title.connectivity_setting")}
           keys={combinedKeys}
           schema={combinedSchema}
           {...shared}

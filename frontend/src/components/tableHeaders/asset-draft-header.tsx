@@ -73,7 +73,7 @@ const ProductsDraftTableHeader: React.FC<any> = ({
               />
               <Dropdown
                 optionLabel="label"
-                placeholder="Group"
+                placeholder={t("overview:group")}
                 options={groupOptions}
                 onChange={(e) => handleCheckboxSelection(e.value)}
                 itemTemplate={(option) => CustomOptions(option)}
@@ -85,7 +85,7 @@ const ProductsDraftTableHeader: React.FC<any> = ({
                 src="/manage-cols.svg"
                 alt="group-icon"
               />
-              <div>Manage Columns</div>
+              <div> {t("overview:manage_col")}</div>
             </button>
           </ul>
         </div>

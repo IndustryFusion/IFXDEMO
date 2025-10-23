@@ -181,7 +181,7 @@ const OverviewTable:React.FC<any> = ({
 
   const menuModel =[
     {
-      label:"Create PDT",
+      label: t("overview:create_pdt"),
       icon: <img
       src="/ui-overview-cards/create-data-twin-icon.svg"
       alt="Create Data Twin Icon"

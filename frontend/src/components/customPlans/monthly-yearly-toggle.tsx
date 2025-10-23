@@ -2,6 +2,7 @@ import { InputSwitch } from 'primereact/inputswitch';
 import { Tooltip } from 'primereact/tooltip';
 import React from 'react';
 import { FiMaximize } from 'react-icons/fi';
+import { useTranslation } from "next-i18next";
 
 interface InputSwitchCommonProps {
   isYearly: boolean;
@@ -14,7 +15,7 @@ const InputSwitchCommon: React.FC<InputSwitchCommonProps> = ({
   onPlanTypeChange,
   router
 }) => {
-
+ const { t } = useTranslation("settings");
   const handleChange = (e: { value: boolean }) => {
     onPlanTypeChange(e.value);
   };
@@ -23,7 +24,7 @@ const InputSwitchCommon: React.FC<InputSwitchCommonProps> = ({
     <>
       <div>
         <h3 className="price-heading">
-          A new base for building secure &amp; interoperable Industry 4.0 solutions that really scale.
+         {t("tagline")}
         </h3>
         {router.pathname !== "/manage-plans" && router.pathname !== "/update-plan" && (
           <>
@@ -37,15 +38,15 @@ const InputSwitchCommon: React.FC<InputSwitchCommonProps> = ({
 
       <div>
         <div className="time_switch_wrapper">
-          <label htmlFor="switch">Monthly</label>
+          <label htmlFor="switch">{t("monthly")}</label>
           <InputSwitch
             inputId="switch"
             checked={isYearly}
             onChange={handleChange}
             className="time_switch"
           />
-          <label htmlFor="switch">Annually</label>
-          <div className="free_badge">2 months free</div>
+          <label htmlFor="switch">{t("annually")}</label>
+          <div className="free_badge">{t("two_months_free")}</div>
         </div>
       </div>
     </>

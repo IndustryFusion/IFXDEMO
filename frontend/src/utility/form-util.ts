@@ -112,7 +112,8 @@ export const handleDraftSave =async(
   currentTemplateType:string | null
 )=>{
 
-
+  const userData = await getAccessGroup();
+  const userEmail = userData?.user_email;
   let draftData ;
   const nonEmptyValues = Object.fromEntries(
     Object.entries(formData).filter(([key, value]) => value != null && value !== "")
@@ -127,6 +128,7 @@ export const handleDraftSave =async(
     const normalizedProps = normalizeTranslations(propsWithoutMeta,getTranslationValue);
     draftData = {
       type: currentTemplateType, 
+      user_email: userEmail,
       company_ifric_id:  await getCompanyIfricId(),
       properties: { ...normalizedProps}
     }
@@ -283,9 +285,19 @@ export const handleReset = (event: React.MouseEvent, formData: any, setFormData:
 };
 
 export const updateDraftById = async (draftId: string, updatedData: any, toast: RefObject<Toast>) => {
+  const userData = await getAccessGroup();
+  if (!userData) {
+    throw new Error('User data not found');
+  }
+  const userEmail = userData.user_email;
+
+  const updatedDataWithEmail = {
+    ...updatedData,
+    user_email: userEmail
+  };
 
   try {
-    const response = await axios.patch(`${API_URL}/product-pdt-draft/update-draft-by-id/${draftId}`, updatedData);
+    const response = await axios.patch(`${API_URL}/product-pdt-draft/update-draft-by-id/${draftId}`, updatedDataWithEmail);
 
     return response.data;
   } catch (error:any) {
@@ -434,9 +446,16 @@ export const handleModelDraftSave = async (
   const {_id,draft_name,company_ifric_id: _company,created_at,__v,type,creation_date,id, draft_type,meta_data, company_id,company_ifric_id,...propsWithoutMeta} = nonEmptyValues;
   const normalizedProps = normalizeTranslations(propsWithoutMeta,getTranslationValue);
 
+  const userData = await getAccessGroup();
+  if (!userData) {
+    throw new Error('User data not found');
+  }
+  const userEmail = userData.user_email;
+  
   const draftData = {
     type: modelObjecType,
     company_ifric_id: await getCompanyIfricId(),
+    user_email: userEmail,
     properties: { ...normalizedProps },
     isDraft: true,
   };
@@ -509,8 +528,19 @@ export const getModelDraftById = async (id: string) => {
  * @param data Updated draft data
  */
 export const updateModelDraftById = async (id: string, data: any, toast: RefObject<Toast>) => {
+  const userData = await getAccessGroup();
+  if (!userData) {
+    throw new Error('User data not found');
+  }
+  const userEmail = userData.user_email;
+
+  const dataWithEmail = {
+    ...data,
+    user_email: userEmail
+  };
+
   try {
-    const response = await axios.patch(`${API_URL}/model-pdt-draft/update-draft-by-id/${id}`, data);
+    const response = await axios.patch(`${API_URL}/model-pdt-draft/update-draft-by-id/${id}`, dataWithEmail);
     console.log("response",response)
     return response.data;
   } catch (error: any) {

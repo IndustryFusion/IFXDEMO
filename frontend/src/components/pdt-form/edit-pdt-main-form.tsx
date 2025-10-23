@@ -35,6 +35,7 @@ type ExtraProps = {
   isDirty: boolean;
   setIsDirty: (v: boolean) => void;
   openDraftDialog?: () => void;
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
@@ -54,6 +55,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
     isDirty,
     setIsDirty,
     loading,
+    setIsSuccessfullyCreated,
     ...restProps
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -281,6 +283,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
           summary: 'Success',
           detail: 'PDT Model created successfully'
         });
+        setIsSuccessfullyCreated?.(true);
         await dispatch(fetchAssetSeriesAsync());
         await dispatch(fetchModelObjects());
         setTimeout(()=>{
@@ -416,6 +419,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 summary: 'Success',
                 detail: 'PDT Model Generated successfully'
               });
+              setIsSuccessfullyCreated?.(true);
             }
           } else {
             const productsUpdateResponse = await updateProductByModel(updateProductData)
@@ -425,6 +429,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
                 summary: 'Success',
                 detail: 'PDT Model updated successfully'
               });
+              setIsSuccessfullyCreated?.(true);
             }
           }
             
@@ -510,6 +515,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
         type: string
       };
       updateModelDraft(productName, { ...submissionData })
+      setIsSuccessfullyCreated?.(true);
     } catch(error: any) {
       toast.current?.show({
           severity: 'error',

@@ -14,7 +14,7 @@ import throttle from 'lodash.throttle';
 import { showToast } from "@/utility/toast";
 import { Toast } from "primereact/toast";
 import PlanLimits from "../dashboard/plan-limits";
-
+import { useTranslation } from "next-i18next";
 import { Message } from "primereact/message";
 
 interface CompanySubscription {
@@ -67,7 +67,7 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
     "Company Certificate": "/company_certificate.svg",
     Storage: "/storage.svg",
   };
-
+  const { t } = useTranslation(["settings"]);
   const router = useRouter();
   const toast = useRef<Toast>(null);
   const intervalUnit = subscriptionDppAccess?.interval_unit;
@@ -254,14 +254,14 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
         )}
       <div className="flex justify-content-between align-items-center" style={{paddingBlock: "10px"}}>
         <div>
-          <h3 className="subscribe-card-heading">Current Plan</h3>
+          <h3 className="subscribe-card-heading">{t("current_plan")}</h3>
         </div>
         <div className="live_subscription_action_buttons">
           <Button
             onClick={() => router.push({ pathname: "/manage-plans", query: { from: 'plan-settings' } })}
             className="subscribe-card-btn mr-3 sub-shadow"
           >
-            Manage Plan
+            {t("manage_plan")}
             <img
               src="/time-schedule.svg"
               alt="manage-plan-img"
@@ -269,7 +269,7 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
             />
           </Button>
           <Button onClick={handleNavigate} className="subscribe-card-btn mr-3 update-plan">
-            Update Plan
+            {t("update_plan")}
             <img
               src="/time-schedule.svg"
               alt="manage-plan-img"
@@ -283,7 +283,7 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
             tooltipOptions={{ position: "bottom", showOnDisabled: true }}
             onClick={handleActivationZohoSubscription}
           >
-            Reactive Subscription
+             {t("reactive_sub")}
            <img
               src="/settings/activate_subscription.svg"
               className="billing_refresh_icon ml-2"
@@ -299,7 +299,7 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
             tooltipOptions={{ position: "bottom", showOnDisabled: true }}
             onClick={handleCancellationZohoSubscription}
           >
-            Cancel Subscription
+              {t("cancel_sub")}
             <img
               src="/stop-circle.svg"
               alt="cancel-subscription"
@@ -318,14 +318,14 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
               <div className="flex align-items-center renew-date">
                 <img src="/calendar.svg" alt="calendar" className="mr-2" />
                 <p>
-                  Your subscription renews on {formattedDateCompanySubscription}
+                {t("sub_renews")} {formattedDateCompanySubscription}
                 </p>
               </div>
             </div>
             {subscriptionStatus === "active" && (
               <div className="active-container">
                 <img src="/plan-active.svg" alt="active-icon" />
-                <span>Active</span>
+                <span>{t("active")}</span>
               </div>
             )}
           </div>
@@ -382,9 +382,9 @@ const LiveSubscribeCard: React.FC<LiveSubscribeCardProps> = ({
 
       <div className="usage-container">
         <div>
-          <h3 className="subscribe-card-heading">Your Limits</h3>
+          <h3 className="subscribe-card-heading">{t("your_limits")}</h3>
           <p className="mt-0 subscribe-card-subtext">
-            Your usage is renewed every month
+            {t("renew_msg_monthly")}
           </p>
         </div>
         

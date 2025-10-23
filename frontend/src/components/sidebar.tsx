@@ -308,7 +308,8 @@ useEffect(() => {
           </Button>
           <Button
             className="sidebar_navlink"
-            tooltip={t("sidebar.comingSoon")}
+            onClick={() => handleRoute("integration-guide")}
+            tooltip={!sidebarOpen ? t("sidebar.integration_guide") : undefined }
             tooltipOptions={{ position: "right", event: "both", className: "sidebar_tooltip" }}
           >
             <img

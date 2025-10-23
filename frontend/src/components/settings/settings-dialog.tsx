@@ -11,6 +11,7 @@ import { DialogRefreshProvider } from "@/utility/dialog-refresh-provider";
 import BillingSettings from "./billing-settings";
 import Certificates from "./certificates";
 import SyncHistory from "./sync-history";
+import { useTranslation } from "next-i18next";
 
 interface SettingsDialogProps {
   visible: boolean,
@@ -19,19 +20,19 @@ interface SettingsDialogProps {
   buyPlans?: boolean
 }
 const SettingsDialog: React.FC<SettingsDialogProps> = ({ visible, setVisible, buyPlans }) => {
-
+ const { t } = useTranslation(["settings"]);
   const [showContent, setShowContent] = useState("Profile");
   const [settingsBreadcrumbs, setSettingsBreadCrumbs] = useState({
-    home: { label: "Personal Settings" },
-    items: [{ label: "Profile" }]
+    home: { label: t("settings:personal_settings") },
+    items: [{ label:  t("settings:persons") }]
   });
 
   useEffect(() => {
     if (buyPlans) {
       setShowContent("Plans");
       setSettingsBreadCrumbs({
-        home: { label: "Company Settings" },
-        items: [{ label: "Plans" }]
+        home: { label:  t("settings:company_settings")  },
+        items: [{ label: t("settings:plans")  }]
       })
     }
   }, [buyPlans])

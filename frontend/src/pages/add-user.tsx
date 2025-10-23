@@ -187,7 +187,8 @@ export async function getStaticProps({ locale }: { locale: string }) {
         "header",
         "overview",
         "placeholder",
-        "navigation"
+        "navigation",
+        "settings"
       ])),
     },
   };

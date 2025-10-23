@@ -2,6 +2,7 @@ import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { Dropdown } from "primereact/dropdown";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 interface AddUserTableProps {
   hideColumn?: boolean;
@@ -16,6 +17,7 @@ const AddUserTable: React.FC<AddUserTableProps> = ({
   userData,
   saveUserData,
 }) => {
+  const { t } = useTranslation(["overview", "placeholder"]);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const toggleExpand = (productId: string) => {
     setExpandedRows((prev) => ({ ...prev, [productId]: !prev[productId] }));
@@ -23,7 +25,7 @@ const AddUserTable: React.FC<AddUserTableProps> = ({
 
   const productColumnsConfigs = [
     {
-      header: "Product",
+      header: t("overview:product"),
       columnKey: "product",
       field: "product",
       body: (rowData: any) => (
@@ -31,13 +33,13 @@ const AddUserTable: React.FC<AddUserTableProps> = ({
       ),
     },
     {
-      header: "Last active",
+      header: t("overview:last_active"),
       columnKey: "last_active",
       field: "last_active",
       hide: hideColumn,
     },
     {
-      header: "Product roles",
+      header: t("overview:product_roles"),
       columnKey: "product_roles",
       field: "product_roles",
       body: (rowData: any) => {
