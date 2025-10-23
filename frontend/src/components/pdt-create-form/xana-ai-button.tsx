@@ -1,23 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'next-i18next';
 import XanaAIDialog from './xana-ai-dialog';
 import XanaAIProcessingDialog from './xana-ai-processing-dialog';
+import { postXanaData } from '@/utility/asset';
 
 interface XanaAIButtonProps {
   onProcessDocuments?: (files: File[]) => void;
   disabled?: boolean;
   className?: string;
+  schema: Record<string,any>
 }
 
 export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
   onProcessDocuments,
   disabled = false,
-  className = ''
+  className = '',
+  schema
 }) => {
   const { t } = useTranslation(['xana-ai-translations']);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [processingDialogVisible, setProcessingDialogVisible] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [templateTitle, setTemplateTitle] = useState<string>("");
+  const [templateKeys, setTemplateKeys] = useState<string>("");
+  const [uploadResponse, setUploadResponse] = useState<Record<string,any>>({});
+
+  useEffect(() => {
+    if(schema.title) {
+      setTemplateTitle(schema.title.split("template")[0]);
+    }
+    if(Object.keys(schema.properties).length) {
+      const keyData = Object.entries(schema.properties as Record<string,any>).reduce((acc, [key, value]) => {
+        if(['identification', 'model', 'parameter', 'safety'].includes(value.segment) && value.owner_ref !== "application") {
+            acc[key] = {
+            title: value?.title,
+            type: value?.type,
+            description: value?.description,
+          }
+          
+          if(value?.unit) {
+            acc[key].unit = value.unit
+          }
+          // if(value?.enum) {
+          //   acc[key].enum = value.enum
+          // }
+        }
+        return acc;
+      }, {} as Record<string, any>);
+      setTemplateKeys(JSON.stringify(keyData));
+    }
+  }, [schema]);
 
   const handleButtonClick = () => {
     if (!disabled) {
@@ -29,17 +61,28 @@ export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
     setDialogVisible(false);
   };
 
-  const handleProcessDocuments = (files: File[]) => {
-    console.log('Process Documents clicked, hiding main dialog and showing processing dialog');
-    setSelectedFiles(files);
-    setDialogVisible(false);
-    setProcessingDialogVisible(true);
+  const handleProcessDocuments = async (files: File[]) => {
+    try {
+      setUploadResponse({});
+      setSelectedFiles(files);
+      setDialogVisible(false);
+      setProcessingDialogVisible(true);
+      const response = await postXanaData({
+        files: files,
+        keys: templateKeys,
+        productType: templateTitle
+      })
+      setUploadResponse(response);
+    } catch(err: any) {
+      setUploadResponse(err?.response.data);
+    }
   };
 
   const handleProcessingHide = () => {
     console.log('Processing dialog discarded, going back to main dialog');
     setProcessingDialogVisible(false);
     setDialogVisible(true);
+    setUploadResponse({});
   };
 
   const handleProcessingComplete = () => {
@@ -49,6 +92,7 @@ export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
     }
     setProcessingDialogVisible(false);
     setDialogVisible(false);
+    setUploadResponse({});
   };
 
   return (
@@ -79,6 +123,7 @@ export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
         visible={processingDialogVisible}
         onHide={handleProcessingHide}
         onComplete={handleProcessingComplete}
+        uploadResponse={uploadResponse}
       />
     </>
   );

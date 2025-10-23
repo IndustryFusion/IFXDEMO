@@ -356,6 +356,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
               <XanaAIButton 
                 onProcessDocuments={handleXanaAIProcessDocuments}
                 disabled={!selectedTemplateName}
+                schema={schema}
               />
             )}
             

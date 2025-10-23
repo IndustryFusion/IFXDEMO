@@ -892,3 +892,31 @@ export const updateProductDraftByName = async (draftName:string, updateData:{}) 
     };
   }
 };
+
+export const postXanaData = async (dataToUpload: Record<string,any>) => {
+  try {
+    const formData = new FormData();
+
+    // Append all files
+    dataToUpload.files.forEach((file: File) => {
+      formData.append("files", file);
+    });
+
+    // Append other fields
+    formData.append("keys", dataToUpload.keys);
+    formData.append("productType", dataToUpload.productType);
+
+    const response = await axios.post(`${BACKEND_API_URL}/file/xana`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      }
+    });
+    return response.data;
+  } catch(error: any) {
+    if (error?.response && (error?.response?.status === 401 || error?.response?.status === 403)) {
+      updatePopupVisible(true);
+    } else {
+      throw error;
+    }
+  }
+}

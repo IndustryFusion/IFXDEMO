@@ -9,6 +9,7 @@ interface XanaAIProcessingDialogProps {
   visible: boolean;
   onHide: () => void;
   onComplete: () => void;
+  uploadResponse: Record<string, any>
 }
 
 type ProcessingState = "queued" | "validating" | "uploading" | "extracting" | "analyzing" | "completed" | "failed";
@@ -17,6 +18,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
   visible,
   onHide,
   onComplete,
+  uploadResponse
 }) => {
   const { t } = useTranslation(['xana-ai-translations']);
   const [progress, setProgress] = useState(0);
@@ -24,6 +26,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
   const [currentState, setCurrentState] = useState<ProcessingState>("queued");
   const [hasFailed, setHasFailed] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [completed, setCompleted] = useState<boolean>(false);
 
   useEffect(() => {
     if (!visible) {
@@ -32,6 +35,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
       setCurrentState("queued");
       setHasFailed(false);
       setErrorMessage("");
+      setCompleted(false);
       return;
     }
 
@@ -41,44 +45,61 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
 
     const id = setInterval(() => {
       // Simulate random failure during validation (10% chance)
-      if (stateIndex === 1 && Math.random() < 0.1) {
-        setCurrentState("failed");
-        setHasFailed(true);
-        setErrorMessage(t('xanaAI.processingDialog.statusMessages.validationError'));
-        setIsProcessing(false);
-        clearInterval(id);
-        return;
+      // if (stateIndex === 1 && Math.random() < 0.1) {
+      //   setCurrentState("failed");
+      //   setHasFailed(true);
+      //   setErrorMessage(t('xanaAI.processingDialog.statusMessages.validationError'));
+      //   setIsProcessing(false);
+      //   clearInterval(id);
+      //   return;
+      // }
+
+
+      // if (stateIndex === 2 && Math.random() < 0.05) {
+      //   setCurrentState("failed");
+      //   setHasFailed(true);
+      //   setErrorMessage(t('xanaAI.processingDialog.statusMessages.uploadError'));
+      //   setIsProcessing(false);
+      //   clearInterval(id);
+      //   return;
+      // }
+
+      // if (stateIndex === 3 && Math.random() < 0.08) {
+      //   setCurrentState("failed");
+      //   setHasFailed(true);
+      //   setErrorMessage(t('xanaAI.processingDialog.statusMessages.extractionError'));
+      //   setIsProcessing(false);
+      //   clearInterval(id);
+      //   return;
+      // }
+
+      // if (stateIndex === 4 && Math.random() < 0.03) {
+      //   setCurrentState("failed");
+      //   setHasFailed(true);
+      //   setErrorMessage(t('xanaAI.processingDialog.statusMessages.analysisError'));
+      //   setIsProcessing(false);
+      //   clearInterval(id);
+      //   return;
+      // }
+
+      if(Object.keys(uploadResponse).length) {
+        console.log("isnide if ", uploadResponse)
+        if(uploadResponse.status === "201" || uploadResponse.status === 201) {
+          setCompleted(true);
+          setIsProcessing(false);
+          clearInterval(id);
+          setProgress(100);
+          setCurrentState("completed");
+          return;
+        } else {
+          setCurrentState("failed");
+          setHasFailed(true);
+          setErrorMessage(uploadResponse.message || t('xanaAI.processingDialog.statusMessages.uploadError'));
+          setIsProcessing(false);
+          clearInterval(id);
+          return;
+        }
       }
-
-
-      if (stateIndex === 2 && Math.random() < 0.05) {
-        setCurrentState("failed");
-        setHasFailed(true);
-        setErrorMessage(t('xanaAI.processingDialog.statusMessages.uploadError'));
-        setIsProcessing(false);
-        clearInterval(id);
-        return;
-      }
-
-      if (stateIndex === 3 && Math.random() < 0.08) {
-        setCurrentState("failed");
-        setHasFailed(true);
-        setErrorMessage(t('xanaAI.processingDialog.statusMessages.extractionError'));
-        setIsProcessing(false);
-        clearInterval(id);
-        return;
-      }
-
-      if (stateIndex === 4 && Math.random() < 0.03) {
-        setCurrentState("failed");
-        setHasFailed(true);
-        setErrorMessage(t('xanaAI.processingDialog.statusMessages.analysisError'));
-        setIsProcessing(false);
-        clearInterval(id);
-        return;
-      }
-
-      setCurrentState(states[stateIndex]);
       
       if (stateIndex === 0) {
         currentProgress = 10;
@@ -101,9 +122,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
     }, 2000);
 
     return () => clearInterval(id);
-  }, [visible, t]);
-
-  const completed = !isProcessing && progress >= 100 && !hasFailed;
+  }, [visible, t, uploadResponse]);
 
   return (
     <Dialog

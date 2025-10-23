@@ -14,12 +14,14 @@
 // limitations under the License. 
 // 
 
-import { Controller, Post, Put, UploadedFile, UseInterceptors, Logger , Get, Param, Res, NotFoundException, BadRequestException } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Post, Put, UploadedFile, UseInterceptors, Logger , Get, Param, Res, NotFoundException, BadRequestException, Body, UploadedFiles } from '@nestjs/common';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { FileService } from './file.service';
 import { extname } from 'path';
 import { Response } from 'express';  
 import { ApiConsumes, ApiBody } from '@nestjs/swagger';
+import type { Express } from 'express';
+
 @Controller('file')
 export class FileController {
   private logger = new Logger(FileController.name);
@@ -74,5 +76,16 @@ export class FileController {
         throw err;
       }
     }
+
+  @Post('/xana')
+  @UseInterceptors(FilesInterceptor('files'))
+  async xanaFileUpload(@UploadedFiles() files: Express.Multer.File[], @Body() body: any) {
+    const uploadData = {
+      files,
+      keys: body.keys,
+      productType: body.productType,
+    };
+    return await this.fileService.xanaFileUpload(uploadData);
+  }
 
 }

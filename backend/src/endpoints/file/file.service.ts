@@ -20,11 +20,12 @@ import { extname } from 'path';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import axios from 'axios';
 import { Request } from 'express';
-
+import * as FormData from 'form-data';
 @Injectable()
 export class FileService implements OnModuleInit{
   private s3:S3;
   private readonly registryUrl = process.env.IFRIC_REGISTRY_BACKEND_URL;
+  private readonly xanaUrl = process.env.XANA_BACKEND_URL;
 
   onModuleInit() {
     this.initializeS3Client();
@@ -159,6 +160,39 @@ export class FileService implements OnModuleInit{
       if (err instanceof HttpException) {
         throw err;
       } else if(err.response) {
+        throw new HttpException(err.response.data.message, err.response.status);
+      } else {
+        throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+  }
+
+  async xanaFileUpload(data: Record<string, any>) {
+    try {
+      const formData = new FormData();
+      
+      data.files.forEach((file: Express.Multer.File) => {
+        formData.append('files', file.buffer, file.originalname);
+      });
+
+      // Append other fields
+      formData.append('keys', data.keys);
+      formData.append('productType', data.productType);
+
+      // get multipart headers from formData
+      const headers = formData.getHeaders();
+
+      // const headers = formData.getHeaders();
+      const response = await axios.post(`${this.xanaUrl}/extract`, formData, {headers});
+      return {
+        status: 201,
+        message: "Files uploaded successfully",
+        data: response.data.data
+      }      
+    } catch(err) {
+      if (err instanceof HttpException) {
+        throw err;
+      } else if(err) {
         throw new HttpException(err.response.data.message, err.response.status);
       } else {
         throw new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR);
