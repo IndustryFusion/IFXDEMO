@@ -1360,15 +1360,6 @@ font-weight: 400;
 margin-left: -5px;
 margin-top: 2px;
 }
-.global-button.is-grey.dropdown.table_filter_dropdown:hover{
-  background-color: #f3f3f5;
-}
-.global-button.is-grey.dropdown.table_filter_dropdown:hover .p-dropdown-label{
-  color: var(--black)
-}
-.global-button.is-grey.dropdown.table_filter_dropdown:hover img{
-  filter: brightness(40%);
-}
 .filter_dropdown_group_title{
 color: #2a2a2a;
 margin-left: -5px;

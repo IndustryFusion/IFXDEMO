@@ -20,7 +20,9 @@ const TableHeader: React.FC<any> = ({
   handleRefresh,
   setFilterBatches,
   filterBatches,
-  dropdownOptions
+  dropdownOptions,
+  expandedKeysByTab,
+  setExpandedKeysByTab
 }) => {
   const { t } = useTranslation(["overview", "placeholder"]);
   const [selectedFilterOption, setSelectedFilterOption] = useState(null);
@@ -103,18 +105,14 @@ const TableHeader: React.FC<any> = ({
         </div>
         <div className="right-content">
           <ul>
-            <div className="global-button is-grey dropdown table_filter_dropdown">
-              <img
-                src="/filter_icon.svg"
-                alt="group-icon"
-              />
               <FilterDropdown
                 filterProp={selectedFilters}
                 setFilterProp={setSelectedFilters}
                 tableData={tableData}
                 activeTab={activeTab}
+                expandedKeysByTab={expandedKeysByTab}
+                setExpandedKeysByTab={setExpandedKeysByTab}
               />
-            </div>
             <div className="global-button is-grey dropdown table_filter_dropdown">
               <img
                 src="/group_icon.svg"

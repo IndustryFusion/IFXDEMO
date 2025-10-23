@@ -136,7 +136,8 @@ const AssetOverView: React.FC = () => {
   const [activeOverviewCard, setActiveOverviewCard] = useState({
     "allAssets": true,
     "certifiedAssets": false,
-    "uncertifiedAssets": false
+    "uncertifiedAssets": false,
+    "assetTag": null
   });
   const [assetDraftsCount, setAssetDraftsCount] = useState(drafts?.length);
   const [assetDraftsData, setAssetDraftsData] = useState<any[]>(drafts);
@@ -179,6 +180,7 @@ const AssetOverView: React.FC = () => {
     {label: "Unique Batch number Products ", value: "Batch without Serial Number"}
   ]
   const [filterBatches, setFilterBatches] = useState(dropdownOptions[0].label);
+  const [expandedKeysByTab, setExpandedKeysByTab] = useState<Record<string, { [key: string]: boolean }>>({});
 
   useEffect(() => {
     const fetchAccessGroup = async () => {
@@ -636,6 +638,8 @@ const handleRefresh = ()=>{
   const filterAssetsData: Asset[] = filterAssets(assets, selectedFilters, activeTab);
   const certifiedAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => asset?.asset_cert_valid) : [];
   const uncertifiedAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => !asset?.asset_cert_valid) : [];
+  const internalAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => asset?.tag === "Internal") : [];
+  const externalAssets = filterAssetsData.length > 0 ? filterAssetsData.filter(asset => asset?.tag === "External") : [];
   const certifiedAssetsPercent = filterAssetsData.length > 0
     ? (certifiedAssets?.length / filterAssetsData.length) * 100
     : 0;
@@ -646,7 +650,7 @@ const handleRefresh = ()=>{
   const assetTableData = activeOverviewCard.allAssets
     ? filterAssetsData
     : activeOverviewCard.certifiedAssets
-      ? certifiedAssets
+      ? certifiedAssets : activeOverviewCard.assetTag === "Internal" ? internalAssets : activeOverviewCard.assetTag === "External" ? externalAssets
       : uncertifiedAssets;
 
   const filterDraftAssets = filterAssets(
@@ -727,6 +731,8 @@ const handleRefresh = ()=>{
                   totalAssets={filterAssetsData?.length}
                   activeOverviewCard={activeOverviewCard}
                   setActiveOverviewCard={setActiveOverviewCard}
+                  internalAssets={internalAssets?.length}
+                  externalAssets={externalAssets?.length}
                 />
               </div>
             )}
@@ -776,6 +782,8 @@ const handleRefresh = ()=>{
                 setFilterBatches={setFilterBatches}
                 filterBatches={filterBatches}
                 dropdownOptions={dropdownOptions}
+                expandedKeysByTab={expandedKeysByTab}
+                setExpandedKeysByTab={setExpandedKeysByTab}
               />
             )}
             {activeTab === "Draft" && (
@@ -793,6 +801,8 @@ const handleRefresh = ()=>{
                 activeTab={activeTab}
                 enableDraftReordering={enableDraftReordering}
                 setEnableDraftReordering={setEnableDraftReordering}
+                expandedKeysByTab={expandedKeysByTab}
+                setExpandedKeysByTab={setExpandedKeysByTab}
               />
             )}
             <div className={`${showOverviewCards ? "asset-table-container-hide":"asset-table-container-show"}`}>
@@ -894,6 +904,8 @@ const handleRefresh = ()=>{
                       onPage={onPage}
                       archiveDataLength = {assetCounts.get(activeTab) ?? 0}
                       loading={isLoading}
+                      expandedKeysByTab={expandedKeysByTab}
+                      setExpandedKeysByTab={setExpandedKeysByTab}
                       />
                     )}
                   {/* </>

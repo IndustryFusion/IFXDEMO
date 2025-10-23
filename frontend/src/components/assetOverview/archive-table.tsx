@@ -47,7 +47,7 @@ import { PdtHeader, skuBodyTemplate1, skuHeader } from '@/utility/model-table';
 import { Skeleton } from 'primereact/skeleton';
 
 const ArchiveTable:React.FC<any> = ({archiveData,activeTab, assetIdBodyTemplate, selectedRowsPerPage,
-   currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength, loading
+   currentPage, paginatorDropdown, onPage, accessgroupIndexDb, fetchArchivedData, archiveDataLength, loading, expandedKeysByTab, setExpandedKeysByTab
   }) => {
   const [enableReordering, setEnableReordering] = useState(false);
   const [selectedGroupOption, setSelectedGroupOption] = useState(null);
@@ -532,6 +532,8 @@ const emptyMessage = () => {
         groupOptions={groupOptions}
         tableData={archiveData}
         activeTab={activeTab}
+        expandedKeysByTab={expandedKeysByTab}
+        setExpandedKeysByTab={setExpandedKeysByTab}
       />
       {
         checkboxContainer(
