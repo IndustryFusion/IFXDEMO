@@ -55,13 +55,15 @@ const EditModelPDT: React.FC = () => {
   const [isUpdateMode, setIsUpdateMode]       = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const continueNavRef = useRef(false);
   const mainFormRef = useRef<MainFormHandle>(null);
   const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   const router = useRouter(); 
-  let { productName, type } = router.query as {
+  let { productName, type,draft } = router.query as {
     productName: string,
-    type: string
+    type: string,
+    draft?: string
   };
 
   const encodedProductName = decodeURIComponent(productName);
@@ -106,10 +108,13 @@ const EditModelPDT: React.FC = () => {
   const handleFormDataChange = useCallback((updater: any) => {
     setFormData(prev => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      applyChange(prev, next);    
+      applyChange(prev, next); 
+      if (hasError) {
+        setHasError(false);
+      }   
       return next;
     });
-  }, [applyChange]);
+  }, [applyChange,hasError]);
 
   const fetchModelDraftData = async (draftName: string) => {
     try {
@@ -166,7 +171,7 @@ const EditModelPDT: React.FC = () => {
           }
         }
       }
-    } else if(type === "draft-edit") {
+     } else if(type === "draft-edit" || draft === "true") {
       setIsDraftMode(true);
       fetchModelDraftData(encodedProductName);
     }else if(type === "modelArchive"){
@@ -195,9 +200,11 @@ const EditModelPDT: React.FC = () => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
       if (isSuccessfullyCreated) return; 
+      if (hasError) return;
       if (!isDirty) return; 
       if (url === router.asPath) return;
-
+      const hasActualChanges = hasChanges();
+      if (!hasActualChanges) return;
       setPendingUrl(url);
       setPendingIsPop(false);
       setIsResolvingMode(true);
@@ -215,7 +222,7 @@ const EditModelPDT: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirty || continueNavRef.current || isSuccessfullyCreated) return;
+      if ( !hasChanges() ||(!isDirty || continueNavRef.current || isSuccessfullyCreated) )return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -224,7 +231,7 @@ const EditModelPDT: React.FC = () => {
       if (continueNavRef.current) { continueNavRef.current = false; return true; }
       if (as === router.asPath) return true;
 
-      if (isDirty && !isSuccessfullyCreated) {
+      if (hasChanges()&& isDirty && !isSuccessfullyCreated && !hasError) {
         setPendingUrl(as);
         setPendingIsPop(true);
         setIsResolvingMode(true);
@@ -445,6 +452,7 @@ const EditModelPDT: React.FC = () => {
           onCancel={handleCancel}
           resetBaseline={resetBaseline}
           setIsSuccessfullyCreated={setIsSuccessfullyCreated}
+          setHasError={setHasError}
         />
 
 

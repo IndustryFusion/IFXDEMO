@@ -25,6 +25,7 @@ interface ToggleSidebarProps {
   onDraftDelete?: (draftId: string) => void;
   onCreateNewDraft?: () => void;
   selectedDraftName?: string;
+  preselectedProductName?: string | null;
 }
 
 const ToggleSidebar: React.FC<ToggleSidebarProps>  = React.memo(({ 
@@ -36,7 +37,8 @@ const ToggleSidebar: React.FC<ToggleSidebarProps>  = React.memo(({
   onDraftSelect,
   onDraftDelete,
   onCreateNewDraft,
-  selectedDraftName
+  selectedDraftName,
+  preselectedProductName
 }) => {
   const { t } = useTranslation(["asset"]);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -108,6 +110,7 @@ const ToggleSidebar: React.FC<ToggleSidebarProps>  = React.memo(({
             modelObjects={modelObjects}
             onNodeSelect={onNodeSelect}
             templateName=""
+            preselectedProductName={preselectedProductName}
           />
         ) : (
           <DraftList

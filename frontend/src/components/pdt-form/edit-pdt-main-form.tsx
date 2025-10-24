@@ -36,6 +36,7 @@ type ExtraProps = {
   setIsDirty: (v: boolean) => void;
   openDraftDialog?: () => void;
   setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setHasError?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraProps>((props, ref) => {
@@ -56,6 +57,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
     setIsDirty,
     loading,
     setIsSuccessfullyCreated,
+    setHasError,
     ...restProps
   } = props;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -296,7 +298,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
         summary: 'Error',
         detail: error?.response?.data?.message ?? 'PDT Model save failed',
       });
-      router.push("/asset-series");
+      setHasError?.(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -446,9 +448,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
           summary: 'Error',
           detail: error?.response?.data?.message ?? 'PDT Model save failed',
         });
-        setTimeout(() =>{
-          router.push("/asset-series");
-        },2000)
+        setHasError?.(true);
       } finally {
         setIsSubmitting(false);
       }
@@ -514,8 +514,10 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
         productName: string,
         type: string
       };
-      updateModelDraft(productName, { ...submissionData })
-      setIsSuccessfullyCreated?.(true);
+      const result = await updateModelDraft(productName, { ...submissionData });
+      if (result && result.success) {
+        setIsSuccessfullyCreated?.(true);
+      }
     } catch(error: any) {
       toast.current?.show({
           severity: 'error',

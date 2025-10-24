@@ -78,6 +78,31 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation("asset");
 
+  const didAutoSelect = useRef(false);
+  const onNodeSelectRef = useRef(onNodeSelect);
+  useEffect(() => { onNodeSelectRef.current = onNodeSelect; }, [onNodeSelect]);
+
+  const selectPreselectedModelObject = React.useCallback(() => {
+    if (didAutoSelect.current) return;
+    if (!preselectedProductName || !modelObjects?.length || !templates?.length) return;
+
+    const match = modelObjects.find((m: any) => {
+      const name = m?.properties?.product_name ?? m?.product_name;
+      return typeof name === 'string' && name.trim() === preselectedProductName.trim();
+    });
+    if (!match) return;
+
+    const tpl = templates.find((t: any) => t?.id === match?.type);
+    onNodeSelectRef.current?.('modelObject', match, tpl);
+    didAutoSelect.current = true;
+  }, [preselectedProductName, modelObjects, templates]);
+
+  useEffect(() => {
+    selectPreselectedModelObject();
+  }, [selectPreselectedModelObject]);
+
+
+
   const jumpToTemplateDropdown = React.useCallback(() => {
     setActiveIndex(0);
     setTimeout(() => {
@@ -259,7 +284,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
     try {
       setIsSubmitting(true);
       const accessGroupData = await getAccessGroup();
-      if (!accessGroupData?.access_group || !accessGroupData.access_group.includes('create')) {
+      if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
           severity: 'error',
           summary: 'Error',
@@ -370,7 +395,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
               onSelect={(idx) => handleStepSelect(idx)}
             />
             </div>
-            {activeIndex === 0 && (
+            {activeIndex === 0 && !preselectedProductName && (
               <div className="product-type-dropdown label-and-input-wrapper"  ref={tplRef} >
                 <TemplateDropdown
                   templates={templates}

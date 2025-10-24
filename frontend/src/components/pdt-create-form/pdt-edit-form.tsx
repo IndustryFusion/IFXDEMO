@@ -406,6 +406,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
       if (response.success===true) {
         toast.current?.show({ severity: "success", summary: "Success", detail: "Draft updated successfully" });
         dispatch(fetchDrafts({ toast }));
+        setIsSuccessfullyCreated?.(true);
         return;
       } else {
         throw new Error(response.error || "Failed to update asset draft");
