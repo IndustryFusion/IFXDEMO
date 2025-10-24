@@ -62,6 +62,7 @@ export const EditPDTForm: React.FC = () => {
   const continueNavRef = useRef(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const { setBaseline, applyChange, hasChanges } = useDirtyPath(setIsDirty);
   /* ───────── handleNodeSelect ───────── */
   const handleNodeSelect = async (
@@ -352,9 +353,12 @@ export const EditPDTForm: React.FC = () => {
     setFormData(prev => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       applyChange(prev, next);
+      if (hasError) {
+        setHasError(false);
+      }
       return next;
     });
-  }, [applyChange]);
+  }, [applyChange, hasError]);
 
   // ⬇️ resolve whether we are updating an existing product draft
   const getDefaultProductName = (productName: Record<string, any> | string): string => {
@@ -396,9 +400,11 @@ export const EditPDTForm: React.FC = () => {
     const handleRouteChangeStart = (url: string) => {
       if (continueNavRef.current) { continueNavRef.current = false; return; }
       if (isSuccessfullyCreated) return; 
+      if (hasError) return;
       if (!hasChanges()) return; 
       if (url === router.asPath) return;
-
+      const hasActualChanges = hasChanges();
+      if (!hasActualChanges) return;
       setPendingUrl(url);
       setPendingIsPop(false);
       setIsResolvingMode(true);
@@ -414,7 +420,7 @@ export const EditPDTForm: React.FC = () => {
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!hasChanges() || continueNavRef.current || isSuccessfullyCreated) return;
+      if (!hasChanges() || continueNavRef.current || isSuccessfullyCreated ||hasError) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -424,7 +430,7 @@ export const EditPDTForm: React.FC = () => {
       if (continueNavRef.current) { continueNavRef.current = false; return true; }
       if (nextAs === router.asPath) return true;
 
-      if (hasChanges() && !isSuccessfullyCreated) {      
+      if (hasChanges() && !isSuccessfullyCreated && !hasError) {      
         setPendingUrl(nextAs);
         setPendingIsPop(true);
         setIsResolvingMode(true);
@@ -495,6 +501,7 @@ export const EditPDTForm: React.FC = () => {
         const upd = await updateProductDraftByName(draftNameInLS, updateBody);
         if (!upd?.success) throw new Error(upd?.error || 'Failed to update draft');
         showToast(toastRef, 'success', 'Draft Updated', 'Your draft was updated successfully.');
+        setIsSuccessfullyCreated(true);
       } else {
         const res = await handleDraftSave(
           process.env.NEXT_PUBLIC_IFX_BACKEND_URL!,
@@ -508,6 +515,7 @@ export const EditPDTForm: React.FC = () => {
           localStorage.setItem(PDT_DRAFT_NAME_KEY, String(createdDraftName));
         }
         showToast(toastRef, 'success', 'Draft Created', 'Your draft was saved successfully.');
+        setIsSuccessfullyCreated(true);
       }
 
       setBaseline(formData);  
@@ -527,6 +535,7 @@ export const EditPDTForm: React.FC = () => {
     } catch (err: any) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.message ?? err.message) : 'Unable to save draft.';
       showToast(toastRef, 'error', 'Save failed', msg);
+      setHasError(true);
     }
   }, [
     formData,
