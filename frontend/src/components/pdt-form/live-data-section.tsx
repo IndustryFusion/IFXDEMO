@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
@@ -75,7 +75,11 @@ interface LiveDataSectionProps {
   setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates, setAllComponentStatus }) => {
+export interface LiveDataSectionHandle {
+  saveCustomData: () => Promise<void>;
+}
+
+const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(({ schema, setSchema, formData, setFormData, toast, templates, setAllComponentStatus }, ref) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -104,6 +108,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   const readOnly = router.asPath.includes('view');
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
   const [accordionStates, setAccordionStates] = useState<{ [key: string]: boolean }>({});
+
+
+  useImperativeHandle(ref, () => ({
+    saveCustomData: async () => {
+    }
+  }));
 
   const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
     if(Array.isArray(bindingPoint)) {
@@ -175,7 +185,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         label: pt.state,
         value: pt.path
       }));
-    } else if(typeof bpTemplate === "object") {
+    } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
       // single-path: now correctly load path & map
       singleRows = [{
         spType:  bpTemplate.state,
@@ -443,7 +453,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           dataType:     payload.dataType  ?? 'literal',
           accuracy:     payload.accuracy ?? 0,
           unit:         payload.unit      ?? '',
-          bindingPoint: {}
+          bindingPoint: bpArray
         });
         await handleUpdate(key, {
           [newKey]: {
@@ -453,25 +463,23 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         });
       } else if (payload.singleRows.length === 1) {
         const { spType, spIndex, spText } = firstSingle;
+        const singlePathBinding = [{
+          state: spType,
+          path:  spIndex,
+          map:   spText,
+        }];
+        
         setCustomProps(prev => ({
           ...prev,
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          }
+            bindingPoint: singlePathBinding
           }
         }));
 
         updateField(newKey, {
           dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          },
+          bindingPoint:   singlePathBinding,
           accuracy:       payload.accuracy ?? 0,
           unit:           payload.unit      ?? ''
         });
@@ -479,11 +487,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         await handleUpdate(key, {
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                              state: spType,
-                              path:  spIndex,
-                              map:   spText,
-                            }
+            bindingPoint: singlePathBinding
           }
         });
       } else if (payload.multiRows.length > 0) {
@@ -573,7 +577,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         dataType:       payload.dataType  ?? 'literal',
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit      ?? '',
-        bindingPoint:   {}
+        bindingPoint:   bpArray
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -587,6 +591,11 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     else if (payload.singleRows.length === 1) {
       const { spType, spIndex, spText } = payload.singleRows[0];
       const key = prefix;
+      const singlePathBinding = [{
+        state: spType,
+        path:  spIndex,
+        map:   spText,
+      }];
   
       setCustomProps(prev => ({
         ...prev,
@@ -596,11 +605,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
           functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
-          bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                          },
+          bindingPoint:  singlePathBinding,
           description:   payload.dataDescription,
           accuracy:      payload.accuracy ?? 0,
           dataType:       payload.dataType  ?? 'literal'
@@ -608,21 +613,13 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
       }));
       updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:   singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit      ?? ''
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:   singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
         functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
@@ -882,7 +879,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
            
                       const savedPath =  (formData?.[d.key]?.bindingPoint ?? {}).path ?? normPath;
                       const savedMap  =  (formData?.[d.key]?.bindingPoint  ?? {}).map ?? normMap;
-              
                       return (
                         <div key={idx} className="binding-row">
     
@@ -942,6 +938,7 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
+                              console.log("called multi-path map for", d.key, "index:", idx, "value:", e.target.value);
                               const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
                               const updatedPoints = currentPaths.map((item, i) => {
                                 if (i === idx) {
@@ -968,19 +965,23 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
                     </button>
                   </div>
                 );
-              } else if(typeof bpTemplate === "object") {
+              } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
+                // Single path object - convert to array structure
+                const savedPath = bpTemplate.path === 'null' ? '' : bpTemplate.path;
+                const savedMap  = bpTemplate.map  === 'null' ? '' : bpTemplate.map;
+                const savedState = bpTemplate.state === 'null' ? '' : bpTemplate.state;
                 return (
                   <div className="binding-row">
                     <InputText 
-                      value={bpTemplate.state} 
+                      value={savedState} 
                       readOnly={readOnly} 
                       className="ifx-binding-pill w-full" 
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             state: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined } 
@@ -989,16 +990,16 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
   
                     {/* path */}
                     <InputText
-                      value={bpTemplate.path}
+                      value={savedPath}
                       placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             path: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.path && bpTemplate.path.length > 4 ? bpTemplate.path : undefined } tooltipOptions={{ position: 'top' }}
@@ -1006,16 +1007,16 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
         
                     {/* map */}
                     <InputText
-                      value={bpTemplate.map}
+                      value={savedMap}
                       placeholder="Value Map"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             map: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.map && bpTemplate.map.length > 4 ? bpTemplate.map : undefined } tooltipOptions={{ position: 'top' }}
@@ -1232,6 +1233,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     </>
    
   );
-};
+});
 
 export default LiveDataSection;

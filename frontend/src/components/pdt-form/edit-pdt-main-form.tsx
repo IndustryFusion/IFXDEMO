@@ -1,5 +1,5 @@
 
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useState, useRef } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
@@ -7,7 +7,7 @@ import type { SectionProps } from './types';
 import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
 import { OperationalSection } from './operational-section';
-import LiveDataSection from './live-data-section';
+import LiveDataSection, { LiveDataSectionHandle } from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
@@ -78,6 +78,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation(['button', 'asset', 'navigation']);
+  const liveDataSectionRef = useRef<LiveDataSectionHandle>(null);
 
   const renderSection = () => {
     switch (activeIndex) {
@@ -88,7 +89,7 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
       case 2:
         return <OperationalSection {...restProps} toast={toast} templates={templates}/>;
       case 3:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates} />;
+        return <LiveDataSection ref={liveDataSectionRef} {...restProps} toast={toast} templates={templates} />;
       case 4:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 5:
@@ -170,6 +171,10 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
 
     const handleSaveAndCloseDraft = async () => {
       try {
+        // Save any pending custom data from LiveDataSection
+        if (liveDataSectionRef.current) {
+          await liveDataSectionRef.current.saveCustomData();
+        }
       
         const propsWithoutMeta = sanitizeProperties((restProps as any).formData);
         const normalizedProps  = normalizeTranslations(propsWithoutMeta, getTranslationValue);
@@ -210,6 +215,12 @@ export const EditMainForm = forwardRef<EditMainFormHandle, SectionProps & ExtraP
   const handlePDTModelSave = async () => {
     try {
       setIsSubmitting(true);
+      
+      // Save any pending custom data from LiveDataSection
+      if (liveDataSectionRef.current) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
