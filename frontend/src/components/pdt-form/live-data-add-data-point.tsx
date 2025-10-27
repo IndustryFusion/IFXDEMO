@@ -207,7 +207,7 @@ export default function AddCustomDataPointDialog({
         <div className="acd-grid cv-one-col">
           <InputText
             value={defaultModelValue}
-            readOnly
+            // readOnly
             className="ifx-input-text w-full"
             placeholder="eg: ns=2;s=Device1.DataPoint2"
             onChange={(e) => setDefaultModeValue(e.target.value)}

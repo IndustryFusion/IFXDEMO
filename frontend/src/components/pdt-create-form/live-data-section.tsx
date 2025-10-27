@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
@@ -77,7 +77,11 @@ interface LiveDataSectionProps {
   setAllComponentStatus: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
-const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject, setAllComponentStatus}) => {
+export interface LiveDataSectionHandle {
+  saveCustomData: () => Promise<void>;
+}
+
+const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(({ schema, setSchema, formData, setFormData, toast, templates ,source,selectedModelObject, setAllComponentStatus}, ref) => {
   const [customProps, setCustomProps] = useState<Record<string, any>>({});
   const [props, setProps] = useState<Record<string,any>>({});
   const allKeys = Object.keys(props);
@@ -113,6 +117,12 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
 
   const lastStatusRef = React.useRef<"complete" | "inComplete" | null>(null);
   const [accordionStates, setAccordionStates] = useState<{ [key: string]: boolean }>({});
+  
+
+  useImperativeHandle(ref, () => ({
+    saveCustomData: async () => {
+    }
+  }));
   
   const checkBindingPointValue = (bindingPoint: string | Record<string,any> | Record<string,any>[]) => {
     if(Array.isArray(bindingPoint)) {
@@ -1293,6 +1303,6 @@ const LiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, setSchema, fo
     </>
    
   );
-};
+});
 
 export default LiveDataSection;

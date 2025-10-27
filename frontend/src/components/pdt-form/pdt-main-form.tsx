@@ -1,5 +1,5 @@
 
-import React, { useImperativeHandle, useState, forwardRef, useEffect  } from 'react';
+import React, { useImperativeHandle, useState, forwardRef, useEffect, useRef } from 'react';
 import TemplateDropdown from '@/components/render-field/product-model-dropdown';
 import { Toast } from 'primereact/toast';
 import DarkStepper from './dark-stepper';                                
@@ -7,7 +7,7 @@ import type { SectionProps } from './types';
 import { MachineModelSection } from './machine-model';
 import { ConnectivitySection } from './connectivity-section';
 import { OperationalSection } from './operational-section';
-import LiveDataSection from './live-data-section';
+import LiveDataSection, { LiveDataSectionHandle } from './live-data-section';
 import { RelationshipsSection } from './relationship-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
@@ -71,6 +71,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation(['button', 'asset', 'navigation']);
+  const liveDataSectionRef = useRef<LiveDataSectionHandle>(null);
   const MODEL_DRAFT_NAME_KEY = 'model_pdt_draft_name';
   const setLS = (k: string, v: string) => { if (typeof window !== 'undefined') localStorage.setItem(k, v); };
   const getLS = (k: string) => (typeof window !== 'undefined' ? localStorage.getItem(k) : null);
@@ -89,7 +90,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
       case 2:
         return <OperationalSection {...restProps} toast={toast} templates={templates}/>;
       case 3:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates} />;
+        return <LiveDataSection ref={liveDataSectionRef} {...restProps} toast={toast} templates={templates} />;
       case 4:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 5:
@@ -156,6 +157,10 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
 
   const handleSaveAndCloseDraft = async () => {
     try {
+      // Save any pending custom data from LiveDataSection
+      if (liveDataSectionRef.current) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
 
       const sanitizeProperties = (props: Record<string, any> = {}) => {
         const ban = new Set(['metaData','meta_data','type','_id','__v']);
@@ -229,6 +234,12 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const handlePDTModelSave = async () => {
     try {
       setIsSubmitting(true);
+      
+      // Save any pending custom data from LiveDataSection
+      if (liveDataSectionRef.current) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
