@@ -185,7 +185,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         label: pt.state,
         value: pt.path
       }));
-    } else if(typeof bpTemplate === "object") {
+    } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
       // single-path: now correctly load path & map
       singleRows = [{
         spType:  bpTemplate.state,
@@ -453,7 +453,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           dataType:     payload.dataType  ?? 'literal',
           accuracy:     payload.accuracy ?? 0,
           unit:         payload.unit      ?? '',
-          bindingPoint: {}
+          bindingPoint: bpArray
         });
         await handleUpdate(key, {
           [newKey]: {
@@ -463,25 +463,23 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         });
       } else if (payload.singleRows.length === 1) {
         const { spType, spIndex, spText } = firstSingle;
+        const singlePathBinding = [{
+          state: spType,
+          path:  spIndex,
+          map:   spText,
+        }];
+        
         setCustomProps(prev => ({
           ...prev,
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          }
+            bindingPoint: singlePathBinding
           }
         }));
 
         updateField(newKey, {
           dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          },
+          bindingPoint:   singlePathBinding,
           accuracy:       payload.accuracy ?? 0,
           unit:           payload.unit      ?? ''
         });
@@ -489,11 +487,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         await handleUpdate(key, {
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                              state: spType,
-                              path:  spIndex,
-                              map:   spText,
-                            }
+            bindingPoint: singlePathBinding
           }
         });
       } else if (payload.multiRows.length > 0) {
@@ -583,7 +577,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         dataType:       payload.dataType  ?? 'literal',
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit      ?? '',
-        bindingPoint:   {}
+        bindingPoint:   bpArray
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
@@ -597,6 +591,11 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     else if (payload.singleRows.length === 1) {
       const { spType, spIndex, spText } = payload.singleRows[0];
       const key = prefix;
+      const singlePathBinding = [{
+        state: spType,
+        path:  spIndex,
+        map:   spText,
+      }];
   
       setCustomProps(prev => ({
         ...prev,
@@ -606,11 +605,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
-          bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                          },
+          bindingPoint:  singlePathBinding,
           description:   payload.dataDescription,
           accuracy:      payload.accuracy ?? 0,
           dataType:       payload.dataType  ?? 'literal'
@@ -618,21 +613,13 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
       }));
       updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:   singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit      ?? ''
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:   singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
         functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
@@ -951,6 +938,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                             className="ifx-binding-pill w-full"
                             readOnly={readOnly}
                             onChange={e => {
+                              console.log("called multi-path map for", d.key, "index:", idx, "value:", e.target.value);
                               const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
                               const updatedPoints = currentPaths.map((item, i) => {
                                 if (i === idx) {
@@ -977,19 +965,23 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                     </button>
                   </div>
                 );
-              } else if(typeof bpTemplate === "object") {
+              } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
+                // Single path object - convert to array structure
+                const savedPath = bpTemplate.path === 'null' ? '' : bpTemplate.path;
+                const savedMap  = bpTemplate.map  === 'null' ? '' : bpTemplate.map;
+                const savedState = bpTemplate.state === 'null' ? '' : bpTemplate.state;
                 return (
                   <div className="binding-row">
                     <InputText 
-                      value={bpTemplate.state} 
+                      value={savedState} 
                       readOnly={readOnly} 
                       className="ifx-binding-pill w-full" 
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             state: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined } 
@@ -998,16 +990,16 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
   
                     {/* path */}
                     <InputText
-                      value={bpTemplate.path}
+                      value={savedPath}
                       placeholder="e.g ns=4;i=32 or /topic/temperature"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             path: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.path && bpTemplate.path.length > 4 ? bpTemplate.path : undefined } tooltipOptions={{ position: 'top' }}
@@ -1015,16 +1007,16 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         
                     {/* map */}
                     <InputText
-                      value={bpTemplate.map}
+                      value={savedMap}
                       placeholder="Value Map"
                       className="ifx-binding-pill w-full"
                       readOnly={readOnly}
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             map: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.map && bpTemplate.map.length > 4 ? bpTemplate.map : undefined } tooltipOptions={{ position: 'top' }}
