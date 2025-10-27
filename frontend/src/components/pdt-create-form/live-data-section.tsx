@@ -899,7 +899,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
       >
       <div className="live-data-table">
   
-        <DataTable value={valueList} className="p-datatable-sm">
+        <DataTable value={valueList} className="p-datatable-sm" key={`${topic}-${JSON.stringify(accordionStates)}`}>
           <Column
             header={t("asset:draft_name")}
             body={(d) => {
@@ -949,8 +949,9 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                         <div key={idx} className="binding-row">
     
                           <InputText 
-                            value={savedState} 
+                            value={savedState || ''} 
                             readOnly={readOnly} 
+                            placeholder={!savedState || savedState.trim() === '' ? "Option 1" : undefined}
                             className="ifx-binding-pill w-full" 
                             onChange={e => {
                               const updatedPoints = bpTemplate.map((item, i) => {
@@ -1034,8 +1035,9 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                 return (
                   <div className="binding-row">
                     <InputText 
-                      value={savedState} 
+                      value={savedState || ''} 
                       readOnly={readOnly} 
+                      placeholder={!savedState || savedState.trim() === '' ? "Option 1" : undefined}
                       className="ifx-binding-pill w-full" 
                       onChange={e =>
                         updateField(d.key, {
