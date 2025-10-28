@@ -38,6 +38,7 @@ export interface SectionProps {
   selectedModelObject?:any
   asset?: Record<string, any>;
   loading?: boolean;
+  xanaFormData: Record<string,any>;
 }
 
 
@@ -61,6 +62,7 @@ export type MachineModelSectionProps = Pick<
   | 'jumpToTemplateDropdown' 
   | 'selectedModelObject' 
   | 'asset'
+  | 'xanaFormData'
 >;
 export type RelationshipSectionProps = Pick<
   SectionProps,

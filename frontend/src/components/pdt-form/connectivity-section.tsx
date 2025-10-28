@@ -19,6 +19,7 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
   assetCategory,
   setAllComponentStatus,
   templates,
+  xanaFormData
 }) => {
   const props = schema.properties || {};
   const allKeys = Object.keys(props);
@@ -38,7 +39,8 @@ export const ConnectivitySection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
-    templates
+    templates,
+    xanaFormData
   } as const;
 
 

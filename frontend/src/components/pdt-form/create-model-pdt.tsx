@@ -59,7 +59,8 @@ const CreateModelPDT: React.FC = () => {
   const [pendingIsPop, setPendingIsPop]       = useState(false);
   const [loading, setLoading] = useState(false);
   const [isSuccessfullyCreated, setIsSuccessfullyCreated] = useState(false);
-  
+  const [xanaFormData, setXanaFormData] = useState<Record<string,any>>({});
+
   useEffect(() => {
     if (isSuccessfullyCreated) {
       setDraftDialog(false);
@@ -405,6 +406,8 @@ const CreateModelPDT: React.FC = () => {
           onCancel={handleCancel}
           resetBaseline={resetBaseline}
           setIsSuccessfullyCreated={setIsSuccessfullyCreated}
+          xanaFormData={xanaFormData}
+          setXanaFormData={setXanaFormData}
         />
       <ModelDraftDialog
         draftDialog={draftDialog}
