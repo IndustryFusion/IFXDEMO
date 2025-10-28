@@ -7,24 +7,38 @@
 
 .xana-ai-button {
   display: flex;
-  height: 30px;
+  height: 34px;
   padding: 16px;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  background: #1a1a1a;
+  background: linear-gradient(45deg, #4FB1D9 0%, #3874C9 33%, #9D5FFB 66%, #E5E1FF 100%);
   border: none;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  min-width: 200px;
+  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); */
+  min-width: 204px;
+  position: relative;
+  overflow: hidden;
+}
+.xana-ai-button>img, .xana-ai-button span{
+  position: relative;
+  z-index: 3
+}
+.xana-ai-button::before{
+  content: "";
+  position: absolute;
+  background-color: #10182b;
+  inset: 1px;
+  z-index: 0;
+  border-radius: 7px;
 }
 
 .xana-ai-button:hover {
-  background: #2a2a2a;
+  background: linear-gradient(45deg, #4FB1D9 0%, #3874C9 33%, #9D5FFB 66%, #E5E1FF 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 6px 0 rgba(255, 255, 255, 0.25) inset, 1px 4px 8px 0 rgba(67, 71, 78, 0.18);
 }
 
 .xana-ai-button:active {
@@ -33,10 +47,19 @@
 }
 
 .xana-ai-button:disabled {
-  background: #6b7280;
+  background: rgb(0, 0, 0);
+  opacity: 0.3;
   cursor: not-allowed;
   transform: none;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.xana-ai-button:disabled::before{
+  background: #2b2b2b;
+}
+
+.xana-ai-button:focus-visible{
+  outline: 2px solid var(--ifx-shades-900);
+  outline-offset: 1px;
 }
 
 .xana-ai-logo {
@@ -56,10 +79,10 @@
   text-edge: cap;
 }
 
-.xana-ai-button:disabled .xana-ai-text {
+/* .xana-ai-button:disabled .xana-ai-text {
   color: #9ca3af;
 }
 
 .xana-ai-button:disabled .xana-ai-logo {
   opacity: 0.6;
-}
+} */
