@@ -447,9 +447,10 @@ export class CompanyService {
       const pdtModelCount = await this.pdtModel.countDocuments({company_id: company_ifric_id});
       const pdtAssetCacheCount = await this.pdtAssetCacheModel.countDocuments({company_ifric_id});
       const purchasedPdtCacheCount = await this.purchasedPdtCache.countDocuments({company_ifric_id});
+      const certifiedProductCount = await this.pdtAssetCacheModel.countDocuments({ company_ifric_id, asset_cert_valid: true });
       return {
         pdt_manager: { models: pdtModelCount, pdt: pdtAssetCacheCount + purchasedPdtCacheCount },
-        factory_manager: { internal_pdt: pdtModelCount, external_pdt : pdtAssetCacheCount + purchasedPdtCacheCount }
+        factory_manager: { internal_pdt: pdtModelCount, external_pdt : pdtAssetCacheCount + purchasedPdtCacheCount, certified_pdt: certifiedProductCount }
       }
     } catch(err) {
       if (err instanceof HttpException) {
