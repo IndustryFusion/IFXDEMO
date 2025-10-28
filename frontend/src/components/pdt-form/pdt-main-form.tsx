@@ -39,7 +39,9 @@ type ExtraProps = {
   openDraftDialog?: () => void;     
   onCancel?: () => void;                               
   resetBaseline?: (fd: Record<string, any>) => void;
-  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;     
+  setIsSuccessfullyCreated?: React.Dispatch<React.SetStateAction<boolean>>;   
+  xanaFormData: Record<string,any>;
+  setXanaFormData: (obj: Record<string,any>) => void;
 };
 
 const environment = process.env.NEXT_PUBLIC_ENVIRONMENT;
@@ -67,7 +69,7 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
   const goPrev = () => setActiveIndex(i => (i > 0 ? i - 1 : i));
   const goNext = () => setActiveIndex(i => (i < steps.length - 1 ? i + 1 : i));
   const closeDialog = (_: boolean) => {};  
-  const { formData,schema } = restProps;
+  const { formData,schema, setFormData, setXanaFormData } = restProps;
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation(['button', 'asset', 'navigation']);
@@ -368,6 +370,8 @@ export const MainForm = forwardRef<MainFormHandle, SectionProps & ExtraProps>(
                 onProcessDocuments={handleXanaAIProcessDocuments}
                 disabled={!selectedTemplateName}
                 schema={schema}
+                setFormData={setFormData}
+                setXanaFormData={setXanaFormData}
               />
             )}
             

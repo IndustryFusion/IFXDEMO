@@ -18,7 +18,8 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
   toast,
   assetCategory,
   setAllComponentStatus,
-  templates
+  templates,
+  xanaFormData
 }) => {
   const segregatedFieldKeys: string[] = []; 
   const props = schema.properties || {};
@@ -91,7 +92,8 @@ export const MachineModelSection: React.FC<MachineModelSectionProps> = ({
     assetCategory,
     defaultExpanded: true,
     setAllComponentStatus,
-    templates
+    templates,
+    xanaFormData
   } as const;
 
 

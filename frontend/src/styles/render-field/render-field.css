@@ -573,6 +573,36 @@ color: inherit;
 .custom-field-input .custom_dropdown_wrapper .p-chips.p-inputwrapper-filled .p-chips-multiple-container .p-chips-input-token{
   padding: 6px 0px;
 }
+.custom-field-input.xana-field .custom_dropdown_wrapper .p-component{
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .p-dropdown{
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .custom_dropdown_wrapper .p-inputtext{
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .custom-textarea-full {
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .quill-editor-wrapper {
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .upload_button {
+  border: 2px solid !important;
+  border-color: blue !important;
+}
+
+.custom-field-input.xana-field .custom-input-number .p-inputnumber-input {
+  border: 2px solid !important;
+  border-color: blue !important;
+}
+
 /* .custom-input-full,
 .custom-input-full .p-inputtext,
 .custom-input-full .p-inputtext.p-component {

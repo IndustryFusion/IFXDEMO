@@ -32,6 +32,7 @@ interface RenderCardProps {
   sectionRef?: React.RefObject<HTMLDivElement>; 
   templates: any;
   setSchema: Dispatch<SetStateAction<Schema>>;
+  xanaFormData: Record<string,any>;
 }
 
 export interface PropertiesType {
@@ -77,7 +78,8 @@ const RenderCard: React.FC<RenderCardProps> = ({
   sectionRef,
   setAllComponentStatus,
   templates,
-  setSchema
+  setSchema,
+  xanaFormData
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [ categoryStatus, setCategoryStatus ] = useState<boolean>(false);
@@ -495,6 +497,7 @@ const RenderCard: React.FC<RenderCardProps> = ({
                   schema={localSchema}
                   assetCategory={assetCategory}
                   isReadOnly={(title === "Product Info" && tag && tag === "External")}
+                  xanaFormData={xanaFormData}
                 />
               ))}
             </>
