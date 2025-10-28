@@ -103,7 +103,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   }, [selectPreselectedModelObject]);
 
 
-
+  console.log("formData",formData)
   const jumpToTemplateDropdown = React.useCallback(() => {
     setActiveIndex(0);
     setTimeout(() => {

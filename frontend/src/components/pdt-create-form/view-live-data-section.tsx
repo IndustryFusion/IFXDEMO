@@ -112,7 +112,18 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
 
     const isVisibleRow = (k: string): boolean => {
         const p = props[k];
-        if (!p || p.segment !== 'realtime') return false;
+        
+        const formValue = formData[k];
+        const isCustomLiveDataField = formValue && 
+          typeof formValue === 'object' && 
+          (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+        
+        if (!p || p.segment !== 'realtime') {
+          if (isCustomLiveDataField) {
+            return true;
+          }
+          return false;
+        }
 
         const fts: string[] = Array.isArray(p.functionTopic)
         ? p.functionTopic
@@ -221,6 +232,7 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
         const map: Record<string, string[]> = {};
         map["No Functional Topic"] = [];
         dynamicTopics.forEach(t => { if (t !== "No Functional Topic") { map[t] = []; }});
+        
         Object.keys(props).forEach(k => {
             const seg = props[k]?.segment;
             if (seg !== 'realtime') return;
@@ -236,8 +248,20 @@ const ProductViewLiveDataSection: React.FC<LiveDataSectionProps> = ({ schema, fo
                 if (map[tp]) map[tp].push(k);
             });
         });
+        
+        Object.keys(formData).forEach(k => {
+            const formValue = formData[k];
+            const isCustomLiveDataField = formValue && 
+              typeof formValue === 'object' && 
+              (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+            
+            if (props[k] || !isCustomLiveDataField) return;
+            
+            map["No Functional Topic"].push(k);
+        });
+        
         return map;
-    }, [props, dynamicTopics]);
+    }, [props, dynamicTopics, formData]);
 
     const onOpenEditor = (topic: string, key: string) => {
         setEditKey(`${topic}::${key}`);

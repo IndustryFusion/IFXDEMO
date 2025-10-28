@@ -136,7 +136,19 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
 
   const isVisibleRow = (k: string): boolean => {
     const p = props[k];
-    if (!p || p.segment !== 'realtime') return false;
+    
+
+    const formValue = formData[k];
+    const isCustomLiveDataField = formValue && 
+      typeof formValue === 'object' && 
+      (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+    
+    if (!p || p.segment !== 'realtime') {
+      if (isCustomLiveDataField) {
+        return true;
+      }
+      return false;
+    }
 
     const fts: string[] = Array.isArray(p.functionTopic)
       ? p.functionTopic
@@ -173,7 +185,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     }
     
   }, [allKeys, formData]);
-  
+    console.log("formData", formData);
   const showProtocolToggle = useMemo(() => {
     if (source !== 'fromPDT') return false;
 
@@ -816,11 +828,12 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
       });
     }
   }
-
+console.log("formData", formData);
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
     map["No Functional Topic"] = [];
     dynamicTopics.forEach(t => { if (t !== "No Functional Topic") { map[t] = []; }});
+    
     Object.keys(props).forEach(k => {
       const seg = props[k]?.segment;
       if (seg !== 'realtime') return;
@@ -836,8 +849,21 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         if (map[tp]) map[tp].push(k);
       });
     });
+    
+
+    Object.keys(formData).forEach(k => {
+      const formValue = formData[k];
+      const isCustomLiveDataField = formValue && 
+        typeof formValue === 'object' && 
+        (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+      
+      if (props[k] || !isCustomLiveDataField) return;
+      
+      map["No Functional Topic"].push(k);
+    });
+    
     return map;
-  }, [props, dynamicTopics]);
+  }, [props, dynamicTopics, formData]);
 
   const toggleAccordion = (rowKey: string) => {
     setAccordionStates(prev => ({
@@ -888,16 +914,17 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           <Column
             header={t("asset:draft_name")}
             body={(d) => {
-
               const isCustom = !!props[d.key]?.isCustom;
+              const isCustomField = isCustom || !props[d.key];
               const title    = props[d.key]?.title ?? d.key;
-              const iconSrc  = isCustom
+              const iconSrc = isCustomField
                 ? '/button_icons/Group-grey.svg'
                 : '/button_icons/Group-blue.svg';
+
             return (
               <div className="data-name-cell">
                 <Tooltip target=".cell-icon" className='sidebar_tooltip' style={{ marginTop: "-5px" }} />
-                <img src={iconSrc} alt="group-icon" className="cell-icon" data-pr-tooltip={isCustom ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top" />
+                <img src={iconSrc} alt="group-icon" className="cell-icon" data-pr-tooltip={isCustomField ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top" />
                 <InputText
                   value={title}
                   readOnly
@@ -1136,7 +1163,8 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;
-              if (!isCustom) return null;
+              const isCustomField = isCustom || !props[d.key];
+              if (!isCustomField) return null;
               return (
                 <div className="flex gap-2 align-items-center justify-content-center">
                   <img

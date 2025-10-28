@@ -108,6 +108,7 @@ const EditModelPDT: React.FC = () => {
   const handleFormDataChange = useCallback((updater: any) => {
     setFormData(prev => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
+
       applyChange(prev, next); 
       if (hasError) {
         setHasError(false);
@@ -118,11 +119,14 @@ const EditModelPDT: React.FC = () => {
 
   const fetchModelDraftData = async (draftName: string) => {
     try {
+
       setLoading(true);
       const response:any = await getModelDraftByName(draftName);
+
       if (response.success === true) {
         if(draftName) {
           const draftData = response.data;
+
           const template = response.data;
           const encodedTemplateId = btoa(draftData.type);
           setExpandedTemplateId(encodedTemplateId);
@@ -130,8 +134,10 @@ const EditModelPDT: React.FC = () => {
         }
       }
     } catch (error) {
+
       showToast(toastRef, "error", "Error", "Failed to fetch draft");
     } finally {
+
       setLoading(false);
     }
   };
@@ -149,6 +155,8 @@ const EditModelPDT: React.FC = () => {
   }, [isDirty, router]);
 
   useEffect(() => {
+   
+    
     if(type === "model-edit") {
       if (templates.length > 0 && !expandedTemplateId && type === "model-edit") {
         if (encodedProductName && modelObjects && modelObjects.length > 0) {
@@ -161,22 +169,27 @@ const EditModelPDT: React.FC = () => {
               encodedProductName.replace(/_batch$/, "")
           );
 
+  
+
           if (modelObject) {
             const encodedTemplateId = btoa(modelObject.type);
             setExpandedTemplateId(encodedTemplateId);
             handleNodeSelect("modelObject", modelObject);
           } else {
+     
             showToast(toastRef, "error", "Error", "Model object not found");
             router.push("/asset-series");
           }
         }
       }
      } else if(type === "draft-edit" || draft === "true") {
+  
       setIsDraftMode(true);
       fetchModelDraftData(encodedProductName);
     }else if(type === "modelArchive"){
       
     }
+ 
   }, [templates, modelObjects, encodedProductName]);
 
   const preprocessModelObjectData = (data: Record<string, any>) => {
@@ -344,6 +357,7 @@ const EditModelPDT: React.FC = () => {
 
       if (nodeType === 'modelObject') {
         const processedData = preprocessModelObjectData(data);
+
         setFormData(processedData);
         setBaseline(processedData);
         setIsDirty(false);
