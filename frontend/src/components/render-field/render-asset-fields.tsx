@@ -58,6 +58,7 @@ interface RenderFieldProps {
   onEdit?: (key: string) => void;
   onDelete?: (key: string) => void;
   isReadOnly: boolean;
+  xanaFormData: Record<string,any>;
 }
 
 interface UploadedFile {
@@ -79,10 +80,14 @@ const RenderField: React.FC<RenderFieldProps> = ({
   toast,
   schema,
   assetCategory,
-  action, onEdit, onDelete, isReadOnly
+  action, onEdit, onDelete, isReadOnly,
+  xanaFormData
 }) => {
+  console.log("xanaFormData ",xanaFormData)
+  console.log("schema ",schema)
   if (!property) return null;
   const value = formData[fieldKey] || "";
+  const isXanaDataExist = xanaFormData && xanaFormData[fieldKey] ? true : false; 
   const [fileName, setFileName] = useState<string | null>(null);
   const [pdfFileName, setPdfFileName] = useState<string | null>(null);
   const [inputWidth, setInputWidth] = useState(0);
@@ -1278,7 +1283,7 @@ useEffect(() => {
       )}
     </label>
 
-      <div className="custom-field-input">
+      <div className={`custom-field-input ${isXanaDataExist ? "xana-field" : ""}`}>
         {property?.contentMediaType?.startsWith("image/") ? (
           <div className="file_uploader_small">
             <div className="uploaded_files_wrapper">

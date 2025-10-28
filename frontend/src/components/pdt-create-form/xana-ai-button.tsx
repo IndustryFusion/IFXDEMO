@@ -8,14 +8,18 @@ interface XanaAIButtonProps {
   onProcessDocuments?: (files: File[]) => void;
   disabled?: boolean;
   className?: string;
-  schema: Record<string,any>
+  schema: Record<string,any>,
+  setFormData: (obj: Record<string,any>) => void,
+  setXanaFormData: (obj: Record<string,any>) => void
 }
 
 export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
   onProcessDocuments,
   disabled = false,
   className = '',
-  schema
+  schema,
+  setFormData,
+  setXanaFormData
 }) => {
   const { t } = useTranslation(['xana-ai-translations']);
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -72,6 +76,16 @@ export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
         keys: templateKeys,
         productType: templateTitle
       })
+      if(response.data) {
+        const validValues = Object.entries(response.data).reduce((acc, [key, value]) => {
+          if(value) {
+            acc[key] = value;
+          }
+          return acc;
+        }, {} as Record<string, any>);
+        setFormData((prev) => ({ ...prev, ...validValues }));
+        setXanaFormData(validValues);
+      }
       setUploadResponse(response);
     } catch(err: any) {
       setUploadResponse(err?.response.data);

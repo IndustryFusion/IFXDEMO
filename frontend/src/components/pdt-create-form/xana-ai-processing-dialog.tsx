@@ -181,7 +181,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
         </div>
 
         {/* FOOTER (now sibling, spans full width without hacks) */}
-        <div className="xana-ai-processing-footer">
+        {/* <div className="xana-ai-processing-footer">
           <Button className="xana-ai-discard-button global-button is-grey" onClick={onHide}>
             <span className="xana-ai-discard-content">
               <span>{t('xanaAI.processingDialog.buttons.discard')}</span>
@@ -207,7 +207,7 @@ const XanaAIProcessingDialog: React.FC<XanaAIProcessingDialogProps> = ({
               <span>{t('xanaAI.processingDialog.buttons.autoCreateWithXanaAI')}</span>
             </span>
           </Button>
-        </div>
+        </div> */}
       </div>
     </Dialog>
   );
