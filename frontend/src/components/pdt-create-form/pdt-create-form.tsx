@@ -5,7 +5,7 @@ import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
 import type { SectionProps } from '../pdt-form/types';
 import { ConnectivitySection } from './connectivity-section';
-import LiveDataSection from './live-data-section';
+import LiveDataSection, { LiveDataSectionHandle } from './live-data-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
@@ -74,6 +74,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   console.log("restProps",restProps)
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
+  const liveDataSectionRef = useRef<LiveDataSectionHandle>(null);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation("asset");
@@ -172,7 +173,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
         return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" selectedModelObject={selectedModelObject}/>;
 
       case 2:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
+        return <LiveDataSection ref={liveDataSectionRef} {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
       case 3:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
@@ -203,6 +204,11 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
 
   const handleSaveAndCloseDraft = async () => {
     try {
+
+      if (liveDataSectionRef.current?.saveCustomData) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+
       const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
       if (!productName) {
         toast.current?.show({
@@ -283,6 +289,12 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   const handlePDTProductSave = async () => {
     try {
       setIsSubmitting(true);
+      
+
+      if (liveDataSectionRef.current?.saveCustomData) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -466,5 +478,7 @@ const CreatePDTMainForm = forwardRef<CreatePDTMainFormHandle, SectionProps & Ext
   );
 }
 )
+
+CreatePDTMainForm.displayName = 'CreatePDTMainForm';
 
 export default CreatePDTMainForm;

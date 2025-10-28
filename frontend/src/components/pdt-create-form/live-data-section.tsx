@@ -489,7 +489,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           dataType:     payload.dataType  ?? 'literal',
           accuracy:     payload.accuracy ?? 0,
           unit:         payload.unit      ?? '',
-          bindingPoint: {}
+          bindingPoint: bpArray
         });
         await handleUpdate(key, {
           [newKey]: {
@@ -499,25 +499,22 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         });
       } else if (payload.singleRows.length === 1) {
         const { spType, spIndex, spText } = firstSingle;
+        const singlePathBinding = [{
+          state: spType,
+          path:  spIndex,
+          map:   spText,
+        }];
         setCustomProps(prev => ({
           ...prev,
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          }
+            bindingPoint:  singlePathBinding
           }
         }));
 
         updateField(newKey, {
           dataType:       payload.dataType  ?? 'literal',
-          bindingPoint:   {
-                            state: spType,
-                            path:  spIndex,
-                            map:   spText,
-                          },
+          bindingPoint:   singlePathBinding,
           accuracy:       payload.accuracy ?? 0,
           unit:           payload.unit      ?? ''
         });
@@ -525,11 +522,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         await handleUpdate(key, {
           [newKey]: {
             ...DefaultData,
-            bindingPoint:   {
-                              state: spType,
-                              path:  spIndex,
-                              map:   spText,
-                            }
+            bindingPoint:  singlePathBinding
           }
         });
       } else if (payload.multiRows.length > 0) {
@@ -633,7 +626,11 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     else if (payload.singleRows.length === 1) {
       const { spType, spIndex, spText } = payload.singleRows[0];
       const key = prefix;
-  
+      const singlePathBinding = [{
+        state: spType,
+        path:  spIndex,
+        map:   spText,
+      }];
       setCustomProps(prev => ({
         ...prev,
         [key]: {
@@ -642,11 +639,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!,
           unit:          payload.unit ?? '',
           isCustom:      true,
-          bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                          },
+          bindingPoint: singlePathBinding,
           description:   payload.dataDescription,
           accuracy:      payload.accuracy ?? 0,
           dataType:       payload.dataType  ?? 'literal'
@@ -654,21 +647,13 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
       }));
       updateField(key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:  singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit      ?? ''
       });
       await handleCustomPropertySave(payload, key, {
         dataType:       payload.dataType  ?? 'literal',
-        bindingPoint:   {
-                          state: spType,
-                          path:  spIndex,
-                          map:   spText,
-                        },
+        bindingPoint:   singlePathBinding,
         accuracy:       payload.accuracy ?? 0,
         unit:           payload.unit ?? '',
         functionTopic: dlgTopic === "No Functional Topic" ? [] : dlgTopic!
@@ -1028,7 +1013,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                     </button>
                   </div>
                 );
-              } else if(typeof bpTemplate === "object") {
+             } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
                 const savedPath = bpTemplate.path === 'null' ? '' : bpTemplate.path;
                 const savedMap  = bpTemplate.map  === 'null' ? '' : bpTemplate.map;
                 const savedState = bpTemplate.state === 'null' ? '' : bpTemplate.state;
@@ -1041,10 +1026,10 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                       className="ifx-binding-pill w-full" 
                       onChange={e =>
                         updateField(d.key, {
-                          bindingPoint: {
+                          bindingPoint: [{
                             ...bpTemplate,
                             state: e.target.value
-                          }
+                          }]
                         })
                       }
                       tooltip={bpTemplate.state && bpTemplate.state.length > 4 ? bpTemplate.state : undefined } 
@@ -1306,5 +1291,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
    
   );
 });
+
+LiveDataSection.displayName = 'LiveDataSection';
 
 export default LiveDataSection;
