@@ -83,8 +83,6 @@ const RenderField: React.FC<RenderFieldProps> = ({
   action, onEdit, onDelete, isReadOnly,
   xanaFormData
 }) => {
-  console.log("xanaFormData ",xanaFormData)
-  console.log("schema ",schema)
   if (!property) return null;
   const value = formData[fieldKey] || "";
   const isXanaDataExist = xanaFormData && xanaFormData[fieldKey] ? true : false; 
