@@ -165,15 +165,11 @@ export class CertificateService {
         'Accept': 'application/json',
         'Authorization': req.headers['authorization']
       };
-      // check whether the company id is the manufacturer of the asset
+      // check whether the company id is the owner or manufacturer of the asset
       const getCompanyAssetData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-assets-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
       if(getCompanyAssetData.data.company_ifric_id !== company_ifric_id)
       {
-        // check whether the company id is the owner or manufacturer of the asset
-        const getCompanyTwinData = await axios.get(`${this.ifricRegistryUrl}/auth/get-company-twin-by-asset/${asset_ifric_id}`, {headers: registryHeaders});
-        if(!getCompanyTwinData.data.length && getCompanyTwinData.data.owner_company_id !== company_ifric_id) {
-          throw new HttpException("Company Id is not the owner or manufacturer, of the given asset id", HttpStatus.UNPROCESSABLE_ENTITY);
-        }
+        throw new HttpException("Company Id is not the owner or manufacturer, of the given asset id", HttpStatus.UNPROCESSABLE_ENTITY);
       }
       // check whether the last created certificate is valid or expired or not
       const companyCertificates = await axios.get(`${this.ifricRegistryUrl}/certificate/get-company-certificate/${company_ifric_id}`, {headers: registryHeaders});
