@@ -266,7 +266,7 @@ const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
   };
 
   const buildFullSubtree = (node: TreeNode, templates: Record<string,any>[]): TreeNode => {
-    const isCreateMode = currentPath.includes("model-object/pdt-model");
+    const isCreateMode = currentPath.includes("model-object") || currentPath.includes("asset/edit");
     if (node.type === "folder") {
       const matchingTemplates = templates.filter((tpl) =>
         tpl.fullPath?.startsWith(node.data.path + " >")

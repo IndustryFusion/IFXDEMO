@@ -105,8 +105,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
 
       case 2:
         return <LiveDataSection ref={liveDataSectionRef} {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
-      case 3:
-        return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
+      case 3 :
+                  
+       return  tag === "External" ? <RelationshipsSection {...restProps} toast={toast} templates={templates}/>
+              :
+            <ReviewSection {...restProps} toast={toast} templates={templates}/>
       case 4:
         return <ReviewSection {...restProps} toast={toast} templates={templates}/>;
       
