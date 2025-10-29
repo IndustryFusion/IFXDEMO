@@ -95,7 +95,7 @@ export const XanaAIButton: React.FC<XanaAIButtonProps> = ({
   const handleProcessingHide = () => {
     console.log('Processing dialog discarded, going back to main dialog');
     setProcessingDialogVisible(false);
-    setDialogVisible(true);
+    setDialogVisible(false);
     setUploadResponse({});
   };
 

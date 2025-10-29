@@ -42,7 +42,7 @@
         "analyzing": "Analyzing extracted data with AI.",
         "processing": "Documents are being processed.",
         "pleaseWait": "Please hang on.",
-        "completed": "By confirming, your PDT will be automatically populated.",
+        "completed": "Your PDT will be automatically populated.",
         "failed": "Processing failed",
         "validationError": "Document validation failed. Please check file format and try again.",
         "uploadError": "Upload failed. Please check your connection and try again.",

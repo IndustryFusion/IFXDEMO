@@ -1280,7 +1280,12 @@ useEffect(() => {
         <span className="custom-unit">({property.unit})</span>
       )}
     </label>
-
+    <div className='flex align-items-center gap-2 w-full'>
+        {isXanaDataExist ? (
+          <img src="/button_icons/xana-ai-logo.svg" width='18' height='18' alt="" />
+        ) : (
+          <div style={{width: '18px'}}></div>
+        )}
       <div className={`custom-field-input ${isXanaDataExist ? "xana-field" : ""}`}>
         {property?.contentMediaType?.startsWith("image/") ? (
           <div className="file_uploader_small">
@@ -1402,6 +1407,7 @@ useEffect(() => {
             
           </div>
         ) : null}
+      </div>
       </div>
       
       {property.isCustom && !router.pathname.includes("view") && (

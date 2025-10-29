@@ -42,7 +42,7 @@
         "analyzing": "Extrahierte Daten werden mit KI analysiert.",
         "processing": "Dokumente werden verarbeitet.",
         "pleaseWait": "Bitte warten Sie.",
-        "completed": "Durch die Bestätigung wird Ihr PDT automatisch ausgefüllt.",
+        "completed": "Ihr PDT wird automatisch ausgefüllt.",
         "failed": "Verarbeitung fehlgeschlagen",
         "validationError": "Dokumentvalidierung fehlgeschlagen. Bitte überprüfen Sie das Dateiformat und versuchen Sie es erneut.",
         "uploadError": "Upload fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
