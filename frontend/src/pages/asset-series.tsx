@@ -105,7 +105,9 @@ const AssetSeries = () => {
   const [activeOverviewCard, setActiveOverviewCard] = useState({
     "allAssets":true,
     "certifiedAssets": false,
-    "uncertifiedAssets": false
+    "uncertifiedAssets": false,
+    "isPDT": false,
+    "isDPP": false
   });
   const [isFileImportDialogVisible, setIsFileImportDialogVisible] =useState(false);
   const [erpVisible, setERPVisible] = useState(false);
@@ -548,12 +550,21 @@ const AssetSeries = () => {
    
   const certifiedAssets = filterModelAssets.length > 0 ? filterModelAssets.filter(asset => asset?.asset_cert_valid) : [];
   const uncertifiedAssets =filterModelAssets.length > 0 ? filterModelAssets.filter(asset => !asset?.asset_cert_valid) : [];
+  const pdtAssets = filterModelAssets.length > 0 ? filterModelAssets.filter(asset => (asset?.modelObject?.isPDT && !asset?.modelObject?.isDPP)) : [];
+  const dppAssets = filterModelAssets.length > 0 ? filterModelAssets.filter(asset => (!asset?.modelObject?.isPDT && asset?.modelObject?.isDPP)) : [];
+  const bothAssets = filterModelAssets.length > 0 ? filterModelAssets.filter(asset => (asset?.modelObject?.isPDT && asset?.modelObject?.isDPP)) : [];
   const certifiedAssetsPercent = filterModelAssets.length > 0 
   ? (certifiedAssets?.length / filterModelAssets.length) * 100 
   : 0;
   const uncertifiedAssetsPercent = filterModelAssets.length > 0 
   ? (uncertifiedAssets?.length / filterModelAssets.length) * 100 
   : 0;
+
+  const modelTableData = activeOverviewCard.allAssets
+    ? filterModelAssets
+    : (activeOverviewCard.isPDT && !activeOverviewCard.isDPP)
+      ? pdtAssets : (!activeOverviewCard.isPDT && activeOverviewCard.isDPP) ? dppAssets : (activeOverviewCard.isPDT && activeOverviewCard.isDPP) ? bothAssets
+      : [];
 
   const ModelsCount = new Map([
     ["Active", seriesData.length],
@@ -604,6 +615,9 @@ const AssetSeries = () => {
               uncertifiedAssets ={uncertifiedAssets?.length}
               uncertifiedAssetsPercent ={uncertifiedAssetsPercent?.toFixed(2)}
               totalAssets = {filterModelAssets?.length}
+              dppAssets={dppAssets.length}
+              pdtAssets={pdtAssets.length}
+              bothAssets={bothAssets.length}
               activeOverviewCard={activeOverviewCard}
               setActiveOverviewCard={setActiveOverviewCard}
             />
@@ -697,7 +711,7 @@ const AssetSeries = () => {
               selectedGroupOption={selectedGroupOption}
               t={t}
               assetIdBodyTemplate={assetIdBodyTemplate}
-              assetsData={filterModelAssets}
+              assetsData={modelTableData}
               activeTab="Active"
               actionItemsTemplate={actionItemsTemplate}
               accessgroupIndexDb={accessgroupIndexDb}
