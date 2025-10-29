@@ -75,7 +75,7 @@ export const getMongoTemplateByType = async(templateId: string) => {
         );
         const getAccessData = await getAccessGroup();
         const customProperties = await getModelCreationCustomProperties(getAccessData?.company_ifric_id, response.data.$id);
-        console.log("customProperties ",customProperties)
+  
         if (customProperties?.data.length) {
             const customPropsObj = JSON.parse(customProperties.data[0].properties);
             Object.entries(customPropsObj).forEach(([key, prop]: [string, any]) => {

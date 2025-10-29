@@ -185,7 +185,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     }
     
   }, [allKeys, formData]);
-    console.log("formData", formData);
+
   const showProtocolToggle = useMemo(() => {
     if (source !== 'fromPDT') return false;
 
@@ -941,7 +941,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
       });
     }
   }
-console.log("formData", formData);
+
   const topicsMap = useMemo(() => {
     const map: Record<string, string[]> = {};
     map["No Functional Topic"] = [];

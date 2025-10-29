@@ -89,7 +89,7 @@ const CreateModelPDT: React.FC = () => {
 
 
 
-  console.log("formData",formData)
+  
 
   const resolveDraftMode = useCallback(async () => {
 
