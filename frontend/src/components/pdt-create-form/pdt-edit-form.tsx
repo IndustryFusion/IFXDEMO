@@ -5,7 +5,7 @@ import { Toast } from 'primereact/toast';
 import DarkStepper from '../pdt-form/dark-stepper';                            
 import type { SectionProps } from '../pdt-form/types';
 import { ConnectivitySection } from './connectivity-section';
-import LiveDataSection from './live-data-section';
+import LiveDataSection, { LiveDataSectionHandle } from './live-data-section';
 import { ReviewSection } from './review-section';
 import "@/styles/pdt-form/pdt-main-form.css"
 import { Button } from 'primereact/button';
@@ -81,6 +81,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
   const closeDialog = (_: boolean) => {};  
   const { formData,schema } = restProps;
   const tplRef = useRef<HTMLDivElement | null>(null);
+  const liveDataSectionRef = useRef<LiveDataSectionHandle>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const { t } = useTranslation(['button','asset','navigation']);
 
@@ -103,7 +104,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
         return <ConnectivitySection {...restProps} toast={toast} templates={templates}  source="fromPDT" selectedModelObject={selectedModelObject} asset={asset}/>;
 
       case 2:
-        return <LiveDataSection {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
+        return <LiveDataSection ref={liveDataSectionRef} {...restProps} toast={toast} templates={templates}  source="fromPDT"  selectedModelObject={selectedModelObject}   />;
       case 3:
         return <RelationshipsSection {...restProps} toast={toast} templates={templates}/>;
       case 4:
@@ -191,6 +192,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
 
   const handleSaveAndCloseDraft = async () => {
      try {
+
+       if (liveDataSectionRef.current?.saveCustomData) {
+         await liveDataSectionRef.current.saveCustomData();
+       }
+
        const productName = getDefaultProductName((restProps as any).formData?.product_name ?? '').trim();
        if (!productName) {
          toast.current?.show({
@@ -266,6 +272,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
   const handlePDTProductUpdate = async () => {
     try {
       setIsSubmitting(true);
+      
+      if (liveDataSectionRef.current?.saveCustomData) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       console.log("formData ",formData);
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
@@ -365,6 +376,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
 
   const handlePDTDraftUpdate = async () => {
     try {
+
+      if (liveDataSectionRef.current?.saveCustomData) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({
@@ -400,7 +416,6 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
         ...normalizedNoBatches,
         asset_status
       };
-      
       const response:any = await updateProductDraftByName(draft_name as string, { company_ifric_id: accessGroupData?.company_ifric_id, properties: completeData });
 
       if (response.success===true) {
@@ -468,6 +483,11 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
   const handlePDTProductSave = async () => {
     try {
       setIsSubmitting(true);
+      
+      if (liveDataSectionRef.current?.saveCustomData) {
+        await liveDataSectionRef.current.saveCustomData();
+      }
+      
       const accessGroupData = await getAccessGroup();
       if (!accessGroupData?.access_group?.create) {
         toast.current?.show({ severity: 'error', summary: 'Error', detail: "You don't have permission to create assets." });
@@ -671,5 +691,7 @@ const EditPDTMainForm = forwardRef<EditPDTMainFormHandle, SectionProps & ExtraPr
     </>
   );
 });
+
+EditPDTMainForm.displayName = 'EditPDTMainForm';
 
 export default EditPDTMainForm;

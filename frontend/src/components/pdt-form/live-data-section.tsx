@@ -174,39 +174,135 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     setAddDlgVisible(true);
   };
   const onClickEdit = (topic: string, key: string) => {
-    const bpTemplate = props[key].bindingPoint;
+
+    
+    const prop = props[key];
+    
+    if (!prop) {
+      const formValue = formData[key];
+      
+      if (!formValue || typeof formValue !== 'object') {
+        return;
+      }
+      
+      const bpTemplate = formValue.bindingPoint;
+
+      
+      if (bpTemplate === undefined || bpTemplate === null) {
+        return;
+      }
+      
+      let singleRows: SingleRow[] = [];
+      let multiRows: MultiRow[]   = [];
+      
+      // Process custom field bindingPoint
+      if (Array.isArray(bpTemplate)) {
+        const hasMeaningfulMap = bpTemplate.some(item => 
+          typeof item === "object" && 
+          item !== null && 
+          "map" in item && 
+          item.map !== "null" && 
+          item.map !== null && 
+          item.map !== ""
+        );
+        
+        if (hasMeaningfulMap) {
+          singleRows = bpTemplate.map(item => ({
+            spType:  item.state || "",
+            spIndex: item.path || "",
+            spText:  item.map || ""
+          }));
+        } else {
+          multiRows = bpTemplate.map(pt => ({
+            label: pt.state || "",
+            value: pt.path || ""
+          }));
+        }
+      } else if(typeof bpTemplate === "object") {
+        singleRows = [{
+          spType:  bpTemplate.state || "",
+          spIndex: bpTemplate.path || "",
+          spText:  bpTemplate.map || ""
+        }];
+      }
+      
+      // Set initial data for custom field
+      const initialDataPayload = {
+        dataName:   key, // Use key as name for custom fields
+        dataDescription: "",
+        dataType:   formValue.dataType || "literal",
+        singleRows,
+        multiRows,
+        accuracy:   formValue.accuracy || 0,
+        unit:       formValue.unit || "",
+        defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
+      };
+      
+      
+      setEditCustomRow({ topic, key });
+      setInitialData(initialDataPayload);
+      setDlgTopic(topic);
+      setAddDlgVisible(true);
+      return;
+    }
+   
+    const bpTemplate = prop.bindingPoint;
+    
+    if (bpTemplate === undefined || bpTemplate === null) {
+      return;
+    }
     let singleRows: SingleRow[] = [];
     let multiRows: MultiRow[]   = [];
   
-    
     if (Array.isArray(bpTemplate)) {
-      // multi-path
-      multiRows = bpTemplate.map(pt => ({
-        label: pt.state,
-        value: pt.path
-      }));
-    } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
-      // single-path: now correctly load path & map
+      // Check if any item has a meaningful 'map' property (not "null")
+      const hasMeaningfulMap = bpTemplate.some(item => 
+        typeof item === "object" && 
+        item !== null && 
+        "map" in item && 
+        item.map !== "null" && 
+        item.map !== null && 
+        item.map !== ""
+      );
+      
+      if (hasMeaningfulMap) {
+        // Convert array items to singleRows format
+        singleRows = bpTemplate.map(item => ({
+          spType:  item.state || "",
+          spIndex: item.path || "",
+          spText:  item.map || ""
+        }));
+      } else {
+        // multi-path: array without meaningful map property
+        multiRows = bpTemplate.map(pt => ({
+          label: pt.state || "",
+          value: pt.path || ""
+        }));
+      }
+    } else if(typeof bpTemplate === "object") {
+      // single-path: single object
       singleRows = [{
-        spType:  bpTemplate.state,
-        spIndex: bpTemplate.path,
-        spText:  bpTemplate.map
+        spType:  bpTemplate.state || "",
+        spIndex: bpTemplate.path || "",
+        spText:  bpTemplate.map || ""
       }];
     } else if(typeof bpTemplate === "string") {
 
     }
   
     setEditCustomRow({ topic, key });
-    setInitialData({
-      dataName:   props[key].title,
-      dataDescription: props[key].description,
-      dataType:   props[key].dataType,
+    const initialDataPayload = {
+      dataName:   prop.title,
+      dataDescription: prop.description,
+      dataType:   prop.dataType,
       singleRows,
       multiRows,
-      accuracy:   props[key].accuracy,
-      unit:       props[key].unit,
+      accuracy:   prop.accuracy,
+      unit:       prop.unit,
       defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
-    });
+    };
+    
+    setInitialData(initialDataPayload);
     setDlgTopic(topic);
     setAddDlgVisible(true);
   };
@@ -322,7 +418,18 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
 
   const isVisibleRow = (k: string): boolean => {
     const p = props[k];
-    if (!p || p.segment !== 'realtime') return false;
+    
+    const formValue = formData[k];
+    const isCustomLiveDataField = formValue && 
+      typeof formValue === 'object' && 
+      (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+    
+    if (!p || p.segment !== 'realtime') {
+      if (isCustomLiveDataField) {
+        return true;
+      }
+      return false;
+    }
 
     const fts: string[] = Array.isArray(p.functionTopic)
       ? p.functionTopic
@@ -770,6 +877,7 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     const map: Record<string, string[]> = {};
     map["No Functional Topic"] = [];
     dynamicTopics.forEach(t => { if (t !== "No Functional Topic") { map[t] = []; }});
+    
     Object.keys(props).forEach(k => {
       const seg = props[k]?.segment;
       if (seg !== 'realtime') return;
@@ -785,8 +893,20 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
         if (map[tp]) map[tp].push(k);
       });
     });
+    
+    Object.keys(formData).forEach(k => {
+      const formValue = formData[k];
+      const isCustomLiveDataField = formValue && 
+        typeof formValue === 'object' && 
+        (formValue.dataType || formValue.bindingPoint !== undefined || formValue.accuracy !== undefined || formValue.unit !== undefined);
+      
+      if (props[k] || !isCustomLiveDataField) return;
+      
+      map["No Functional Topic"].push(k);
+    });
+    
     return map;
-  }, [props, dynamicTopics]);
+  }, [props, dynamicTopics, formData]);
 
   const toggleAccordion = (rowKey: string) => {
       setAccordionStates(prev => ({
@@ -834,16 +954,16 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
           <Column
             header="Data Name"
             body={(d) => {
-
               const isCustom = !!props[d.key]?.isCustom;
+              const isCustomField = isCustom || !props[d.key];
               const title    = props[d.key]?.title ?? d.key;
-              const iconSrc  = isCustom
+              const iconSrc  = isCustomField
                 ? '/button_icons/Group-grey.svg'
                 : '/button_icons/Group-blue.svg';
             return (
               <div className="data-name-cell">
                 <Tooltip target=".cell-icon" className='sidebar_tooltip' style={{marginTop: "-5px"}}/>
-                <img src={iconSrc} alt="group-icon" className="cell-icon" data-pr-tooltip={isCustom ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top" />
+                <img src={iconSrc} alt="group-icon" className="cell-icon" data-pr-tooltip={isCustomField ? "Custom Data Point" : "Industry Fusion Standard"} data-pr-position="top" />
                 <InputText
                   value={title}
                   readOnly
@@ -865,9 +985,19 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
             header={bindingHeader}
             body={d => {
               const bpTemplate = formData?.[d.key]?.bindingPoint || props[d.key]?.bindingPoint;
-
-              // ── multi‐path 
-              if (Array.isArray(bpTemplate) && bpTemplate.length) {
+              
+              // Check if array has meaningful map property (not "null")
+              const hasMeaningfulMap = Array.isArray(bpTemplate) && bpTemplate.some(item => 
+                typeof item === "object" && 
+                item !== null && 
+                "map" in item && 
+                item.map !== "null" && 
+                item.map !== null && 
+                item.map !== ""
+              );
+      
+              // ── multi‐path (array without meaningful maps)
+              if (Array.isArray(bpTemplate) && bpTemplate.length && !hasMeaningfulMap) {
                 const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
                 return (
                   <div className="binding-list">
@@ -966,10 +1096,107 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
                     </button>
                   </div>
                 );
+              } else if(Array.isArray(bpTemplate) && bpTemplate.length && hasMeaningfulMap) {
+                // ── single‐path with maps (array with meaningful maps)
+                const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
+                return (
+                  <div className="binding-list">
+                    {isAccordionOpen && bpTemplate.map((pt, idx) => {
+                      // ── read initial values ─────────────────────────────
+                      const savedPath = pt.path === 'null' ? '' : pt.path;
+                      const savedMap  = pt.map  === 'null' ? '' : pt.map;
+                      const savedState = pt.state === 'null' ? '' : pt.state;
+                      return (
+                        <div key={idx} className="binding-row">
+    
+                          <InputText 
+                            value={savedState || ''} 
+                            readOnly={readOnly} 
+                            placeholder={!savedState || savedState.trim() === '' ? "Option 1" : undefined}
+                            className="ifx-binding-pill w-full" 
+                            onChange={e => {
+                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
+                              const updatedPoints = currentPaths.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    state: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                             
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={pt?.state?.length > 4 ? pt.state : undefined} 
+                            tooltipOptions={{ position: 'top' }}
+                          />
+              
+                          {/* path */}
+                          <InputText
+                            value={savedPath}
+                            placeholder="e.g ns=4;i=32 or /topic/temperature"
+                            className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
+                              const updatedPoints = currentPaths.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    path: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                             
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
+                          />
+              
+                          {/* map */}
+                          <InputText
+                            value={savedMap}
+                            placeholder="Value Map"
+                            className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const currentPaths = formData?.[d.key]?.bindingPoint ?? props[d.key]?.bindingPoint;
+                              const updatedPoints = currentPaths.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    map: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                        
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
+                          />
+                        </div>
+                      );
+                    })}
+                    <button className='global-button is-link accordion_open_button' onClick={() => toggleAccordion(`${topic}-binding`)}>
+                      <div>{isAccordionOpen ? "Hide" : `Show ${bpTemplate?.length}`} Data Points</div>
+                      <Image src="/dropdown-icon-blue.svg" className={isAccordionOpen ? "rotate-180" : ""} width={18} height={18} alt='dropdown icon' />
+                    </button>
+                  </div>
+                );
               } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
                 // Single path object - convert to array structure
                 const savedPath = bpTemplate.path === 'null' ? '' : bpTemplate.path;
                 const savedMap  = bpTemplate.map  === 'null' ? '' : bpTemplate.map;
+                console.log("savedMap",savedMap)
                 const savedState = bpTemplate.state === 'null' ? '' : bpTemplate.state;
                 return (
                   <div className="binding-row">
@@ -1118,7 +1345,8 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
             header=""
             body={(d) => {
               const isCustom = !!props[d.key]?.isCustom;
-              if (!isCustom) return null;
+              const isCustomField = isCustom || !props[d.key];
+              if (!isCustomField) return null;
               return (
                 <div className="flex gap-2 align-items-center justify-content-center">
                   <img

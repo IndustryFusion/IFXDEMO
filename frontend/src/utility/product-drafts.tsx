@@ -202,7 +202,7 @@ export const deleteSelectedModelDrafts = async (data: Record<string,any>) => {
 
 export const getAssetDraftByName = async (draftName: string) => {
   try {
-    console.log("draftName ",draftName)
+
     return await axios.get(`${BACKEND_API_URL}/product-pdt-draft/get-draft-by-name/${draftName}`, 
       {
       headers: {
