@@ -1162,6 +1162,99 @@ console.log("formData", formData);
                     </button>
                   </div>
                 );
+             } else if(Array.isArray(bpTemplate) && bpTemplate.length && hasMeaningfulMap) {
+                // ── single‐path with maps (array with meaningful maps)
+                const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
+                return (
+                  <div className="binding-list">
+                    {isAccordionOpen && bpTemplate.map((pt, idx) => {
+                      // ── read initial values ─────────────────────────────
+                      const savedPath = pt.path === 'null' ? '' : pt.path;
+                      const savedMap  = pt.map  === 'null' ? '' : pt.map;
+                      const savedState = pt.state === 'null' ? '' : pt.state;
+                      return (
+                        <div key={idx} className="binding-row">
+    
+                          <InputText 
+                            value={savedState || ''} 
+                            readOnly={readOnly} 
+                            placeholder={!savedState || savedState.trim() === '' ? "Option 1" : undefined}
+                            className="ifx-binding-pill w-full" 
+                            onChange={e => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    state: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                             
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={pt?.state?.length > 4 ? pt.state : undefined} 
+                            tooltipOptions={{ position: 'top' }}
+                          />
+              
+                          {/* path */}
+                          <InputText
+                            value={savedPath}
+                            placeholder="e.g ns=4;i=32 or /topic/temperature"
+                            className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    path: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                             
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={savedPath?.length > 4 ? savedPath : undefined} tooltipOptions={{ position: 'top' }}
+                          />
+              
+                          {/* map */}
+                          <InputText
+                            value={savedMap}
+                            placeholder="Value Map"
+                            className="ifx-binding-pill w-full"
+                            readOnly={readOnly}
+                            onChange={e => {
+                              const updatedPoints = bpTemplate.map((item, i) => {
+                                if (i === idx) {
+                                  return {
+                                    ...item,
+                                    map: e.target.value,
+                                  };
+                                }
+                                return item;
+                              });
+                        
+                              updateField(d.key, {
+                                bindingPoint: updatedPoints,
+                              });
+                            }}
+                            tooltip={savedMap?.length > 4 ? savedMap : undefined} tooltipOptions={{ position: 'top' }}
+                          />
+                        </div>
+                      );
+                    })}
+                    <button className='global-button is-link accordion_open_button' onClick={() => toggleAccordion(`${topic}-binding`)}>
+                      <div>{isAccordionOpen ? "Hide" : `Show ${bpTemplate?.length}`} Data Points</div>
+                      <Image src="/dropdown-icon-blue.svg" className={isAccordionOpen ? "rotate-180" : ""} width={18} height={18} alt='dropdown icon' />
+                    </button>
+                  </div>
+                );
              } else if(typeof bpTemplate === "object" && !Array.isArray(bpTemplate)) {
                 const savedPath = bpTemplate.path === 'null' ? '' : bpTemplate.path;
                 const savedMap  = bpTemplate.map  === 'null' ? '' : bpTemplate.map;
