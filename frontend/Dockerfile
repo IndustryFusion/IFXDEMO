@@ -19,9 +19,9 @@ EXPOSE 3008
 # Set dev as the default environment
 ARG ENV=dev
 
-# Conditionally copy the correct environment file based on ENV
+# # Conditionally copy the correct environment file based on ENV
 RUN if [ "$ENV" = "dev" ]; then \
-    cp .env.development .env.local; \
+   cp .env .env.local; \
   else \
     cp .env.production .env.local; \
   fi

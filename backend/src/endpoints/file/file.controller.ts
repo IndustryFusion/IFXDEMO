@@ -85,6 +85,7 @@ export class FileController {
       keys: body.keys,
       productType: body.productType,
     };
+    console.log("Upload data received in controller:", uploadData);
     return await this.fileService.xanaFileUpload(uploadData);
   }
 
