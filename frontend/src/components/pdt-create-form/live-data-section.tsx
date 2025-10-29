@@ -264,40 +264,153 @@ const LiveDataSection = forwardRef<LiveDataSectionHandle, LiveDataSectionProps>(
     setDlgTopic(topic);
     setAddDlgVisible(true);
   };
+
   const onClickEdit = (topic: string, key: string) => {
-    const bpTemplate = props[key].bindingPoint;
+ 
+    const prop = props[key];
+    if (!prop) {
+      console.log("Property not found in props - treating as custom field");
+      const formValue = formData[key];
+      console.log("formValue:", formValue);
+      
+      if (!formValue || typeof formValue !== 'object') {
+        console.warn(`Custom field ${key} has no valid form data`);
+        return;
+      }
+      
+      // Use formData directly for custom fields
+      const bpTemplate = formValue.bindingPoint;
+   
+      
+      if (bpTemplate === undefined || bpTemplate === null) {
+        console.warn(`Custom field ${key} has no bindingPoint defined`);
+        return;
+      }
+      
+      let singleRows: SingleRow[] = [];
+      let multiRows: MultiRow[]   = [];
+      
+      // Process custom field bindingPoint
+      if (Array.isArray(bpTemplate)) {
+
+        const hasMeaningfulMap = bpTemplate.some(item => 
+          typeof item === "object" && 
+          item !== null && 
+          "map" in item && 
+          item.map !== "null" && 
+          item.map !== null && 
+          item.map !== ""
+        );
+        
+        if (hasMeaningfulMap) {
+          singleRows = bpTemplate.map(item => ({
+            spType:  item.state || "",
+            spIndex: item.path || "",
+            spText:  item.map || ""
+          }));
+        } else {
+          multiRows = bpTemplate.map(pt => ({
+            label: pt.state || "",
+            value: pt.path || ""
+          }));
+        }
+      } else if(typeof bpTemplate === "object") {
+
+        singleRows = [{
+          spType:  bpTemplate.state || "",
+          spIndex: bpTemplate.path || "",
+          spText:  bpTemplate.map || ""
+        }];
+      }
+      
+      // Set initial data for custom field
+      const initialDataPayload = {
+        dataName:   key, // Use key as name for custom fields
+        dataDescription: "",
+        dataType:   formValue.dataType || "literal",
+        singleRows,
+        multiRows,
+        accuracy:   formValue.accuracy || 0,
+        unit:       formValue.unit || "",
+        defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
+      };
+      
+
+      
+      setEditCustomRow({ topic, key });
+      setInitialData(initialDataPayload);
+      setDlgTopic(topic);
+      setAddDlgVisible(true);
+      return;
+    }
+   
+    const bpTemplate = prop.bindingPoint;
+
+    
+    if (bpTemplate === undefined || bpTemplate === null) {
+
+      return;
+    }
     let singleRows: SingleRow[] = [];
     let multiRows: MultiRow[]   = [];
-  
-    
     if (Array.isArray(bpTemplate)) {
-      // multi-path
-      multiRows = bpTemplate.map(pt => ({
-        label: pt.state,
-        value: pt.path
-      }));
+
+      // Check if any item has a meaningful 'map' property (not "null")
+      const hasMeaningfulMap = bpTemplate.some(item => 
+        typeof item === "object" && 
+        item !== null && 
+        "map" in item && 
+        item.map !== "null" && 
+        item.map !== null && 
+        item.map !== ""
+      );
+
+      
+      if (hasMeaningfulMap) {
+      
+        singleRows = bpTemplate.map(item => ({
+          spType:  item.state || "",
+          spIndex: item.path || "",
+          spText:  item.map || ""
+        }));
+   
+      } else {
+        
+        // multi-path: array without meaningful map property
+        multiRows = bpTemplate.map(pt => ({
+          label: pt.state || "",
+          value: pt.path || ""
+        }));
+ 
+      }
     } else if(typeof bpTemplate === "object") {
-      // single-path: now correctly load path & map
+
+      // single-path: single object
       singleRows = [{
-        spType:  bpTemplate.state,
-        spIndex: bpTemplate.path,
-        spText:  bpTemplate.map
+        spType:  bpTemplate.state ,
+        spIndex: bpTemplate.path ,
+        spText:  bpTemplate.map 
       }];
+
     } else if(typeof bpTemplate === "string") {
 
     }
   
     setEditCustomRow({ topic, key });
-    setInitialData({
-      dataName:   props[key].title,
-      dataDescription: props[key].description,
-      dataType:   props[key].dataType,
+    const initialDataPayload = {
+      dataName:   prop.title,
+      dataDescription: prop.description,
+      dataType:   prop.dataType,
       singleRows,
       multiRows,
-      accuracy:   props[key].accuracy,
-      unit:       props[key].unit,
+      accuracy:   prop.accuracy,
+      unit:       prop.unit,
       defaultModelValue: typeof bpTemplate === "string" ? bpTemplate : ""
-    });
+    };
+    
+
+    
+    setInitialData(initialDataPayload);
     setDlgTopic(topic);
     setAddDlgVisible(true);
   };
@@ -947,8 +1060,17 @@ console.log("formData", formData);
             body={d => {
               const bpTemplate = formData?.[d.key]?.bindingPoint;
               
-              // ── multi‐path 
-              if (Array.isArray(bpTemplate) && bpTemplate.length) {
+              const hasMeaningfulMap = Array.isArray(bpTemplate) && bpTemplate.some(item => 
+                typeof item === "object" && 
+                item !== null && 
+                "map" in item && 
+                item.map !== "null" && 
+                item.map !== null && 
+                item.map !== ""
+              );
+              
+  
+              if (Array.isArray(bpTemplate) && bpTemplate.length && !hasMeaningfulMap) {
                 const isAccordionOpen = accordionStates[`${topic}-binding`] ?? false;
                 return (
                   <div className="binding-list">

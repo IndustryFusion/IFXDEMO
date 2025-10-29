@@ -83,7 +83,17 @@ export default function AddCustomDataPointDialog({
       setAccuracy(initialData.accuracy);
       setUnit(initialData.unit ?? null);
       setDefaultModeValue(initialData.defaultModelValue ?? "");
-      setSelectedMode(initialData.multiRows?.length ? 'multi' : initialData.singleRows?.length ? 'single' : null);
+      // Determine mode based on which array has meaningful data
+      const hasMultiRows = initialData.multiRows?.length > 0 && initialData.multiRows.some(row => row.label || row.value);
+      const hasSingleRows = initialData.singleRows?.length > 0 && initialData.singleRows.some(row => row.spType || row.spIndex || row.spText);
+      
+      if (hasMultiRows) {
+        setSelectedMode('multi');
+      } else if (hasSingleRows) {
+        setSelectedMode('single');
+      } else {
+        setSelectedMode(null);
+      }
     } else {
       setDataName('');
       setDataDescription('');
