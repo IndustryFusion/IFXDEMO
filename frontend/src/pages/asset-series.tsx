@@ -496,7 +496,7 @@ const AssetSeries = () => {
 
     if (value.length === 0) {
       if (activeTab === "Active") {
-        setSortedData(originalModelData);
+        setAssetSeriesData(originalModelData);
       } else {
         setModelDraftsData(originalModelDraftsData);
       }
@@ -509,7 +509,7 @@ const AssetSeries = () => {
           model?.type?.toLowerCase().includes(value.toLowerCase()) ||
           model?.properties?.asset_manufacturer_name?.toLowerCase().includes(value.toLowerCase())
       );
-      setSortedData(filteredModelAssets);
+      setAssetSeriesData(filteredModelAssets);
     }else if (activeTab === "Draft") {
       const filteredModelAssets = originalModelDraftsData.filter((model) => {
         const productNameData = model?.properties?.product_name;
@@ -535,7 +535,7 @@ const AssetSeries = () => {
   };
  
   const filterModelAssets = filterProductModels(
-    sortedData,
+    assetSeriesData,
     selectedFilters,
     activeTab
   );
@@ -556,7 +556,7 @@ const AssetSeries = () => {
   : 0;
 
   const ModelsCount = new Map([
-    ["Active", assetSeriesCount],
+    ["Active", seriesData.length],
     ["Draft", modelDraftsCount],
     ["Archive", archivesCount], 
   ]);
@@ -646,7 +646,7 @@ const AssetSeries = () => {
               selectedFilters={selectedFilters}
               setSelectedFilters={setSelectedFilters}
               activeTab={activeTab}
-              assetData={sortedData }
+              assetData={seriesData}
               selectedGroupOption={selectedGroupOption}
               setSelectedGroupOption={setSelectedGroupOption}
               groupOptions={groupOptions}
@@ -713,7 +713,7 @@ const AssetSeries = () => {
                   }}
                 />
               }
-              seriesDataLength = {assetSeriesData.length}
+              seriesDataLength = {seriesData.length}
             />
              }
              { activeTab === "Draft" && 
