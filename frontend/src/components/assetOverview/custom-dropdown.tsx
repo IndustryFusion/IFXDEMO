@@ -214,6 +214,7 @@ const DropdownWithCustomOptions: React.FC<DropdownWithCustomOptionsProps> = ({
         optionGroupLabel="category"
         optionGroupTemplate={(option) => groupTemplate(option)}
         optionGroupChildren="options"
+        onChange={(e)=> e.stopPropagation()}
       />
     </div>
   );
